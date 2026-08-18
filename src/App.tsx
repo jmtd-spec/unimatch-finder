@@ -689,7 +689,7 @@ export default function App() {
   const [targetLevel, setTargetLevel] = useState<DegreeLevel>('undergraduate');
   const [selectedQualType, setSelectedQualType] = useState('');
   const [rawGrade, setRawGrade] = useState('');
-  const [fieldOfInterest, setFieldOfInterest] = useState('Computer Science');
+  const [fieldOfInterest, setFieldOfInterest] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -1046,57 +1046,141 @@ export default function App() {
       })
       .sort((a, b) => b.score - a.score);
 
-    // Geographic diversity:
-    // try to include the best compatible option from
-    // Hungary, Bulgaria, Poland and Romania when available.
-    const priorityCountries = [
-      'Hungary',
+    // Final result composition only.
+    // IMPORTANT: scoring, composite values and internal tiers are untouched.
+    //
+    // Goal:
+    // - favour affordable Central/Eastern European destinations;
+    // - improve Schengen geographic diversity;
+    // - prevent one country from dominating the 20 results;
+    // - never fabricate a result: only compatible programmes already in
+    //   `scored` can be selected.
+
+    const schengenCountries = new Set([
+      'Austria',
+      'Belgium',
       'Bulgaria',
+      'Croatia',
+      'Czech Republic',
+      'Czechia',
+      'Denmark',
+      'Estonia',
+      'Finland',
+      'France',
+      'Germany',
+      'Greece',
+      'Hungary',
+      'Iceland',
+      'Italy',
+      'Latvia',
+      'Liechtenstein',
+      'Lithuania',
+      'Luxembourg',
+      'Malta',
+      'Netherlands',
+      'Norway',
       'Poland',
+      'Portugal',
       'Romania',
-    ];
+      'Slovakia',
+      'Slovenia',
+      'Spain',
+      'Sweden',
+      'Switzerland',
+    ]);
 
-    const topMatches = scored.slice(0, 20);
+    // Higher caps for the destinations we want to prioritise for affordability.
+    // More expensive destinations remain represented, but cannot dominate.
+    const countryCap = (country: string) => {
+      if (country === 'Hungary') return 4;
 
-    for (const country of priorityCountries) {
-      const alreadyIncluded = topMatches.some(
-        (match) => match.country === country
-      );
-
-      if (alreadyIncluded) continue;
-
-      const bestFromCountry = scored.find(
-        (match) => match.country === country
-      );
-
-      // Never fabricate a country result.
-      if (!bestFromCountry) continue;
-
-      if (topMatches.length < 20) {
-        topMatches.push(bestFromCountry);
-        continue;
+      if (
+        [
+          'Poland',
+          'Romania',
+          'Bulgaria',
+          'Lithuania',
+          'Latvia',
+          'Slovakia',
+          'Croatia',
+          'Czech Republic',
+          'Czechia',
+          'Slovenia',
+          'Estonia',
+        ].includes(country)
+      ) {
+        return 3;
       }
 
-      // Replace the lowest-scoring non-priority result.
-      // Existing priority-country matches are protected.
-      const replaceCandidate = topMatches
-        .map((match, index) => ({ match, index }))
-        .filter(
-          ({ match }) =>
-            !priorityCountries.includes(match.country)
-        )
-        .sort(
-          (a, b) =>
-            a.match.score - b.match.score
-        )[0];
+      return 2;
+    };
 
-      if (replaceCandidate) {
-        topMatches[replaceCandidate.index] =
-          bestFromCountry;
+    // Only Schengen programmes participate in the final shortlist.
+    // `scored` is already ordered from highest to lowest score.
+    const schengenScored = scored.filter((match) =>
+      schengenCountries.has(match.country)
+    );
+
+    const selected: MatchResult[] = [];
+    const selectedIds = new Set<number>();
+    const countryCounts = new Map<string, number>();
+
+    const addMatch = (match: MatchResult) => {
+      if (selected.length >= 20 || selectedIds.has(match.id)) {
+        return false;
+      }
+
+      const currentCount = countryCounts.get(match.country) ?? 0;
+
+      if (currentCount >= countryCap(match.country)) {
+        return false;
+      }
+
+      selected.push(match);
+      selectedIds.add(match.id);
+      countryCounts.set(match.country, currentCount + 1);
+      return true;
+    };
+
+    // PASS 1:
+    // Give as many different Schengen countries as possible one place.
+    // For every country, the first result encountered is its best-scoring
+    // compatible programme because `schengenScored` is already sorted.
+    const representedCountries = new Set<string>();
+
+    for (const match of schengenScored) {
+      if (selected.length >= 20) break;
+      if (representedCountries.has(match.country)) continue;
+
+      if (addMatch(match)) {
+        representedCountries.add(match.country);
       }
     }
 
-    return topMatches
+    // PASS 2:
+    // Fill remaining places with the strongest remaining programmes while
+    // respecting each country's cap.
+    for (const match of schengenScored) {
+      if (selected.length >= 20) break;
+      addMatch(match);
+    }
+
+    // PASS 3:
+    // Safety fallback. If strict country caps leave fewer than 20 results,
+    // progressively fill with the strongest remaining Schengen programmes.
+    // This guarantees that we prefer a complete real shortlist over
+    // fabricating programmes.
+    if (selected.length < 20) {
+      for (const match of schengenScored) {
+        if (selected.length >= 20) break;
+        if (selectedIds.has(match.id)) continue;
+
+        selected.push(match);
+        selectedIds.add(match.id);
+      }
+    }
+
+    return selected
       .sort((a, b) => b.score - a.score)
       .slice(0, 20);
   }, [fieldOfInterest, locale, rawGrade, selectedCountry, selectedQualification, targetLevel, universityPool]);
@@ -1351,7 +1435,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-6 py-12">
+      <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
         {paymentReturnPending && (
           <div className="mx-auto mb-6 max-w-5xl rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-900 shadow-sm">
             <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
@@ -1366,13 +1450,13 @@ export default function App() {
         )}
 
         {!submitted ? (
-          <div className="mx-auto max-w-5xl space-y-6">
-            <div className="rounded-[30px] border border-slate-200 bg-white/90 p-5 shadow-[0_32px_80px_rgba(7,28,47,0.10)] backdrop-blur-xl ring-1 ring-slate-200/80 md:p-8">
-              <div className="mb-8 text-center">
+          <div className="mx-auto max-w-[1320px] space-y-6">
+            <div className="rounded-[28px] border border-slate-200 bg-white/90 p-4 shadow-[0_20px_50px_rgba(7,28,47,0.08)] backdrop-blur-xl ring-1 ring-slate-200/80 md:p-5">
+              <div className="mb-4 text-center">
                 <div className="mb-4 inline-flex items-center rounded-full border border-[#071c2f]/10 bg-[#071c2f] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300 shadow-sm md:text-xs">
                   {t.platform}
                 </div>
-                <h1 className="text-4xl font-black tracking-[-0.06em] text-[#071c2f] sm:text-5xl md:text-6xl">
+                <h1 className="text-4xl font-black tracking-[-0.055em] text-[#071c2f] sm:text-5xl lg:text-[3.4rem]">
                   {t.heroTitle}
                 </h1>
                 <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 md:text-lg">{t.heroCopy}</p>
@@ -1395,7 +1479,7 @@ export default function App() {
                   { title: locale === 'fr' ? '2. COMPAREZ VOTRE PROFIL' : '2. COMPARE YOUR FIT', description: locale === 'fr' ? 'Nous évaluons votre profil académique, vos préférences, votre budget et votre niveau de préparation.' : 'We assess your academic profile, preferences, affordability, and readiness.' },
                   { title: locale === 'fr' ? '3. DÉCOUVREZ VOS UNIVERSITÉS' : '3. DISCOVER YOUR MATCHES', description: locale === 'fr' ? 'Consultez vos recommandations universitaires personnalisées et les prochaines étapes.' : 'Review your personalised university recommendations and next steps.' },
                 ].map((step) => (
-                  <div key={step.title} className="rounded-2xl border border-slate-200 bg-slate-50 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-[0_14px_30px_rgba(7,28,47,0.06)]">
+                  <div key={step.title} className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-[0_14px_30px_rgba(7,28,47,0.06)]">
                     <div className="text-sm font-bold uppercase tracking-[0.12em] text-[#071c2f]">{step.title}</div>
                     <p className="mt-2 text-sm leading-6 text-slate-600">{step.description}</p>
                   </div>
@@ -1403,8 +1487,24 @@ export default function App() {
               </section>
             </div>
 
-            <form id="match-form" onSubmit={handleSubmit} className="mx-auto max-w-3xl rounded-[28px] border border-slate-200 bg-white/90 p-5 shadow-[0_25px_60px_rgba(7,28,47,0.08)] backdrop-blur-xl md:p-8">
-              <div>
+            <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(340px,0.72fr)]">
+              <form id="match-form" onSubmit={handleSubmit} className="h-full rounded-[28px] border border-slate-200 bg-white/95 p-5 shadow-[0_22px_55px_rgba(7,28,47,0.08)] backdrop-blur-xl sm:p-6 lg:p-7">
+                <div className="mb-4">
+                  <div className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+                    {locale === 'fr' ? 'Votre profil' : 'Your profile'}
+                  </div>
+                  <h2 className="mt-2 text-2xl font-black tracking-tight text-[#071c2f]">
+                    {locale === 'fr' ? 'Trouvez vos meilleures universités' : 'Find your best university matches'}
+                  </h2>
+                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                    {locale === 'fr'
+                      ? 'Complétez votre profil pour générer vos recommandations personnalisées.'
+                      : 'Complete your profile to generate your personalised recommendations.'}
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700">{t.fullName}</label>
                 <input
                   type="text"
@@ -1494,76 +1594,344 @@ export default function App() {
 
               <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700">{t.fieldOfStudy}</label>
-                <input
-                  type="text"
+                <select
                   value={fieldOfInterest}
                   onChange={(event) => setFieldOfInterest(event.target.value)}
-                  placeholder={t.fieldPlaceholder}
                   className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
                   required
-                />
+                >
+                  <option value="">
+                    {locale === 'fr' ? 'Sélectionnez votre domaine d’études' : 'Select your field of study'}
+                  </option>
+
+                  <optgroup label={locale === 'fr' ? 'Informatique & Technologie' : 'Computing & Technology'}>
+                    <option value="Computer Science">{locale === 'fr' ? 'Informatique' : 'Computer Science'}</option>
+                    <option value="Artificial Intelligence">{locale === 'fr' ? 'Intelligence artificielle' : 'Artificial Intelligence'}</option>
+                    <option value="Data Science">{locale === 'fr' ? 'Science des données' : 'Data Science'}</option>
+                    <option value="Cybersecurity">{locale === 'fr' ? 'Cybersécurité' : 'Cybersecurity'}</option>
+                    <option value="Software Engineering">{locale === 'fr' ? 'Génie logiciel' : 'Software Engineering'}</option>
+                    <option value="Information Technology">{locale === 'fr' ? 'Technologies de l’information' : 'Information Technology'}</option>
+                  </optgroup>
+
+                  <optgroup label={locale === 'fr' ? 'Commerce & Économie' : 'Business & Economics'}>
+                    <option value="Business Administration">{locale === 'fr' ? 'Administration des affaires' : 'Business Administration'}</option>
+                    <option value="Finance">{locale === 'fr' ? 'Finance' : 'Finance'}</option>
+                    <option value="Economics">{locale === 'fr' ? 'Économie' : 'Economics'}</option>
+                    <option value="Accounting">{locale === 'fr' ? 'Comptabilité' : 'Accounting'}</option>
+                    <option value="Marketing">{locale === 'fr' ? 'Marketing' : 'Marketing'}</option>
+                    <option value="Management">{locale === 'fr' ? 'Gestion' : 'Management'}</option>
+                  </optgroup>
+
+                  <optgroup label={locale === 'fr' ? 'Ingénierie' : 'Engineering'}>
+                    <option value="Mechanical Engineering">{locale === 'fr' ? 'Génie mécanique' : 'Mechanical Engineering'}</option>
+                    <option value="Electrical Engineering">{locale === 'fr' ? 'Génie électrique' : 'Electrical Engineering'}</option>
+                    <option value="Civil Engineering">{locale === 'fr' ? 'Génie civil' : 'Civil Engineering'}</option>
+                    <option value="Chemical Engineering">{locale === 'fr' ? 'Génie chimique' : 'Chemical Engineering'}</option>
+                    <option value="Biomedical Engineering">{locale === 'fr' ? 'Génie biomédical' : 'Biomedical Engineering'}</option>
+                  </optgroup>
+
+                  <optgroup label={locale === 'fr' ? 'Santé' : 'Health & Medicine'}>
+                    <option value="Medicine">{locale === 'fr' ? 'Médecine' : 'Medicine'}</option>
+                    <option value="Nursing">{locale === 'fr' ? 'Sciences infirmières' : 'Nursing'}</option>
+                    <option value="Pharmacy">{locale === 'fr' ? 'Pharmacie' : 'Pharmacy'}</option>
+                    <option value="Public Health">{locale === 'fr' ? 'Santé publique' : 'Public Health'}</option>
+                    <option value="Psychology">{locale === 'fr' ? 'Psychologie' : 'Psychology'}</option>
+                  </optgroup>
+
+                  <optgroup label={locale === 'fr' ? 'Droit & Sciences sociales' : 'Law & Social Sciences'}>
+                    <option value="Law">{locale === 'fr' ? 'Droit' : 'Law'}</option>
+                    <option value="International Relations">{locale === 'fr' ? 'Relations internationales' : 'International Relations'}</option>
+                    <option value="Political Science">{locale === 'fr' ? 'Science politique' : 'Political Science'}</option>
+                    <option value="Education">{locale === 'fr' ? 'Éducation' : 'Education'}</option>
+                  </optgroup>
+
+                  <optgroup label={locale === 'fr' ? 'Sciences & Architecture' : 'Science & Architecture'}>
+                    <option value="Architecture">{locale === 'fr' ? 'Architecture' : 'Architecture'}</option>
+                    <option value="Environmental Science">{locale === 'fr' ? 'Sciences de l’environnement' : 'Environmental Science'}</option>
+                    <option value="Biology">{locale === 'fr' ? 'Biologie' : 'Biology'}</option>
+                    <option value="Chemistry">{locale === 'fr' ? 'Chimie' : 'Chemistry'}</option>
+                    <option value="Physics">{locale === 'fr' ? 'Physique' : 'Physics'}</option>
+                    <option value="Mathematics">{locale === 'fr' ? 'Mathématiques' : 'Mathematics'}</option>
+                  </optgroup>
+                </select>
               </div>
 
-              <button
-                type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#071c2f] px-6 py-4 text-base font-semibold text-white shadow-[0_18px_40px_rgba(7,28,47,0.2)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2641]"
-              >
-                <span>{t.calculate}</span>
-                <ArrowRight className="h-5 w-5" />
-              </button>
-            </form>
+                  <button
+                    type="submit"
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#071c2f] px-6 py-4 text-base font-bold text-white shadow-[0_18px_40px_rgba(7,28,47,0.20)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2641] focus:outline-none focus:ring-4 focus:ring-[#071c2f]/15"
+                  >
+                    <span>{t.calculate}</span>
+                    <ArrowRight className="h-5 w-5" />
+                  </button>
+                </div>
+              </form>
+
+              <aside className="h-full">
+                <div className="flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_22px_55px_rgba(7,28,47,0.10)]">
+                  <div className="bg-[#071c2f] px-6 py-5 text-white">
+                    <div className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">
+                      {locale === 'fr' ? 'Accès complet' : 'Full access'}
+                    </div>
+                    <h3 className="mt-2 text-2xl font-black">
+                      {locale === 'fr'
+                        ? 'Vos 20 meilleures universités'
+                        : 'Your 20 best university matches'}
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                      {locale === 'fr'
+                        ? 'Un rapport personnalisé construit à partir de votre profil.'
+                        : 'A personalised report built from your academic profile.'}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex items-end gap-2 border-b border-slate-200 pb-5">
+                      <span className="text-5xl font-black tracking-tight text-[#071c2f]">€99</span>
+                      <span className="pb-1 text-sm font-semibold text-slate-500">
+                        {locale === 'fr' ? 'paiement unique' : 'one-time'}
+                      </span>
+                    </div>
+
+                    <div className="space-y-3.5 py-5 text-sm text-slate-700">
+                      {[
+                        locale === 'fr' ? '20 recommandations universitaires personnalisées' : '20 personalised university recommendations',
+                        locale === 'fr' ? 'Scores et niveau de correspondance' : 'Match scores and fit levels',
+                        locale === 'fr' ? 'Frais, rentrées et documents requis' : 'Tuition, intakes and required documents',
+                        locale === 'fr' ? 'Liens officiels de candidature' : 'Official application links',
+                        locale === 'fr' ? 'Rapport PDF téléchargeable' : 'Downloadable PDF report',
+                      ].map((benefit) => (
+                        <div key={benefit} className="flex items-start gap-3">
+                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-black text-emerald-700">✓</span>
+                          <span className="leading-5">{benefit}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-sm leading-6 text-emerald-950">
+                      <div className="font-bold">
+                        {locale === 'fr' ? 'Générez d’abord vos résultats' : 'Generate your matches first'}
+                      </div>
+                      <div className="mt-1 text-emerald-800">
+                        {locale === 'fr'
+                          ? 'Le paiement sécurisé de 99 € vous sera proposé après la génération de vos recommandations.'
+                          : 'Secure €99 payment is offered after your recommendations have been generated.'}
+                      </div>
+                    </div>
+
+                    <div className="mt-5 flex items-center justify-center gap-2 text-xs font-medium text-slate-500">
+                      <Lock className="h-4 w-4" />
+                      <span>{locale === 'fr' ? 'Paiement sécurisé via Stripe' : 'Secure payment via Stripe'}</span>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
           </div>
         ) : (
-          <div className="space-y-8">
-            <div className="flex flex-col justify-between gap-4 rounded-[28px] border border-slate-200 bg-gradient-to-r from-[#071c2f] via-[#0c2644] to-[#0f2f52] p-6 text-white shadow-[0_25px_70px_rgba(7,28,47,0.18)] md:flex-row md:items-center">
-              <div>
-                <div className="text-sm font-semibold uppercase tracking-[0.15em] text-white/70">{t.results}</div>
-                <h2 className="mt-1 text-2xl font-black text-white">{t.resultsTitle}</h2>
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-200">
-                  <span className="rounded-full bg-white/10 px-3 py-1 font-bold text-white ring-1 ring-white/10">{studentName || 'Applicant'}</span>
-                  <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-slate-200">
-                    {locale === 'fr' ? 'Généré le' : 'Generated on'}: {reportGeneratedAt || new Date().toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
-                  </span>
+          <div className="space-y-6">
+            <section className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-[0_24px_65px_rgba(7,28,47,0.10)]">
+              <div className="bg-gradient-to-r from-[#071c2f] via-[#0c2644] to-[#0f2f52] px-5 py-6 text-white sm:px-7">
+                <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-[0.17em] text-emerald-300">
+                      {locale === 'fr' ? 'Analyse terminée' : 'Analysis complete'}
+                    </div>
+
+                    <h2 className="mt-2 text-3xl font-black tracking-tight text-white">
+                      {locale === 'fr'
+                        ? `${matches.length} universités correspondent à votre profil`
+                        : `${matches.length} universities match your profile`}
+                    </h2>
+
+                    <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
+                      {locale === 'fr'
+                        ? 'Vos recommandations ont été calculées à partir de votre profil académique, de votre domaine d’études et de votre niveau visé.'
+                        : 'Your recommendations were calculated from your academic profile, field of study and target degree level.'}
+                    </p>
+                  </div>
+
+                  {canViewPremium ? (
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                      <button
+                        type="button"
+                        onClick={() => setIsPdfModalOpen(true)}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white px-5 py-3 font-bold text-[#071c2f] transition hover:-translate-y-0.5 hover:bg-slate-50"
+                      >
+                        {locale === 'fr' ? 'Aperçu du rapport PDF' : 'Preview PDF Report'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleDownloadPdf}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 font-black text-[#071c2f] transition hover:-translate-y-0.5 hover:bg-emerald-300"
+                      >
+                        <Download className="h-4 w-4" />
+                        {t.pdf}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-center backdrop-blur-sm">
+                      <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-300">
+                        {locale === 'fr' ? 'Rapport complet' : 'Full report'}
+                      </div>
+                      <div className="mt-1 text-3xl font-black text-white">€99</div>
+                      <div className="text-xs text-slate-300">
+                        {locale === 'fr' ? 'paiement unique' : 'one-time payment'}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              <div className="flex flex-col items-stretch gap-3 md:items-end">
-                {!canViewPremium ? (
+              <div className="grid gap-4 border-b border-slate-200 bg-slate-50/80 p-5 sm:grid-cols-2 lg:grid-cols-4 lg:px-7">
+                <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                    {locale === 'fr' ? 'Candidat' : 'Candidate'}
+                  </div>
+                  <div className="mt-1 truncate font-black text-[#071c2f]">
+                    {studentName || (locale === 'fr' ? 'Candidat' : 'Applicant')}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                    {locale === 'fr' ? 'Niveau visé' : 'Target level'}
+                  </div>
+                  <div className="mt-1 font-black text-[#071c2f]">
+                    {targetLevel === 'undergraduate'
+                      ? t.undergrad
+                      : t.postgrad}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                    {locale === 'fr' ? 'Domaine' : 'Field'}
+                  </div>
+                  <div className="mt-1 truncate font-black text-[#071c2f]">
+                    {fieldOfInterest}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                    {locale === 'fr' ? 'Note académique' : 'Academic grade'}
+                  </div>
+                  <div className="mt-1 font-black text-[#071c2f]">
+                    {rawGrade}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-3 p-5 sm:grid-cols-3 lg:px-7">
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4">
+                  <div className="text-3xl font-black text-emerald-700">
+                    {Math.min(matches.length, 5)}
+                  </div>
+                  <div className="mt-1 text-sm font-bold text-emerald-900">
+                    {locale === 'fr' ? 'Meilleures correspondances' : 'Best matches'}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-4">
+                  <div className="text-3xl font-black text-blue-700">
+                    {Math.min(Math.max(matches.length - 5, 0), 10)}
+                  </div>
+                  <div className="mt-1 text-sm font-bold text-blue-900">
+                    {locale === 'fr' ? 'Bonnes correspondances' : 'Good matches'}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
+                  <div className="text-3xl font-black text-amber-700">
+                    {Math.max(matches.length - 15, 0)}
+                  </div>
+                  <div className="mt-1 text-sm font-bold text-amber-900">
+                    {locale === 'fr' ? 'Options plus ambitieuses' : 'More ambitious options'}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {!canViewPremium && (
+              <section className="grid overflow-hidden rounded-[30px] border border-emerald-200 bg-white shadow-[0_22px_60px_rgba(7,28,47,0.09)] lg:grid-cols-[1fr_auto]">
+                <div className="p-5 sm:p-7">
+                  <div className="text-xs font-black uppercase tracking-[0.15em] text-emerald-700">
+                    {locale === 'fr' ? 'Débloquez votre rapport complet' : 'Unlock your complete report'}
+                  </div>
+
+                  <h3 className="mt-2 text-2xl font-black tracking-tight text-[#071c2f]">
+                    {locale === 'fr'
+                      ? 'Découvrez les universités derrière vos scores'
+                      : 'Discover the universities behind your scores'}
+                  </h3>
+
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+                    {locale === 'fr'
+                      ? 'Les scores et niveaux de correspondance sont déjà visibles. Débloquez les noms des universités, les frais, les dates de rentrée, les documents requis et les liens officiels de candidature.'
+                      : 'Your match scores and fit levels are already visible. Unlock university names, tuition, intake dates, required documents and official application links.'}
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-slate-700">
+                    <span>✓ {locale === 'fr' ? '20 universités' : '20 universities'}</span>
+                    <span>✓ {locale === 'fr' ? 'Détails d’admission' : 'Admission details'}</span>
+                    <span>✓ {locale === 'fr' ? 'Liens officiels' : 'Official links'}</span>
+                    <span>✓ {locale === 'fr' ? 'Rapport PDF' : 'PDF report'}</span>
+                  </div>
+                </div>
+
+                <div className="flex min-w-[300px] flex-col justify-center bg-emerald-50 p-5 sm:p-7">
+                  <div className="text-center">
+                    <span className="text-4xl font-black tracking-tight text-[#071c2f]">€99</span>
+                    <div className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+                      {locale === 'fr' ? 'Paiement unique' : 'One-time payment'}
+                    </div>
+                  </div>
+
                   <button
                     type="button"
                     onClick={handleUnlock}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0f3c66] px-5 py-3.5 font-semibold text-white shadow-[0_16px_35px_rgba(15,60,102,0.20)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#103d6d] md:w-auto"
+                    className="mt-5 inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-[#071c2f] px-7 py-4 text-base font-black text-white shadow-[0_18px_40px_rgba(7,28,47,0.22)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2946] focus:outline-none focus:ring-4 focus:ring-emerald-300/40"
                   >
-                    <Lock className="h-4 w-4" />
-                    {locale === 'fr' ? 'Payer €99 pour continuer' : 'Pay €99 to Continue'}
+                    <Lock className="h-5 w-5 text-emerald-300" />
+                    {locale === 'fr'
+                      ? 'Débloquer mes 20 universités — 99 €'
+                      : 'Unlock My 20 Matches — €99'}
                   </button>
-                ) : (
-                  <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row">
-                    <button
-                      type="button"
-                      onClick={() => setIsPdfModalOpen(true)}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold text-[#071c2f] transition duration-200 hover:-translate-y-0.5 hover:bg-slate-50"
-                    >
-                      Preview PDF Report
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDownloadPdf}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-500"
-                    >
-                      <Download className="h-4 w-4" />
-                      {t.pdf}
-                    </button>
+
+                  <div className="mt-3 text-center text-xs font-medium text-slate-500">
+                    {locale === 'fr'
+                      ? 'Paiement sécurisé via Stripe'
+                      : 'Secure payment via Stripe'}
                   </div>
-                )}
-              </div>
-            </div>
+                </div>
+              </section>
+            )}
 
             <div className="grid gap-6 md:grid-cols-2">
               {matches.length > 0 ? (
-                matches.map((match) => {
-                  const lockedLabel = `${t.lockedUniversity} #${match.id}`;
-                  const matchTier = match.tier === 'Safety' ? t.easy : match.tier === 'Match' ? t.moderate : t.hard;
+                matches.map((match, index) => {
+                  // DISPLAY ONLY:
+                  // The matching engine, score and match.tier remain unchanged.
+                  const displayTier =
+                    index < 5
+                      ? 'best'
+                      : index < 15
+                        ? 'good'
+                        : 'ambitious';
+
+                  const displayTierLabel =
+                    displayTier === 'best'
+                      ? locale === 'fr'
+                        ? 'Meilleure correspondance'
+                        : 'Best match'
+                      : displayTier === 'good'
+                        ? locale === 'fr'
+                          ? 'Bonne correspondance'
+                          : 'Good match'
+                        : locale === 'fr'
+                          ? 'Option plus ambitieuse'
+                          : 'More ambitious option';
 
                   return (
                     <div
@@ -1575,25 +1943,33 @@ export default function App() {
                       <div className="flex items-center justify-between gap-3">
                         <span
                           className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-bold uppercase tracking-[0.12em] ${
-                            match.tier === 'Safety'
+                            displayTier === 'best'
                               ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                              : match.tier === 'Match'
+                              : displayTier === 'good'
                                 ? 'border-blue-200 bg-blue-50 text-blue-700'
                                 : 'border-amber-200 bg-amber-50 text-amber-700'
                           }`}
                         >
-                          {matchTier}
+                          {displayTierLabel}
                         </span>
                         <span className="rounded-full bg-slate-100 px-2.5 py-1 text-sm font-black text-[#071c2f]">{match.score}%</span>
                       </div>
 
                       <div className="mt-5">
                         <h3 className="text-xl font-black text-[#071c2f]">
-                          {canViewPremium ? match.name : `${lockedLabel} — ${t.europe}`}
+                          {canViewPremium
+                            ? match.name
+                            : locale === 'fr'
+                              ? `Université correspondante #${match.id}`
+                              : `University Match #${match.id}`}
                         </h3>
                         <div className="mt-2 flex items-center gap-2 text-sm text-slate-600">
                           <MapPin className="h-4 w-4 text-[#071c2f]" />
-                          <span>{canViewPremium ? `${match.city}, ${match.country}` : t.europe}</span>
+                          <span>
+                            {canViewPremium
+                              ? `${match.city}, ${match.country}`
+                              : match.country}
+                          </span>
                         </div>
                       </div>
 
@@ -1647,13 +2023,25 @@ export default function App() {
                       )}
 
                       {!canViewPremium && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm">
-                          <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-center text-white">
-                            <div className="mb-2 flex justify-center">
-                              <Lock className="h-5 w-5 text-amber-300" />
+                        <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
+                          <div className="flex items-start gap-3">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#071c2f]">
+                              <Lock className="h-4 w-4 text-amber-300" />
                             </div>
-                            <div className="text-sm font-semibold">{t.lockedPremium}</div>
-                            <div className="mt-1 text-xs text-slate-200">{t.lockedPremiumCopy}</div>
+
+                            <div>
+                              <div className="text-sm font-black text-[#071c2f]">
+                                {locale === 'fr'
+                                  ? 'Identité et détails premium verrouillés'
+                                  : 'University identity & premium details locked'}
+                              </div>
+
+                              <div className="mt-1 text-xs leading-5 text-slate-600">
+                                {locale === 'fr'
+                                  ? 'Débloquez le nom, la ville, les frais de scolarité, les dates de rentrée, les documents requis et le lien officiel de candidature.'
+                                  : 'Unlock the university name, city, tuition, intake dates, required documents and official application link.'}
+                              </div>
+                            </div>
                           </div>
                         </div>
                       )}

@@ -1,0 +1,44 @@
+[
+  {
+    "university_name": "University of Debrecen",
+    "program_hint": "Computer Science, BSc",
+    "source_url": "https://edu.unideb.hu/p/computer-science-bsc",
+    "reason": "ready_quality_gate_but_not_confirmed_individual_program"
+  },
+  {
+    "university_name": "University of Novi Sad",
+    "program_hint": "Medicine / Dentistry / Pharmacy in English",
+    "source_url": "https://www3.mf.uns.ac.rs/En/Prospective_students_Eng.php | https://www3.mf.uns.ac.rs/En/Admission2022.php/1000",
+    "reason": "ready_quality_gate_but_not_confirmed_individual_program"
+  },
+  {
+    "university_name": "Aalto University",
+    "program_hint": "Design and Media: How to apply",
+    "source_url": "https://www.aalto.fi/en/study-at-aalto/admission-to-bachelors-programme-in-design-and-media-bachelor-and-master-of-arts-3-yrs-2-yrs",
+    "reason": "generic_title_safety_filter"
+  },
+  {
+    "university_name": "Aalto University",
+    "program_hint": "Frequently asked questions",
+    "source_url": "https://www.aalto.fi/en/admission-services/bachelors-admissions-frequently-asked-questions",
+    "reason": "ready_quality_gate_but_not_confirmed_individual_program"
+  },
+  {
+    "university_name": "West University of Timisoara",
+    "program_hint": "Letters, History, Philosophy and Theology",
+    "source_url": "https://admitere.uvt.ro/en/program/facultatea-de-litere-istorie-filosofie-si-teologie/",
+    "reason": "generic_title_safety_filter"
+  },
+  {
+    "university_name": "West University of Timisoara",
+    "program_hint": "Faculty of Psychology and Educational Sciences",
+    "source_url": "https://admitere.uvt.ro/en/program/facultatea-de-psihologie-si-stiinte-ale-educatiei/",
+    "reason": "ready_quality_gate_but_not_confirmed_individual_program"
+  },
+  {
+    "university_name": "University of Debrecen",
+    "program_hint": "Apply online",
+    "source_url": "https://edu.unideb.hu/p/application-and-admission",
+    "reason": "ready_quality_gate_but_not_confirmed_individual_program"
+  }
+]

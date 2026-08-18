@@ -1,0 +1,1963 @@
+[
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-english-and-american-studies",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/dentistry-english",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/general-medicine-english",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ma-english-studies",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ma-instruction-english-foreign-language",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/pharmacy-english",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/phd-british-irish-and-american-literatures-english",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/preparatory-courses-english-architecture-and-engineering",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/preparatory-courses-english-biology",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/preparatory-courses-english-business-studies",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/preparatory-courses-english-english-and-american-studies",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/preparatory-courses-english-health-sciences-nursing-physiotherapy-midwifery",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/preparatory-courses-english-international-relations",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/preparatory-courses-english-medical-studies-general-medicine-pharmacy-dentistry",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/preparatory-courses-english-psychology",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/preparatory-courses-english-social-work",
+    "anchorText": null,
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "international",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 7,
+    "classificationReasons": [
+      "program",
+      "international",
+      "english"
+    ]
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "officialDomain": "eur.nl",
+    "discoveredUrl": "https://www.eur.nl/onderwijs/bacheloropleidingen",
+    "anchorText": "NL Nederlands",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "bachelor"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.eur.nl/en/education/bachelor-programmes",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "bachelor"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/mobility-programs",
+    "anchorText": "Mobility Programs",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/architecture-bsc-msc",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-archeology",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-liberal-arts-majors-art-history-classical-studies-ethics-film-and-visual-studies",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-communication-and-media-science",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-germanic-studies-specialisation-german-ethnic-minority-language",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-germanic-studies-specialisation-german-studies",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-hungarian-literature-and-linguistics",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-international-relations",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-pedagogy-intercultural-educational-assistant",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-pre-school-teaching",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-psychology",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-romance-philology-and-cultures-specialization-french-studies-licence-en",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-romance-philology-and-cultures-specialization-italian-studies-filologia-romanza-e",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-romance-philology-and-cultures-specialization-spanish-studies-lenguas-y-culturas",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-romology-roma-studies-specialization-boyash-language-and-culture-specialization",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ba-social-work",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bed-training-elementary-school-teachers-german-ethnic-minorities",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bed-training-kindergarten-teachers-german-ethnic-minorities",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-architectural-engineering",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-biology",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-biotechnology",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-business-administration-and-management",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-chemistry",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-civil-engineering",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-computer-science",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-computer-science-engineering",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-dietetics",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-earth-sciences",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-geography",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-mechanical-engineering",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-nursing",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-physical-training",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-physics",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/bsc-physiotherapy",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/ceramics-design-ma",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/choir-conducting-ma",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/classical-instrumental-music-performance-ba-flute",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/classical-instrumental-music-performance-ba-guitar",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/classical-instrumental-music-performance-ba-piano",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/classical-instrumental-music-performance-ba-viola",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/classical-instrumental-music-performance-ba-violin",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/classical-instrumental-music-performance-ma-cello",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/classical-instrumental-music-performance-ma-viola",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/classical-music-performance-ma-flute",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/classical-music-singing-ba",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/classical-musical-instrumental-performance-ma-piano",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/classical-musical-instrumental-performance-ma-guitar",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/classical-musical-instrumental-performance-ma-violin",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/classical-singing-ma-specialising-opera",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/dentistry-german-zahnmedizin",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/designer-making-specializing-ceramics-design-ba",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/designer-making-specializing-fashion-and-textiles-design-ba",
+    "anchorText": null,
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "program",
+      "international"
+    ]
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "officialDomain": "tuiasi.ro",
+    "discoveredUrl": "https://www.tuiasi.ro/masterat/",
+    "anchorText": "Masterat",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.tuiasi.ro/",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "master"
+    ]
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "officialDomain": "tuiasi.ro",
+    "discoveredUrl": "https://www.tuiasi.ro/masterat/metode-de-selectie/",
+    "anchorText": "Metode de selecție",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.tuiasi.ro/",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "master"
+    ]
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "officialDomain": "tuiasi.ro",
+    "discoveredUrl": "https://www.tuiasi.ro/masterat/taxe-si-finantare/",
+    "anchorText": "Taxe",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.tuiasi.ro/",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "master"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "https://www.unwe.bg/en/invoke/3934/timetables/semester/bachelors",
+    "anchorText": "Timetables",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "bachelor"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "bachelor"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "https://www.unwe.bg/en/invoke/3935/timetables/exams/bachelors",
+    "anchorText": "Exam Sessions",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "bachelor"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "other",
+    "classificationScore": 5,
+    "classificationReasons": [
+      "bachelor"
+    ]
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "officialDomain": "unideb.hu",
+    "discoveredUrl": "https://edu.unideb.hu/p/programs-a-z",
+    "anchorText": "Skip to main content",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://edu.unideb.hu/p/programs-a-z",
+    "classification": "other",
+    "classificationScore": 4,
+    "classificationReasons": [
+      "program"
+    ]
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "officialDomain": "unideb.hu",
+    "discoveredUrl": "https://edu.unideb.hu/p/exchange-and-mobility-programs",
+    "anchorText": "Exchange and mobility programs",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://edu.unideb.hu/p/programs-a-z",
+    "classification": "other",
+    "classificationScore": 4,
+    "classificationReasons": [
+      "program"
+    ]
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "officialDomain": "unideb.hu",
+    "discoveredUrl": "https://edu.unideb.hu/p/ud-talent-programs",
+    "anchorText": "UD Talent programs",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://edu.unideb.hu/p/programs-a-z",
+    "classification": "other",
+    "classificationScore": 4,
+    "classificationReasons": [
+      "program"
+    ]
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "officialDomain": "tuiasi.ro",
+    "discoveredUrl": "https://www.tuiasi.ro/proiecte-derulate-prin-programul-operational-regional-2014-2020/",
+    "anchorText": "Proiecte derulate prin Programul Operaţional Regional 2014-2020",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.tuiasi.ro/",
+    "classification": "other",
+    "classificationScore": 4,
+    "classificationReasons": [
+      "program"
+    ]
+  },
+  {
+    "institution": "Technical University of Sofia",
+    "countryCode": "BG",
+    "officialDomain": "tu-sofia.bg",
+    "discoveredUrl": "https://tu-sofia.bg/university/weeklyprograms",
+    "anchorText": "Седмичен разпис",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://tu-sofia.bg/",
+    "classification": "other",
+    "classificationScore": 4,
+    "classificationReasons": [
+      "program"
+    ]
+  },
+  {
+    "institution": "Technical University of Sofia",
+    "countryCode": "BG",
+    "officialDomain": "tu-sofia.bg",
+    "discoveredUrl": "https://tu-sofia.bg/programs/all",
+    "anchorText": "Проекти",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://tu-sofia.bg/",
+    "classification": "other",
+    "classificationScore": 4,
+    "classificationReasons": [
+      "program"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/recognition-degrees-0",
+    "anchorText": "Recognition of degrees",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "other",
+    "classificationScore": 4,
+    "classificationReasons": [
+      "degree"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-at-aalto/career-and-employment-with-an-aalto-degree-guide-for-applicants",
+    "anchorText": "Career and employment with an Aalto degree: guide for applicants",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "reject",
+    "classificationScore": -100,
+    "classificationReasons": [
+      "noise_or_non_program_page"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "https://www.unwe.bg/en/news/78406/unwe-opened-the-applications-for-the-world-s-only-international-master-s-program.html",
+    "anchorText": "UNWE Opened the Applications for the World's Only International Master's Programme in Nuclear Security Supported by the IAEA 7/23/2026 2:25:00 PM",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "master",
+      "programme",
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "reject",
+    "classificationScore": -100,
+    "classificationReasons": [
+      "noise_or_non_program_page"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "https://www.unwe.bg/en/news/78405/the-first-bulgarian-student-who-has-successfully-completed-the-dual-master-s-pro.html",
+    "anchorText": "The First Bulgarian Student Who Has Successfully Completed the Dual Master’s Programme in International Business and Governance Received Diploma 7/22/2026 5:25:00 PM",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "master",
+      "programme",
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "reject",
+    "classificationScore": -100,
+    "classificationReasons": [
+      "noise_or_non_program_page"
+    ]
+  }
+]

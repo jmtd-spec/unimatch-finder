@@ -1,0 +1,576 @@
+[
+  {
+    "institution": "Eötvös Loránd University",
+    "countryCode": "HU",
+    "url": "https://www.elte.hu/en",
+    "depth": 0,
+    "error": "fetch failed"
+  },
+  {
+    "institution": "Hungarian University of Agriculture and Life Sciences",
+    "countryCode": "HU",
+    "url": "https://en.uni-mate.hu/documents/d/hungarian-university-of-agriculture-and-life-sciences/biosystems-engineering-master-programme_msc_m-god-n-en-amren_2025-09_-muszk-pdf",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Hungarian University of Agriculture and Life Sciences",
+    "countryCode": "HU",
+    "url": "https://en.uni-mate.hu/documents/d/hungarian-university-of-agriculture-and-life-sciences/postgraduate-specialist-training-course-in-plant-genetics-and-plant-breeding-curriculum-pdf",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Hungarian University of Agriculture and Life Sciences",
+    "countryCode": "HU",
+    "url": "https://en.uni-mate.hu/documents/d/hungarian-university-of-agriculture-and-life-sciences/agricultural-water-management-engineering_msc_m-god-n-en-mgviz_2025-09_-kortu-pdf",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Hungarian University of Agriculture and Life Sciences",
+    "countryCode": "HU",
+    "url": "https://en.uni-mate.hu/documents/d/hungarian-university-of-agriculture-and-life-sciences/engineering-management_msc_m-god-n-en-mumen_2025-09_-muszk-pdf",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Hungarian University of Agriculture and Life Sciences",
+    "countryCode": "HU",
+    "url": "https://en.uni-mate.hu/documents/d/hungarian-university-of-agriculture-and-life-sciences/food-science-and-technology-engineering_msc_m-bud-n-en-elelm_2025-09_-eltud-pdf",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Hungarian University of Agriculture and Life Sciences",
+    "countryCode": "HU",
+    "url": "https://en.uni-mate.hu/documents/d/hungarian-university-of-agriculture-and-life-sciences/management-and-leadership_msc_m-god-n-en-vezsz_2025-09_-agelg-pdf",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Hungarian University of Agriculture and Life Sciences",
+    "countryCode": "HU",
+    "url": "https://en.uni-mate.hu/documents/d/hungarian-university-of-agriculture-and-life-sciences/wildlife-management-engineering_msc_m-god-n-en-vadgm_2025-09_-vdter-pdf",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "University of Warsaw",
+    "countryCode": "PL",
+    "url": "https://www.uw.edu.pl/events/event/konferencja-eale-european-association-of-law-and-economics//feed/eo-events",
+    "depth": 1,
+    "error": "Non-HTML text/calendar; charset=UTF-8;"
+  },
+  {
+    "institution": "University of Warsaw",
+    "countryCode": "PL",
+    "url": "https://www.uw.edu.pl/events/event/konferencja-eale-european-association-of-law-and-economics/?csv=true",
+    "depth": 1,
+    "error": "Non-HTML application/octet-stream"
+  },
+  {
+    "institution": "AGH University of Krakow",
+    "countryCode": "PL",
+    "url": "https://weip.agh.edu.pl/wp-content/uploads/Sample-exam-questions-for-the-second-cycle-degree-program-in-English-Chemical-Technology.pdf",
+    "depth": 2,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "Wroclaw University of Science and Technology",
+    "countryCode": "PL",
+    "url": "https://pwr.edu.pl/en/",
+    "depth": 0,
+    "error": "fetch failed"
+  },
+  {
+    "institution": "Poznan University of Technology",
+    "countryCode": "PL",
+    "url": "https://put.poznan.pl/matomo-out/mail/c3R1ZHlAcHV0LnBvem5hbi5wbA==",
+    "depth": 1,
+    "error": "fetch failed"
+  },
+  {
+    "institution": "Poznan University of Technology",
+    "countryCode": "PL",
+    "url": "https://www.put.poznan.pl/en/node/6820",
+    "depth": 2,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "Poznan University of Technology",
+    "countryCode": "PL",
+    "url": "https://www.put.poznan.pl/en/node/254266",
+    "depth": 2,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "Poznan University of Technology",
+    "countryCode": "PL",
+    "url": "https://put.poznan.pl/en/node/6827",
+    "depth": 2,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "University of Wroclaw",
+    "countryCode": "PL",
+    "url": "https://uwr.edu.pl/wp-content/uploads/2022/06/Program.docx",
+    "depth": 2,
+    "error": "Non-HTML application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  },
+  {
+    "institution": "University of Gdansk",
+    "countryCode": "PL",
+    "url": "https://en.ug.edu.pl/study/educational-offer",
+    "depth": 1,
+    "error": "HTTP 500"
+  },
+  {
+    "institution": "University of Gdansk",
+    "countryCode": "PL",
+    "url": "https://en.ug.edu.pl/study/polish-language-courses",
+    "depth": 1,
+    "error": "Redirected outside official domain: https://polski.ug.edu.pl/kursy/"
+  },
+  {
+    "institution": "University of Gdansk",
+    "countryCode": "PL",
+    "url": "https://en.ug.edu.pl/study/students-portal",
+    "depth": 1,
+    "error": "Redirected outside official domain: https://ps.ug.edu.pl/index.web?changeLang=en"
+  },
+  {
+    "institution": "University of Bucharest",
+    "countryCode": "RO",
+    "url": "https://unibuc.ro/international/the-summer-courses-in-romanian-language-culture-and-civilization-25-july-8-august/?lang=en",
+    "depth": 1,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "POLITEHNICA Bucharest",
+    "countryCode": "RO",
+    "url": "https://international.upb.ro/academics/degrees-in-foreign-languages/undergraduate-studies",
+    "depth": 1,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "POLITEHNICA Bucharest",
+    "countryCode": "RO",
+    "url": "https://international.upb.ro/academics/degrees-in-foreign-languages/master-studies",
+    "depth": 1,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "POLITEHNICA Bucharest",
+    "countryCode": "RO",
+    "url": "https://international.upb.ro/academics/degrees-in-foreign-languages/doctoral-studies",
+    "depth": 1,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "POLITEHNICA Bucharest",
+    "countryCode": "RO",
+    "url": "https://international.upb.ro/academics/degrees-in-foreign-languages/postdoctoral-studies",
+    "depth": 1,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "POLITEHNICA Bucharest",
+    "countryCode": "RO",
+    "url": "https://fim.upb.ro/admitere-master-2018/",
+    "depth": 2,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "url": "https://admitere.uvt.ro/program/program-de-conversie-profesionala-a-cadrelor-didactice-din-invatamantul-preuniversitar-chimie-4-semestre/",
+    "depth": 2,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "url": "https://admitere.uvt.ro/program/program-de-conversie-profesionala-a-cadrelor-didactice-din-invatamantul-preuniversitar-biologie-4-semestre/",
+    "depth": 2,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "Technical University of Cluj-Napoca",
+    "countryCode": "RO",
+    "url": "https://www.utcluj.ro/en/",
+    "depth": 0,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "url": "https://study.tuiasi.ro/",
+    "depth": 1,
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "url": "https://www.tuiasi.ro/category/noutati/viata-politehnicii/constructii-de-masini-si-management-industrial/",
+    "depth": 1,
+    "error": "fetch failed"
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "url": "https://www.tuiasi.ro/tag/facultatea-de-textile-pielarie-si-management-industrial/",
+    "depth": 2,
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "url": "https://www.tuiasi.ro/noutati/viata-politehnicii/textile-pielarie-si-management-industrial/studentii-internationali-si-erasmus-la-atelierul-de-martisoare/",
+    "depth": 2,
+    "error": "fetch failed"
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "url": "https://www.tuiasi.ro/category/noutati/viata-politehnicii/textile-pielarie-si-management-industrial/page/2/",
+    "depth": 2,
+    "error": "fetch failed"
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "url": "https://www.tuiasi.ro/section/news/university-life/textiles-leather-industrial-management/?lang=en",
+    "depth": 2,
+    "error": "fetch failed"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/en/programe_academice/netraditional/formare_continua",
+    "depth": 1,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/en/programe_academice/netraditional",
+    "depth": 1,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/en/programe_academice/netraditional/conversie_profesionala",
+    "depth": 1,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/hu/despre/organizare/linia_maghiara",
+    "depth": 1,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/ge/despre/organizare/linia_germana",
+    "depth": 1,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/en/facultati/studii_europene",
+    "depth": 1,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/ro/infoubb/files/InfoUBB_2024_07/EN_Regulament_studii_integrate_UBB_final_SENAT.pdf",
+    "depth": 1,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/en/taxe/taxe_de_finalizare_studii",
+    "depth": 1,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/en/facultati/matematica_informatica",
+    "depth": 1,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/en/facultati/chimie_si_inginerie_chimica",
+    "depth": 1,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/en/facultati/stiinta_si_ingineria_mediului",
+    "depth": 1,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/en/facultati/drept",
+    "depth": 1,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/en/facultati/educatie_fizica_si_sport",
+    "depth": 1,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://www.ubbcluj.ro/en/facultati/inginerie",
+    "depth": 1,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://infoadmitere.ubbcluj.ro/en/master/studii_europene",
+    "depth": 2,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://infoadmitere.ubbcluj.ro/en/master/programe_noi",
+    "depth": 2,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "url": "https://infoadmitere.ubbcluj.ro/en/master/matematica_informatica",
+    "depth": 2,
+    "error": "HTTP 406"
+  },
+  {
+    "institution": "Bucharest University of Economic Studies",
+    "countryCode": "RO",
+    "url": "https://ase.ro/app/uploads/2024/03/PROGRAM_MANAGEMENT_AL_RECTORULUI_ASE.pdf",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Bucharest University of Economic Studies",
+    "countryCode": "RO",
+    "url": "http://famp.ase.ro/",
+    "depth": 1,
+    "error": "HTTP 500"
+  },
+  {
+    "institution": "Sofia University St. Kliment Ohridski",
+    "countryCode": "BG",
+    "url": "https://www.uni-sofia.bg/index.php/eng",
+    "depth": 0,
+    "error": "fetch failed"
+  },
+  {
+    "institution": "Technical University of Sofia",
+    "countryCode": "BG",
+    "url": "https://tu-sofia.bg/kcfinder-master/upload/files/Usloviya_otdalechen_izpit_matematika_11.04.2020_new.pdf",
+    "depth": 1,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Technical University of Sofia",
+    "countryCode": "BG",
+    "url": "http://tu-sofia.bg/kcfinder-master/upload/Erasmus/Erasmus_Charter_2021-2027.pdf",
+    "depth": 1,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Medical University of Sofia",
+    "countryCode": "BG",
+    "url": "https://mu-sofia.bg/wp-content/uploads/2024/06/politika-po-uptavlenie-na-earasmus-2019-23-1.pdf",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Medical University of Sofia",
+    "countryCode": "BG",
+    "url": "https://mu-sofia.bg/wp-content/uploads/2018/08/Supplement_2.pdf",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Medical University of Sofia",
+    "countryCode": "BG",
+    "url": "https://mu-sofia.bg/wp-content/uploads/2018/08/Supplement-5.doc",
+    "depth": 2,
+    "error": "Non-HTML application/msword"
+  },
+  {
+    "institution": "Medical University of Sofia",
+    "countryCode": "BG",
+    "url": "https://mu-sofia.bg/wp-content/uploads/2018/08/Supplement-6.docx",
+    "depth": 2,
+    "error": "Non-HTML application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  },
+  {
+    "institution": "Medical University of Sofia",
+    "countryCode": "BG",
+    "url": "https://mu-sofia.bg/wp-content/uploads/2018/08/Supplement_8.pdf",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Medical University of Sofia",
+    "countryCode": "BG",
+    "url": "https://mu-sofia.bg/wp-content/uploads/2020/03/Regulation-MU-Sofia-20-y.pdf",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Medical University of Sofia",
+    "countryCode": "BG",
+    "url": "https://mu-sofia.bg/wp-content/uploads/2018/08/Supplement_3.pdf",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "University of Turku",
+    "countryCode": "FI",
+    "url": "https://www.utu.fi/en",
+    "depth": 0,
+    "error": "fetch failed"
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "url": "https://www.eur.nl/en/education/bachelor-programmes/@url",
+    "depth": 2,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "url": "https://www.eur.nl/en/education/master-programmes/@url",
+    "depth": 2,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "Tilburg University",
+    "countryCode": "NL",
+    "url": "https://www.tilburguniversity.edu/",
+    "depth": 0,
+    "error": "HTTP 403"
+  },
+  {
+    "institution": "RWTH Aachen University",
+    "countryCode": "DE",
+    "url": "https://vorkurs.informatik.rwth-aachen.de/",
+    "depth": 2,
+    "error": "Redirected outside official domain: https://sc.pages.git.nrw/vk-informatik/vorkurs-informatik-website/"
+  },
+  {
+    "institution": "Université de Lille",
+    "countryCode": "FR",
+    "url": "https://www.univ-lille.fr/",
+    "depth": 0,
+    "error": "fetch failed"
+  },
+  {
+    "institution": "Université de Bordeaux",
+    "countryCode": "FR",
+    "url": "https://www.u-bordeaux.fr/download_file/force/6d9166a5-f302-41b0-9a33-3ca30f6d273e/4661",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Université de Bordeaux",
+    "countryCode": "FR",
+    "url": "https://www.u-bordeaux.fr/download_file/force/f7412a71-71fd-42c4-a404-fb97a25a7539/4661",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Université de Bordeaux",
+    "countryCode": "FR",
+    "url": "https://sciences-education.u-bordeaux.fr/evenements/evenement-gabarit",
+    "depth": 2,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "Université de Bordeaux",
+    "countryCode": "FR",
+    "url": "https://www.u-bordeaux.fr/download_file/view/4392b908-8b7d-47d9-a0bf-9120a167d3c2/1345",
+    "depth": 2,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Sapienza University of Rome",
+    "countryCode": "IT",
+    "url": "https://www.uniroma1.it/en/documento/regulations-professional-master-courses-professional-courses-and-intensive-courses",
+    "depth": 2,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "University of Turin",
+    "countryCode": "IT",
+    "url": "https://en.unito.it/",
+    "depth": 0,
+    "error": "HTTP 403"
+  },
+  {
+    "institution": "University of Barcelona",
+    "countryCode": "ES",
+    "url": "https://www.ub.edu/",
+    "depth": 0,
+    "error": "HTTP 403"
+  },
+  {
+    "institution": "Polytechnic University of Madrid",
+    "countryCode": "ES",
+    "url": "https://www.upm.es/gsfs/SFS25330",
+    "depth": 1,
+    "error": "Non-HTML application/pdf"
+  },
+  {
+    "institution": "Polytechnic University of Madrid",
+    "countryCode": "ES",
+    "url": "https://www.upm.es/contents/add/master.motorsport@upm.es",
+    "depth": 2,
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "University of Valencia",
+    "countryCode": "ES",
+    "url": "https://www.uv.es/uvweb/universitat/ca/agenda-uv/premis-qualitat-linguistica-treballs-finals-grau-master-1285851282125/www.uv.es/llengues/premistreballs",
+    "depth": 2,
+    "error": "HTTP 500"
+  },
+  {
+    "institution": "University of Valencia",
+    "countryCode": "ES",
+    "url": "https://www.uv.es/uvweb/universitat/ca/agenda-uv/premis-qualitat-linguistica-treballs-finals-grau-master-1285851282125/www.uv.es/llengues",
+    "depth": 2,
+    "error": "HTTP 500"
+  },
+  {
+    "institution": "Politehnica University Timisoara",
+    "countryCode": "RO",
+    "url": "https://www.upt.ro/International-Students",
+    "depth": 0,
+    "error": "fetch failed"
+  }
+]

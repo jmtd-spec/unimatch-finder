@@ -1,0 +1,42 @@
+[
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "url": "https://international.pte.hu/admission/how-apply",
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "anchorText": "How to Apply",
+    "pageTitle": "How to Apply",
+    "classification": "admissions",
+    "verificationScore": 10,
+    "signals": [
+      "programme",
+      "duration",
+      "tuition",
+      "admission"
+    ],
+    "verifiedDomain": true,
+    "status": "content_checked_unverified",
+    "promotable": false
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "url": "https://www.aalto.fi/en/admissions",
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "anchorText": "How to apply",
+    "pageTitle": "Admission Services | Aalto University",
+    "classification": "admissions",
+    "verificationScore": 13,
+    "signals": [
+      "bachelor",
+      "master",
+      "programme",
+      "tuition"
+    ],
+    "verifiedDomain": true,
+    "status": "content_checked_unverified",
+    "promotable": false
+  }
+]

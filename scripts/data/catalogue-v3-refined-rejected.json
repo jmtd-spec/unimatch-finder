@@ -1,0 +1,17 @@
+[
+  {
+    "institution": "University of Padua",
+    "countryCode": "IT",
+    "officialDomain": "unipd.it",
+    "program_name": "Sustainable Agriculture - course track Crop and soil",
+    "degree_level": "postgraduate",
+    "field_of_study": "Agriculture / Food Science",
+    "source_url": "https://www.unipd.it/en/lauree-magistrali-internazionali",
+    "page_title": "International Master&#x27;s Degrees | Università di Padova",
+    "quality_score": 8,
+    "validation_reason": "concise_field_title",
+    "quality_status": "accept",
+    "quality_reason": "trusted-route+academic-title",
+    "refinement_reason": "weak-program-signal"
+  }
+]

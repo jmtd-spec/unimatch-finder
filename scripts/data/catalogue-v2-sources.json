@@ -1,0 +1,212 @@
+[
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "url": "https://edu.unideb.hu/p/programs-a-z",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "University of Warsaw",
+    "countryCode": "PL",
+    "url": "https://en.uw.edu.pl/education/degree-programmes-1st-2nd-and-long-cycle-studies-bachelor-and-master/",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "url": "https://wz.uw.edu.pl/en/candidate/study-in-english/",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "University of Bucharest",
+    "countryCode": "RO",
+    "url": "https://unibuc.ro/studii/programe-de-studii/licenta/?lang=en",
+    "mode": "undergraduate_catalogue"
+  },
+  {
+    "institution": "University of Bucharest",
+    "countryCode": "RO",
+    "url": "https://unibuc.ro/studii/programe-de-studii/master/?lang=en",
+    "mode": "postgraduate_catalogue"
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "url": "https://www.rug.nl/education/bachelor/international-students/",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "url": "https://international.pte.hu/study-programs",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "University of Szeged",
+    "countryCode": "HU",
+    "url": "https://u-szeged.hu/english/study-programmes",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "Warsaw University of Technology",
+    "countryCode": "PL",
+    "url": "https://www.students.pw.edu.pl/Studies-Offer",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "Wroclaw University of Science and Technology",
+    "countryCode": "PL",
+    "url": "https://admission.pwr.edu.pl/",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "Poznan University of Technology",
+    "countryCode": "PL",
+    "url": "https://put.poznan.pl/en",
+    "mode": "programme_discovery"
+  },
+  {
+    "institution": "Politehnica University Timisoara",
+    "countryCode": "RO",
+    "url": "https://www.upt.ro/International-Students",
+    "mode": "programme_discovery"
+  },
+  {
+    "institution": "Technical University of Cluj-Napoca",
+    "countryCode": "RO",
+    "url": "https://www.utcluj.ro/en/",
+    "mode": "programme_discovery"
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "url": "https://www.tuiasi.ro/",
+    "mode": "programme_discovery"
+  },
+  {
+    "institution": "Sofia University St. Kliment Ohridski",
+    "countryCode": "BG",
+    "url": "https://www.uni-sofia.bg/index.php/eng",
+    "mode": "programme_discovery"
+  },
+  {
+    "institution": "Technical University of Sofia",
+    "countryCode": "BG",
+    "url": "https://tu-sofia.bg/",
+    "mode": "programme_discovery"
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "url": "https://www.unwe.bg/en/",
+    "mode": "programme_discovery"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "url": "https://www.aalto.fi/en/study-options",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "url": "https://www.aalto.fi/en/study-at-aalto/programmes-and-requirements",
+    "mode": "postgraduate_catalogue"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "url": "https://www.aalto.fi/en/study-at-aalto/bachelors-programmes-in-english",
+    "mode": "undergraduate_catalogue"
+  },
+  {
+    "institution": "Budapest University of Technology and Economics",
+    "countryCode": "HU",
+    "url": "https://xplore.bme.hu/",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "AGH University of Krakow",
+    "countryCode": "PL",
+    "url": "https://www.agh.edu.pl/en/admissions-studies/",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "url": "https://admitere.uvt.ro/en/ciclul-de-studii/master/",
+    "mode": "postgraduate_catalogue"
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "url": "https://admitere.uvt.ro/en/procesul-de-admitere/locuri-disponibile/",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "Vrije Universiteit Amsterdam",
+    "countryCode": "NL",
+    "url": "https://vu.nl/en/education/bachelor",
+    "mode": "undergraduate_catalogue"
+  },
+  {
+    "institution": "Vrije Universiteit Amsterdam",
+    "countryCode": "NL",
+    "url": "https://vu.nl/en/education/master/",
+    "mode": "postgraduate_catalogue"
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "url": "https://www.eur.nl/en/education/bachelor-programmes",
+    "mode": "undergraduate_catalogue"
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "url": "https://www.eur.nl/en/education/master/overview",
+    "mode": "postgraduate_catalogue"
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "url": "https://www.rug.nl/fse/education/programmes/master-programmes?lang=en",
+    "mode": "postgraduate_catalogue"
+  },
+  {
+    "institution": "POLITEHNICA Bucharest",
+    "countryCode": "RO",
+    "url": "https://international.upb.ro/admission/study-offers?campus=bucharest&degree=1",
+    "mode": "undergraduate_catalogue"
+  },
+  {
+    "institution": "POLITEHNICA Bucharest",
+    "countryCode": "RO",
+    "url": "https://international.upb.ro/admission/study-offers?campus=bucharest&degree=2",
+    "mode": "postgraduate_catalogue"
+  },
+  {
+    "institution": "Warsaw University of Technology",
+    "countryCode": "PL",
+    "url": "https://www.cwm.pw.edu.pl/en/International-students/Studies-in-English",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "Technical University of Sofia",
+    "countryCode": "BG",
+    "url": "https://iti.tu-sofia.bg/en/bachelor/",
+    "mode": "undergraduate_catalogue"
+  },
+  {
+    "institution": "Technical University of Sofia",
+    "countryCode": "BG",
+    "url": "https://mf.tu-sofia.bg/en/specialties/",
+    "mode": "programme_catalogue"
+  },
+  {
+    "institution": "Sofia University St. Kliment Ohridski",
+    "countryCode": "BG",
+    "url": "https://www.uni-sofia.bg/index.php/eng/the_university/faculties/faculty_of_physics2/degree_programmes/master_s_degree_programmes",
+    "mode": "postgraduate_catalogue"
+  }
+]

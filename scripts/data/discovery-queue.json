@@ -1,0 +1,202 @@
+[
+  {
+    "institution": "University of Helsinki",
+    "countryCode": "FI",
+    "officialDomain": "helsinki.fi",
+    "discoveryUrl": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-bachelors-programmes",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveryUrl": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "Sapienza University of Rome",
+    "countryCode": "IT",
+    "officialDomain": "uniroma1.it",
+    "discoveryUrl": "https://www.uniroma1.it/en/node/256794",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveryUrl": "https://www.rug.nl/education/bachelor/international-students/",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "officialDomain": "eur.nl",
+    "discoveryUrl": "https://www.eur.nl/en/education/bachelor-programmes",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "Vrije Universiteit Amsterdam",
+    "countryCode": "NL",
+    "officialDomain": "vu.nl",
+    "discoveryUrl": "https://vu.nl/en/education/bachelor",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "TU Dublin",
+    "countryCode": "IE",
+    "officialDomain": "tudublin.ie",
+    "discoveryUrl": "https://www.tudublin.ie/study/",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "officialDomain": "unideb.hu",
+    "discoveryUrl": "https://edu.unideb.hu/p/programs-a-z",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveryUrl": "https://international.pte.hu/study-programs",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "University of Szeged",
+    "countryCode": "HU",
+    "officialDomain": "u-szeged.hu",
+    "discoveryUrl": "https://apply.u-szeged.hu/courses",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "University of Warsaw",
+    "countryCode": "PL",
+    "officialDomain": "uw.edu.pl",
+    "discoveryUrl": "https://www.uw.edu.pl/education/",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "Warsaw University of Technology",
+    "countryCode": "PL",
+    "officialDomain": "pw.edu.pl",
+    "discoveryUrl": "https://www.students.pw.edu.pl/Studies-Offer",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "Wroclaw University of Science and Technology",
+    "countryCode": "PL",
+    "officialDomain": "pwr.edu.pl",
+    "discoveryUrl": "https://admission.pwr.edu.pl/",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveryUrl": "https://admitere.uvt.ro/en/",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "University of Bucharest",
+    "countryCode": "RO",
+    "officialDomain": "unibuc.ro",
+    "discoveryUrl": "https://unibuc.ro/international/studenti-internationali/admitere-master/?lang=en",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "officialDomain": "tuiasi.ro",
+    "discoveryUrl": "https://www.tuiasi.ro/",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "Sofia University St. Kliment Ohridski",
+    "countryCode": "BG",
+    "officialDomain": "uni-sofia.bg",
+    "discoveryUrl": "https://www.uni-sofia.bg/index.php/eng",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "Technical University of Sofia",
+    "countryCode": "BG",
+    "officialDomain": "tu-sofia.bg",
+    "discoveryUrl": "https://tu-sofia.bg/",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveryUrl": "https://www.unwe.bg/en/",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveryUrl": "https://study.gov.pl/studyfinder",
+    "alreadyInSourceRegistry": false,
+    "status": "pending_discovery",
+    "verified": false,
+    "promotable": false
+  }
+]

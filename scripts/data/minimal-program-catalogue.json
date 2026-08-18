@@ -1,0 +1,461 @@
+[
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "International Business",
+    "degree_level": "undergraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/international-business-bachelor-of-science-and-master-of-science-economics-and-business",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "International Business",
+    "degree_level": "postgraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/international-business-bachelor-of-science-and-master-of-science-economics-and-business",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Design and Media",
+    "degree_level": "undergraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/design-and-media-bachelor-of-arts-and-master-of-arts-art-and-design",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Design and Media",
+    "degree_level": "postgraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/design-and-media-bachelor-of-arts-and-master-of-arts-art-and-design",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Economics",
+    "degree_level": "undergraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/bachelors-programme-in-economics",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Economics",
+    "degree_level": "postgraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/bachelors-programme-in-economics",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Science and Technology",
+    "degree_level": "undergraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-at-aalto/admission-to-aalto-bachelors-programme-in-science-and-technology-bachelor-and-master-of-science-in",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Science and Technology",
+    "degree_level": "postgraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-at-aalto/admission-to-aalto-bachelors-programme-in-science-and-technology-bachelor-and-master-of-science-in",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "program": "Pre-master programmes",
+    "degree_level": "postgraduate",
+    "officialDomain": "rug.nl",
+    "source_url": "https://www.rug.nl/education/master/nederlandse-studenten/studiekeuze-en-voorlichting/pre-master/",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "program": "Master Open Day",
+    "degree_level": "postgraduate",
+    "officialDomain": "eur.nl",
+    "source_url": "https://www.eur.nl/en/education/master-programmes/master-open-day",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "program": "Find your bachelor programme in 5 steps",
+    "degree_level": "undergraduate",
+    "officialDomain": "eur.nl",
+    "source_url": "https://www.eur.nl/en/education/bachelor-programmes/find-your-bachelor",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "program": "View all bachelor programmes",
+    "degree_level": "undergraduate",
+    "officialDomain": "eur.nl",
+    "source_url": "https://www.eur.nl/en/education/bachelor/overview",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "program": "This is what a Bachelor Open Day looks like",
+    "degree_level": "undergraduate",
+    "officialDomain": "eur.nl",
+    "source_url": "https://www.eur.nl/en/education/bachelor-programmes/bachelor-open-day",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "program": "Student for a Day",
+    "degree_level": "undergraduate",
+    "officialDomain": "eur.nl",
+    "source_url": "https://www.eur.nl/en/education/bachelor-programmes/student-day",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "program": "Master programmes",
+    "degree_level": "postgraduate",
+    "officialDomain": "eur.nl",
+    "source_url": "https://www.eur.nl/en/education/master-programmes",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Vrije Universiteit Amsterdam",
+    "countryCode": "NL",
+    "program": "Bachelor&#x27;s programmes",
+    "degree_level": "undergraduate",
+    "officialDomain": "vu.nl",
+    "source_url": "https://vu.nl/en/education/bachelor/programmes",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Vrije Universiteit Amsterdam",
+    "countryCode": "NL",
+    "program": "VU Bachelor&#x27;s Day 6 & 7 November 2026 Discover more then 50 programmes and find the one for you! More information",
+    "degree_level": "undergraduate",
+    "officialDomain": "vu.nl",
+    "source_url": "https://vu.nl/en/education/more-about/vu-bachelor-s-day",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Finance",
+    "degree_level": "undergraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/finance-bachelor-of-science-and-master-of-science-economics-and-business-administration",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Finance",
+    "degree_level": "postgraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/finance-bachelor-of-science-and-master-of-science-economics-and-business-administration",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Chemical Engineering",
+    "degree_level": "undergraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/chemical-engineering-bachelor-of-science-and-master-of-science-technology",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Chemical Engineering",
+    "degree_level": "postgraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/chemical-engineering-bachelor-of-science-and-master-of-science-technology",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Computational Engineering",
+    "degree_level": "undergraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/computational-engineering-bachelor-of-science-technology-master-of-science-technology",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Computational Engineering",
+    "degree_level": "postgraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/computational-engineering-bachelor-of-science-technology-master-of-science-technology",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Computer Engineering",
+    "degree_level": "undergraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/computer-engineering-bachelor-of-science-and-master-of-science-technology",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Computer Engineering",
+    "degree_level": "postgraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/computer-engineering-bachelor-of-science-and-master-of-science-technology",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Data Science",
+    "degree_level": "undergraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/data-science-bachelor-of-science-and-master-of-science-technology",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Data Science",
+    "degree_level": "postgraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/data-science-bachelor-of-science-and-master-of-science-technology",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Digital Systems and Design",
+    "degree_level": "undergraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/digital-systems-and-design-bachelor-of-science-and-master-of-science-technology",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Digital Systems and Design",
+    "degree_level": "postgraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/digital-systems-and-design-bachelor-of-science-and-master-of-science-technology",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Quantum Technology",
+    "degree_level": "undergraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/quantum-technology-bachelor-of-science-technology-master-of-science-technology",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Quantum Technology",
+    "degree_level": "postgraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/quantum-technology-bachelor-of-science-technology-master-of-science-technology",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Technology, Business and Design",
+    "degree_level": "undergraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/technology-business-and-design-bachelor-and-master",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Technology, Business and Design",
+    "degree_level": "postgraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-options/technology-business-and-design-bachelor-and-master",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "program": "How to choose a Bachelor's Degree",
+    "degree_level": "undergraduate",
+    "officialDomain": "rug.nl",
+    "source_url": "https://www.rug.nl/education/bachelor/international-students/study-choice-and-information/",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "Foundation Year for Classical Instrumental Music Performance Bachelor Program",
+    "degree_level": "undergraduate",
+    "officialDomain": "pte.hu",
+    "source_url": "https://international.pte.hu/foundation-year-classical-music-bachelor",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "Foundation Year for Classical Instrumental Music Performance Master Program",
+    "degree_level": "postgraduate",
+    "officialDomain": "pte.hu",
+    "source_url": "https://international.pte.hu/foundation-year-classical-music",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "program": "All master programs",
+    "degree_level": "postgraduate",
+    "officialDomain": "eur.nl",
+    "source_url": "https://www.eur.nl/en/education/master/overview",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "program": "Details",
+    "degree_level": "postgraduate",
+    "officialDomain": "uvt.ro",
+    "source_url": "https://admitere.uvt.ro/en/procesul-de-admitere/programe-studii/?ciclul-de-studii=master&amp%3Bsort=alfabetic",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Programmes and majors",
+    "degree_level": "undergraduate",
+    "officialDomain": "aalto.fi",
+    "source_url": "https://www.aalto.fi/en/study-at-aalto/bachelors-programmes-in-english",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "program": "Postgraduate",
+    "degree_level": "postgraduate",
+    "officialDomain": "uvt.ro",
+    "source_url": "https://admitere.uvt.ro/en/program/programe-de-studii-postuniversitare/",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "program": "Skip to Content",
+    "degree_level": "undergraduate",
+    "officialDomain": "rug.nl",
+    "source_url": "https://www.rug.nl/education/bachelor/international-students/",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "program": "Study in Groningen",
+    "degree_level": "undergraduate",
+    "officialDomain": "rug.nl",
+    "source_url": "https://www.rug.nl/education/bachelor/international-students/study-in-the-netherlands-groningen/accommodation",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "program": "What&rsquo;s it like to study at the UG?",
+    "degree_level": "undergraduate",
+    "officialDomain": "rug.nl",
+    "source_url": "https://www.rug.nl/education/bachelor/international-students/study-choice-and-information/what-its-like-to-study-at-ug/",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "program": "Online Webinars",
+    "degree_level": "undergraduate",
+    "officialDomain": "rug.nl",
+    "source_url": "https://www.rug.nl/education/bachelor/international-students/study-choice-and-information/online-webinars",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "program": "Living expenses",
+    "degree_level": "undergraduate",
+    "officialDomain": "rug.nl",
+    "source_url": "https://www.rug.nl/education/bachelor/international-students/financial-matters/living-expenses",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "program": "Health insurance for international students",
+    "degree_level": "undergraduate",
+    "officialDomain": "rug.nl",
+    "source_url": "https://www.rug.nl/education/bachelor/international-students/financial-matters/health-insurance-for-international-students",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "program": "Discover Groningen: Your Student City in the Netherlands",
+    "degree_level": "undergraduate",
+    "officialDomain": "rug.nl",
+    "source_url": "https://www.rug.nl/education/bachelor/international-students/study-in-the-netherlands-groningen/discover-groningen",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "program": "Living in the Netherlands",
+    "degree_level": "undergraduate",
+    "officialDomain": "rug.nl",
+    "source_url": "https://www.rug.nl/education/bachelor/international-students/study-in-the-netherlands-groningen/living-in-the-netherlands/",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "program": "Broadening and Expanding",
+    "degree_level": "undergraduate",
+    "officialDomain": "rug.nl",
+    "source_url": "https://www.rug.nl/education/bachelor/international-students/broadening-and-expanding/studying-abroad",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "program": "Bachelors",
+    "degree_level": "undergraduate",
+    "officialDomain": "rug.nl",
+    "source_url": "https://www.rug.nl/education/bachelor/",
+    "source_verified_domain": true
+  },
+  {
+    "institution": "Vrije Universiteit Amsterdam",
+    "countryCode": "NL",
+    "program": "Read full text",
+    "degree_level": "undergraduate",
+    "officialDomain": "vu.nl",
+    "source_url": "https://vu.nl/en/education/bachelor",
+    "source_verified_domain": true
+  }
+]

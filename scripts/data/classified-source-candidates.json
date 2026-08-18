@@ -1,0 +1,3602 @@
+[
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/application-enrolment-tuition-fees/tuition-fee/bachelor",
+    "anchorText": "Tuition fees Bachelor's degree programmes",
+    "discoveryScore": 20,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "degree",
+      "tuition",
+      "fees"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 39,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "degree",
+      "tuition",
+      "fees",
+      "tuition_or_fees",
+      "admissions",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/application-enrolment-tuition-fees/tuition-fee/master",
+    "anchorText": "Tuition fees Master's degree programmes",
+    "discoveryScore": 20,
+    "discoveryReasons": [
+      "master",
+      "programme",
+      "program",
+      "degree",
+      "tuition",
+      "fees"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 39,
+    "classificationReasons": [
+      "master",
+      "programme",
+      "program",
+      "degree",
+      "tuition",
+      "fees",
+      "tuition_or_fees",
+      "admissions",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-at-aalto/admission-to-the-bachelors-programme-in-international-business-bachelor-and-master-of-science-in",
+    "anchorText": "International Business: How to apply",
+    "discoveryScore": 23,
+    "discoveryReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 36,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "international",
+      "admissions",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-at-aalto/admission-to-bachelors-programme-in-design-and-media-bachelor-and-master-of-arts-3-yrs-2-yrs",
+    "anchorText": "Design and Media: How to apply",
+    "discoveryScore": 22,
+    "discoveryReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 35,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "admissions",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-at-aalto/admission-to-the-bachelors-programme-in-economics-bachelor-and-master-of-science-in-economics-and",
+    "anchorText": "Economics: How to apply",
+    "discoveryScore": 22,
+    "discoveryReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 35,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "admissions",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-at-aalto/admission-to-aalto-bachelors-programme-in-science-and-technology-bachelor-and-master-of-science-in",
+    "anchorText": "Science and Technology: How to apply",
+    "discoveryScore": 22,
+    "discoveryReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 35,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "admissions",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-finnish-and-swedish",
+    "anchorText": "Bachelor&#039;s admissions (programmes in Finnish and Swedish)",
+    "discoveryScore": 17,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "admission",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 30,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "admissions",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-at-aalto/apply-to-masters-programmes",
+    "anchorText": "Master&#039;s admissions",
+    "discoveryScore": 17,
+    "discoveryReasons": [
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 30,
+    "classificationReasons": [
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "admissions",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Helsinki",
+    "countryCode": "FI",
+    "officialDomain": "helsinki.fi",
+    "discoveredUrl": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-bachelors-programmes/proving-your-english-language-skills",
+    "anchorText": "Proving your English language skills",
+    "discoveryScore": 24,
+    "discoveryReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-bachelors-programmes",
+    "classification": "admissions",
+    "classificationScore": 29,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "english",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Helsinki",
+    "countryCode": "FI",
+    "officialDomain": "helsinki.fi",
+    "discoveredUrl": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-bachelors-programmes",
+    "anchorText": "Skip to main content",
+    "discoveryScore": 22,
+    "discoveryReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-bachelors-programmes",
+    "classification": "admissions",
+    "classificationScore": 27,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Helsinki",
+    "countryCode": "FI",
+    "officialDomain": "helsinki.fi",
+    "discoveredUrl": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes",
+    "anchorText": "Back",
+    "discoveryScore": 22,
+    "discoveryReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-bachelors-programmes",
+    "classification": "admissions",
+    "classificationScore": 27,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Helsinki",
+    "countryCode": "FI",
+    "officialDomain": "helsinki.fi",
+    "discoveredUrl": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-bachelors-programmes/required-application-enclosures",
+    "anchorText": "Required application enclosures",
+    "discoveryScore": 22,
+    "discoveryReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-bachelors-programmes",
+    "classification": "admissions",
+    "classificationScore": 27,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Helsinki",
+    "countryCode": "FI",
+    "officialDomain": "helsinki.fi",
+    "discoveredUrl": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-bachelors-programmes/guide-accepted-and-rejected-applicants",
+    "anchorText": "Guide for accepted and rejected applicants",
+    "discoveryScore": 22,
+    "discoveryReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-bachelors-programmes",
+    "classification": "admissions",
+    "classificationScore": 27,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-options",
+    "anchorText": "Find a study programme",
+    "discoveryScore": 18,
+    "discoveryReasons": [
+      "programme",
+      "program",
+      "study programme",
+      "study program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 26,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "study programme",
+      "study program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/admission/study-programs",
+    "anchorText": "Study Programmes",
+    "discoveryScore": 21,
+    "discoveryReasons": [
+      "programme",
+      "program",
+      "study programme",
+      "study program",
+      "admission",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "admissions",
+    "classificationScore": 26,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "study programme",
+      "study program",
+      "admission",
+      "international",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/master/",
+    "anchorText": "Master's degree programmes",
+    "discoveryScore": 17,
+    "discoveryReasons": [
+      "master",
+      "programme",
+      "program",
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 25,
+    "classificationReasons": [
+      "master",
+      "programme",
+      "program",
+      "degree",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/bachelors/",
+    "anchorText": "Bachelor's degree programmes",
+    "discoveryScore": 17,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 25,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "degree",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Bucharest",
+    "countryCode": "RO",
+    "officialDomain": "unibuc.ro",
+    "discoveredUrl": "https://unibuc.ro/record-de-candidati-admitere-in-sesiunea-iulie-2026/?lang=en",
+    "anchorText": "Record Number of Applications to the University of Bucharest&#8217;s 20 Faculties in the July 2026 Admission Session: An Average of 6.1 Applications per State-Funded Bachelor&#8217;s Place and 3 Applications per Master&#8217;s Place",
+    "discoveryScore": 12,
+    "discoveryReasons": [
+      "bachelor",
+      "master",
+      "admission"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://unibuc.ro/international/studenti-internationali/admitere-master/?lang=en",
+    "classification": "program",
+    "classificationScore": 25,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "admission",
+      "admissions",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "https://www.unwe.bg/en/pages/11856/fields-and-specialties.html",
+    "anchorText": "53 Bachelor's Degree Programmes",
+    "discoveryScore": 17,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "program",
+    "classificationScore": 25,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "degree",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "https://www.unwe.bg/en/pages/11857/specialities.html",
+    "anchorText": "90 Master's Degree Programmes",
+    "discoveryScore": 17,
+    "discoveryReasons": [
+      "master",
+      "programme",
+      "program",
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "program",
+    "classificationScore": 25,
+    "classificationReasons": [
+      "master",
+      "programme",
+      "program",
+      "degree",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "anchorText": "Skip to main content",
+    "discoveryScore": 19,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "admissions",
+    "classificationScore": 24,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "admission",
+      "apply",
+      "english",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/study-choice-and-information/bachelors-programme-set-up",
+    "anchorText": "Bachelor's programme set-up",
+    "discoveryScore": 14,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 22,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-options/bachelors-programme-in-economics",
+    "anchorText": "Economics",
+    "discoveryScore": 13,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 21,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/master/nederlandse-studenten/studiekeuze-en-voorlichting/pre-master/",
+    "anchorText": "Pre-master programmes",
+    "discoveryScore": 13,
+    "discoveryReasons": [
+      "master",
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 21,
+    "classificationReasons": [
+      "master",
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "officialDomain": "eur.nl",
+    "discoveredUrl": "https://www.eur.nl/en/education/bachelor-programmes",
+    "anchorText": "Skip to main content",
+    "discoveryScore": 13,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.eur.nl/en/education/bachelor-programmes",
+    "classification": "program",
+    "classificationScore": 21,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "officialDomain": "eur.nl",
+    "discoveredUrl": "https://www.eur.nl/en/education/master-programmes/master-open-day",
+    "anchorText": "Master Open Day",
+    "discoveryScore": 13,
+    "discoveryReasons": [
+      "master",
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.eur.nl/en/education/bachelor-programmes",
+    "classification": "program",
+    "classificationScore": 21,
+    "classificationReasons": [
+      "master",
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "officialDomain": "eur.nl",
+    "discoveredUrl": "https://www.eur.nl/en/education/bachelor-programmes/find-your-bachelor",
+    "anchorText": "Find your bachelor programme in 5 steps",
+    "discoveryScore": 13,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.eur.nl/en/education/bachelor-programmes",
+    "classification": "program",
+    "classificationScore": 21,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "officialDomain": "eur.nl",
+    "discoveredUrl": "https://www.eur.nl/en/education/bachelor/overview",
+    "anchorText": "View all bachelor programmes",
+    "discoveryScore": 13,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.eur.nl/en/education/bachelor-programmes",
+    "classification": "program",
+    "classificationScore": 21,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "officialDomain": "eur.nl",
+    "discoveredUrl": "https://www.eur.nl/en/education/bachelor-programmes/bachelor-open-day",
+    "anchorText": "This is what a Bachelor Open Day looks like",
+    "discoveryScore": 13,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.eur.nl/en/education/bachelor-programmes",
+    "classification": "program",
+    "classificationScore": 21,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "officialDomain": "eur.nl",
+    "discoveredUrl": "https://www.eur.nl/en/education/bachelor-programmes/student-day",
+    "anchorText": "Student for a Day",
+    "discoveryScore": 13,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.eur.nl/en/education/bachelor-programmes",
+    "classification": "program",
+    "classificationScore": 21,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "officialDomain": "eur.nl",
+    "discoveredUrl": "https://www.eur.nl/en/education/master-programmes",
+    "anchorText": "Master programmes",
+    "discoveryScore": 13,
+    "discoveryReasons": [
+      "master",
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.eur.nl/en/education/bachelor-programmes",
+    "classification": "program",
+    "classificationScore": 21,
+    "classificationReasons": [
+      "master",
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Vrije Universiteit Amsterdam",
+    "countryCode": "NL",
+    "officialDomain": "vu.nl",
+    "discoveredUrl": "https://vu.nl/en/education/bachelor/programmes",
+    "anchorText": "Bachelor&#x27;s programmes",
+    "discoveryScore": 13,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://vu.nl/en/education/bachelor",
+    "classification": "program",
+    "classificationScore": 21,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Vrije Universiteit Amsterdam",
+    "countryCode": "NL",
+    "officialDomain": "vu.nl",
+    "discoveredUrl": "https://vu.nl/en/education/more-about/vu-bachelor-s-day",
+    "anchorText": "VU Bachelor&#x27;s Day 6 & 7 November 2026 Discover more then 50 programmes and find the one for you! More information",
+    "discoveryScore": 13,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://vu.nl/en/education/bachelor",
+    "classification": "program",
+    "classificationScore": 21,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/studyfinder?field_area_tid=All&amp;field_level_tid=21&amp;field_language_tid=All",
+    "anchorText": "Bachelor programmes",
+    "discoveryScore": 13,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "program",
+    "classificationScore": 21,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/kodaly-system-postgraduate-specialist-training-programme",
+    "anchorText": null,
+    "discoveryScore": 12,
+    "discoveryReasons": [
+      "programme",
+      "program",
+      "graduate",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "program",
+    "classificationScore": 20,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "graduate",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "https://www.unwe.bg/en/pages/30723/double-degree-programmes.html",
+    "anchorText": "Double Degree Programmes",
+    "discoveryScore": 12,
+    "discoveryReasons": [
+      "programme",
+      "program",
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "program",
+    "classificationScore": 20,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "degree",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "https://www.unwe.bg/en/pages/11820/doctoral-programs.html",
+    "anchorText": "45 Doctoral Degree Programmes",
+    "discoveryScore": 12,
+    "discoveryReasons": [
+      "programme",
+      "program",
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "program",
+    "classificationScore": 20,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "degree",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/studyfinder?field_area_tid=All&amp;field_level_tid=216&amp;field_language_tid=All",
+    "anchorText": "Non-degree programmes",
+    "discoveryScore": 12,
+    "discoveryReasons": [
+      "programme",
+      "program",
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "program",
+    "classificationScore": 20,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "degree",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-options/international-business-bachelor-of-science-and-master-of-science-economics-and-business",
+    "anchorText": "International Business",
+    "discoveryScore": 11,
+    "discoveryReasons": [
+      "bachelor",
+      "master",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 19,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-options/design-and-media-bachelor-of-arts-and-master-of-arts-art-and-design",
+    "anchorText": "Design and Media",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "bachelor",
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-options/finance-bachelor-of-science-and-master-of-science-economics-and-business-administration",
+    "anchorText": "Finance",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "bachelor",
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-options/chemical-engineering-bachelor-of-science-and-master-of-science-technology",
+    "anchorText": "Chemical Engineering",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "bachelor",
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-options/computational-engineering-bachelor-of-science-technology-master-of-science-technology",
+    "anchorText": "Computational Engineering",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "bachelor",
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-options/computer-engineering-bachelor-of-science-and-master-of-science-technology",
+    "anchorText": "Computer Engineering",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "bachelor",
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-options/data-science-bachelor-of-science-and-master-of-science-technology",
+    "anchorText": "Data Science",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "bachelor",
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-options/digital-systems-and-design-bachelor-of-science-and-master-of-science-technology",
+    "anchorText": "Digital Systems and Design",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "bachelor",
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-options/quantum-technology-bachelor-of-science-technology-master-of-science-technology",
+    "anchorText": "Quantum Technology",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "bachelor",
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-options/technology-business-and-design-bachelor-and-master",
+    "anchorText": "Technology, Business and Design",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "bachelor",
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "program",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "bachelor",
+      "master",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/study-choice-and-information/",
+    "anchorText": "How to choose a Bachelor's Degree",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "bachelor",
+      "degree",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "bachelor",
+      "degree",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "officialDomain": "eur.nl",
+    "discoveredUrl": "https://www.eur.nl/en/comparestudy",
+    "anchorText": "Compare study programmes",
+    "discoveryScore": 18,
+    "discoveryReasons": [
+      "programme",
+      "program",
+      "study programme",
+      "study program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.eur.nl/en/education/bachelor-programmes",
+    "classification": "other",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "study programme",
+      "study program"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/foundation-year-classical-music-bachelor",
+    "anchorText": "Foundation Year for Classical Instrumental Music Performance Bachelor Program",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "bachelor",
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "program",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "bachelor",
+      "program",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/foundation-year-classical-music",
+    "anchorText": "Foundation Year for Classical Instrumental Music Performance Master Program",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "master",
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "program",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "master",
+      "program",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Bucharest",
+    "countryCode": "RO",
+    "officialDomain": "unibuc.ro",
+    "discoveredUrl": "https://unibuc.ro/studii/programe-de-studii/?lang=en",
+    "anchorText": "Study Programmes",
+    "discoveryScore": 18,
+    "discoveryReasons": [
+      "programme",
+      "program",
+      "study programme",
+      "study program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://unibuc.ro/international/studenti-internationali/admitere-master/?lang=en",
+    "classification": "other",
+    "classificationScore": 18,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "study programme",
+      "study program"
+    ]
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "officialDomain": "eur.nl",
+    "discoveredUrl": "https://www.eur.nl/en/education/master/overview",
+    "anchorText": "All master programs",
+    "discoveryScore": 9,
+    "discoveryReasons": [
+      "master",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.eur.nl/en/education/bachelor-programmes",
+    "classification": "program",
+    "classificationScore": 17,
+    "classificationReasons": [
+      "master",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs/accelerated-pharmacy-biotechnology-degree-pathway",
+    "anchorText": null,
+    "discoveryScore": 9,
+    "discoveryReasons": [
+      "program",
+      "degree",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "program",
+    "classificationScore": 17,
+    "classificationReasons": [
+      "program",
+      "degree",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveredUrl": "https://admitere.uvt.ro/en/programe-studii/?ciclul-de-studii=licenta&amp;sort=alfabetic",
+    "anchorText": "Bachelor",
+    "discoveryScore": 9,
+    "discoveryReasons": [
+      "bachelor",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://admitere.uvt.ro/en/",
+    "classification": "program",
+    "classificationScore": 17,
+    "classificationReasons": [
+      "bachelor",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveredUrl": "https://admitere.uvt.ro/en/programe-studii/?ciclul-de-studii=master&amp;sort=alfabetic",
+    "anchorText": "Details",
+    "discoveryScore": 9,
+    "discoveryReasons": [
+      "master",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://admitere.uvt.ro/en/",
+    "classification": "program",
+    "classificationScore": 17,
+    "classificationReasons": [
+      "master",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Bucharest",
+    "countryCode": "RO",
+    "officialDomain": "unibuc.ro",
+    "discoveredUrl": "https://unibuc.ro/international/programul-erasmus/?lang=en",
+    "anchorText": "Erasmus + Programme",
+    "discoveryScore": 9,
+    "discoveryReasons": [
+      "programme",
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://unibuc.ro/international/studenti-internationali/admitere-master/?lang=en",
+    "classification": "program",
+    "classificationScore": 17,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Bucharest",
+    "countryCode": "RO",
+    "officialDomain": "unibuc.ro",
+    "discoveredUrl": "https://unibuc.ro/international/studenti-internationali/admitere-master/?lang=en",
+    "anchorText": "I could not graduate because I needed an extension to write my thesis and now my residence card is expired. What do I do?",
+    "discoveryScore": 9,
+    "discoveryReasons": [
+      "master",
+      "graduate",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://unibuc.ro/international/studenti-internationali/admitere-master/?lang=en",
+    "classification": "program",
+    "classificationScore": 17,
+    "classificationReasons": [
+      "master",
+      "graduate",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "http://priem.unwe.bg/",
+    "anchorText": "Bachelor`s Degree",
+    "discoveryScore": 9,
+    "discoveryReasons": [
+      "bachelor",
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "program",
+    "classificationScore": 17,
+    "classificationReasons": [
+      "bachelor",
+      "degree",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "http://magistri.unwe.bg/",
+    "anchorText": "Master`s Degree",
+    "discoveryScore": 9,
+    "discoveryReasons": [
+      "master",
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "program",
+    "classificationScore": 17,
+    "classificationReasons": [
+      "master",
+      "degree",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "https://www.unwe.bg/en/pages/400/bachelor-s-degree.html",
+    "anchorText": "Bachelor`s Degree",
+    "discoveryScore": 9,
+    "discoveryReasons": [
+      "bachelor",
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "program",
+    "classificationScore": 17,
+    "classificationReasons": [
+      "bachelor",
+      "degree",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "https://www.unwe.bg/en/pages/355/master-s-degree.html",
+    "anchorText": "Master`s Degree",
+    "discoveryScore": 9,
+    "discoveryReasons": [
+      "master",
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "program",
+    "classificationScore": 17,
+    "classificationReasons": [
+      "master",
+      "degree",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/admission-services/scholarships-and-tuition-fees",
+    "anchorText": "Scholarships and tuition fees",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "admission",
+      "tuition",
+      "fees"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "admissions_or_tuition",
+    "classificationScore": 16,
+    "classificationReasons": [
+      "admission",
+      "tuition",
+      "fees",
+      "tuition_or_fees",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/application-enrolment-tuition-fees/admission/",
+    "anchorText": "Admission and application",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "admission",
+      "tuition",
+      "fees"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "admissions_or_tuition",
+    "classificationScore": 16,
+    "classificationReasons": [
+      "admission",
+      "tuition",
+      "fees",
+      "tuition_or_fees",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/application-enrolment-tuition-fees/admission/reregistration",
+    "anchorText": "Reregistering",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "admission",
+      "tuition",
+      "fees"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "admissions_or_tuition",
+    "classificationScore": 16,
+    "classificationReasons": [
+      "admission",
+      "tuition",
+      "fees",
+      "tuition_or_fees",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/application-enrolment-tuition-fees/admission/deregistration",
+    "anchorText": "Deregistration during academic year",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "admission",
+      "tuition",
+      "fees"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "admissions_or_tuition",
+    "classificationScore": 16,
+    "classificationReasons": [
+      "admission",
+      "tuition",
+      "fees",
+      "tuition_or_fees",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/application-enrolment-tuition-fees/admission/graduation",
+    "anchorText": "Deregistration upon graduation",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "admission",
+      "tuition",
+      "fees"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "admissions_or_tuition",
+    "classificationScore": 16,
+    "classificationReasons": [
+      "admission",
+      "tuition",
+      "fees",
+      "tuition_or_fees",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://mobilitas.pte.hu/pannonia_program",
+    "anchorText": "Pannónia Scholarship Programme",
+    "discoveryScore": 8,
+    "discoveryReasons": [
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "program",
+    "classificationScore": 16,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "https://www.unwe.bg/mobility/en/pages/25434/erasmus-programme.html",
+    "anchorText": "Erasmus +",
+    "discoveryScore": 8,
+    "discoveryReasons": [
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "program",
+    "classificationScore": 16,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/studyfinder",
+    "anchorText": "Find the programme",
+    "discoveryScore": 8,
+    "discoveryReasons": [
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "program",
+    "classificationScore": 16,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/ceepus-exchange-programme-central-and-eastern-europe",
+    "anchorText": "CEEPUS exchange programme with Central and Eastern Europe",
+    "discoveryScore": 8,
+    "discoveryReasons": [
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "program",
+    "classificationScore": 16,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/visegrad-scholarship-programme",
+    "anchorText": "Visegrad Scholarship Programme",
+    "discoveryScore": 8,
+    "discoveryReasons": [
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "program",
+    "classificationScore": 16,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/stefan-banach-nawa-programme",
+    "anchorText": "Scholarships for citizens from developing countries",
+    "discoveryScore": 8,
+    "discoveryReasons": [
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "program",
+    "classificationScore": 16,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/polish-committee-unesco-scholarship-programme",
+    "anchorText": "Programme of Fellowships under the Polish National Commission for UNESCO",
+    "discoveryScore": 8,
+    "discoveryReasons": [
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "program",
+    "classificationScore": 16,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/unescopoland-co-sponsored-fellowships-programme-engineering",
+    "anchorText": "UNESCO/Poland Co-Sponsored Fellowships Programme in Engineering",
+    "discoveryScore": 8,
+    "discoveryReasons": [
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "program",
+    "classificationScore": 16,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/study-at-aalto/bachelors-programmes-in-english",
+    "anchorText": "Programmes and majors",
+    "discoveryScore": 15,
+    "discoveryReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "other",
+    "classificationScore": 15,
+    "classificationReasons": [
+      "bachelor",
+      "programme",
+      "program",
+      "english"
+    ]
+  },
+  {
+    "institution": "TU Dublin",
+    "countryCode": "IE",
+    "officialDomain": "tudublin.ie",
+    "discoveredUrl": "https://www.tudublin.ie/study/undergraduate/cao/",
+    "anchorText": "CAO Hub",
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "undergraduate",
+      "graduate"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.tudublin.ie/study/",
+    "classification": "program",
+    "classificationScore": 15,
+    "classificationReasons": [
+      "undergraduate",
+      "graduate",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "TU Dublin",
+    "countryCode": "IE",
+    "officialDomain": "tudublin.ie",
+    "discoveredUrl": "https://www.tudublin.ie/study/undergraduate/",
+    "anchorText": "Undergraduate",
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "undergraduate",
+      "graduate"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.tudublin.ie/study/",
+    "classification": "program",
+    "classificationScore": 15,
+    "classificationReasons": [
+      "undergraduate",
+      "graduate",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "TU Dublin",
+    "countryCode": "IE",
+    "officialDomain": "tudublin.ie",
+    "discoveredUrl": "https://www.tudublin.ie/study/part-time/",
+    "anchorText": "Part-Time Undergraduate Learn more",
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "undergraduate",
+      "graduate"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.tudublin.ie/study/",
+    "classification": "program",
+    "classificationScore": 15,
+    "classificationReasons": [
+      "undergraduate",
+      "graduate",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "TU Dublin",
+    "countryCode": "IE",
+    "officialDomain": "tudublin.ie",
+    "discoveredUrl": "https://www.tudublin.ie/study/undergraduate/cao/open-days-events/",
+    "anchorText": "Open Days & Events",
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "undergraduate",
+      "graduate"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.tudublin.ie/study/",
+    "classification": "program",
+    "classificationScore": 15,
+    "classificationReasons": [
+      "undergraduate",
+      "graduate",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "officialDomain": "unideb.hu",
+    "discoveredUrl": "https://edu.unideb.hu/p/dentistry-full-time-graduate-program",
+    "anchorText": "Dentistry, Full-time Graduate Program",
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "graduate"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://edu.unideb.hu/p/programs-a-z",
+    "classification": "program",
+    "classificationScore": 15,
+    "classificationReasons": [
+      "program",
+      "graduate",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "officialDomain": "unideb.hu",
+    "discoveredUrl": "https://edu.unideb.hu/p/medicine-full-time-graduate-program",
+    "anchorText": "Medicine, Full-time Graduate Program",
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "graduate"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://edu.unideb.hu/p/programs-a-z",
+    "classification": "program",
+    "classificationScore": 15,
+    "classificationReasons": [
+      "program",
+      "graduate",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "officialDomain": "unideb.hu",
+    "discoveredUrl": "https://edu.unideb.hu/p/pharmacy-full-time-graduate-program",
+    "anchorText": "Pharmacy, Full-time Graduate Program",
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "graduate"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://edu.unideb.hu/p/programs-a-z",
+    "classification": "program",
+    "classificationScore": 15,
+    "classificationReasons": [
+      "program",
+      "graduate",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Szeged",
+    "countryCode": "HU",
+    "officialDomain": "u-szeged.hu",
+    "discoveredUrl": "https://apply.u-szeged.hu/courses",
+    "anchorText": "Find programmes",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "programme",
+      "program",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://apply.u-szeged.hu/courses",
+    "classification": "admissions",
+    "classificationScore": 15,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "apply",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Szeged",
+    "countryCode": "HU",
+    "officialDomain": "u-szeged.hu",
+    "discoveredUrl": "https://u-szeged.hu/how-to-apply/szte-programmes",
+    "anchorText": "How to Apply",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "programme",
+      "program",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://apply.u-szeged.hu/courses",
+    "classification": "admissions",
+    "classificationScore": 15,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "apply",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveredUrl": "https://admitere.uvt.ro/en/program/programe-de-studii-postuniversitare/",
+    "anchorText": "Postgraduate",
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "program",
+      "graduate"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://admitere.uvt.ro/en/",
+    "classification": "program",
+    "classificationScore": 15,
+    "classificationReasons": [
+      "program",
+      "graduate",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/",
+    "anchorText": "Skip to Content",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/study-in-the-netherlands-groningen/",
+    "anchorText": "Study in Groningen",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/broadening-and-expanding/",
+    "anchorText": "Broadening and expanding",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/guidance-and-advice/",
+    "anchorText": "Study guidance",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/study-choice-and-information/what-its-like-to-study-at-ug/",
+    "anchorText": "What&rsquo;s it like to study at the UG?",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/study-choice-and-information/online-webinars",
+    "anchorText": "Online Webinars",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/study-choice-and-information/information-parents/",
+    "anchorText": "For parents",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/financial-matters/living-expenses",
+    "anchorText": "Living expenses",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/financial-matters/health-insurance-for-international-students",
+    "anchorText": "Health insurance for international students",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/study-in-the-netherlands-groningen/accommodation",
+    "anchorText": "Study in Groningen",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/study-in-the-netherlands-groningen/discover-groningen",
+    "anchorText": "Discover Groningen: Your Student City in the Netherlands",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/study-in-the-netherlands-groningen/living-in-the-netherlands/",
+    "anchorText": "Living in the Netherlands",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/broadening-and-expanding/studying-abroad",
+    "anchorText": "Broadening and Expanding",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/guidance-and-advice/study-advisors",
+    "anchorText": "Study advisors",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/international-students/!sso",
+    "anchorText": "Login",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Vrije Universiteit Amsterdam",
+    "countryCode": "NL",
+    "officialDomain": "vu.nl",
+    "discoveredUrl": "https://campus.vu.nl/index.html",
+    "anchorText": "International Bachelor&#x2019;s webinar Create a My Study Choice account or log in to watch the recording Stream the on-demand webinar",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "bachelor",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://vu.nl/en/education/bachelor",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "bachelor",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Bucharest",
+    "countryCode": "RO",
+    "officialDomain": "unibuc.ro",
+    "discoveredUrl": "https://unibuc.ro/international/studenti-internationali/admitere-master/",
+    "anchorText": "Romanian",
+    "discoveryScore": 6,
+    "discoveryReasons": [
+      "master",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://unibuc.ro/international/studenti-internationali/admitere-master/?lang=en",
+    "classification": "program",
+    "classificationScore": 14,
+    "classificationReasons": [
+      "master",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Sapienza University of Rome",
+    "countryCode": "IT",
+    "officialDomain": "uniroma1.it",
+    "discoveredUrl": "https://www.uniroma1.it/en/node/538796",
+    "anchorText": "Call for applications for English taught programmes",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "programme",
+      "program",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.uniroma1.it/en/node/256794",
+    "classification": "other",
+    "classificationScore": 13,
+    "classificationReasons": [
+      "programme",
+      "program",
+      "english",
+      "english_taught_signal"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/",
+    "anchorText": "Bachelors",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "bachelor"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 13,
+    "classificationReasons": [
+      "bachelor",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/bachelor/webklassen/",
+    "anchorText": "Web classes",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "bachelor"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "program",
+    "classificationScore": 13,
+    "classificationReasons": [
+      "bachelor",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Vrije Universiteit Amsterdam",
+    "countryCode": "NL",
+    "officialDomain": "vu.nl",
+    "discoveredUrl": "https://vu.nl/en/education/bachelor",
+    "anchorText": "Read full text",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "bachelor"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://vu.nl/en/education/bachelor",
+    "classification": "program",
+    "classificationScore": 13,
+    "classificationReasons": [
+      "bachelor",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/current-students/information-about-services/international-mentor-program",
+    "anchorText": "Buddy Program",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "program",
+    "classificationScore": 13,
+    "classificationReasons": [
+      "program",
+      "international",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Technical University of Sofia",
+    "countryCode": "BG",
+    "officialDomain": "tu-sofia.bg",
+    "discoveredUrl": "https://tu-sofia.bg/bachelor",
+    "anchorText": "Бакалавърски програми",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "bachelor"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://tu-sofia.bg/",
+    "classification": "program",
+    "classificationScore": 13,
+    "classificationReasons": [
+      "bachelor",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Technical University of Sofia",
+    "countryCode": "BG",
+    "officialDomain": "tu-sofia.bg",
+    "discoveredUrl": "https://tu-sofia.bg/master",
+    "anchorText": "Магистърски програми",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://tu-sofia.bg/",
+    "classification": "program",
+    "classificationScore": 13,
+    "classificationReasons": [
+      "master",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/studyfinder?field_area_tid=All&amp;field_level_tid=20&amp;field_language_tid=All",
+    "anchorText": "Master&#039;s progrmmes",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "program",
+    "classificationScore": 13,
+    "classificationReasons": [
+      "master",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/studyfinder?field_area_tid=All&amp;field_level_tid=19&amp;field_language_tid=All",
+    "anchorText": "Long Cycle Master&#039;s",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "master"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "program",
+    "classificationScore": 13,
+    "classificationReasons": [
+      "master",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/bachelor-studies-agriculture",
+    "anchorText": "more",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "bachelor"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "program",
+    "classificationScore": 13,
+    "classificationReasons": [
+      "bachelor",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/admission-services/bachelors-admissions-frequently-asked-questions",
+    "anchorText": "Frequently asked questions",
+    "discoveryScore": 7,
+    "discoveryReasons": [
+      "bachelor",
+      "admission"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "admissions",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "bachelor",
+      "admission",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "officialDomain": "unideb.hu",
+    "discoveredUrl": "https://edu.unideb.hu/p/program-finder-tool",
+    "anchorText": "Program Finder Tool",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://edu.unideb.hu/p/programs-a-z",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveredUrl": "https://admitere.uvt.ro/en/programul-pregatitor-de-limba-romana-pentru-cetatenii-straini/",
+    "anchorText": "Romanian language preparatory program for foreign citizens",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://admitere.uvt.ro/en/",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveredUrl": "https://admitere.uvt.ro/en/program/facultatea-de-fizica-si-matematica/",
+    "anchorText": "Physics and Mathematics",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://admitere.uvt.ro/en/",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveredUrl": "https://admitere.uvt.ro/en/program/facultatea-de-informatica/",
+    "anchorText": "Informatics",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://admitere.uvt.ro/en/",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveredUrl": "https://admitere.uvt.ro/en/program/facultatea-de-muzica-si-teatru-departamentul-de-muzica/",
+    "anchorText": "Music and Theatre - Department of Music",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://admitere.uvt.ro/en/",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveredUrl": "https://admitere.uvt.ro/en/program/facultatea-de-muzica-si-teatru-departamentul-de-teatru-si-artele-spectacolului/",
+    "anchorText": "Music and Theatre - Department of Theatre and Performing Arts",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://admitere.uvt.ro/en/",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveredUrl": "https://admitere.uvt.ro/en/program/facultatea-de-litere-istorie-filosofie-si-teologie/",
+    "anchorText": "Letters, History, Philosophy and Theology",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://admitere.uvt.ro/en/",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveredUrl": "https://admitere.uvt.ro/en/program/facultatea-de-psihologie-si-stiinte-ale-educatiei/",
+    "anchorText": "Faculty of Psychology and Educational Sciences",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://admitere.uvt.ro/en/",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveredUrl": "https://admitere.uvt.ro/en/program/facultatea-de-sociologie-si-asistenta-sociala/",
+    "anchorText": "Faculty of Sociology and Social Work",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://admitere.uvt.ro/en/",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveredUrl": "https://admitere.uvt.ro/en/program/facultatea-de-stiinte-ale-guvernarii-si-comunicarii/",
+    "anchorText": "Government and Communication Sciences",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://admitere.uvt.ro/en/",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "https://www.unwe.bg/en/pages/11815/doctoral-degree.html",
+    "anchorText": "Doctoral Degree",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "degree",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "officialDomain": "unwe.bg",
+    "discoveredUrl": "https://www.unwe.bg/en/pages/11831/doctoral-degree.html",
+    "anchorText": "Doctoral Degree",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "degree"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.unwe.bg/en/",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "degree",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/lane-kirkland-scholarship-program",
+    "anchorText": "Lane Kirkland Scholarship Program",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "Poland StudyFinder",
+    "countryCode": "PL",
+    "officialDomain": "study.gov.pl",
+    "discoveredUrl": "https://study.gov.pl/fulbright-program",
+    "anchorText": "Fulbright Program",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://study.gov.pl/studyfinder",
+    "classification": "program",
+    "classificationScore": 12,
+    "classificationReasons": [
+      "program",
+      "program_page"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/study-programs",
+    "anchorText": "Study Programs",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "program",
+      "study program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 10,
+    "classificationReasons": [
+      "program",
+      "study program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "http://international.pte.hu/study-programs",
+    "anchorText": "Study Programs",
+    "discoveryScore": 10,
+    "discoveryReasons": [
+      "program",
+      "study program",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "other",
+    "classificationScore": 10,
+    "classificationReasons": [
+      "program",
+      "study program",
+      "international"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/admission/how-apply",
+    "anchorText": "How to Apply",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "admission",
+      "apply",
+      "international"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "admissions",
+    "classificationScore": 10,
+    "classificationReasons": [
+      "admission",
+      "apply",
+      "international",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "officialDomain": "pte.hu",
+    "discoveredUrl": "https://international.pte.hu/admission/entry-requirements",
+    "anchorText": "Entry requirements",
+    "discoveryScore": 5,
+    "discoveryReasons": [
+      "admission",
+      "international",
+      "requirements"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://international.pte.hu/study-programs",
+    "classification": "admissions",
+    "classificationScore": 10,
+    "classificationReasons": [
+      "admission",
+      "international",
+      "requirements",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/admissions",
+    "anchorText": "How to apply",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "admission",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "admissions",
+    "classificationScore": 9,
+    "classificationReasons": [
+      "admission",
+      "apply",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/en/doctoral-education/how-to-apply-for-doctoral-studies",
+    "anchorText": "Doctoral admissions",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "admission",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "admissions",
+    "classificationScore": 9,
+    "classificationReasons": [
+      "admission",
+      "apply",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "officialDomain": "unideb.hu",
+    "discoveredUrl": "https://edu.unideb.hu/p/programs",
+    "anchorText": "Study Programs",
+    "discoveryScore": 9,
+    "discoveryReasons": [
+      "program",
+      "study program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://edu.unideb.hu/p/programs-a-z",
+    "classification": "other",
+    "classificationScore": 9,
+    "classificationReasons": [
+      "program",
+      "study program"
+    ]
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "officialDomain": "unideb.hu",
+    "discoveredUrl": "https://edu.unideb.hu/p/application-and-admission",
+    "anchorText": "Apply online",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "admission",
+      "apply"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://edu.unideb.hu/p/programs-a-z",
+    "classification": "admissions",
+    "classificationScore": 9,
+    "classificationReasons": [
+      "admission",
+      "apply",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "University of Szeged",
+    "countryCode": "HU",
+    "officialDomain": "u-szeged.hu",
+    "discoveredUrl": "https://apply.u-szeged.hu/en_GB/courses/search",
+    "anchorText": "English",
+    "discoveryScore": 4,
+    "discoveryReasons": [
+      "apply",
+      "english"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://apply.u-szeged.hu/courses",
+    "classification": "admissions",
+    "classificationScore": 9,
+    "classificationReasons": [
+      "apply",
+      "english",
+      "admissions"
+    ]
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "officialDomain": "uvt.ro",
+    "discoveredUrl": "https://admitere.uvt.ro/en/programe-studii/?sort=random",
+    "anchorText": "Study programs",
+    "discoveryScore": 9,
+    "discoveryReasons": [
+      "program",
+      "study program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://admitere.uvt.ro/en/",
+    "classification": "other",
+    "classificationScore": 9,
+    "classificationReasons": [
+      "program",
+      "study program"
+    ]
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "officialDomain": "aalto.fi",
+    "discoveredUrl": "https://www.aalto.fi/sv/ansokningsservice/sok-till-de-engelsksprakiga-kandidatprogrammen",
+    "anchorText": "SV Svenska",
+    "discoveryScore": 8,
+    "discoveryReasons": [
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.aalto.fi/en/admission-services/apply-to-bachelors-programmes-in-english",
+    "classification": "other",
+    "classificationScore": 8,
+    "classificationReasons": [
+      "programme",
+      "program"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/phd-programmes/",
+    "anchorText": "PhD programmes",
+    "discoveryScore": 8,
+    "discoveryReasons": [
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "other",
+    "classificationScore": 8,
+    "classificationReasons": [
+      "programme",
+      "program"
+    ]
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "officialDomain": "rug.nl",
+    "discoveredUrl": "https://www.rug.nl/education/courses/minor/",
+    "anchorText": "Minor programmes",
+    "discoveryScore": 8,
+    "discoveryReasons": [
+      "programme",
+      "program"
+    ],
+    "sourceTypeCandidate": "program_or_admissions",
+    "status": "discovered_unverified",
+    "verified": false,
+    "promotable": false,
+    "discoveredFrom": "https://www.rug.nl/education/bachelor/international-students/",
+    "classification": "other",
+    "classificationScore": 8,
+    "classificationReasons": [
+      "programme",
+      "program"
+    ]
+  }
+]

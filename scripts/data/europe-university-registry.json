@@ -1,0 +1,538 @@
+[
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "website": "https://www.edu.unideb.hu/",
+    "officialDomain": "edu.unideb.hu",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "website": "https://international.pte.hu/",
+    "officialDomain": "international.pte.hu",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Szeged",
+    "countryCode": "HU",
+    "website": "https://u-szeged.hu/english",
+    "officialDomain": "u-szeged.hu",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Budapest University of Technology and Economics",
+    "countryCode": "HU",
+    "website": "https://www.bme.hu/en",
+    "officialDomain": "bme.hu",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Eötvös Loránd University",
+    "countryCode": "HU",
+    "website": "https://www.elte.hu/en",
+    "officialDomain": "elte.hu",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Corvinus University of Budapest",
+    "countryCode": "HU",
+    "website": "https://www.uni-corvinus.hu/",
+    "officialDomain": "uni-corvinus.hu",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Óbuda University",
+    "countryCode": "HU",
+    "website": "https://uni-obuda.hu/",
+    "officialDomain": "uni-obuda.hu",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Hungarian University of Agriculture and Life Sciences",
+    "countryCode": "HU",
+    "website": "https://en.uni-mate.hu/",
+    "officialDomain": "en.uni-mate.hu",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Warsaw",
+    "countryCode": "PL",
+    "website": "https://www.uw.edu.pl/",
+    "officialDomain": "uw.edu.pl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Warsaw University of Technology",
+    "countryCode": "PL",
+    "website": "https://www.pw.edu.pl/",
+    "officialDomain": "pw.edu.pl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "AGH University of Krakow",
+    "countryCode": "PL",
+    "website": "https://www.agh.edu.pl/en",
+    "officialDomain": "agh.edu.pl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Wroclaw University of Science and Technology",
+    "countryCode": "PL",
+    "website": "https://pwr.edu.pl/en/",
+    "officialDomain": "pwr.edu.pl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Poznan University of Technology",
+    "countryCode": "PL",
+    "website": "https://put.poznan.pl/en",
+    "officialDomain": "put.poznan.pl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Jagiellonian University",
+    "countryCode": "PL",
+    "website": "https://en.uj.edu.pl/",
+    "officialDomain": "en.uj.edu.pl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Gdansk University of Technology",
+    "countryCode": "PL",
+    "website": "https://pg.edu.pl/en",
+    "officialDomain": "pg.edu.pl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Lodz University of Technology",
+    "countryCode": "PL",
+    "website": "https://p.lodz.pl/en",
+    "officialDomain": "p.lodz.pl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Wroclaw",
+    "countryCode": "PL",
+    "website": "https://uwr.edu.pl/en/",
+    "officialDomain": "uwr.edu.pl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Gdansk",
+    "countryCode": "PL",
+    "website": "https://en.ug.edu.pl/",
+    "officialDomain": "en.ug.edu.pl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Bucharest",
+    "countryCode": "RO",
+    "website": "https://unibuc.ro/?lang=en",
+    "officialDomain": "unibuc.ro",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "POLITEHNICA Bucharest",
+    "countryCode": "RO",
+    "website": "https://upb.ro/en/",
+    "officialDomain": "upb.ro",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "West University of Timisoara",
+    "countryCode": "RO",
+    "website": "https://www.uvt.ro/en/",
+    "officialDomain": "uvt.ro",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Technical University of Cluj-Napoca",
+    "countryCode": "RO",
+    "website": "https://www.utcluj.ro/en/",
+    "officialDomain": "utcluj.ro",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "website": "https://www.tuiasi.ro/",
+    "officialDomain": "tuiasi.ro",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Babes-Bolyai University",
+    "countryCode": "RO",
+    "website": "https://www.ubbcluj.ro/en/",
+    "officialDomain": "ubbcluj.ro",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Bucharest University of Economic Studies",
+    "countryCode": "RO",
+    "website": "https://www.ase.ro/",
+    "officialDomain": "ase.ro",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Transilvania University of Brasov",
+    "countryCode": "RO",
+    "website": "https://www.unitbv.ro/en/",
+    "officialDomain": "unitbv.ro",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Sofia University St. Kliment Ohridski",
+    "countryCode": "BG",
+    "website": "https://www.uni-sofia.bg/index.php/eng",
+    "officialDomain": "uni-sofia.bg",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Technical University of Sofia",
+    "countryCode": "BG",
+    "website": "https://tu-sofia.bg/",
+    "officialDomain": "tu-sofia.bg",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of National and World Economy",
+    "countryCode": "BG",
+    "website": "https://www.unwe.bg/en/",
+    "officialDomain": "unwe.bg",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "New Bulgarian University",
+    "countryCode": "BG",
+    "website": "https://www.nbu.bg/en",
+    "officialDomain": "nbu.bg",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Medical University of Sofia",
+    "countryCode": "BG",
+    "website": "https://mu-sofia.bg/en/",
+    "officialDomain": "mu-sofia.bg",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Architecture Civil Engineering and Geodesy",
+    "countryCode": "BG",
+    "website": "https://uacg.bg/",
+    "officialDomain": "uacg.bg",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "website": "https://www.aalto.fi/en",
+    "officialDomain": "aalto.fi",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Helsinki",
+    "countryCode": "FI",
+    "website": "https://www.helsinki.fi/en",
+    "officialDomain": "helsinki.fi",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Tampere University",
+    "countryCode": "FI",
+    "website": "https://www.tuni.fi/en",
+    "officialDomain": "tuni.fi",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Turku",
+    "countryCode": "FI",
+    "website": "https://www.utu.fi/en",
+    "officialDomain": "utu.fi",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Oulu",
+    "countryCode": "FI",
+    "website": "https://www.oulu.fi/en",
+    "officialDomain": "oulu.fi",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "LUT University",
+    "countryCode": "FI",
+    "website": "https://www.lut.fi/en",
+    "officialDomain": "lut.fi",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Groningen",
+    "countryCode": "NL",
+    "website": "https://www.rug.nl/",
+    "officialDomain": "rug.nl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Vrije Universiteit Amsterdam",
+    "countryCode": "NL",
+    "website": "https://vu.nl/en",
+    "officialDomain": "vu.nl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "website": "https://www.eur.nl/en",
+    "officialDomain": "eur.nl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Delft University of Technology",
+    "countryCode": "NL",
+    "website": "https://www.tudelft.nl/en/",
+    "officialDomain": "tudelft.nl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Twente",
+    "countryCode": "NL",
+    "website": "https://www.utwente.nl/en/",
+    "officialDomain": "utwente.nl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Maastricht University",
+    "countryCode": "NL",
+    "website": "https://www.maastrichtuniversity.nl/",
+    "officialDomain": "maastrichtuniversity.nl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Radboud University",
+    "countryCode": "NL",
+    "website": "https://www.ru.nl/en",
+    "officialDomain": "ru.nl",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Tilburg University",
+    "countryCode": "NL",
+    "website": "https://www.tilburguniversity.edu/",
+    "officialDomain": "tilburguniversity.edu",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Technical University of Munich",
+    "countryCode": "DE",
+    "website": "https://www.tum.de/en/",
+    "officialDomain": "tum.de",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "RWTH Aachen University",
+    "countryCode": "DE",
+    "website": "https://www.rwth-aachen.de/",
+    "officialDomain": "rwth-aachen.de",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Technical University of Berlin",
+    "countryCode": "DE",
+    "website": "https://www.tu.berlin/en/",
+    "officialDomain": "tu.berlin",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Hamburg",
+    "countryCode": "DE",
+    "website": "https://www.uni-hamburg.de/en.html",
+    "officialDomain": "uni-hamburg.de",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Cologne",
+    "countryCode": "DE",
+    "website": "https://www.uni-koeln.de/en/",
+    "officialDomain": "uni-koeln.de",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Université Paris-Saclay",
+    "countryCode": "FR",
+    "website": "https://www.universite-paris-saclay.fr/en",
+    "officialDomain": "universite-paris-saclay.fr",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Université de Strasbourg",
+    "countryCode": "FR",
+    "website": "https://www.unistra.fr/",
+    "officialDomain": "unistra.fr",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Université de Lille",
+    "countryCode": "FR",
+    "website": "https://www.univ-lille.fr/",
+    "officialDomain": "univ-lille.fr",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Université Grenoble Alpes",
+    "countryCode": "FR",
+    "website": "https://www.univ-grenoble-alpes.fr/",
+    "officialDomain": "univ-grenoble-alpes.fr",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Université de Bordeaux",
+    "countryCode": "FR",
+    "website": "https://www.u-bordeaux.fr/",
+    "officialDomain": "u-bordeaux.fr",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Sapienza University of Rome",
+    "countryCode": "IT",
+    "website": "https://www.uniroma1.it/en/",
+    "officialDomain": "uniroma1.it",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Bologna",
+    "countryCode": "IT",
+    "website": "https://www.unibo.it/en",
+    "officialDomain": "unibo.it",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Padua",
+    "countryCode": "IT",
+    "website": "https://www.unipd.it/en/",
+    "officialDomain": "unipd.it",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Politecnico di Milano",
+    "countryCode": "IT",
+    "website": "https://www.polimi.it/en",
+    "officialDomain": "polimi.it",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Turin",
+    "countryCode": "IT",
+    "website": "https://en.unito.it/",
+    "officialDomain": "en.unito.it",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Barcelona",
+    "countryCode": "ES",
+    "website": "https://www.ub.edu/",
+    "officialDomain": "ub.edu",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Autonomous University of Barcelona",
+    "countryCode": "ES",
+    "website": "https://www.uab.cat/",
+    "officialDomain": "uab.cat",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Polytechnic University of Madrid",
+    "countryCode": "ES",
+    "website": "https://www.upm.es/internacional",
+    "officialDomain": "upm.es",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Valencia",
+    "countryCode": "ES",
+    "website": "https://www.uv.es/",
+    "officialDomain": "uv.es",
+    "status": "seed",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "website": "https://wz.uw.edu.pl/en/candidate/study-in-english/",
+    "officialDomain": "wz.uw.edu.pl",
+    "status": "existing-v2",
+    "crawl_status": "pending"
+  },
+  {
+    "institution": "Politehnica University Timisoara",
+    "countryCode": "RO",
+    "website": "https://www.upt.ro/International-Students",
+    "officialDomain": "upt.ro",
+    "status": "existing-v2",
+    "crawl_status": "pending"
+  }
+]

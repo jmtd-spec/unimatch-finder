@@ -1,0 +1,17 @@
+[
+  {
+    "institution": "University of Warsaw",
+    "url": "https://www.uw.edu.pl/education/",
+    "error": "HTTP 404"
+  },
+  {
+    "institution": "Wroclaw University of Science and Technology",
+    "url": "https://admission.pwr.edu.pl/",
+    "error": "fetch failed"
+  },
+  {
+    "institution": "Sofia University St. Kliment Ohridski",
+    "url": "https://www.uni-sofia.bg/index.php/eng",
+    "error": "fetch failed"
+  }
+]

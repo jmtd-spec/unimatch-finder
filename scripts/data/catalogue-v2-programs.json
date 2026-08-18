@@ -1,0 +1,1568 @@
+[
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Agricultural Engineering, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/agricultural-engineering-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Agricultural Environmental Management Engineering, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://edu.unideb.hu/p/agricultural-environmental-management-engineering-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Animal Husbandry Engineering, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/animal-husbandry-engineering-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Applied Mathematics, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Mathematics / Statistics",
+    "source_url": "https://edu.unideb.hu/p/applied-mathematics-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Artificial Intelligence, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://edu.unideb.hu/p/artificial-intelligence-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Biochemical Engineering, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Chemical Engineering",
+    "source_url": "https://edu.unideb.hu/p/biochemical-engineering-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Biology, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Life Sciences / Biotechnology",
+    "source_url": "https://edu.unideb.hu/p/biology-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Biology, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Life Sciences / Biotechnology",
+    "source_url": "https://edu.unideb.hu/p/biology-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Biotechnology, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Life Sciences / Biotechnology",
+    "source_url": "https://edu.unideb.hu/p/biotechnology-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Business Administration and Management, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://edu.unideb.hu/p/business-administration-and-management-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Business Informatics, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://edu.unideb.hu/p/business-informatics-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Business Informatics, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://edu.unideb.hu/p/business-informatics-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Chemical Engineering, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Chemical Engineering",
+    "source_url": "https://edu.unideb.hu/p/chemical-engineering-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Chemical Engineering, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Chemical Engineering",
+    "source_url": "https://edu.unideb.hu/p/chemical-engineering-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Chemistry, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Chemistry",
+    "source_url": "https://edu.unideb.hu/p/chemistry-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Chemistry, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Chemistry",
+    "source_url": "https://edu.unideb.hu/p/chemistry-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Civil Engineering, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Civil Engineering / Construction",
+    "source_url": "https://edu.unideb.hu/p/civil-engineering-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Commerce and Marketing, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://edu.unideb.hu/p/commerce-and-marketing-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Communication and Media Studies, BA",
+    "degree_level": "undergraduate",
+    "field_of_study": "Communication / Media",
+    "source_url": "https://edu.unideb.hu/p/communication-and-media-studies-ba",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Computer Science Engineering, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://edu.unideb.hu/p/computer-science-engineering-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Computer Science Engineering, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://edu.unideb.hu/p/computer-science-engineering-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Computer Science, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://edu.unideb.hu/p/computer-science-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Computer Science, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://edu.unideb.hu/p/computer-science-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Crop Production Engineering, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/crop-production-engineering-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Data Science, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://edu.unideb.hu/p/data-science-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Electrical Engineering, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/electrical-engineering-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Electrical Engineering, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/electrical-engineering-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Engineering Management, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://edu.unideb.hu/p/engineering-management-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Engineering Management, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://edu.unideb.hu/p/engineering-management-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Environmental Engineering, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/environmental-engineering-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Environmental Engineering, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/environmental-engineering-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "European and International Business Law - LL.M.",
+    "degree_level": "postgraduate",
+    "field_of_study": "Law",
+    "source_url": "https://edu.unideb.hu/p/european-and-international-business-law-llm",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Food Safety and Quality Engineering, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/food-safety-and-quality-engineering-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Health Care and Disease Prevention (Public Health), BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Health / Medicine",
+    "source_url": "https://edu.unideb.hu/p/public-health-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Hydrobiology - Water Quality Management, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://edu.unideb.hu/p/hydrobiology-water-quality-management-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "International Economy and Business, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://edu.unideb.hu/p/international-economy-and-business-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Mathematics, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Mathematics / Statistics",
+    "source_url": "https://edu.unideb.hu/p/mathematics-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Mechanical Engineering, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/mechanical-engineering-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Mechanical Engineering, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/mechanical-engineering-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Mechatronical Engineering, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/mechatronical-engineering-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Mechatronics Engineering, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/mechatronics-engineering-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Molecular Biology, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Life Sciences / Biotechnology",
+    "source_url": "https://edu.unideb.hu/p/molecular-biology-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Musical Creative Art and Musicology, BA",
+    "degree_level": "undergraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://edu.unideb.hu/p/musical-creative-art-and-musicology-ba",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Physics, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Physics",
+    "source_url": "https://edu.unideb.hu/p/physics-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Physics, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Physics",
+    "source_url": "https://edu.unideb.hu/p/physics-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Postgraduate Diploma in Artificial Intelligence",
+    "degree_level": "postgraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://edu.unideb.hu/p/postgraduate-diploma-in-artificial-intelligence",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Psychology, BA",
+    "degree_level": "undergraduate",
+    "field_of_study": "Psychology",
+    "source_url": "https://edu.unideb.hu/p/psychology-ba",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Public Health, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Health / Medicine",
+    "source_url": "https://edu.unideb.hu/p/public-health-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Social Work and Social Economics, MA",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://edu.unideb.hu/p/social-work-and-social-economics-ma",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Social Work in Health Care, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Health / Medicine",
+    "source_url": "https://edu.unideb.hu/p/social-work-in-health-care-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Sports Engineering, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/sports-engineering-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Urban Systems Engineering, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/urban-systems-engineering-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Vehicle Engineering, BSc",
+    "degree_level": "undergraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/vehicle-engineering-bsc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Debrecen",
+    "countryCode": "HU",
+    "program": "Vehicle Engineering, MSc",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://edu.unideb.hu/p/vehicle-engineering-msc",
+    "officialDomain": "edu.unideb.hu"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Digital Finance",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/student-2/master-programmes/digital-finance/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Taxation in Business – Processes and Technologies",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/candidate/master-programmes/taxation-in-business-processes-and-technologies/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Risk Management",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/student-2/master-programmes/risk-management/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "International Management and Intercultural Communication – Global MBA",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/candidate/study-in-english/global-mba/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Art Market Management",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/postgraduate-programmes/management-on-the-art-market/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Business Negotiations",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/postgraduate-programmes/negotiations-in-business/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Climate Policy and Management of Environmental Protection and Energy Transformation at the Local Level",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/postgraduate-programmes/climate-policy-and-local-governance-for-environmental-protection-and-energy-transition/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "General Management Direction",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/candidate/postgraduate-programmes/general-managerial-programme/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Healthcare Management",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/candidate/postgraduate-programmes/management-in-healthcare/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Human Resources Management",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/postgraduate-programmes/hr-management/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Management for Creators, Artists, and Cultural Animators",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/candidate/postgraduate-programmes/management-for-creators-artistsand-culture-animators/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Management of the Legalization Process and Employment of Foreigners in Poland",
+    "degree_level": "postgraduate",
+    "field_of_study": "Law",
+    "source_url": "https://wz.uw.edu.pl/en/candidate/postgraduate-programmes/managing-the-process-of-legalization-and-employment-of-foreigners-in-poland/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Pharmaceutical Product Marketing",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/candidate/postgraduate-programmes/marketing-of-pharmaceutical-products/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Project Management",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/postgraduate-programmes/project-management/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "General Management Studies",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/postgraduate-programmes/general-managerial-programme/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Management for Creators, Artists and Culture Animators",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/postgraduate-programmes/management-for-creators-artists-and-cultureanimators/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Management for Judges",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/postgraduate-programmes-2/management-for-judges/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Management for Prosecutors",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/postgraduate-programmes-2/management-for-prosecutors/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Management in Healthcare",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/postgraduate-programmes/management-in-healthcare/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Management in the Public Sector",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/postgraduate-programmes-2/management-in-the-public-sector/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Management of the Process of Legalization and Employment of Foreigners in Poland",
+    "degree_level": "postgraduate",
+    "field_of_study": "Law",
+    "source_url": "https://wz.uw.edu.pl/en/postgraduate-programmes/managing-the-process-of-legalization-and-employment-of-foreigners-in-poland/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Warsaw - Faculty of Management",
+    "countryCode": "PL",
+    "program": "Marketing of Pharmaceutical Products",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://wz.uw.edu.pl/en/postgraduate-programmes/marketing-of-pharmaceutical-products/",
+    "officialDomain": "wz.uw.edu.pl"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BA in Art History, Classical Studies, Film and Visual Studies, Philosophy (within Liberal Arts program)",
+    "degree_level": "undergraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://international.pte.hu/study-programs/ba-liberal-arts-majors-art-history-classical-studies-ethics-film-and-visual-studies",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BA in Communication and Media Science",
+    "degree_level": "undergraduate",
+    "field_of_study": "Communication / Media",
+    "source_url": "https://international.pte.hu/study-programs/ba-communication-and-media-science",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BA in International Relations",
+    "degree_level": "undergraduate",
+    "field_of_study": "Political Science / International Relations",
+    "source_url": "https://international.pte.hu/study-programs/ba-international-relations",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BA in Psychology",
+    "degree_level": "undergraduate",
+    "field_of_study": "Psychology",
+    "source_url": "https://international.pte.hu/study-programs/ba-psychology",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BSc in Architectural Engineering",
+    "degree_level": "undergraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://international.pte.hu/study-programs/bsc-architectural-engineering",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BSc in Biology",
+    "degree_level": "undergraduate",
+    "field_of_study": "Life Sciences / Biotechnology",
+    "source_url": "https://international.pte.hu/study-programs/bsc-biology",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BSc in Biotechnology",
+    "degree_level": "undergraduate",
+    "field_of_study": "Life Sciences / Biotechnology",
+    "source_url": "https://international.pte.hu/study-programs/bsc-biotechnology",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BSc in Business Administration and Management",
+    "degree_level": "undergraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://international.pte.hu/study-programs/bsc-business-administration-and-management",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BSc in Chemistry",
+    "degree_level": "undergraduate",
+    "field_of_study": "Chemistry",
+    "source_url": "https://international.pte.hu/study-programs/bsc-chemistry",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BSc in Civil Engineering",
+    "degree_level": "undergraduate",
+    "field_of_study": "Civil Engineering / Construction",
+    "source_url": "https://international.pte.hu/study-programs/bsc-civil-engineering",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BSc in Computer Science",
+    "degree_level": "undergraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://international.pte.hu/study-programs/bsc-computer-science",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BSc in Computer Science Engineering",
+    "degree_level": "undergraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://international.pte.hu/study-programs/bsc-computer-science-engineering",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BSc in Mechanical Engineering",
+    "degree_level": "undergraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://international.pte.hu/study-programs/bsc-mechanical-engineering",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "BSc in Physics",
+    "degree_level": "undergraduate",
+    "field_of_study": "Physics",
+    "source_url": "https://international.pte.hu/study-programs/bsc-physics",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "Ceramics Design MA",
+    "degree_level": "postgraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://international.pte.hu/study-programs/ceramics-design-ma",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "Designer Making - Specializing in Ceramics Design BA",
+    "degree_level": "undergraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://international.pte.hu/study-programs/designer-making-specializing-ceramics-design-ba",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "Designer Making – Specializing in Fashion and Textiles Design BA",
+    "degree_level": "undergraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://international.pte.hu/study-programs/designer-making-specializing-fashion-and-textiles-design-ba",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "Electronic Music and Media Art BA",
+    "degree_level": "undergraduate",
+    "field_of_study": "Communication / Media",
+    "source_url": "https://international.pte.hu/study-programs/electronic-music-and-media-art-ba",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MA in Adult Education (Andragogy)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Other",
+    "source_url": "https://international.pte.hu/study-programs/ma-adult-education-andragogy",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MA in Interior and Spatial design",
+    "degree_level": "postgraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://international.pte.hu/study-programs/ma-interior-and-spatial-design",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MA in International and European Law",
+    "degree_level": "postgraduate",
+    "field_of_study": "Law",
+    "source_url": "https://international.pte.hu/study-programs/ma-international-and-european-law",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MA in International Relations",
+    "degree_level": "postgraduate",
+    "field_of_study": "Political Science / International Relations",
+    "source_url": "https://international.pte.hu/study-programs/ma-international-relations",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MA in Psychology",
+    "degree_level": "postgraduate",
+    "field_of_study": "Psychology",
+    "source_url": "https://international.pte.hu/study-programs/ma-psychology",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MA in Sociology (Data Analytics)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Other",
+    "source_url": "https://international.pte.hu/study-programs/ma-sociology-data-analytics",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MSc in Architectural Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://international.pte.hu/study-programs/msc-architectural-engineering",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MSc in Biology",
+    "degree_level": "postgraduate",
+    "field_of_study": "Life Sciences / Biotechnology",
+    "source_url": "https://international.pte.hu/study-programs/msc-biology",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MSc in Biomedical Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://international.pte.hu/study-programs/msc-biomedical-engineering",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MSc in Biotechnology",
+    "degree_level": "postgraduate",
+    "field_of_study": "Life Sciences / Biotechnology",
+    "source_url": "https://international.pte.hu/study-programs/msc-biotechnology",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MSc in Business Development",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://international.pte.hu/study-programs/msc-business-development",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MSc in Chemistry",
+    "degree_level": "postgraduate",
+    "field_of_study": "Chemistry",
+    "source_url": "https://international.pte.hu/study-programs/msc-chemistry",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MSc in Computer Science Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://international.pte.hu/study-programs/msc-computer-science-engineering",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MSc in Environmental Education and Sustainability",
+    "degree_level": "postgraduate",
+    "field_of_study": "Environment / Sustainability",
+    "source_url": "https://international.pte.hu/study-programs/msc-environmental-education-and-sustainability",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MSc in Environmental Education and Sustainability (Online)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Environment / Sustainability",
+    "source_url": "https://international.pte.hu/study-programs/msc-environmental-education-and-sustainability-online",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MSc in Management and Leadership",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://international.pte.hu/study-programs/msc-management-and-leadership",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MSc in Physics",
+    "degree_level": "postgraduate",
+    "field_of_study": "Physics",
+    "source_url": "https://international.pte.hu/study-programs/msc-physics",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MSc in Sports Management",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://international.pte.hu/study-programs/msc-sports-management",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "University of Pécs",
+    "countryCode": "HU",
+    "program": "MSc in Structural Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Civil Engineering / Construction",
+    "source_url": "https://international.pte.hu/study-programs/msc-structural-engineering",
+    "officialDomain": "international.pte.hu"
+  },
+  {
+    "institution": "Poznan University of Technology",
+    "countryCode": "PL",
+    "program": "IBISA – Erasmus Mundus grant for an international Master’s programme awarded to the Faculty of Chemical Technology",
+    "degree_level": "postgraduate",
+    "field_of_study": "Other",
+    "source_url": "https://put.poznan.pl/en/article/ibisa-erasmus-mundus-grant-international-masters-programme-awarded-faculty-chemical",
+    "officialDomain": "put.poznan.pl"
+  },
+  {
+    "institution": "Gheorghe Asachi Technical University of Iasi",
+    "countryCode": "RO",
+    "program": "Construcţii de Maşini şi Management Industrial",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.tuiasi.ro/category/noutati/viata-politehnicii/constructii-de-masini-si-management-industrial/",
+    "officialDomain": "tuiasi.ro"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Architecture",
+    "degree_level": "postgraduate",
+    "field_of_study": "Architecture / Built Environment",
+    "source_url": "https://www.aalto.fi/en/study-options/architecture-master-of-science-in-architecture",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Interior Architecture",
+    "degree_level": "postgraduate",
+    "field_of_study": "Architecture / Built Environment",
+    "source_url": "https://www.aalto.fi/en/study-options/interior-architecture-master-of-arts-art-and-design",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Urban Studies and Planning (Architecture)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Architecture / Built Environment",
+    "source_url": "https://www.aalto.fi/en/study-options/masters-programme-in-urban-studies-and-planning-msc-in-architecture",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Civil Engineering (Technology)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Civil Engineering / Construction",
+    "source_url": "https://www.aalto.fi/en/study-options/civil-engineering-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Urban Studies and Planning in Real Estate Economics (Technology)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/urban-studies-and-planning-in-real-estate-economics-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Game Design and Development (Art and Design)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://www.aalto.fi/en/study-options/game-design-and-development-master-of-arts-art-and-design",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Game Design and Development (Technology)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://www.aalto.fi/en/study-options/game-design-and-development-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Visual Communication Design",
+    "degree_level": "postgraduate",
+    "field_of_study": "Communication / Media",
+    "source_url": "https://www.aalto.fi/en/study-options/visual-communication-design-master-of-arts-art-and-design",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Visual Cultures, Curating and Contemporary Art",
+    "degree_level": "postgraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://www.aalto.fi/en/study-options/visual-cultures-curating-and-contemporary-art-master-of-arts-art-and-design",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Collaborative and Industrial Design",
+    "degree_level": "postgraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://www.aalto.fi/en/study-options/collaborative-and-industrial-design-master-of-arts-art-and-design",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Contemporary Design",
+    "degree_level": "postgraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://www.aalto.fi/en/study-options/contemporary-design-master-of-arts-art-and-design",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Creative Sustainability (Art and Design)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Environment / Sustainability",
+    "source_url": "https://www.aalto.fi/en/study-options/creative-sustainability-master-of-arts-art-and-design",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Fashion and Textile Design",
+    "degree_level": "postgraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://www.aalto.fi/en/study-options/fashion-and-textile-design-master-of-arts-art-and-design",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "International Design Business Management (Art and Design)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/international-design-business-management-master-of-arts-art-and-design",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Costume Design: Performing Arts and Film",
+    "degree_level": "postgraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://www.aalto.fi/en/study-options/costume-design-performing-arts-and-film-master-of-arts-art-and-design",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Film Sound Design",
+    "degree_level": "postgraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://www.aalto.fi/en/study-options/film-sound-design-master-of-arts-art-and-design",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Production Design",
+    "degree_level": "postgraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://www.aalto.fi/en/study-options/production-design-master-of-arts-art-and-design",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Accounting",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/accounting-master-of-science-economics-and-business-administration",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Business Analytics",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/business-analytics-master-of-science-economics-and-business-administration",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Creative Sustainability (Business)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/creative-sustainability-master-of-science-economics-and-business-administration",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Finance",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/finance-master-of-science-economics-and-business-administration",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Marketing",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/marketing-master-of-science-economics-and-business-administration",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Industrial Engineering and Management (Technology)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/industrial-engineering-and-management-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Information and Service Management (Business)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/information-and-service-management-master-of-science-economics-and-business-administration",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Real Estate Economics (Technology)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/real-estate-economics-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Economics",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/economics-master-of-science-economics-and-business-administration",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "International Design Business Management (Business)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/international-design-business-management-master-of-science-economics-and-business-administration",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "People Management and Organizational Development",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/people-management-and-organizational-development-master-of-science-economics-and-business",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Strategic Management in a Changing World",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/strategic-management-in-a-changing-world-master-of-science-economics-and-business-administration",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Bioproducts Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://www.aalto.fi/en/study-options/bioproducts-engineering-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Biotechnology",
+    "degree_level": "postgraduate",
+    "field_of_study": "Life Sciences / Biotechnology",
+    "source_url": "https://www.aalto.fi/en/study-options/biotechnology-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Chemistry and Materials Science",
+    "degree_level": "postgraduate",
+    "field_of_study": "Chemistry",
+    "source_url": "https://www.aalto.fi/en/study-options/chemistry-and-materials-science-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Chemical and Metallurgical Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://www.aalto.fi/en/study-options/chemical-and-metallurgical-engineering-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Civil Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Civil Engineering / Construction",
+    "source_url": "https://www.aalto.fi/en/study-options/civil-engineering-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Creative Sustainability (Technology)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Environment / Sustainability",
+    "source_url": "https://www.aalto.fi/en/study-options/creative-sustainability-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Fashion and Textile Design (Art and Design)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://www.aalto.fi/en/study-options/fashion-and-textile-design-master-of-arts-art-and-design",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Mechanical Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://www.aalto.fi/en/study-options/mechanical-engineering-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Water and Environmental Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://www.aalto.fi/en/study-options/water-and-environmental-engineering-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Real Estate Economics",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/real-estate-economics-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Spatial Planning and Transportation Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://www.aalto.fi/en/study-options/spatial-planning-and-transportation-engineering-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Acoustics and Audio Technology",
+    "degree_level": "postgraduate",
+    "field_of_study": "Other",
+    "source_url": "https://www.aalto.fi/en/study-options/acoustics-and-audio-technology-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Communications Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://www.aalto.fi/en/study-options/communications-engineering-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Computer Science",
+    "degree_level": "postgraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://www.aalto.fi/en/study-options/computer-science-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Human-Computer Interaction",
+    "degree_level": "postgraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://www.aalto.fi/en/study-options/human-computer-interaction-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Machine Learning, Data Science and Artificial Intelligence",
+    "degree_level": "postgraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://www.aalto.fi/en/study-options/machine-learning-data-science-and-artificial-intelligence-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Signal Processing and Data Science",
+    "degree_level": "postgraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://www.aalto.fi/en/study-options/signal-processing-and-data-science-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Software and Service Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Computer Science / IT",
+    "source_url": "https://www.aalto.fi/en/study-options/software-and-service-engineering-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Speech and Language Technology",
+    "degree_level": "postgraduate",
+    "field_of_study": "Other",
+    "source_url": "https://www.aalto.fi/en/study-options/speech-and-language-technology-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Automation and Electrical Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://www.aalto.fi/en/study-options/automation-and-electrical-engineering-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Energy in Buildings and Built Environment",
+    "degree_level": "postgraduate",
+    "field_of_study": "Architecture / Built Environment",
+    "source_url": "https://www.aalto.fi/en/study-options/energy-in-buildings-and-built-environment-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Health Technology Engineering",
+    "degree_level": "postgraduate",
+    "field_of_study": "Engineering",
+    "source_url": "https://www.aalto.fi/en/study-options/health-technology-engineering-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "Industrial Engineering and Management",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/industrial-engineering-and-management-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "International Design Business Management (Technology)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/international-design-business-management-master-of-science-technology",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Aalto University",
+    "countryCode": "FI",
+    "program": "International Design Business Management (Technology, School of Science)",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.aalto.fi/en/study-options/international-design-business-management-master-of-science-technology-school-of-science",
+    "officialDomain": "aalto.fi"
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "program": "Accounting & Financial Management",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.eur.nl/en/master/accounting-financial-management",
+    "officialDomain": "eur.nl"
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "program": "Accounting, Auditing and Control",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.eur.nl/en/master/accounting-auditing-and-control",
+    "officialDomain": "eur.nl"
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "program": "Analytics and Operations Research In Logistics",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.eur.nl/en/master/analytics-and-operations-research-logistics",
+    "officialDomain": "eur.nl"
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "program": "Arts, Culture and Society",
+    "degree_level": "postgraduate",
+    "field_of_study": "Arts / Design",
+    "source_url": "https://www.eur.nl/en/master/arts-culture-and-society",
+    "officialDomain": "eur.nl"
+  },
+  {
+    "institution": "Erasmus University Rotterdam",
+    "countryCode": "NL",
+    "program": "Behavioural Economics",
+    "degree_level": "postgraduate",
+    "field_of_study": "Business / Management",
+    "source_url": "https://www.eur.nl/en/master/behavioural-economics",
+    "officialDomain": "eur.nl"
+  }
+]

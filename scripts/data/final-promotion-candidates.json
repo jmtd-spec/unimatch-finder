@@ -1,0 +1,35 @@
+[
+  {
+    "university_name": "University of Pécs",
+    "program_name": "Accelerated Pharmacy-Biotechnology Degree Pathway",
+    "countryCode": "HU",
+    "source_url": "https://international.pte.hu/study-programs/accelerated-pharmacy-biotechnology-degree-pathway",
+    "tuition": {
+      "value": "8400 EUR",
+      "evidence": "Tuition fee: 1-5 year: 8,400 EUR",
+      "status": "verified_candidate"
+    },
+    "language": {
+      "value": "B2 level",
+      "status": "verified_candidate"
+    },
+    "deadline": {
+      "value": null,
+      "status": "missing"
+    },
+    "intake": {
+      "value": null,
+      "status": "missing"
+    },
+    "documents": {
+      "value": "passport, transcript, diploma, cv",
+      "status": "verified_candidate"
+    },
+    "admission": {
+      "value": "Entry requirements | have eligibility for higher education studies in home country | pass an oral entrance exam interview (online exams are possible)",
+      "status": "verified_candidate"
+    },
+    "overall_status": "candidate_ready_for_promotion_review",
+    "promotion_status": "approved_candidate_not_yet_promoted"
+  }
+]

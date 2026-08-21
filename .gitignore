@@ -25,3 +25,21 @@ npm-debug.log*
 
 # Supabase local temp
 supabase/.temp/
+
+# Local secrets
+.env
+.env.local
+.env.*.local
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local backups / temporary files
+*.bak
+
+# Supabase local runtime
+supabase/.temp/
+
+# OS/editor temporary files
+.DS_Store

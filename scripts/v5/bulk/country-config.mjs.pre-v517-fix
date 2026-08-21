@@ -1,0 +1,58 @@
+/**
+ * UniMatch V5.17 — Bulk Country Configuration
+ *
+ * IMPORTANT:
+ * This file does NOT approve sources.
+ * Compliance approval remains in the source registry.
+ */
+
+export const COUNTRY_PIPELINES = Object.freeze({
+  PL: {
+    country: 'Poland',
+    enabled: true,
+
+    raw:
+      'scripts/data/v5-raw/poland-radon-programmes.json',
+
+    normalized:
+      'scripts/data/v5-normalized/poland-programmes-v57.json',
+
+    matchReady:
+      'scripts/data/v5-match-ready/poland-programmes-v57.json',
+
+    enrichment:
+      'scripts/data/v5-enrichment/poland-programmes-v57.json',
+
+    // Already validated independently.
+    collectionMode: 'EXISTING_VALIDATED_DATA',
+  },
+
+  IT: {
+    country: 'Italy',
+    enabled: true,
+
+    raw:
+      'scripts/data/v5-raw/italy/corsidilaurea_2010-2024.csv',
+
+    normalized:
+      'scripts/data/v5-normalized/italy-programmes.json',
+
+    matchReady:
+      'scripts/data/v5-match-ready/italy-programmes.json',
+
+    enrichment:
+      'scripts/data/v5-enrichment/italy-programmes.json',
+
+    // Already validated independently.
+    collectionMode: 'EXISTING_VALIDATED_DATA',
+  },
+});
+
+export function getEnabledCountries() {
+  return Object.entries(COUNTRY_PIPELINES)
+    .filter(([, config]) => config.enabled)
+    .map(([countryCode, config]) => ({
+      countryCode,
+      ...config,
+    }));
+}

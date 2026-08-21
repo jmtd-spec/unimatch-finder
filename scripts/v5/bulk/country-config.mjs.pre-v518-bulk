@@ -1,0 +1,70 @@
+/**
+ * UniMatch V5.17 — Country pipeline configuration
+ *
+ * IMPORTANT
+ * ---------
+ * This bulk pipeline is for NEW country validation.
+ *
+ * Poland was already validated through the dedicated V5.7
+ * country pipeline and is therefore FROZEN / excluded here.
+ *
+ * New countries are added here only after:
+ * 1. official source discovery
+ * 2. compliance review
+ * 3. human approval where required
+ * 4. official collection
+ * 5. normalization
+ *
+ * Supabase / App / Matching are outside this pipeline.
+ */
+
+export const COUNTRY_PIPELINE = Object.freeze([
+  {
+    countryCode: 'PL',
+    country: 'Poland',
+
+    status: 'FROZEN',
+
+    enabled: false,
+
+    matchReady:
+      'scripts/data/v5-match-ready/poland-programmes-v57.json',
+
+    note:
+      'Validated separately in V5.7. Do not reprocess in the new-country bulk quality pipeline.',
+  },
+
+  {
+    countryCode: 'IT',
+    country: 'Italy',
+
+    status: 'READY_FOR_QUALITY_GATE',
+
+    enabled: true,
+
+    matchReady:
+      'scripts/data/v5-match-ready/italy-programmes.json',
+
+    note:
+      'MUR USTAT official catalogue. V5.16E quality gate passed.',
+  },
+]);
+
+export function getEnabledCountries() {
+  return COUNTRY_PIPELINE.filter(
+    country => country.enabled === true
+  );
+}
+
+export function getFrozenCountries() {
+  return COUNTRY_PIPELINE.filter(
+    country => country.status === 'FROZEN'
+  );
+}
+
+export function getCountryConfig(countryCode) {
+  return COUNTRY_PIPELINE.find(
+    country =>
+      country.countryCode === countryCode
+  );
+}

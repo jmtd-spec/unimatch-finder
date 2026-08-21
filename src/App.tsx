@@ -1,14 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Download, ExternalLink, Globe, Lock, MapPin } from 'lucide-react';
 import { getSupabaseErrorMessage, hasSupabaseConfig, supabase } from './lib/supabaseClient';
+import { mapCatalogueProgram } from './catalogueMapper';
+import { fetchCatalogueMatchPool } from './catalogueMatchQuery';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
 import Contact from './pages/Contact';
-import { getPathwayMatch, getPathwayScore } from './fieldPathways';
+import {
+  getDesiredFieldOptions,
+  getPathwayMatch,
+  getPathwayScore,
+} from './fieldPathways';
 
 type DegreeLevel = 'undergraduate' | 'postgraduate';
 type QualificationScale = 'waec' | 'gce' | 'bac' | 'percent' | 'other';
-type LanguageRequirement = 'English' | 'French' | 'English/French' | 'Other' | 'Any';
+type LanguageRequirement = 'English' | 'French' | 'English/French' | 'Other' | 'Any' | 'Unknown';
 type Locale = 'en' | 'fr';
 
 type QualificationType = {
@@ -38,8 +44,13 @@ type UniversityRecord = {
   deadline: string;
   documents: string[];
   embassy: string;
-  applicationLink: string;
+  applicationLink: string | null;
 };
+
+type RecommendationType =
+  | 'exact'
+  | 'related'
+  | 'broader';
 
 type MatchResult = UniversityRecord & {
   score: number;
@@ -48,6 +59,7 @@ type MatchResult = UniversityRecord & {
   fieldComponent: number;
   scoreGap: number;
   tier: 'Safety' | 'Match' | 'Reach';
+  recommendationType: RecommendationType;
   rationale: string;
 };
 
@@ -70,7 +82,7 @@ const getCurrentRoute = () => {
 
 const translations = {
   en: {
-    brand: '20 Best University Matches',
+    brand: 'DIGITAL ACADEMY INTELLIGENCE',
     subBrand: 'Personalised university discovery & matching platform',
     platform: 'University Matching Platform',
     heroTitle: 'Discover your 20 best university matches.',
@@ -109,11 +121,11 @@ const translations = {
     lockedUniversity: 'Locked University',
     europe: 'Europe',
     lockedPremium: 'Locked premium details',
-    lockedPremiumCopy: 'Tuition, intake dates, embassy address, docs & application link',
+    lockedPremiumCopy: 'Verified tuition information and official programme/application links',
     languageToggleLabel: 'Language',
   },
   fr: {
-    brand: '20 Best University Matches',
+    brand: 'DIGITAL ACADEMY INTELLIGENCE',
     subBrand: 'Plateforme personnalisée de découverte universitaire',
     platform: 'Plateforme de matching universitaire',
     heroTitle: 'Découvrez vos 20 meilleures universités.',
@@ -376,7 +388,9 @@ const mapSupabaseProgramsToUniversityPool = (
       if (!institution) return null;
 
       const countryName = institution.countries?.name ?? 'Europe';
-      const city = institution.city ?? 'TBD';
+      const city =
+        institution.city ??
+        'Location not published';
       const programName = program.name ?? institution?.name ?? `Program ${index + 1}`;
 
       // Get admission requirement data (normalized grade)
@@ -608,20 +622,307 @@ const getInstitutionSizeScore = (uni: UniversityRecord) => {
   return clamp(score, 0, 100);
 };
 
-const getLanguageReadiness = (studentLanguage: LanguageRequirement, requiredLanguage: LanguageRequirement) => {
-  if (studentLanguage === 'Other' || requiredLanguage === 'Any') return 100;
+const getLanguageReadiness = (
+  studentLanguage: LanguageRequirement,
+  requiredLanguage: LanguageRequirement,
+) => {
+  // Missing catalogue language is uncertainty, not incompatibility.
+  if (requiredLanguage === 'Unknown') return 70;
+
+  // "Any" explicitly means no language restriction in our model.
+  if (requiredLanguage === 'Any') return 100;
+
+  // The applicant's "Other" value does not prove incompatibility.
+  if (studentLanguage === 'Other') return 70;
+
   if (studentLanguage === requiredLanguage) return 100;
-  if (studentLanguage === 'English/French' && (requiredLanguage === 'English' || requiredLanguage === 'French')) return 92;
-  if (requiredLanguage === 'English/French' && (studentLanguage === 'English' || studentLanguage === 'French')) return 94;
 
-  if (studentLanguage === 'French' && requiredLanguage === 'French') return 100;
-  if (studentLanguage === 'French' && requiredLanguage === 'English/French') return 96;
-  if (studentLanguage === 'French' && requiredLanguage === 'English') return 68;
+  if (
+    studentLanguage === 'English/French' &&
+    (
+      requiredLanguage === 'English' ||
+      requiredLanguage === 'French'
+    )
+  ) {
+    return 92;
+  }
 
-  if (studentLanguage === 'English' && requiredLanguage === 'French') return 52;
-  if (studentLanguage === 'English' && requiredLanguage === 'English') return 100;
+  if (
+    requiredLanguage === 'English/French' &&
+    (
+      studentLanguage === 'English' ||
+      studentLanguage === 'French'
+    )
+  ) {
+    return 94;
+  }
 
-  return 0;
+  if (
+    studentLanguage === 'French' &&
+    requiredLanguage === 'English'
+  ) {
+    return 68;
+  }
+
+  if (
+    studentLanguage === 'English' &&
+    requiredLanguage === 'French'
+  ) {
+    return 52;
+  }
+
+  // A published language outside the current English/French
+  // normalization is not evidence of zero readiness.
+  if (requiredLanguage === 'Other') return 60;
+
+  return 60;
+};
+
+
+const normalizeDesiredFieldText = (value: string) =>
+  value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * Different universities often use different titles for programmes
+ * belonging to the same academic family.
+ *
+ * These aliases broaden NAME recognition only.
+ * They must never introduce unrelated academic subjects.
+ */
+const desiredFieldAliases: Record<string, string[]> = {
+  'civil engineering': [
+    'civil engineering',
+    'civil and structural engineering',
+    'civil infrastructure',
+    'civil infrastructure engineering',
+    'infrastructure engineering',
+    'civil construction engineering',
+  ],
+
+  'structural engineering': [
+    'structural engineering',
+    'structural design',
+    'structural mechanics',
+    'structures engineering',
+    'structural and civil engineering',
+  ],
+
+  'construction engineering': [
+    'construction engineering',
+    'civil construction engineering',
+    'construction technology',
+    'building construction engineering',
+  ],
+
+  'construction management': [
+    'construction management',
+    'construction project management',
+    'construction and engineering management',
+    'engineering and construction management',
+    'construction economics and management',
+    'built environment management',
+  ],
+
+  'building engineering': [
+    'building engineering',
+    'building services engineering',
+    'building technology',
+    'building and architectural engineering',
+  ],
+
+  'environmental engineering': [
+    'environmental engineering',
+    'environmental technology',
+    'environmental systems engineering',
+    'water and environmental engineering',
+  ],
+
+  'transportation engineering': [
+    'transportation engineering',
+    'transport engineering',
+    'transport infrastructure',
+    'mobility engineering',
+  ],
+
+  'geotechnical engineering': [
+    'geotechnical engineering',
+    'geotechnics',
+    'soil engineering',
+    'foundation engineering',
+  ],
+
+  'water engineering': [
+    'water engineering',
+    'water resources engineering',
+    'hydraulic engineering',
+    'water and environmental engineering',
+  ],
+
+  'data science': [
+    'data science',
+    'applied data science',
+    'data analytics',
+    'data engineering',
+    'statistics and data science',
+  ],
+
+  'artificial intelligence': [
+    'artificial intelligence',
+    'ai engineering',
+    'machine intelligence',
+    'intelligent systems',
+  ],
+
+  'cybersecurity': [
+    'cybersecurity',
+    'cyber security',
+    'information security',
+    'network security',
+    'security engineering',
+  ],
+
+  'software engineering': [
+    'software engineering',
+    'software development',
+    'software systems engineering',
+  ],
+
+  'computer science': [
+    'computer science',
+    'computing science',
+    'computer and information science',
+  ],
+
+  'business administration': [
+    'business administration',
+    'business management',
+    'management and business administration',
+  ],
+
+  'finance': [
+    'finance',
+    'banking and finance',
+    'financial management',
+    'accounting and finance',
+  ],
+
+  'accounting': [
+    'accounting',
+    'accountancy',
+    'accounting and finance',
+  ],
+
+  'public health': [
+    'public health',
+    'global public health',
+    'community health',
+    'population health',
+  ],
+
+  'international relations': [
+    'international relations',
+    'international affairs',
+    'global affairs',
+  ],
+};
+
+const genericAcademicWords = new Set([
+  'engineering',
+  'engineer',
+  'management',
+  'science',
+  'sciences',
+  'studies',
+  'technology',
+  'technologies',
+  'systems',
+  'programme',
+  'program',
+  'master',
+  'masters',
+  'msc',
+  'bachelor',
+  'bachelors',
+  'bsc',
+  'degree',
+  'applied',
+]);
+
+const isStrictDesiredFieldMatch = (
+  desiredField: string,
+  ...programmeValues: string[]
+) => {
+  const desired = normalizeDesiredFieldText(desiredField);
+
+  const programme = normalizeDesiredFieldText(
+    programmeValues.filter(Boolean).join(' '),
+  );
+
+  if (!desired || !programme) {
+    return false;
+  }
+
+  // Exact academic phrase.
+  //
+  // Broad single-word academic categories such as "management"
+  // must not make every programme containing that word an
+  // exact match.
+  const desiredTokens = desired.split(' ');
+
+  const genericStandaloneDesired =
+    desiredTokens.length === 1 &&
+    genericAcademicWords.has(desired);
+
+  if (
+    programme.includes(desired) &&
+    !genericStandaloneDesired
+  ) {
+    return true;
+  }
+
+  if (
+    genericStandaloneDesired &&
+    programme === desired
+  ) {
+    return true;
+  }
+
+  // Explicit aliases from the same academic family.
+  const aliases = desiredFieldAliases[desired] ?? [];
+
+  if (
+    aliases.some((alias) =>
+      programme.includes(normalizeDesiredFieldText(alias)),
+    )
+  ) {
+    return true;
+  }
+
+  // Controlled fallback:
+  // generic words such as "engineering" alone never create a match.
+  const distinctiveTokens = desired
+    .split(' ')
+    .filter(
+      (token) =>
+        token.length >= 3 &&
+        !genericAcademicWords.has(token),
+    );
+
+  if (distinctiveTokens.length === 0) {
+    return false;
+  }
+
+  const programmeTokens = new Set(programme.split(' '));
+
+  return distinctiveTokens.every((token) =>
+    programmeTokens.has(token),
+  );
 };
 
 const getFieldCloseness = (fieldOfInterest: string, programField: string) => {
@@ -629,6 +930,10 @@ const getFieldCloseness = (fieldOfInterest: string, programField: string) => {
   const normalizedProgramField = programField.toLowerCase().trim();
 
   if (!normalizedField) return 70;
+
+  // Missing programme field information must never become a
+  // perfect match through ''.includes(...).
+  if (!normalizedProgramField) return 65;
 
   // Technical pathways take priority:
   // exact/related technical programmes -> management bridges -> exclusions.
@@ -646,9 +951,27 @@ const getFieldCloseness = (fieldOfInterest: string, programField: string) => {
 
   // Preserve the general matcher for fields not yet covered
   // by the technical pathway matrix.
+  //
+  // Broad standalone fields such as "management" must not
+  // receive 100 merely because that generic word occurs in
+  // the programme title.
+  const genericStandaloneField =
+    !normalizedField.includes(' ') &&
+    genericAcademicWords.has(normalizedField);
+
   if (
-    normalizedField.includes(normalizedProgramField) ||
-    normalizedProgramField.includes(normalizedField)
+    !genericStandaloneField &&
+    (
+      normalizedField.includes(normalizedProgramField) ||
+      normalizedProgramField.includes(normalizedField)
+    )
+  ) {
+    return 100;
+  }
+
+  if (
+    genericStandaloneField &&
+    normalizedProgramField === normalizedField
   ) {
     return 100;
   }
@@ -663,11 +986,14 @@ const getFieldCloseness = (fieldOfInterest: string, programField: string) => {
     energy: ['energy', 'sustainable', 'renewables', 'environment'],
   };
 
-  const score = Object.entries(fieldAliases).find(([key, options]) => {
+  const matchingAliasFamily = Object.entries(
+    fieldAliases,
+  ).find(([key, options]) => {
     const interest = normalizedField;
 
     return (
       key.includes(interest) ||
+      interest.includes(key) ||
       options.some(
         (option) =>
           interest.includes(option) ||
@@ -676,7 +1002,20 @@ const getFieldCloseness = (fieldOfInterest: string, programField: string) => {
     );
   });
 
-  if (score) return 85;
+  if (matchingAliasFamily) {
+    const [, options] = matchingAliasFamily;
+
+    const programmeMatchesAlias =
+      options.some(
+        (option) =>
+          normalizedProgramField.includes(option) ||
+          option.includes(normalizedProgramField),
+      );
+
+    if (programmeMatchesAlias) {
+      return 85;
+    }
+  }
 
   return 65;
 };
@@ -690,6 +1029,7 @@ export default function App() {
   const [selectedQualType, setSelectedQualType] = useState('');
   const [rawGrade, setRawGrade] = useState('');
   const [fieldOfInterest, setFieldOfInterest] = useState('');
+  const [desiredFields, setDesiredFields] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -704,6 +1044,25 @@ export default function App() {
   const [universityPool, setUniversityPool] = useState<UniversityRecord[]>(getLocalFallbackPool());
 
   const t = translations[locale];
+
+  const desiredFieldOptions = useMemo(
+    () => getDesiredFieldOptions(fieldOfInterest),
+    [fieldOfInterest],
+  );
+
+  const toggleDesiredField = (value: string) => {
+    setDesiredFields((current) => {
+      if (current.includes(value)) {
+        return current.filter((field) => field !== value);
+      }
+
+      if (current.length >= 3) {
+        return current;
+      }
+
+      return [...current, value];
+    });
+  };
 
   // Premium access is granted either by a verified admin role
   // or by the existing customer payment/unlock flow.
@@ -874,80 +1233,76 @@ export default function App() {
     let isMounted = true;
 
     const loadUniversityData = async () => {
+      // No academic field selected yet: there is no useful catalogue
+      // pool to request. The existing matching engine also returns no
+      // results until Desired Fields are selected.
+      if (desiredFields.length === 0) {
+        setUniversityPool(getLocalFallbackPool());
+        return;
+      }
+
       if (!hasSupabaseConfig || !supabase) {
         setUniversityPool(getLocalFallbackPool());
         return;
       }
 
       try {
-        // Fetch programs with related institution and country data, plus admission requirements
-        // Schema: programs -> institutions -> countries (via FK)
-        //         programs -> admission_requirements (via FK)
-        const programsResult = await supabase
-          .from('programs')
-          .select(
-            `id, 
-             name, 
-             institution_id,
-             field_of_study,
-             degree_level,
-             language,
-             tuition_amount,
-             tuition_currency,
-             application_url,
-             duration_months,
-             next_intake_date,
-             source_url,
-             last_verified_at,
-             is_verified,
-             institutions(
-               id,
-               name,
-               country_id,
-               city,
-               source_url,
-               last_verified_at,
-               is_verified,
-               countries(id, name, iso_code)
-             ),
-             admission_requirements(
-               id,
-               program_id,
-               min_grade_canonical,
-               required_documents,
-               source_url,
-               last_verified_at,
-               is_verified
-             )`
-          )
-          .eq('is_verified', true);
-
-        if (programsResult.error) {
-          throw new Error(`Failed to fetch programs: ${programsResult.error.message}`);
-        }
-
-        const programRows = (programsResult.data ?? []) as SupabaseProgramRow[];
+        const catalogueRows = await fetchCatalogueMatchPool({
+          targetLevel,
+          desiredFields,
+          fieldOfInterest,
+          limit: 1000,
+        });
 
         if (!isMounted) return;
 
-        if (programRows.length > 0) {
-          const mappedPrograms = mapSupabaseProgramsToUniversityPool(programRows);
-          if (mappedPrograms.length > 0) {
-            setUniversityPool(mappedPrograms);
-            return;
+        const mappedPrograms: UniversityRecord[] = [];
+
+        for (const row of catalogueRows) {
+          const mapped = mapCatalogueProgram(row);
+
+          if (!mapped) {
+            continue;
           }
+
+          mappedPrograms.push({
+            id: mappedPrograms.length + 1,
+            name: mapped.name,
+            country: mapped.country,
+            city: mapped.city,
+            degreeLevel: mapped.degreeLevel,
+            languageRequirement: mapped.languageRequirement,
+            fieldArea: mapped.fieldArea,
+            requiredGrade: mapped.requiredGrade,
+            tuition: mapped.tuition,
+            deadline: mapped.deadline,
+            documents: mapped.documents,
+            embassy: mapped.embassy,
+            applicationLink: mapped.applicationLink,
+          });
         }
 
-        setUniversityPool(getLocalFallbackPool());
+        if (mappedPrograms.length > 0) {
+          setUniversityPool(mappedPrograms);
+        } else {
+          setUniversityPool(getLocalFallbackPool());
+        }
       } catch (error) {
         if (!isMounted) return;
 
         const message = getSupabaseErrorMessage(error);
-        console.warn('[Supabase] Live university data unavailable. Live verified university data unavailable.', {
-          message,
-          table: 'programs (with institutions and admission_requirements joins)',
-        });
 
+        console.warn(
+          '[Supabase] Catalogue matching pool unavailable.',
+          {
+            message,
+            table:
+              'catalogue_programmes + catalogue_providers + catalogue_offerings',
+          },
+        );
+
+        // Preserve local development fallback when live data is
+        // genuinely unavailable. This does not affect the live path.
         setUniversityPool(getLocalFallbackPool());
       }
     };
@@ -957,7 +1312,7 @@ export default function App() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [desiredFields, fieldOfInterest, targetLevel]);
 
   const gradePlaceholder = selectedQualification
     ? selectedQualification.scale === 'waec'
@@ -975,17 +1330,91 @@ export default function App() {
     }
 
     const normalizedGrade = normalizeGradeScore(rawGrade, selectedQualification.scale);
-    const filtered = universityPool.filter((uni) => {
-      // Degree level is a hard requirement.
-      // Language readiness is handled by the scoring component below;
-      // it must not remove an otherwise relevant programme entirely.
-      return uni.degreeLevel === targetLevel;
-    });
 
-    const scored = filtered
+    const compatiblePool = universityPool
+      .filter((uni) => {
+        // Degree level remains a hard requirement.
+        if (uni.degreeLevel !== targetLevel) {
+          return false;
+        }
+
+        const academicText = [
+          uni.fieldArea,
+          uni.name,
+        ]
+          .filter(Boolean)
+          .join(' ');
+
+        const pathwayMatch = getPathwayMatch(
+          fieldOfInterest,
+          academicText,
+        );
+
+        // Explicit pathway exclusions always win.
+        return pathwayMatch !== 'excluded';
+      })
       .map((uni) => {
+        const academicText = [
+          uni.fieldArea,
+          uni.name,
+        ]
+          .filter(Boolean)
+          .join(' ');
+
+        const exact = desiredFields.some(
+          (desiredField) =>
+            isStrictDesiredFieldMatch(
+              desiredField,
+              uni.fieldArea,
+              uni.name,
+            ),
+        );
+
+        const pathwayMatch = getPathwayMatch(
+          fieldOfInterest,
+          academicText,
+        );
+
+        let recommendationType: RecommendationType;
+
+        if (exact) {
+          recommendationType = 'exact';
+        } else if (
+          pathwayMatch === 'direct' ||
+          pathwayMatch === 'related' ||
+          pathwayMatch === 'management'
+        ) {
+          recommendationType = 'related';
+        } else {
+          // The live catalogue query has already constrained this pool
+          // using the candidate's field, desired fields and approved
+          // pathway options. Rows that reach this point are therefore
+          // broader academic alternatives, not fabricated exact matches.
+          recommendationType = 'broader';
+        }
+
+        return {
+          uni,
+          recommendationType,
+        };
+      });
+
+    const scored = compatiblePool
+      .map(({ uni, recommendationType }) => {
         const languageComponent = getLanguageReadiness(selectedQualification.language, uni.languageRequirement);
-        const fieldComponent = getFieldCloseness(fieldOfInterest, uni.fieldArea);
+
+        const academicText = [
+          uni.fieldArea,
+          uni.name,
+        ]
+          .filter(Boolean)
+          .join(' ');
+
+        const fieldComponent = getFieldCloseness(
+          fieldOfInterest,
+          academicText,
+        );
+
         const affordabilityComponent = getAffordabilityScore(uni);
         const accessibilityComponent = getAccessibilityScore(uni);
         const institutionSizeComponent = getInstitutionSizeScore(uni);
@@ -1010,15 +1439,21 @@ export default function App() {
           0,
           100,
         );
-        const scoreGap = composite - 70;
-        const tier: MatchResult['tier'] = scoreGap >= 3 ? 'Safety' : scoreGap < -2 ? 'Reach' : 'Match';
+        const scoreGap = composite - 75;
+
+        const tier: MatchResult['tier'] =
+          composite >= 75
+            ? 'Safety'
+            : composite >= 60
+              ? 'Match'
+              : 'Reach';
 
         let rationale = '';
 
         if (uni.requiredGrade == null) {
           rationale = locale === 'fr'
-            ? `Aucun seuil académique minimum vérifié n’est publié pour ${uni.name}. Votre note n’est donc pas pénalisée artificiellement ; les autres critères vérifiés sont utilisés pour évaluer la correspondance.`
-            : `No verified minimum academic grade is published for ${uni.name}. Your grade is therefore not artificially penalised; the other verified criteria are used to assess the match.`;
+            ? `Aucun seuil académique minimum propre à ce programme n’est vérifié. Le score reflète la correspondance globale de votre profil avec ${uni.name} et non une probabilité d’admission.`
+            : `No verified programme-specific minimum grade is available. The score reflects your overall profile fit with ${uni.name} and should not be interpreted as an admission probability.`;
         } else if (tier === 'Safety') {
           rationale = locale === 'fr'
             ? `Votre profil est nettement au-dessus du seuil habituel pour ${uni.name}. C’est une option solide et peu risquée.`
@@ -1041,6 +1476,7 @@ export default function App() {
           fieldComponent,
           scoreGap: Number(scoreGap.toFixed(1)),
           tier,
+          recommendationType,
           rationale,
         };
       })
@@ -1116,74 +1552,134 @@ export default function App() {
     };
 
     // Only Schengen programmes participate in the final shortlist.
-    // `scored` is already ordered from highest to lowest score.
+    //
+    // Recommendation priority is strict:
+    //   1. exact
+    //   2. related
+    //   3. broader
+    //
+    // Within every category, the existing score order and geographic
+    // diversity rules remain in force.
     const schengenScored = scored.filter((match) =>
       schengenCountries.has(match.country)
+    );
+
+    const exactMatches = schengenScored.filter(
+      (match) => match.recommendationType === 'exact'
+    );
+
+    const relatedMatches = schengenScored.filter(
+      (match) => match.recommendationType === 'related'
+    );
+
+    const broaderMatches = schengenScored.filter(
+      (match) => match.recommendationType === 'broader'
     );
 
     const selected: MatchResult[] = [];
     const selectedIds = new Set<number>();
     const countryCounts = new Map<string, number>();
 
-    const addMatch = (match: MatchResult) => {
-      if (selected.length >= 20 || selectedIds.has(match.id)) {
+    const addMatch = (
+      match: MatchResult,
+      ignoreCountryCap = false,
+    ) => {
+      if (
+        selected.length >= 20 ||
+        selectedIds.has(match.id)
+      ) {
         return false;
       }
 
-      const currentCount = countryCounts.get(match.country) ?? 0;
+      const currentCount =
+        countryCounts.get(match.country) ?? 0;
 
-      if (currentCount >= countryCap(match.country)) {
+      if (
+        !ignoreCountryCap &&
+        currentCount >= countryCap(match.country)
+      ) {
         return false;
       }
 
       selected.push(match);
       selectedIds.add(match.id);
-      countryCounts.set(match.country, currentCount + 1);
+      countryCounts.set(
+        match.country,
+        currentCount + 1,
+      );
+
       return true;
     };
 
-    // PASS 1:
-    // Give as many different Schengen countries as possible one place.
-    // For every country, the first result encountered is its best-scoring
-    // compatible programme because `schengenScored` is already sorted.
-    const representedCountries = new Set<string>();
-
-    for (const match of schengenScored) {
-      if (selected.length >= 20) break;
-      if (representedCountries.has(match.country)) continue;
-
-      if (addMatch(match)) {
-        representedCountries.add(match.country);
+    const addCategory = (
+      candidates: MatchResult[],
+    ) => {
+      if (selected.length >= 20) {
+        return;
       }
-    }
 
-    // PASS 2:
-    // Fill remaining places with the strongest remaining programmes while
-    // respecting each country's cap.
-    for (const match of schengenScored) {
-      if (selected.length >= 20) break;
-      addMatch(match);
-    }
+      // PASS A:
+      // Give different countries one place where possible.
+      const representedInCategory =
+        new Set<string>();
 
-    // PASS 3:
-    // Safety fallback. If strict country caps leave fewer than 20 results,
-    // progressively fill with the strongest remaining Schengen programmes.
-    // This guarantees that we prefer a complete real shortlist over
-    // fabricating programmes.
-    if (selected.length < 20) {
-      for (const match of schengenScored) {
+      for (const match of candidates) {
         if (selected.length >= 20) break;
-        if (selectedIds.has(match.id)) continue;
 
-        selected.push(match);
-        selectedIds.add(match.id);
+        if (
+          representedInCategory.has(match.country)
+        ) {
+          continue;
+        }
+
+        if (addMatch(match)) {
+          representedInCategory.add(
+            match.country,
+          );
+        }
+      }
+
+      // PASS B:
+      // Fill the rest with the highest-scoring candidates in
+      // this same recommendation category.
+      for (const match of candidates) {
+        if (selected.length >= 20) break;
+        addMatch(match);
+      }
+    };
+
+    // Never sacrifice an exact recommendation in favour of a
+    // related/broader one merely to fill the list.
+    addCategory(exactMatches);
+    addCategory(relatedMatches);
+    addCategory(broaderMatches);
+
+    // Final safety pass:
+    // if country caps alone prevent reaching 20, relax only those caps.
+    // Academic category ordering remains exact -> related -> broader.
+    if (selected.length < 20) {
+      for (const candidates of [
+        exactMatches,
+        relatedMatches,
+        broaderMatches,
+      ]) {
+        for (const match of candidates) {
+          if (selected.length >= 20) break;
+
+          addMatch(
+            match,
+            true,
+          );
+        }
+
+        if (selected.length >= 20) {
+          break;
+        }
       }
     }
 
-    return selected
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 20);
-  }, [fieldOfInterest, locale, rawGrade, selectedCountry, selectedQualification, targetLevel, universityPool]);
+    return selected.slice(0, 20);
+  }, [desiredFields, fieldOfInterest, locale, rawGrade, selectedCountry, selectedQualification, targetLevel, universityPool]);
 
   const handleUnlock = () => {
     setIsUnlocked(false);
@@ -1596,7 +2092,10 @@ export default function App() {
                 <label className="mb-2 block text-sm font-semibold text-slate-700">{t.fieldOfStudy}</label>
                 <select
                   value={fieldOfInterest}
-                  onChange={(event) => setFieldOfInterest(event.target.value)}
+                  onChange={(event) => {
+                    setFieldOfInterest(event.target.value);
+                    setDesiredFields([]);
+                  }}
                   className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
                   required
                 >
@@ -1656,9 +2155,111 @@ export default function App() {
                 </select>
               </div>
 
+              {fieldOfInterest && (
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    {locale === 'fr'
+                      ? 'Domaines d’études souhaités'
+                      : 'Desired Fields of Study'}
+                  </label>
+
+                  <details className="group rounded-xl border border-slate-300 bg-white">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm text-slate-900 outline-none">
+                      <span
+                        className={
+                          desiredFields.length > 0
+                            ? 'font-semibold text-[#071c2f]'
+                            : 'text-slate-500'
+                        }
+                      >
+                        {desiredFields.length === 0
+                          ? locale === 'fr'
+                            ? 'Sélectionnez jusqu’à 3 domaines'
+                            : 'Select up to 3 fields'
+                          : locale === 'fr'
+                            ? `${desiredFields.length} domaine${desiredFields.length > 1 ? 's' : ''} sélectionné${desiredFields.length > 1 ? 's' : ''}`
+                            : `${desiredFields.length} field${desiredFields.length > 1 ? 's' : ''} selected`}
+                      </span>
+
+                      <span className="text-xs font-bold text-slate-400 transition group-open:rotate-180">
+                        ▼
+                      </span>
+                    </summary>
+
+                    <div className="border-t border-slate-200 p-3">
+                      <div className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium leading-5 text-emerald-900">
+                        {locale === 'fr'
+                          ? 'Sélectionnez entre 1 et 3 domaines que vous souhaitez étudier. Maximum : 3.'
+                          : 'Select between 1 and 3 fields you would like to study next. Maximum: 3.'}
+                      </div>
+
+                      {desiredFieldOptions.length > 0 ? (
+                        <div className="max-h-64 space-y-1 overflow-y-auto pr-1">
+                          {desiredFieldOptions.map((option) => {
+                            const checked = desiredFields.includes(option.value);
+                            const maxReached =
+                              desiredFields.length >= 3 && !checked;
+
+                            return (
+                              <label
+                                key={option.value}
+                                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
+                                  maxReached
+                                    ? 'cursor-not-allowed opacity-45'
+                                    : 'cursor-pointer hover:bg-slate-50'
+                                } ${
+                                  checked
+                                    ? 'bg-emerald-50 font-semibold text-[#071c2f]'
+                                    : 'text-slate-700'
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  disabled={maxReached}
+                                  onChange={() => toggleDesiredField(option.value)}
+                                  className="h-4 w-4 rounded border-slate-300 accent-emerald-600"
+                                />
+
+                                <span>
+                                  {locale === 'fr'
+                                    ? option.labelFr
+                                    : option.value}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="px-3 py-4 text-sm text-slate-500">
+                          {locale === 'fr'
+                            ? 'Aucune orientation corrélée n’est encore disponible pour ce domaine.'
+                            : 'No correlated study pathways are available for this field yet.'}
+                        </div>
+                      )}
+
+                      {desiredFields.length === 3 && (
+                        <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
+                          {locale === 'fr'
+                            ? 'Maximum de 3 domaines atteint. Désélectionnez un domaine pour en choisir un autre.'
+                            : 'Maximum of 3 fields reached. Unselect one field to choose another.'}
+                        </div>
+                      )}
+                    </div>
+                  </details>
+
+                  <p className="mt-2 text-xs text-slate-500">
+                    {locale === 'fr'
+                      ? 'Ces choix seront utilisés pour cibler vos recommandations universitaires.'
+                      : 'These choices will be used to target your university recommendations.'}
+                  </p>
+                </div>
+              )}
+
                   <button
                     type="submit"
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#071c2f] px-6 py-4 text-base font-bold text-white shadow-[0_18px_40px_rgba(7,28,47,0.20)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2641] focus:outline-none focus:ring-4 focus:ring-[#071c2f]/15"
+                    disabled={desiredFields.length === 0}
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#071c2f] px-6 py-4 text-base font-bold text-white shadow-[0_18px_40px_rgba(7,28,47,0.20)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2641] focus:outline-none focus:ring-4 focus:ring-[#071c2f]/15 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
                   >
                     <span>{t.calculate}</span>
                     <ArrowRight className="h-5 w-5" />
@@ -1695,8 +2296,10 @@ export default function App() {
                     <div className="space-y-3.5 py-5 text-sm text-slate-700">
                       {[
                         locale === 'fr' ? '20 recommandations universitaires personnalisées' : '20 personalised university recommendations',
-                        locale === 'fr' ? 'Scores et niveau de correspondance' : 'Match scores and fit levels',
-                        locale === 'fr' ? 'Frais, rentrées et documents requis' : 'Tuition, intakes and required documents',
+                        locale === 'fr'
+                          ? 'Pertinence académique et niveau de recommandation'
+                          : 'Academic fit and recommendation level',
+                        locale === 'fr' ? 'Frais vérifiés et informations officielles du programme' : 'Verified tuition and official programme information',
                         locale === 'fr' ? 'Liens officiels de candidature' : 'Official application links',
                         locale === 'fr' ? 'Rapport PDF téléchargeable' : 'Downloadable PDF report',
                       ].map((benefit) => (
@@ -1826,7 +2429,7 @@ export default function App() {
               <div className="grid gap-3 p-5 sm:grid-cols-3 lg:px-7">
                 <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4">
                   <div className="text-3xl font-black text-emerald-700">
-                    {Math.min(matches.length, 5)}
+                    {matches.filter((match) => match.tier === 'Safety').length}
                   </div>
                   <div className="mt-1 text-sm font-bold text-emerald-900">
                     {locale === 'fr' ? 'Meilleures correspondances' : 'Best matches'}
@@ -1835,7 +2438,7 @@ export default function App() {
 
                 <div className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-4">
                   <div className="text-3xl font-black text-blue-700">
-                    {Math.min(Math.max(matches.length - 5, 0), 10)}
+                    {matches.filter((match) => match.tier === 'Match').length}
                   </div>
                   <div className="mt-1 text-sm font-bold text-blue-900">
                     {locale === 'fr' ? 'Bonnes correspondances' : 'Good matches'}
@@ -1844,7 +2447,7 @@ export default function App() {
 
                 <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
                   <div className="text-3xl font-black text-amber-700">
-                    {Math.max(matches.length - 15, 0)}
+                    {matches.filter((match) => match.tier === 'Reach').length}
                   </div>
                   <div className="mt-1 text-sm font-bold text-amber-900">
                     {locale === 'fr' ? 'Options plus ambitieuses' : 'More ambitious options'}
@@ -1911,21 +2514,25 @@ export default function App() {
             <div className="grid gap-6 md:grid-cols-2">
               {matches.length > 0 ? (
                 matches.map((match, index) => {
-                  // DISPLAY ONLY:
-                  // The matching engine, score and match.tier remain unchanged.
-                  const displayTier =
-                    index < 5
-                      ? 'best'
-                      : index < 15
-                        ? 'good'
-                        : 'ambitious';
+                  const academicFitLabel =
+                    match.recommendationType === 'exact'
+                      ? locale === 'fr'
+                        ? 'Correspondance exacte'
+                        : 'Exact academic fit'
+                      : match.recommendationType === 'related'
+                        ? locale === 'fr'
+                          ? 'Parcours proche'
+                          : 'Related pathway'
+                        : locale === 'fr'
+                          ? 'Alternative académique'
+                          : 'Broader alternative';
 
-                  const displayTierLabel =
-                    displayTier === 'best'
+                  const resultCategoryLabel =
+                    match.tier === 'Safety'
                       ? locale === 'fr'
                         ? 'Meilleure correspondance'
                         : 'Best match'
-                      : displayTier === 'good'
+                      : match.tier === 'Match'
                         ? locale === 'fr'
                           ? 'Bonne correspondance'
                           : 'Good match'
@@ -1938,21 +2545,32 @@ export default function App() {
                       key={match.id}
                       className="relative overflow-hidden rounded-[28px] border border-slate-200 bg-white p-5 shadow-[0_20px_50px_rgba(7,28,47,0.10)] transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-[0_24px_60px_rgba(7,28,47,0.14)] sm:p-6"
                     >
-                      <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-emerald-500 via-[#071c2f] to-amber-400" />
+                      <div
+                        className={`absolute inset-x-0 top-0 h-1.5 ${
+                          match.tier === 'Safety'
+                            ? 'bg-emerald-500'
+                            : match.tier === 'Match'
+                              ? 'bg-blue-500'
+                              : 'bg-amber-600'
+                        }`}
+                      />
 
                       <div className="flex items-center justify-between gap-3">
                         <span
                           className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-bold uppercase tracking-[0.12em] ${
-                            displayTier === 'best'
+                            match.tier === 'Safety'
                               ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                              : displayTier === 'good'
+                              : match.tier === 'Match'
                                 ? 'border-blue-200 bg-blue-50 text-blue-700'
-                                : 'border-amber-200 bg-amber-50 text-amber-700'
+                                : 'border-amber-300 bg-amber-50 text-amber-800'
                           }`}
                         >
-                          {displayTierLabel}
+                          {academicFitLabel}
                         </span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-sm font-black text-[#071c2f]">{match.score}%</span>
+
+                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-sm font-black text-[#071c2f]">
+                          {match.score}%
+                        </span>
                       </div>
 
                       <div className="mt-5">
@@ -1980,16 +2598,6 @@ export default function App() {
                       )}
 
                       {canViewPremium && (
-                        <div className="mt-5 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-50 to-emerald-50/70 p-3 text-sm text-slate-700 shadow-sm">
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="font-semibold">{t.score}</span>
-                            <span className="font-black text-[#071c2f]">{match.score}/100</span>
-                          </div>
-                          <div className="mt-2 text-sm leading-6">{match.rationale}</div>
-                        </div>
-                      )}
-
-                      {canViewPremium && (
                         <div className="mt-5 space-y-3 text-sm text-slate-700">
                           <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
                             <span className="text-slate-500">{t.exactBreakdown}</span>
@@ -2002,22 +2610,10 @@ export default function App() {
                             <span className="font-semibold text-[#071c2f]">
                               {getTuitionValue(match.tuition) == null
                                 ? locale === 'fr'
-                                  ? "Vérifiez sur le site de l’université"
-                                  : 'Check university website'
+                                  ? 'Non publié'
+                                  : 'Not published'
                                 : match.tuition}
                             </span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-500">{t.intake}</span>
-                            <span className="font-semibold text-[#071c2f]">{match.deadline}</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-500">{t.embassy}</span>
-                            <span className="max-w-[50%] text-right font-semibold text-[#071c2f]">{match.embassy}</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-500">{t.docs}</span>
-                            <span className="font-semibold text-[#071c2f]">{match.documents.join(', ')}</span>
                           </div>
                         </div>
                       )}
@@ -2075,7 +2671,7 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white/70 px-4 py-5 text-center text-xs text-slate-500 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 md:flex-row">
-          <div className="font-medium text-slate-600">© 2026 20 Best University Matches</div>
+          <div className="font-medium text-slate-600">© 2026 DIGITAL ACADEMY INTELLIGENCE</div>
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <button type="button" onClick={() => navigateTo(ROUTES.privacy)} className="transition hover:text-slate-700">Privacy Policy</button>
             <button type="button" onClick={() => navigateTo(ROUTES.terms)} className="transition hover:text-slate-700">Terms of Use</button>
@@ -2280,20 +2876,39 @@ export default function App() {
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-3 rounded-xl bg-slate-50 p-4">
                         <div>
-                          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Tier</div>
-                          <div className="mt-1 font-bold text-slate-800">{match.tier}</div>
+                          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                            Academic fit
+                          </div>
+                          <div className="mt-1 font-bold text-slate-800">
+                            {match.recommendationType === 'exact'
+                              ? 'Exact'
+                              : match.recommendationType === 'related'
+                                ? 'Related'
+                                : 'Broader'}
+                          </div>
                         </div>
-                        <div>
-                          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Match rationale</div>
-                          <div className="mt-1 text-sm text-slate-700">{match.rationale}</div>
-                        </div>
+
+                        {match.requiredGrade != null && (
+                          <div>
+                            <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                              Admission outlook
+                            </div>
+                            <div className="mt-1 font-bold text-slate-800">
+                              {match.tier === 'Safety'
+                                ? 'Strong'
+                                : match.tier === 'Match'
+                                  ? 'Competitive'
+                                  : 'Ambitious'}
+                            </div>
+                          </div>
+                        )}
                         <div>
                           <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Tuition</div>
                           <div className="mt-1 font-semibold text-slate-800">
                             {getTuitionValue(match.tuition) == null
                               ? locale === 'fr'
-                                ? "Vérifiez sur le site de l’université"
-                                : 'Check university website'
+                                ? 'Non publié'
+                                : 'Not published'
                               : match.tuition}
                           </div>
                         </div>
@@ -2301,40 +2916,28 @@ export default function App() {
 
                       <div className="space-y-3 rounded-xl bg-slate-50 p-4">
                         <div>
-                          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Intake deadline</div>
-                          <div className="mt-1 font-semibold text-slate-800">{match.deadline}</div>
-                        </div>
-                        <div>
-                          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Local embassy / consulate</div>
-                          <div className="mt-1 text-sm text-slate-800">{match.embassy}</div>
-                        </div>
-                        <div>
                           <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Application link</div>
-                          <a href={match.applicationLink} target="_blank" rel="noreferrer" className="mt-1 inline-flex text-sm font-semibold text-[#071c2f] underline">
-                            {match.applicationLink}
-                          </a>
+                          {match.applicationLink ? (
+                            <a
+                              href={match.applicationLink}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="mt-1 inline-flex text-sm font-semibold text-[#071c2f] underline"
+                            >
+                              {match.applicationLink}
+                            </a>
+                          ) : (
+                            <div className="mt-1 text-sm font-semibold text-slate-500">
+                              {locale === 'fr'
+                                ? 'Lien de candidature non publié'
+                                : 'Application link not published'}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-emerald-50/60 p-4">
-                      <div className="mb-3 flex items-center justify-between gap-3">
-                        <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Document checklist</div>
-                        <span className="rounded-full border border-emerald-200 bg-emerald-100 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-700">
-                          Required
-                        </span>
-                      </div>
-                      <ul className="grid gap-2.5 text-sm text-slate-700 md:grid-cols-2">
-                        {normalizeUniversityDocuments(match.documents).map((document) => (
-                          <li key={document} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white/80 px-2.5 py-2 shadow-sm">
-                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[10px] font-black text-white">
-                              ✓
-                            </span>
-                            <span className="font-medium">{document}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+
                   </div>
                 ))}
               </div>

@@ -1,0 +1,1024 @@
+{
+  "batch": "provider-verify-unique-high-47-20260822",
+  "source_ror_identity_audit_run_id": 32593621330,
+  "expected_candidates": 47,
+  "purpose": "Verify current official-site identity for the 47 UNIQUE_HIGH_CURRENT_NAME providers from the ROR identity audit. Audit only: no database access or writes.",
+  "rows": [
+    {
+      "provider_id": "1f00fc77-19c6-5f6f-8677-34fa210a09c5",
+      "provider_name": "Campus 02 Fachhochschule der Wirtschaft GmbH",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/02cms1514",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9398,
+      "current_name_token_jaccard": 0.8333,
+      "best_current_name": "CAMPUS 02 Fachhochschule der Wirtschaft",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.campus02.at"
+      ],
+      "current_ror_domains": [
+        "campus02.at"
+      ],
+      "old_proposed_website": "https://www.campus02.at/"
+    },
+    {
+      "provider_id": "d077cd82-5db5-575c-a034-55fa30f04aca",
+      "provider_name": "Fachhochschule des BFI Wien GmbH",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/01x98fq76",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9153,
+      "current_name_token_jaccard": 0.8,
+      "best_current_name": "Fachhochschule des bfi Wien",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.fh-vie.ac.at"
+      ],
+      "current_ror_domains": [
+        "fh-vie.ac.at"
+      ],
+      "old_proposed_website": "https://www.fh-vie.ac.at/"
+    },
+    {
+      "provider_id": "d31ec7e7-30b8-501e-b36c-245e5847ff6d",
+      "provider_name": "Fachhochschule Vorarlberg GmbH",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/031wyx077",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9091,
+      "current_name_token_jaccard": 0.6667,
+      "best_current_name": "Fachhochschule Vorarlberg",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.fhv.at/"
+      ],
+      "current_ror_domains": [
+        "fhv.at"
+      ],
+      "old_proposed_website": "https://www.fhv.at/"
+    },
+    {
+      "provider_id": "8d930f46-2f56-5594-a25f-c442364ed6bb",
+      "provider_name": "Fachhochschule Wiener Neustadt GmbH",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/03k7r0z51",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9231,
+      "current_name_token_jaccard": 0.75,
+      "best_current_name": "Fachhochschule Wiener Neustadt",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.fhwn.ac.at"
+      ],
+      "current_ror_domains": [
+        "fhwn.ac.at"
+      ],
+      "old_proposed_website": "https://www.fhwn.ac.at/"
+    },
+    {
+      "provider_id": "5ed5e9d8-e3e2-541b-b276-c15993bc76bc",
+      "provider_name": "Hochschule für Agrar- und Umweltpädagogik Wien",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/01eajxh73",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9412,
+      "current_name_token_jaccard": 0.8333,
+      "best_current_name": "Hochschule für Agrar- und Umweltpädagogik",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "http://www.agrarumweltpaedagogik.ac.at/en/index.html"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "http://www.agrarumweltpaedagogik.ac.at/en/index.html"
+    },
+    {
+      "provider_id": "f3e38be8-0f03-5ffa-9d43-739ce9364331",
+      "provider_name": "Privatuniversität Schloss Seeburg GmbH",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/01pmm8272",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9296,
+      "current_name_token_jaccard": 0.75,
+      "best_current_name": "Privatuniversität Schloss Seeburg",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.uni-seeburg.at/"
+      ],
+      "current_ror_domains": [
+        "uni-seeburg.at"
+      ],
+      "old_proposed_website": "https://www.uni-seeburg.at/"
+    },
+    {
+      "provider_id": "fd38b8b9-51bc-5b66-ab1f-ba20fc2c56d7",
+      "provider_name": "Stella Vorarlberg Privathochschule für Musik GmbH",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/02wmjy128",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9462,
+      "current_name_token_jaccard": 0.8333,
+      "best_current_name": "Stella Vorarlberg Privathochschule für Musik",
+      "best_current_name_types": [
+        "label",
+        "ror_display"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://stella-musikhochschule.ac.at"
+      ],
+      "current_ror_domains": [
+        "stella-musikhochschule.ac.at"
+      ],
+      "old_proposed_website": "https://stella-musikhochschule.ac.at/"
+    },
+    {
+      "provider_id": "5a9fd017-c0e7-50f0-a7a4-2f6f089b1599",
+      "provider_name": "Varna University of Management - Varna",
+      "country_code": "BG",
+      "city": null,
+      "ror_id": "https://ror.org/01xaxtt28",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9091,
+      "current_name_token_jaccard": 1.0,
+      "best_current_name": "Varna University of Management",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "http://www.vumk.eu/"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "http://www.vumk.eu/bg/"
+    },
+    {
+      "provider_id": "f7ece796-220f-58fb-9381-5e9efa78bc6d",
+      "provider_name": "Anglo-americká vysoká škola, a. s.",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/03arvv474",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.931,
+      "current_name_token_jaccard": 0.6667,
+      "best_current_name": "Anglo-americká vysoká škola",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.aauni.edu/"
+      ],
+      "current_ror_domains": [
+        "aauni.edu"
+      ],
+      "old_proposed_website": "https://www.aauni.edu/"
+    },
+    {
+      "provider_id": "a7a1147b-61be-5dbc-85fc-ecbe4bd428ca",
+      "provider_name": "Filmová akademie Miroslava Ondříčka v Písku, o.p.s.",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/00jdhb158",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9348,
+      "current_name_token_jaccard": 0.6667,
+      "best_current_name": "Filmová Akademie Miroslava Ondříčka v Písku",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "http://www.filmovka.cz/en/home-page"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "http://www.filmovka.cz/en/home-page"
+    },
+    {
+      "provider_id": "625d1f69-5d91-5d93-8f5c-a11f0deb31c2",
+      "provider_name": "Metropolitní univerzita Praha, o. p. s.",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/01zdaff53",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9062,
+      "current_name_token_jaccard": 0.5,
+      "best_current_name": "Metropolitní univerzita Praha",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.mup.cz"
+      ],
+      "current_ror_domains": [
+        "mup.cz"
+      ],
+      "old_proposed_website": "https://www.mup.cz/"
+    },
+    {
+      "provider_id": "bec53ab0-be6d-5c00-9c8b-f890f8c62bec",
+      "provider_name": "Moravská vysoká škola Olomouc, o.p.s.",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/00mwh6v70",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9062,
+      "current_name_token_jaccard": 0.5714,
+      "best_current_name": "Moravská Vysoká Skola Olomouc",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.mvso.cz"
+      ],
+      "current_ror_domains": [
+        "mvso.cz"
+      ],
+      "old_proposed_website": "https://www.mvso.cz/"
+    },
+    {
+      "provider_id": "3bb5ea26-ca4c-52a3-b7d2-9e507f3e1b5e",
+      "provider_name": "Vysoká škola aplikované psychologie, s.r.o.",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/00382bg18",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9211,
+      "current_name_token_jaccard": 0.5714,
+      "best_current_name": "Vysoká škola aplikované psychologie",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "http://www.vsaps.cz/"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://www.vsaps.cz/"
+    },
+    {
+      "provider_id": "da5bdba9-c0c3-5f23-8661-f9c125338a94",
+      "provider_name": "Vysoká škola ekonomie a managementu, a.s.",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/0397v9r66",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9459,
+      "current_name_token_jaccard": 0.8333,
+      "best_current_name": "Vysoká škola ekonomie a managementu",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://en.vsem.cz/"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://en.vsem.cz/"
+    },
+    {
+      "provider_id": "8329b184-2ee0-5252-9a78-080cc73c765e",
+      "provider_name": "Vysoká škola finanční a správní, a.s.",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/020ydms54",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9394,
+      "current_name_token_jaccard": 0.8333,
+      "best_current_name": "Vysoká škola finanční a správní",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.vsfs.cz"
+      ],
+      "current_ror_domains": [
+        "vsfs.cz"
+      ],
+      "old_proposed_website": "https://www.vsfs.cz/"
+    },
+    {
+      "provider_id": "0879a78c-06bd-5a76-b730-a236f95c3594",
+      "provider_name": "Vysoká škola kreativní komunikace, s.r.o.",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/05ehyd021",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9167,
+      "current_name_token_jaccard": 0.5714,
+      "best_current_name": "Vysoká škola kreativní komunikace",
+      "best_current_name_types": [
+        "label",
+        "ror_display"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.vskk.cz/cz/"
+      ],
+      "current_ror_domains": [
+        "pscc.university",
+        "vskk.cz"
+      ],
+      "old_proposed_website": "https://www.vskk.cz/cz/"
+    },
+    {
+      "provider_id": "a20e2a50-620b-53f2-95ba-574d098e9754",
+      "provider_name": "Vysoká škola NEWTON, a.s.",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/049ezvq17",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9048,
+      "current_name_token_jaccard": 0.6,
+      "best_current_name": "Vysoká škola NEWTON",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.newton.university"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://newton.university/"
+    },
+    {
+      "provider_id": "b8fc4e92-e1aa-571d-ab32-3aa9cefe2d4a",
+      "provider_name": "ESMT European School of Management and Technology",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/024xejm70",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9462,
+      "current_name_token_jaccard": 0.8571,
+      "best_current_name": "European School of Management and Technology",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://esmt.berlin"
+      ],
+      "current_ror_domains": [
+        "esmt.org"
+      ],
+      "old_proposed_website": "https://esmt.berlin/"
+    },
+    {
+      "provider_id": "ef0a807e-eaf9-5af3-9374-6e2041da964d",
+      "provider_name": "Europa-Universität Viadrina Frankfurt (Oder)",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/02msan859",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9412,
+      "current_name_token_jaccard": 0.4286,
+      "best_current_name": "European University Viadrina Frankfurt (Oder)",
+      "best_current_name_types": [
+        "alias"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.europa-uni.de"
+      ],
+      "current_ror_domains": [
+        "europa-uni.de"
+      ],
+      "old_proposed_website": "https://www.europa-uni.de/de/"
+    },
+    {
+      "provider_id": "df51dce7-a37d-5626-9e37-f406eefd9790",
+      "provider_name": "Fachhochschule des Mittelstands (FHM)",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/01f5b8367",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9394,
+      "current_name_token_jaccard": 0.75,
+      "best_current_name": "Fachhochschule des Mittelstands",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "http://www.fh-mittelstand.de/"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://www.fh-mittelstand.de/"
+    },
+    {
+      "provider_id": "e059ff5e-9b03-5e65-b3f3-b35cdf00c750",
+      "provider_name": "Hochschule für Musik \"Hanns Eisler\" Berlin",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/00dnfj623",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9041,
+      "current_name_token_jaccard": 0.8333,
+      "best_current_name": "Hochschule für Musik Hanns Eisler",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "http://www.hfm-berlin.de/en/"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://www.hfm-berlin.de/en/"
+    },
+    {
+      "provider_id": "e590e621-0136-559d-bbfa-7760546c2a4f",
+      "provider_name": "Hochschule für Musik Carl Maria von Weber Dresden",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/01y01jq30",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9111,
+      "current_name_token_jaccard": 0.875,
+      "best_current_name": "Hochschule für Musik \"Carl Maria von Weber\"",
+      "best_current_name_types": [
+        "alias"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.hfmdd.de"
+      ],
+      "current_ror_domains": [
+        "hfmdd.de"
+      ],
+      "old_proposed_website": "https://www.hfmdd.de/"
+    },
+    {
+      "provider_id": "2af19731-121e-5a37-aaab-0f3caf59576a",
+      "provider_name": "Hochschule für Wirtschaft und Recht Berlin",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/03rkmps36",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9091,
+      "current_name_token_jaccard": 0.8333,
+      "best_current_name": "Hochschule für Wirtschaft und Recht",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "http://www.hwr-berlin.de/"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://www.hwr-berlin.de/"
+    },
+    {
+      "provider_id": "33e8cae4-09cb-5396-be85-d1dddd27a64f",
+      "provider_name": "HSBA Hamburg School of Business Administration",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/0560e8961",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9425,
+      "current_name_token_jaccard": 0.8333,
+      "best_current_name": "Hamburg School of Business Administration",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.hsba.de/"
+      ],
+      "current_ror_domains": [
+        "hsba.de"
+      ],
+      "old_proposed_website": "https://www.hsba.de/"
+    },
+    {
+      "provider_id": "ca46abd7-458b-5af9-ad70-631c9fb90b2e",
+      "provider_name": "Internationale Hochschule Liebenzell (IHL)",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/028njx347",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9474,
+      "current_name_token_jaccard": 0.75,
+      "best_current_name": "Internationale Hochschule Liebenzell",
+      "best_current_name_types": [
+        "label",
+        "ror_display"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://ihl.eu"
+      ],
+      "current_ror_domains": [
+        "ihl.eu"
+      ],
+      "old_proposed_website": "https://www.ihl.eu/"
+    },
+    {
+      "provider_id": "ae2c2057-8e34-5a3b-bc1a-d31e3a39294f",
+      "provider_name": "Medical School Berlin - Hochschule für Gesundheit und Medizin (MSB)",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/001vjqx13",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9365,
+      "current_name_token_jaccard": 1.0,
+      "best_current_name": "MSB Medical School Berlin – Hochschule für Gesundheit und Medizin",
+      "best_current_name_types": [
+        "alias"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.medicalschool-berlin.de"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://www.medicalschool-berlin.de/"
+    },
+    {
+      "provider_id": "7ce367b5-072e-56cd-856e-f3bb89e23bbb",
+      "provider_name": "Medizinische Hochschule Hannover (MHH)",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/00f2yqf98",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9412,
+      "current_name_token_jaccard": 0.75,
+      "best_current_name": "Medizinische Hochschule Hannover",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.mhh.de"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://www.mhh.de/"
+    },
+    {
+      "provider_id": "b120f2f3-4a08-5f69-8d77-0bf2382cadfd",
+      "provider_name": "PFH - Private Hochschule Göttingen",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/01we8bn75",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9333,
+      "current_name_token_jaccard": 0.75,
+      "best_current_name": "Private Hochschule Göttingen",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.pfh-university.com/"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://www.pfh.de/en"
+    },
+    {
+      "provider_id": "7a0a9470-4eb1-5f46-b29e-9b7b742dd34f",
+      "provider_name": "Psychologische Hochschule Berlin (PHB)",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/02qchbs48",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9412,
+      "current_name_token_jaccard": 0.75,
+      "best_current_name": "Psychologische Hochschule Berlin",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.psychologische-hochschule.de/"
+      ],
+      "current_ror_domains": [
+        "psychologische-hochschule.de"
+      ],
+      "old_proposed_website": "https://psychologische-hochschule.de/"
+    },
+    {
+      "provider_id": "6d627064-364b-53a2-b23b-8167d475500d",
+      "provider_name": "Technische Hochschule Mittelhessen - THM",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/02qdc9985",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9444,
+      "current_name_token_jaccard": 0.75,
+      "best_current_name": "Technische Hochschule Mittelhessen",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.thm.de"
+      ],
+      "current_ror_domains": [
+        "thm.de"
+      ],
+      "old_proposed_website": "https://www.thm.de/site/"
+    },
+    {
+      "provider_id": "705f5f49-5ebb-5e07-9d87-719a38da5128",
+      "provider_name": "École de l'Observatoire de physique du globe de Clermont-Ferrand",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/01bch8q67",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.906,
+      "current_name_token_jaccard": 0.7778,
+      "best_current_name": "Observatoire de Physique du Globe de Clermont-Ferrand",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://opgc.uca.fr"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://opgc.uca.fr/"
+    },
+    {
+      "provider_id": "89c33dee-8860-55ba-9c5d-e400428078c7",
+      "provider_name": "École nationale des chartes - PSL",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/013xvg556",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.931,
+      "current_name_token_jaccard": 0.8,
+      "best_current_name": "École Nationale des Chartes",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "http://www.enc-sorbonne.fr/en"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "http://www.enc-sorbonne.fr/en"
+    },
+    {
+      "provider_id": "7a393c73-846c-50c7-a335-b4306c476cc1",
+      "provider_name": "ENSCL - École Nationale Supérieure de Chimie de Lille",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/041yg4h55",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9375,
+      "current_name_token_jaccard": 0.8571,
+      "best_current_name": "École Nationale Supérieure de Chimie de Lille",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.ensc-lille.fr"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://www.ensc-lille.fr/fr/"
+    },
+    {
+      "provider_id": "29b3e10a-fa20-58e4-b387-4ad2224f0c3b",
+      "provider_name": "IBS Nemzetközi Üzleti Főiskola",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/03yme6x53",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9286,
+      "current_name_token_jaccard": 0.75,
+      "best_current_name": "Nemzetközi Üzleti Főiskola",
+      "best_current_name_types": [
+        "alias"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.ibs-b.hu/en/"
+      ],
+      "current_ror_domains": [
+        "ibs-b.hu"
+      ],
+      "old_proposed_website": "https://www.ibs-b.hu/en/"
+    },
+    {
+      "provider_id": "810fda70-7564-5814-8051-d7c6ed63d8b0",
+      "provider_name": "Luiss - Libera Università internazionale degli studi sociali Guido Carli di Roma",
+      "country_code": "IT",
+      "city": null,
+      "ror_id": "https://ror.org/01q8b6q23",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9014,
+      "current_name_token_jaccard": 0.7273,
+      "best_current_name": "Libera Università Internazionale degli Studi Sociali Guido Carli",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "http://www.luiss.edu/"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://www.luiss.it/en"
+    },
+    {
+      "provider_id": "4938608a-9b57-5db6-bdd3-0ebeb2108674",
+      "provider_name": "Università degli Studi Internazionali di Roma – UNINT",
+      "country_code": "IT",
+      "city": null,
+      "ror_id": "https://ror.org/037263487",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9375,
+      "current_name_token_jaccard": 0.8571,
+      "best_current_name": "Università degli Studi Internazionali di Roma",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.unint.eu"
+      ],
+      "current_ror_domains": [
+        "unint.eu"
+      ],
+      "old_proposed_website": "https://www.unint.eu/"
+    },
+    {
+      "provider_id": "e2d405a6-ea99-5a75-9665-1ff1fb8e4838",
+      "provider_name": "Università Politecnica delle Marche - Ancona",
+      "country_code": "IT",
+      "city": null,
+      "ror_id": "https://ror.org/00x69rs40",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9091,
+      "current_name_token_jaccard": 0.8,
+      "best_current_name": "Università Politecnica delle Marche",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://univpm.it"
+      ],
+      "current_ror_domains": [
+        "univpm.it"
+      ],
+      "old_proposed_website": "https://www.univpm.it/Entra/"
+    },
+    {
+      "provider_id": "b0514c46-3a5f-5fc6-8ecc-650c07b664bf",
+      "provider_name": "Università telematica internazionale UNINETTUNO di Roma",
+      "country_code": "IT",
+      "city": null,
+      "ror_id": "https://ror.org/04q0nep37",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9216,
+      "current_name_token_jaccard": 0.6667,
+      "best_current_name": "Università Telematica Internazionale Uninettuno",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.uninettunouniversity.net"
+      ],
+      "current_ror_domains": [
+        "uninettunouniversity.net"
+      ],
+      "old_proposed_website": "https://www.uninettunouniversity.net/en/default.aspx"
+    },
+    {
+      "provider_id": "a096742f-84cc-51e9-8282-54e7374da2bb",
+      "provider_name": "VU - Vrije Universiteit Amsterdam",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/008xxew50",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9492,
+      "current_name_token_jaccard": 0.75,
+      "best_current_name": "Vrije Universiteit Amsterdam",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://vu.nl/"
+      ],
+      "current_ror_domains": [
+        "vu.nl"
+      ],
+      "old_proposed_website": "https://vu.nl/nl"
+    },
+    {
+      "provider_id": "227693fc-aa44-52d4-b260-47dbf86c970e",
+      "provider_name": "Szkoła Wyższa im. Pawła Włodkowica w Płocku",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/02z1v3h34",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9048,
+      "current_name_token_jaccard": 0.2308,
+      "best_current_name": "Szkola Wyzsza im. Pawla Wlodkowica w Plocku",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "http://www.wlodkowic.pl/english.html"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "http://www.wlodkowic.pl/english.html"
+    },
+    {
+      "provider_id": "5b49f018-555f-5d7b-abf2-cd056f8ba5ce",
+      "provider_name": "Wojskowa Akademia Techniczna im. Jarosława Dąbrowskiego",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/05fct5h31",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9,
+      "current_name_token_jaccard": 0.7778,
+      "best_current_name": "Wojskowa Akademia Techniczna im. Jarosława Dąbrowskiego w Warszawie",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.wojsko-polskie.pl/wat"
+      ],
+      "current_ror_domains": [
+        "wat.edu.pl"
+      ],
+      "old_proposed_website": "https://www.wojsko-polskie.pl/wat"
+    },
+    {
+      "provider_id": "6f9e25ed-21d7-5b90-8267-f7779a13269c",
+      "provider_name": "Wyższa Szkoła Biznesu i Nauk o Zdrowiu w Łodzi",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/01yms7j39",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9157,
+      "current_name_token_jaccard": 0.8,
+      "best_current_name": "Wyższa Szkoła Biznesu i Nauk o Zdrowiu",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "http://www.medyk.edu.pl/?language=en"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://www.wsbinoz.edu.pl"
+    },
+    {
+      "provider_id": "e6b7e2cc-8c20-5ea3-8f87-eb00b4e51eda",
+      "provider_name": "Wyższa Szkoła Inżynieryjno-Ekonomiczna z siedzibą w Rzeszowie w likwidacji",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/0310y6579",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9037,
+      "current_name_token_jaccard": 0.9,
+      "best_current_name": "Wyższa Szkoła Inżynieryjno – Ekonomiczna z siedzibą w Rzeszowie",
+      "best_current_name_types": [
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://wsie.edu.pl/"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://wsie.edu.pl/"
+    },
+    {
+      "provider_id": "721ac304-444d-5f9e-bd3b-cd1df35b8d2f",
+      "provider_name": "Wyższa Szkoła Stosunków Międzynarodowych i Amerykanistyki w Warszawie",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/051bwkh16",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9048,
+      "current_name_token_jaccard": 0.7778,
+      "best_current_name": "Wyższa Szkoła Stosunków Międzynarodowych i Amerykanistyki",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://wssmia.edu.pl/"
+      ],
+      "current_ror_domains": [],
+      "old_proposed_website": "https://wssmia.edu.pl/"
+    },
+    {
+      "provider_id": "3dc836e8-5824-5ac3-880a-980bb9372ea8",
+      "provider_name": "Escola Superior de Saúde da Cruz Vermelha Portuguesa - Lisboa",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/0120ae790",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9369,
+      "current_name_token_jaccard": 0.8889,
+      "best_current_name": "Escola Superior de Saúde da Cruz Vermelha Portuguesa",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.esscvp.eu"
+      ],
+      "current_ror_domains": [
+        "esscvp.eu"
+      ],
+      "old_proposed_website": "https://www.esscvp.eu/"
+    },
+    {
+      "provider_id": "8bbf9b1f-a362-5484-a31d-92e8b17a16df",
+      "provider_name": "ISCE - Instituto Superior de Lisboa e Vale do Tejo",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/00sy0nx38",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9451,
+      "current_name_token_jaccard": 0.8889,
+      "best_current_name": "Instituto Superior de Lisboa e Vale do Tejo",
+      "best_current_name_types": [
+        "label",
+        "ror_display"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.isce.pt"
+      ],
+      "current_ror_domains": [
+        "isce.pt"
+      ],
+      "old_proposed_website": "https://www.isce.pt/en"
+    },
+    {
+      "provider_id": "50febd79-9239-5649-bdce-0c3b65cf6004",
+      "provider_name": "UNIVERSITATEA DE MEDICINĂ ȘI FARMACIE \"GRIGORE T. POPA\" DIN IAȘI",
+      "country_code": "RO",
+      "city": null,
+      "ror_id": "https://ror.org/03hd30t45",
+      "audit_class": "UNIQUE_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9204,
+      "current_name_token_jaccard": 0.8,
+      "best_current_name": "Universitatea de Medicină și Farmacie \"Grigore T. Popa\"",
+      "best_current_name_types": [
+        "alias"
+      ],
+      "city_exact_current_ror": false,
+      "current_ror_websites": [
+        "https://www.umfiasi.ro"
+      ],
+      "current_ror_domains": [
+        "umfiasi.ro"
+      ],
+      "old_proposed_website": "https://www.umfiasi.ro/ro"
+    }
+  ]
+}

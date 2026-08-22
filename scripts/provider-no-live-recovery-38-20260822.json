@@ -1,0 +1,532 @@
+{
+  "batch": "provider-no-live-recovery-38-20260822",
+  "source_url_recheck_run_id": 32588639098,
+  "expected_candidates": 38,
+  "purpose": "Recover current official websites for the 38 exact-name, unique-ROR providers whose previous proposed URL produced NO_LIVE_HTML. Audit only; no database access or writes.",
+  "rows": [
+    {
+      "provider_id": "0f65e1c6-7246-50d3-a1ec-d5a61db13e92",
+      "provider_name": "Danube Private University",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/054ebrh70",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.danube-private-university.at/",
+      "old_original_error": null,
+      "old_root_error": null,
+      "curated_current_candidates": [
+        "https://www.dp-uni.ac.at/"
+      ]
+    },
+    {
+      "provider_id": "28af5625-7fba-57fe-a330-431a7c02d628",
+      "provider_name": "European Polytechnical University",
+      "country_code": "BG",
+      "city": null,
+      "ror_id": "https://ror.org/054y8ka78",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.epu.bg/index.php/en/",
+      "old_original_error": null,
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.epu.bg', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLError(1, '[SSL: TLSV1_UNRECOGNIZED_NAME] tlsv1 unrecognized name (_ssl.c:1010)')))",
+      "curated_current_candidates": [
+        "https://epu.eu/"
+      ]
+    },
+    {
+      "provider_id": "1056bc9e-650f-52f3-9135-2fad505926e2",
+      "provider_name": "Technical University of Varna",
+      "country_code": "BG",
+      "city": null,
+      "ror_id": "https://ror.org/03zrwm897",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://new.tu-varna.bg/en/index.php/bg/",
+      "old_original_error": "ConnectionError: HTTPConnectionPool(host='new.tu-varna.bg', port=80): Max retries exceeded with url: /en/index.php/bg/ (Caused by NameResolutionError(\"HTTPConnection(host='new.tu-varna.bg', port=80): Failed to resolve 'new.tu-varna.bg' ([Errno -2] Name or service not known)\"))",
+      "old_root_error": "ConnectionError: HTTPSConnectionPool(host='new.tu-varna.bg', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPSConnection(host='new.tu-varna.bg', port=443): Failed to resolve 'new.tu-varna.bg' ([Errno -2] Name or service not known)\"))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "bb5ea081-02f4-59ee-8208-a818dbe8495f",
+      "provider_name": "Policejní akademie České republiky v Praze",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/02h92td50",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.polac.cz/g2/view.php?anglicky/index.html",
+      "old_original_error": null,
+      "old_root_error": null,
+      "curated_current_candidates": [
+        "https://www.polac.cz/g2/"
+      ]
+    },
+    {
+      "provider_id": "3effda18-11ce-56cd-8151-5091606211a5",
+      "provider_name": "Univerzita obrany",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/04arkmn57",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.vojenskaskola.cz/en/isms/Pages/default.aspx",
+      "old_original_error": "ConnectionError: HTTPConnectionPool(host='www.vojenskaskola.cz', port=80): Max retries exceeded with url: /en/isms/Pages/default.aspx (Caused by NameResolutionError(\"HTTPConnection(host='www.vojenskaskola.cz', port=80): Failed to resolve 'www.vojenskaskola.cz' ([Errno -2] Name or service not known)\"))",
+      "old_root_error": "ConnectionError: HTTPSConnectionPool(host='www.vojenskaskola.cz', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPSConnection(host='www.vojenskaskola.cz', port=443): Failed to resolve 'www.vojenskaskola.cz' ([Errno -2] Name or service not known)\"))",
+      "curated_current_candidates": [
+        "https://unob.cz/"
+      ]
+    },
+    {
+      "provider_id": "be3870e8-9cd1-5315-b09a-be46e3c465d4",
+      "provider_name": "Hochschule für Musik Saar",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/029r33q13",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.hfm.saarland.de/",
+      "old_original_error": null,
+      "old_root_error": "ConnectTimeout: HTTPSConnectionPool(host='www.hfm.saarland.de', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.hfm.saarland.de', port=443) at 0x7f23103bfb30>, 'Connection to www.hfm.saarland.de timed out. (connect timeout=15)'))",
+      "curated_current_candidates": [
+        "https://www.hfmsaar.de/"
+      ]
+    },
+    {
+      "provider_id": "8c3f5719-0df5-5894-8b72-032dac718b7f",
+      "provider_name": "Hochschule für Musik und Theater München",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/02m7p2c22",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://website.musikhochschule-muenchen.de/de/index.php",
+      "old_original_error": "ConnectionError: HTTPConnectionPool(host='website.musikhochschule-muenchen.de', port=80): Max retries exceeded with url: /de/index.php (Caused by NameResolutionError(\"HTTPConnection(host='website.musikhochschule-muenchen.de', port=80): Failed to resolve 'website.musikhochschule-muenchen.de' ([Errno -2] Name or service not known)\"))",
+      "old_root_error": "ConnectionError: HTTPSConnectionPool(host='website.musikhochschule-muenchen.de', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPSConnection(host='website.musikhochschule-muenchen.de', port=443): Failed to resolve 'website.musikhochschule-muenchen.de' ([Errno -2] Name or service not known)\"))",
+      "curated_current_candidates": [
+        "https://hmtm.de/"
+      ]
+    },
+    {
+      "provider_id": "ceb5a208-6174-5388-87fb-8fb878550c6d",
+      "provider_name": "Hochschule für Musik, Theater und Medien Hannover",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/00x67m532",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "https://www.hmtm-hannover.de/de/start/",
+      "old_original_error": "SSLError: HTTPSConnectionPool(host='www.hmtm-hannover.de', port=443): Max retries exceeded with url: /de/start/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)')))",
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.hmtm-hannover.de', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)')))",
+      "curated_current_candidates": [
+        "https://www.hmtm-hannover.de/de/startseite/"
+      ]
+    },
+    {
+      "provider_id": "c27a8d9b-eaaa-5d1b-af98-2cecc10bbe32",
+      "provider_name": "Kunstakademie Düsseldorf",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/040d40q10",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://kunstakademie-duesseldorf.com/",
+      "old_original_error": "ConnectionError: HTTPConnectionPool(host='kunstakademie-duesseldorf.com', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='kunstakademie-duesseldorf.com', port=80): Failed to resolve 'kunstakademie-duesseldorf.com' ([Errno -2] Name or service not known)\"))",
+      "old_root_error": "ConnectionError: HTTPSConnectionPool(host='kunstakademie-duesseldorf.com', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPSConnection(host='kunstakademie-duesseldorf.com', port=443): Failed to resolve 'kunstakademie-duesseldorf.com' ([Errno -2] Name or service not known)\"))",
+      "curated_current_candidates": [
+        "https://kunstakademie-duesseldorf.de/"
+      ]
+    },
+    {
+      "provider_id": "6346cad2-3246-581b-941b-f926756adf60",
+      "provider_name": "Universität Bayreuth",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/0234wmv40",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.en.uni-bayreuth.de/home/index.html",
+      "old_original_error": "SSLError: HTTPSConnectionPool(host='www.en.uni-bayreuth.de', port=443): Max retries exceeded with url: /home/index.html (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.en.uni-bayreuth.de'. (_ssl.c:1010)\")))",
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.en.uni-bayreuth.de', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.en.uni-bayreuth.de'. (_ssl.c:1010)\")))",
+      "curated_current_candidates": [
+        "https://www.uni-bayreuth.de/"
+      ]
+    },
+    {
+      "provider_id": "0549abe8-43d4-5e25-bccd-3a12b0fca575",
+      "provider_name": "École nationale de la météorologie",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/01bn93e28",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.enm.meteo.fr/",
+      "old_original_error": "SSLError: HTTPSConnectionPool(host='www.enm.meteo.fr', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.enm.meteo.fr'. (_ssl.c:1010)\")))",
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.enm.meteo.fr', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.enm.meteo.fr'. (_ssl.c:1010)\")))",
+      "curated_current_candidates": [
+        "https://meteofrance.fr/enm"
+      ]
+    },
+    {
+      "provider_id": "a10450c6-ffbf-54eb-9c91-c2a7040f0b9a",
+      "provider_name": "École nationale des greffes",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/01pcs0h38",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.eng.justice.fr/index.php",
+      "old_original_error": "SSLError: HTTPSConnectionPool(host='www.eng.justice.fr', port=443): Max retries exceeded with url: /index.php (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)')))",
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.eng.justice.fr', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)')))",
+      "curated_current_candidates": [
+        "https://www.eng.justice.fr/"
+      ]
+    },
+    {
+      "provider_id": "9efb9694-eac2-5c90-a2be-3c357bdfdfc6",
+      "provider_name": "École nationale supérieure d'art et de design de Nancy",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/02hce4k71",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.ensa-nancy.fr/",
+      "old_original_error": "ConnectionError: HTTPConnectionPool(host='www.ensa-nancy.fr', port=80): Max retries exceeded with url: / (Caused by NewConnectionError(\"HTTPConnection(host='www.ensa-nancy.fr', port=80): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+      "old_root_error": "ConnectionError: HTTPSConnectionPool(host='www.ensa-nancy.fr', port=443): Max retries exceeded with url: / (Caused by NewConnectionError(\"HTTPSConnection(host='www.ensa-nancy.fr', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+      "curated_current_candidates": [
+        "https://ensad-nancy.eu/"
+      ]
+    },
+    {
+      "provider_id": "36e881df-88d2-58a6-865c-a89e0b0dc3a2",
+      "provider_name": "École normale supérieure de Lyon",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/04zmssz18",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.ens-lyon.eu/ecole-normale-superieure-de-lyon-accueil-77247.kjsp",
+      "old_original_error": "ConnectTimeout: HTTPConnectionPool(host='www.ens-lyon.eu', port=80): Max retries exceeded with url: /ecole-normale-superieure-de-lyon-accueil-77247.kjsp (Caused by ConnectTimeoutError(<HTTPConnection(host='www.ens-lyon.eu', port=80) at 0x7f230870f950>, 'Connection to www.ens-lyon.eu timed out. (connect timeout=15)'))",
+      "old_root_error": "ConnectTimeout: HTTPSConnectionPool(host='www.ens-lyon.eu', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ens-lyon.eu', port=443) at 0x7f23085f6870>, 'Connection to www.ens-lyon.eu timed out. (connect timeout=15)'))",
+      "curated_current_candidates": [
+        "https://www.ens-lyon.fr/"
+      ]
+    },
+    {
+      "provider_id": "fdce534a-6fd0-598e-8eb8-1cc7a09f4f25",
+      "provider_name": "École spéciale militaire de Saint-Cyr",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/00aac9t94",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.st-cyr.terre.defense.gouv.fr/index.php/Les-formations-d-eleves/L-Ecole-Speciale-Militaire-de-Saint-Cyr2",
+      "old_original_error": null,
+      "old_root_error": null,
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "7528ee18-d856-50fc-a545-147af3430eb5",
+      "provider_name": "École supérieure de chimie, physique, électronique de Lyon",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/01cbtr271",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.cpe.fr/",
+      "old_original_error": "SSLError: HTTPSConnectionPool(host='www.cpe.fr', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)')))",
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.cpe.fr', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)')))",
+      "curated_current_candidates": [
+        "https://www.cpe.fr/"
+      ]
+    },
+    {
+      "provider_id": "71b39b47-ba7d-5586-8c78-2f02e084c424",
+      "provider_name": "NEOMA Business School",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/01g1pe685",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.neoma-bs.com/en/",
+      "old_original_error": "SSLError: HTTPSConnectionPool(host='www.neoma-bs.com', port=443): Max retries exceeded with url: /en/ (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.neoma-bs.com'. (_ssl.c:1010)\")))",
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.neoma-bs.com', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.neoma-bs.com'. (_ssl.c:1010)\")))",
+      "curated_current_candidates": [
+        "https://neoma-bs.com/"
+      ]
+    },
+    {
+      "provider_id": "61230e24-ece1-5d75-ae28-c694bcb5a534",
+      "provider_name": "Állatorvostudományi Egyetem",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/03vayv672",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.univet.hu/en",
+      "old_original_error": "ConnectionError: HTTPSConnectionPool(host='old.univet.hu', port=443): Max retries exceeded with url: /en/2018/07/04/en/ (Caused by NameResolutionError(\"HTTPSConnection(host='old.univet.hu', port=443): Failed to resolve 'old.univet.hu' ([Errno -2] Name or service not known)\"))",
+      "old_root_error": "ConnectionError: HTTPSConnectionPool(host='old.univet.hu', port=443): Max retries exceeded with url: /hu/ (Caused by NameResolutionError(\"HTTPSConnection(host='old.univet.hu', port=443): Failed to resolve 'old.univet.hu' ([Errno -2] Name or service not known)\"))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "9d86fd1e-4927-5d17-a781-fd59285cba72",
+      "provider_name": "Egri Hittudományi Főiskola",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/02zgetr42",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.eghf.hu/",
+      "old_original_error": null,
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.eghf.hu', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1010)')))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "f06c5dea-5d66-50e2-a5e1-d4fa12aed6c8",
+      "provider_name": "Károli Gáspár Református Egyetem",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/03efbq855",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.kre.hu/english/",
+      "old_original_error": null,
+      "old_root_error": "ConnectionError: HTTPSConnectionPool(host='www.kre.hu', port=443): Max retries exceeded with url: / (Caused by NewConnectionError(\"HTTPSConnection(host='www.kre.hu', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "ef94f127-3922-54e9-977d-8e6ab8956401",
+      "provider_name": "Pannon Egyetem",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/03y5egs41",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://englishweb.uni-pannon.hu/",
+      "old_original_error": "ConnectionError: HTTPConnectionPool(host='englishweb.uni-pannon.hu', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='englishweb.uni-pannon.hu', port=80): Failed to resolve 'englishweb.uni-pannon.hu' ([Errno -2] Name or service not known)\"))",
+      "old_root_error": "ConnectionError: HTTPSConnectionPool(host='englishweb.uni-pannon.hu', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPSConnection(host='englishweb.uni-pannon.hu', port=443): Failed to resolve 'englishweb.uni-pannon.hu' ([Errno -2] Name or service not known)\"))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "3cbcaf46-9d47-543f-97f1-d95b0d643e27",
+      "provider_name": "Szent Atanáz Görögkatolikus Hittudományi Főiskola",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/0593bd590",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.atanaz.hu/?q=content/english",
+      "old_original_error": null,
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.atanaz.hu', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.atanaz.hu'. (_ssl.c:1010)\")))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "f88eba4f-4b16-5a50-bd34-747b592c5d9e",
+      "provider_name": "Szent Pál Akadémia",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/05bhbn736",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.szpa.hu/",
+      "old_original_error": "SSLError: HTTPSConnectionPool(host='www.szpa.hu', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLError(1, '[SSL: DH_KEY_TOO_SMALL] dh key too small (_ssl.c:1010)')))",
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.szpa.hu', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLError(1, '[SSL: DH_KEY_TOO_SMALL] dh key too small (_ssl.c:1010)')))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "adbe7fa7-363d-52a5-b615-6bb1c6cf22d8",
+      "provider_name": "Wesley János Lelkészképző Főiskola",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/00hn38v76",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.wesley.hu/english",
+      "old_original_error": null,
+      "old_root_error": null,
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "bde4005c-d0fd-5349-9e34-383f67eaaa64",
+      "provider_name": "Politecnico di Bari",
+      "country_code": "IT",
+      "city": null,
+      "ror_id": "https://ror.org/03c44v465",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.poliba.it/",
+      "old_original_error": null,
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.poliba.it', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)')))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "23194529-9199-5dea-81f3-dc3613e26411",
+      "provider_name": "Università degli studi di Roma \"Foro Italico\"",
+      "country_code": "IT",
+      "city": null,
+      "ror_id": "https://ror.org/03j4zvd18",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.uniroma4.it/",
+      "old_original_error": "ConnectionError: HTTPConnectionPool(host='www.uniroma4.it', port=80): Max retries exceeded with url: / (Caused by NewConnectionError(\"HTTPConnection(host='www.uniroma4.it', port=80): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.uniroma4.it', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)')))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "9518e12c-181d-5f84-9440-52663d095c6e",
+      "provider_name": "Marnix Academie",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/03xws5b35",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://english.marnixacademie.nl/",
+      "old_original_error": "ConnectionError: HTTPConnectionPool(host='english.marnixacademie.nl', port=80): Max retries exceeded with url: / (Caused by NewConnectionError(\"HTTPConnection(host='english.marnixacademie.nl', port=80): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
+      "old_root_error": "ConnectionError: HTTPSConnectionPool(host='english.marnixacademie.nl', port=443): Max retries exceeded with url: / (Caused by NewConnectionError(\"HTTPSConnection(host='english.marnixacademie.nl', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "6bd4b5e4-6d23-5bff-9baa-7eafdf201628",
+      "provider_name": "Akademia Muzyczna im. Feliksa Nowowiejskiego w Bydgoszczy",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/04x60fh82",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.amuz.bydgoszcz.pl/",
+      "old_original_error": null,
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.amuz.bydgoszcz.pl', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)')))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "4f7a10bb-cf34-5cd5-a6e8-c69046b127bc",
+      "provider_name": "Akademia Sztuki w Szczecinie",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/01xszvp42",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.akademiasztuki.eu/",
+      "old_original_error": "SSLError: HTTPSConnectionPool(host='akademiasztuki.eu', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)')))",
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.akademiasztuki.eu', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)')))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "d81a232c-42ce-565a-9f03-304cde04df4c",
+      "provider_name": "Akademia Sztuki Wojennej",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/05113d564",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.akademia.mil.pl/en/",
+      "old_original_error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.akademia.mil.pl', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.akademia.mil.pl'. (_ssl.c:1010)\")))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "c7ae8155-02f9-5dd2-9232-92878b84b325",
+      "provider_name": "Akademia Wychowania Fizycznego i Sportu im. Jędrzeja Śniadeckiego w Gdańsku",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/03rq9c547",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.en.awf.gda.pl/",
+      "old_original_error": "ConnectionError: HTTPConnectionPool(host='www.en.awf.gda.pl', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='www.en.awf.gda.pl', port=80): Failed to resolve 'www.en.awf.gda.pl' ([Errno -2] Name or service not known)\"))",
+      "old_root_error": "ConnectionError: HTTPSConnectionPool(host='www.en.awf.gda.pl', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPSConnection(host='www.en.awf.gda.pl', port=443): Failed to resolve 'www.en.awf.gda.pl' ([Errno -2] Name or service not known)\"))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "462f6c01-27da-5ddf-aa15-852e72c4023c",
+      "provider_name": "Szkoła Główna Gospodarstwa Wiejskiego w Warszawie",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/05srvzs48",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.sggw.pl/en/",
+      "old_original_error": "ConnectTimeout: HTTPConnectionPool(host='www.sggw.pl', port=80): Max retries exceeded with url: /en/ (Caused by ConnectTimeoutError(<HTTPConnection(host='www.sggw.pl', port=80) at 0x7f2308b66f60>, 'Connection to www.sggw.pl timed out. (connect timeout=15)'))",
+      "old_root_error": "ConnectTimeout: HTTPSConnectionPool(host='www.sggw.pl', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.sggw.pl', port=443) at 0x7f231011d3d0>, 'Connection to www.sggw.pl timed out. (connect timeout=15)'))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "002d3d00-97ac-5e4e-bca5-0b2055f9e7fe",
+      "provider_name": "Uniwersytet Przyrodniczy w Poznaniu",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/03tth1e03",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://en.puls.edu.pl/",
+      "old_original_error": "ConnectionError: HTTPConnectionPool(host='en.puls.edu.pl', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='en.puls.edu.pl', port=80): Failed to resolve 'en.puls.edu.pl' ([Errno -2] Name or service not known)\"))",
+      "old_root_error": "ConnectionError: HTTPSConnectionPool(host='en.puls.edu.pl', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPSConnection(host='en.puls.edu.pl', port=443): Failed to resolve 'en.puls.edu.pl' ([Errno -2] Name or service not known)\"))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "67c1d0e2-1a22-5b4d-aaa8-135bd8c9163e",
+      "provider_name": "Uniwersytet Rolniczy im. Hugona Kołłątaja w Krakowie",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/012dxyr07",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://en.ur.krakow.pl/",
+      "old_original_error": "ConnectTimeout: HTTPConnectionPool(host='en.ur.krakow.pl', port=80): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPConnection(host='en.ur.krakow.pl', port=80) at 0x7f2310391c10>, 'Connection to en.ur.krakow.pl timed out. (connect timeout=15)'))",
+      "old_root_error": "ConnectTimeout: HTTPSConnectionPool(host='en.ur.krakow.pl', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='en.ur.krakow.pl', port=443) at 0x7f23107d5490>, 'Connection to en.ur.krakow.pl timed out. (connect timeout=15)'))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "d0bc510c-e03e-5c8e-b169-539efc377134",
+      "provider_name": "Wyższa Szkoła Ekonomiczna w Białymstoku",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/04cvmcb43",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.wse.edu.pl/pl/english",
+      "old_original_error": "SSLError: HTTPSConnectionPool(host='www.wse.edu.pl', port=443): Max retries exceeded with url: /pl/english (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.wse.edu.pl'. (_ssl.c:1010)\")))",
+      "old_root_error": "SSLError: HTTPSConnectionPool(host='www.wse.edu.pl', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.wse.edu.pl'. (_ssl.c:1010)\")))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "0505bf81-bc67-5bba-a6cb-7fea86bc7e24",
+      "provider_name": "Wyższa Szkoła Gospodarki w Bydgoszczy",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/04hjmn382",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://eurostudies.pl",
+      "old_original_error": null,
+      "old_root_error": null,
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "88168dfd-af91-5acc-8382-d50967c2c78d",
+      "provider_name": "Instituto Superior de Ciências Policiais e Segurança Interna",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/0307h0f23",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://www.iscpsi.pt/",
+      "old_original_error": "ConnectTimeout: HTTPConnectionPool(host='www.iscpsi.pt', port=80): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPConnection(host='www.iscpsi.pt', port=80) at 0x7f2310326990>, 'Connection to www.iscpsi.pt timed out. (connect timeout=15)'))",
+      "old_root_error": "ConnectTimeout: HTTPSConnectionPool(host='www.iscpsi.pt', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.iscpsi.pt', port=443) at 0x7f2308b12180>, 'Connection to www.iscpsi.pt timed out. (connect timeout=15)'))",
+      "curated_current_candidates": []
+    },
+    {
+      "provider_id": "094b81ad-6618-5e74-bc80-6c428a54979c",
+      "provider_name": "UNIVERSITATEA DE ȘTIINȚE AGRONOMICE ȘI MEDICINĂ VETERINARĂ DIN BUCUREȘTI",
+      "country_code": "RO",
+      "city": null,
+      "ror_id": "https://ror.org/04rssyw40",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "old_proposed_website": "http://en.usamv.ro/",
+      "old_original_error": "ConnectionError: HTTPConnectionPool(host='en.usamv.ro', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPConnection(host='en.usamv.ro', port=80): Failed to resolve 'en.usamv.ro' ([Errno -2] Name or service not known)\"))",
+      "old_root_error": "ConnectionError: HTTPSConnectionPool(host='en.usamv.ro', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPSConnection(host='en.usamv.ro', port=443): Failed to resolve 'en.usamv.ro' ([Errno -2] Name or service not known)\"))",
+      "curated_current_candidates": []
+    }
+  ]
+}

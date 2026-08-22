@@ -496,6 +496,121 @@ const isVerifiedOfficialUniversityLink = (link: string | null) => {
   }
 };
 
+
+const normalizeUniversityLookupKey = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+type VerifiedOfficialUrl = {
+  url: string;
+  kind: 'programme' | 'university';
+};
+
+/**
+ * Curated fallback URLs.
+ * Add entries only after manual verification on the university's official domain.
+ * This resolver is display/data enrichment only and does not affect matching.
+ */
+const VERIFIED_PROGRAM_URLS: Record<string, string> = {
+  'university of regensburg|data science':
+    'https://www.uni-regensburg.de/en/studies/prospective-students/study-programs/bachelor/data-science-bsc',
+  'universitat regensburg|data science':
+    'https://www.uni-regensburg.de/en/studies/prospective-students/study-programs/bachelor/data-science-bsc',
+
+  'schiller international university|bachelor of science in computer science':
+    'https://www.schiller.edu/programs/bachelor-of-science-in-computer-science/',
+  'schiller international university paris campus|bachelor of science in computer science':
+    'https://www.schiller.edu/programs/bachelor-of-science-in-computer-science/',
+
+  'university of economics varna|data science':
+    'https://ue-varna.bg/en/subject/5571',
+  'ikonomicheski universitet varna|data science':
+    'https://ue-varna.bg/en/subject/5571',
+
+  'university of applied sciences st polten|data science and artificial intelligence':
+    'https://www.ustp.at/en/study-programmes/computer-science-security/data-science-and-artificial-intelligence',
+  'fachhochschule st polten gmbh|data science and artificial intelligence':
+    'https://www.ustp.at/en/study-programmes/computer-science-security/data-science-and-artificial-intelligence',
+  'hochschule fur angewandte wissenschaften st polten gmbh|data science and artificial intelligence':
+    'https://www.ustp.at/en/study-programmes/computer-science-security/data-science-and-artificial-intelligence',
+  'ustp university of applied sciences st polten|data science and artificial intelligence':
+    'https://www.ustp.at/en/study-programmes/computer-science-security/data-science-and-artificial-intelligence',
+};
+
+const VERIFIED_UNIVERSITY_WEBSITES: Record<string, string> = {
+  'university of regensburg': 'https://www.uni-regensburg.de/en/',
+  'universitat regensburg': 'https://www.uni-regensburg.de/en/',
+
+  'schiller international university': 'https://www.schiller.edu/',
+  'schiller international university paris campus': 'https://www.schiller.edu/',
+
+  'university of economics varna': 'https://ue-varna.bg/en/',
+  'ikonomicheski universitet varna': 'https://ue-varna.bg/en/',
+
+  'university of applied sciences st polten': 'https://www.ustp.at/en/',
+  'fachhochschule st polten gmbh': 'https://www.ustp.at/en/',
+  'hochschule fur angewandte wissenschaften st polten gmbh': 'https://www.ustp.at/en/',
+  'ustp university of applied sciences st polten': 'https://www.ustp.at/en/',
+};
+
+const getResolvedOfficialUrl = (
+  match: Pick<
+    UniversityRecord,
+    'name' | 'universityName' | 'applicationLink'
+  >,
+): VerifiedOfficialUrl | null => {
+  // Step 1: preserve an already-valid official link from the catalogue.
+  if (isVerifiedOfficialUniversityLink(match.applicationLink)) {
+    return {
+      url: match.applicationLink as string,
+      kind: 'programme',
+    };
+  }
+
+  if (!match.universityName) {
+    return null;
+  }
+
+  const universityKey = normalizeUniversityLookupKey(
+    match.universityName,
+  );
+  const programmeKey = normalizeUniversityLookupKey(
+    match.name,
+  );
+
+  // Step 2A: manually verified programme page.
+  const programmeUrl =
+    VERIFIED_PROGRAM_URLS[
+      `${universityKey}|${programmeKey}`
+    ];
+
+  if (programmeUrl) {
+    return {
+      url: programmeUrl,
+      kind: 'programme',
+    };
+  }
+
+  // Step 2B: manually verified university homepage.
+  const universityUrl =
+    VERIFIED_UNIVERSITY_WEBSITES[universityKey];
+
+  if (universityUrl) {
+    return {
+      url: universityUrl,
+      kind: 'university',
+    };
+  }
+
+  return null;
+};
+
 const getAffordabilityScore = (uni: UniversityRecord) => {
   const moderateCostCountries = ['Belgium', 'Romania', 'Hungary', 'Bulgaria', 'Serbia', 'Portugal', 'Italy', 'Spain', 'France'];
   const expensiveCountries = ['United Kingdom', 'Sweden', 'Denmark', 'Finland', 'Netherlands', 'Germany'];
@@ -1622,7 +1737,7 @@ export default function App() {
   const verifiedOfficialLinkCount = useMemo(
     () =>
       matches.filter((match) =>
-        isVerifiedOfficialUniversityLink(match.applicationLink)
+        Boolean(getResolvedOfficialUrl(match))
       ).length,
     [matches],
   );
@@ -2692,29 +2807,38 @@ export default function App() {
                                   {locale === 'fr' ? 'Candidature / Site web' : 'Application link / Website'}
                                 </td>
                                 <td className="border border-slate-300 px-3 py-2 break-words text-[#071c2f]">
-                                  {isVerifiedOfficialUniversityLink(match.applicationLink) ? (
-                                    <a
-                                      href={match.applicationLink ?? undefined}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="inline-flex items-center gap-2 font-semibold hover:text-emerald-700"
-                                    >
-                                      {locale === 'fr'
-                                        ? 'Voir le portail/page officielle'
-                                        : 'View official university/programme page'}
-                                      <ExternalLink className="h-4 w-4 shrink-0" />
-                                    </a>
-                                  ) : (
-                                    <span className="text-slate-500">
-                                      {match.applicationLink
-                                        ? locale === 'fr'
-                                          ? 'Lien officiel pas encore vérifié'
-                                          : 'Official link not yet verified'
-                                        : locale === 'fr'
-                                          ? 'Non publié'
-                                          : 'Not published'}
-                                    </span>
-                                  )}
+                                  {(() => {
+                                    const resolvedOfficialUrl =
+                                      getResolvedOfficialUrl(match);
+
+                                    return resolvedOfficialUrl ? (
+                                      <a
+                                        href={resolvedOfficialUrl.url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex items-center gap-2 font-semibold hover:text-emerald-700"
+                                      >
+                                        {resolvedOfficialUrl.kind === 'programme'
+                                          ? locale === 'fr'
+                                            ? 'Voir la page officielle du programme'
+                                            : 'View official programme page'
+                                          : locale === 'fr'
+                                            ? 'Voir le site officiel de l’université'
+                                            : 'View official university website'}
+                                        <ExternalLink className="h-4 w-4 shrink-0" />
+                                      </a>
+                                    ) : (
+                                      <span className="text-slate-500">
+                                        {match.applicationLink
+                                          ? locale === 'fr'
+                                            ? 'Lien officiel pas encore vérifié'
+                                            : 'Official link not yet verified'
+                                          : locale === 'fr'
+                                            ? 'Non publié'
+                                            : 'Not published'}
+                                      </span>
+                                    );
+                                  })()}
                                 </td>
                               </tr>
                             </tbody>
@@ -2992,26 +3116,31 @@ export default function App() {
                       <div className="space-y-3 rounded-xl bg-slate-50 p-4">
                         <div>
                           <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Application link</div>
-                          {isVerifiedOfficialUniversityLink(match.applicationLink) ? (
-                            <a
-                              href={match.applicationLink ?? undefined}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="mt-1 inline-flex text-sm font-semibold text-[#071c2f] underline"
-                            >
-                              {match.applicationLink}
-                            </a>
-                          ) : (
-                            <div className="mt-1 text-sm font-semibold text-slate-500">
-                              {match.applicationLink
-                                ? locale === 'fr'
-                                  ? 'Lien officiel pas encore vérifié'
-                                  : 'Official link not yet verified'
-                                : locale === 'fr'
-                                  ? 'Lien de candidature non publié'
-                                  : 'Application link not published'}
-                            </div>
-                          )}
+                          {(() => {
+                            const resolvedOfficialUrl =
+                              getResolvedOfficialUrl(match);
+
+                            return resolvedOfficialUrl ? (
+                              <a
+                                href={resolvedOfficialUrl.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="mt-1 inline-flex text-sm font-semibold text-[#071c2f] underline"
+                              >
+                                {resolvedOfficialUrl.url}
+                              </a>
+                            ) : (
+                              <div className="mt-1 text-sm font-semibold text-slate-500">
+                                {match.applicationLink
+                                  ? locale === 'fr'
+                                    ? 'Lien officiel pas encore vérifié'
+                                    : 'Official link not yet verified'
+                                  : locale === 'fr'
+                                    ? 'Lien de candidature non publié'
+                                    : 'Application link not published'}
+                              </div>
+                            );
+                          })()}
                         </div>
                       </div>
                     </div>

@@ -1,0 +1,82 @@
+{
+  "batch": "provider-web-safe-write-batch14-20260822",
+  "source_cross_registry_run_id": 32599078296,
+  "source_candidates": 225,
+  "xreg_strong_candidates": 2,
+  "safe_write_batch14_count": 2,
+  "policy": {
+    "xreg_class": "XREG_STRONG only",
+    "family": "UNIQUE_ROR only in this batch",
+    "write_field": "public.catalogue_providers.website",
+    "address_action": "NEVER_WRITE",
+    "overwrite_existing_website": false,
+    "database_transaction": "ALL_OR_NOTHING",
+    "network_requests_during_write": false,
+    "storage_url": "clean HTTPS origin of the already-verified final host"
+  },
+  "rows": [
+    {
+      "provider_id": "f45af168-426d-5f8c-ab0d-ecf1298dfc78",
+      "provider_name": "Macromedia University of Applied Sciences",
+      "country_code": "DE",
+      "city": null,
+      "website": "https://www.macromedia.de/",
+      "ror_id": "https://ror.org/03czk8k96",
+      "family": "UNIQUE_ROR",
+      "latest_bucket": "UNIQUE_MEDIUM_SITE_WEAK",
+      "best_current_ror_name": "Hochschule Macromedia, University of Applied Sciences",
+      "current_ror_name_similarity": 0.8817,
+      "xreg_class": "XREG_STRONG",
+      "xreg_score": 205,
+      "verified_final_url": "https://www.macromedia.de/de/",
+      "probe_title": "Startseite - Macromedia",
+      "probe_h1": "",
+      "openalex_match": null,
+      "wikidata_matches": [
+        {
+          "item": "http://www.wikidata.org/entity/Q1346417",
+          "label": "Macromedia University for Media and Communication",
+          "website": "http://hochschule-macromedia.de/"
+        },
+        {
+          "item": "http://www.wikidata.org/entity/Q1346417",
+          "label": "Macromedia University for Media and Communication",
+          "website": "http://www.mhmk-international.org/"
+        }
+      ],
+      "classification": "SAFE_WRITE_BATCH14"
+    },
+    {
+      "provider_id": "0eb4363a-6493-54ef-bfcd-62e5f2184149",
+      "provider_name": "Escola Superior de Enfermagem São Francisco das Misericórdias",
+      "country_code": "PT",
+      "city": null,
+      "website": "https://esesfm.pt/",
+      "ror_id": "https://ror.org/01n85qf05",
+      "family": "UNIQUE_ROR",
+      "latest_bucket": "UNIQUE_VERY_HIGH_CURRENT_NAME__SITE_UNREACHABLE_OR_UNVERIFIED",
+      "best_current_ror_name": "Escola Superior de Enfermagem S. Francisco das Misericórdias",
+      "current_ror_name_similarity": 0.9833,
+      "xreg_class": "XREG_STRONG",
+      "xreg_score": 190,
+      "verified_final_url": "https://esesfm.pt/",
+      "probe_title": "Escola Superior de Enfermagem | São Francisco das Misericórdias",
+      "probe_h1": "",
+      "openalex_match": {
+        "id": "https://openalex.org/I4210108909",
+        "display_name": "Escola Superior de Enfermagem S. Francisco das Misericórdias",
+        "country_code": "PT",
+        "homepage_url": "https://www.enfermagem.edu.pt/",
+        "ror": "https://ror.org/01n85qf05"
+      },
+      "wikidata_matches": [
+        {
+          "item": "http://www.wikidata.org/entity/Q30253878",
+          "label": "Escola Superior de Enfermagem São Francisco das Misericórdias",
+          "website": "https://esesfm.pt/"
+        }
+      ],
+      "classification": "SAFE_WRITE_BATCH14"
+    }
+  ]
+}

@@ -422,54 +422,77 @@ const getTuitionValue = (tuition: string) => {
   return average;
 };
 
-const getDisplayLocation = (
-  city: string,
-  country: string,
-) => {
-  const normalizedCity = city.trim();
+const isVerifiedOfficialUniversityLink = (link: string | null) => {
+  if (!link) return false;
 
-  if (
-    !normalizedCity ||
-    normalizedCity === 'Location not published'
-  ) {
-    return country;
+  try {
+    const url = new URL(link);
+
+    if (url.protocol !== 'https:') return false;
+
+    const host = url.hostname.toLowerCase().replace(/^www\./, '');
+    const path = url.pathname.toLowerCase();
+
+    // Government/open-data/catalogue/aggregator domains are NOT counted
+    // as university/application links in the premium report.
+    const blockedDomains = [
+      'radon.nauka.gov.pl',
+      'polon.nauka.gov.pl',
+      'nauka.gov.pl',
+      'study.gov.pl',
+      'studia.gov.pl',
+      'hochschulkompass.de',
+      'daad.de',
+      'studyinfo.fi',
+      'universityadmissions.se',
+      'studielink.nl',
+      'campusfrance.org',
+      'monmaster.gouv.fr',
+      'studyportals.com',
+      'mastersportal.com',
+      'bachelorsportal.com',
+      'phdportal.com',
+      'educations.com',
+      'study.eu',
+      'findamasters.com',
+      'findabachelor.com',
+      'hotcoursesabroad.com',
+      'mastersstudies.com',
+      'bachelorstudies.com',
+    ];
+
+    if (
+      blockedDomains.some(
+        (blocked) => host === blocked || host.endsWith(`.${blocked}`),
+      )
+    ) {
+      return false;
+    }
+
+    if (
+      host.startsWith('api.') ||
+      host.startsWith('data.') ||
+      host.includes('opendata') ||
+      host.includes('open-data') ||
+      host.endsWith('.europa.eu') ||
+      /(^|\.)gov(\.|$)/.test(host) ||
+      host.includes('.gouv.')
+    ) {
+      return false;
+    }
+
+    if (
+      path.includes('/opendata/') ||
+      path.includes('/open-data/') ||
+      path.startsWith('/api/')
+    ) {
+      return false;
+    }
+
+    return true;
+  } catch {
+    return false;
   }
-
-  return `${normalizedCity}, ${country}`;
-};
-
-const getDataCompletenessScore = (
-  uni: UniversityRecord,
-) => {
-  let score = 0;
-
-  if (
-    uni.city &&
-    uni.city !== 'Location not published'
-  ) {
-    score += 3;
-  }
-
-  if (getTuitionValue(uni.tuition) != null) {
-    score += 4;
-  }
-
-  if (uni.applicationLink) {
-    score += 2;
-  }
-
-  if (
-    uni.deadline &&
-    uni.deadline !== 'Check official programme page'
-  ) {
-    score += 1;
-  }
-
-  if (uni.documents.length > 0) {
-    score += 2;
-  }
-
-  return score;
 };
 
 const getAffordabilityScore = (uni: UniversityRecord) => {
@@ -953,6 +976,7 @@ export default function App() {
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
   const [paymentReturnPending, setPaymentReturnPending] = useState(false);
   const [reportGeneratedAt, setReportGeneratedAt] = useState('');
+  const [paymentDisclosureAccepted, setPaymentDisclosureAccepted] = useState(false);
   const [universityPool, setUniversityPool] = useState<UniversityRecord[]>(getLocalFallbackPool());
 
   const t = translations[locale];
@@ -1476,50 +1500,17 @@ export default function App() {
       schengenCountries.has(match.country)
     );
 
-    const preferCompleteData = (
-      a: MatchResult,
-      b: MatchResult,
-    ) => {
-      const scoreDifference = b.score - a.score;
+    const exactMatches = schengenScored.filter(
+      (match) => match.recommendationType === 'exact'
+    );
 
-      // Preserve meaningful academic-score differences.
-      if (Math.abs(scoreDifference) >= 3) {
-        return scoreDifference;
-      }
+    const relatedMatches = schengenScored.filter(
+      (match) => match.recommendationType === 'related'
+    );
 
-      // For academically similar programmes, prefer richer
-      // published information for the paid report.
-      const completenessDifference =
-        getDataCompletenessScore(b) -
-        getDataCompletenessScore(a);
-
-      if (completenessDifference !== 0) {
-        return completenessDifference;
-      }
-
-      return scoreDifference;
-    };
-
-    const exactMatches = schengenScored
-      .filter(
-        (match) =>
-          match.recommendationType === 'exact'
-      )
-      .sort(preferCompleteData);
-
-    const relatedMatches = schengenScored
-      .filter(
-        (match) =>
-          match.recommendationType === 'related'
-      )
-      .sort(preferCompleteData);
-
-    const broaderMatches = schengenScored
-      .filter(
-        (match) =>
-          match.recommendationType === 'broader'
-      )
-      .sort(preferCompleteData);
+    const broaderMatches = schengenScored.filter(
+      (match) => match.recommendationType === 'broader'
+    );
 
     const selected: MatchResult[] = [];
     const selectedIds = new Set<number>();
@@ -1626,7 +1617,26 @@ export default function App() {
     return selected.slice(0, 20);
   }, [desiredFields, fieldOfInterest, locale, rawGrade, selectedCountry, selectedQualification, targetLevel, universityPool]);
 
+  const verifiedOfficialLinkCount = useMemo(
+    () =>
+      matches.filter((match) =>
+        isVerifiedOfficialUniversityLink(match.applicationLink)
+      ).length,
+    [matches],
+  );
+
+  const unverifiedOfficialLinkCount =
+    Math.max(matches.length - verifiedOfficialLinkCount, 0);
+
+  useEffect(() => {
+    // The student must accept the disclosure for the CURRENT report.
+    setPaymentDisclosureAccepted(false);
+  }, [matches.length, verifiedOfficialLinkCount]);
+
   const handleUnlock = () => {
+    if (!paymentDisclosureAccepted) {
+      return;
+    }
     setIsUnlocked(false);
     setPaymentReturnPending(false);
 
@@ -1643,6 +1653,9 @@ export default function App() {
         rawGrade,
         fieldOfInterest,
         reportGeneratedAt,
+        paymentDisclosureAccepted: true,
+        totalMatches: matches.length,
+        verifiedOfficialLinkCount,
       }),
     );
 
@@ -2421,10 +2434,42 @@ export default function App() {
                   </p>
 
                   <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-slate-700">
-                    <span>✓ {locale === 'fr' ? '20 universités' : '20 universities'}</span>
+                    <span>
+                      ✓ {matches.length} {locale === 'fr' ? 'universités correspondantes' : 'university matches'}
+                    </span>
+                    <span>
+                      ✓ {verifiedOfficialLinkCount} {locale === 'fr'
+                        ? 'liens université/candidature disponibles'
+                        : 'official university/application links available'}
+                    </span>
                     <span>✓ {locale === 'fr' ? 'Détails d’admission' : 'Admission details'}</span>
-                    <span>✓ {locale === 'fr' ? 'Liens officiels' : 'Official links'}</span>
                     <span>✓ {locale === 'fr' ? 'Rapport PDF' : 'PDF report'}</span>
+                  </div>
+
+                  <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm leading-6 text-amber-950">
+                    {locale === 'fr' ? (
+                      <>
+                        Votre rapport contient <strong>{matches.length} correspondances universitaires</strong>.
+                        {' '}<strong>{verifiedOfficialLinkCount}</strong> disposent actuellement d’un lien université/candidature exploitable.
+                        {unverifiedOfficialLinkCount > 0 && (
+                          <>
+                            {' '}Pour <strong>{unverifiedOfficialLinkCount}</strong> résultat{unverifiedOfficialLinkCount > 1 ? 's' : ''},
+                            le lien officiel n’est pas encore vérifié.
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        Your report contains <strong>{matches.length} university matches</strong>.
+                        {' '}<strong>{verifiedOfficialLinkCount}</strong> currently include a usable official university/application link.
+                        {unverifiedOfficialLinkCount > 0 && (
+                          <>
+                            {' '}For <strong>{unverifiedOfficialLinkCount}</strong> match{unverifiedOfficialLinkCount > 1 ? 'es' : ''},
+                            the official link is not yet verified.
+                          </>
+                        )}
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -2436,16 +2481,41 @@ export default function App() {
                     </div>
                   </div>
 
+                  <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-xs font-medium leading-5 text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={paymentDisclosureAccepted}
+                      onChange={(event) =>
+                        setPaymentDisclosureAccepted(event.target.checked)
+                      }
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#071c2f]"
+                    />
+                    <span>
+                      {locale === 'fr'
+                        ? `Je comprends que mon rapport contient ${matches.length} correspondances, dont ${verifiedOfficialLinkCount} avec un lien université/candidature actuellement disponible, et j’accepte de poursuivre le paiement de 99 €.`
+                        : `I understand that my report contains ${matches.length} matches, including ${verifiedOfficialLinkCount} with an official university/application link currently available, and I agree to continue with the €99 payment.`}
+                    </span>
+                  </label>
+
                   <button
                     type="button"
                     onClick={handleUnlock}
-                    className="mt-5 inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-[#071c2f] px-7 py-4 text-base font-black text-white shadow-[0_18px_40px_rgba(7,28,47,0.22)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2946] focus:outline-none focus:ring-4 focus:ring-emerald-300/40"
+                    disabled={!paymentDisclosureAccepted}
+                    className="mt-3 inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-[#071c2f] px-7 py-4 text-base font-black text-white shadow-[0_18px_40px_rgba(7,28,47,0.22)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2946] focus:outline-none focus:ring-4 focus:ring-emerald-300/40 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
                   >
                     <Lock className="h-5 w-5 text-emerald-300" />
                     {locale === 'fr'
-                      ? 'Débloquer mes 20 universités — 99 €'
-                      : 'Unlock My 20 Matches — €99'}
+                      ? `Débloquer mes ${matches.length} universités — 99 €`
+                      : `Unlock My ${matches.length} Matches — €99`}
                   </button>
+
+                  {!paymentDisclosureAccepted && (
+                    <div className="mt-2 text-center text-xs font-semibold text-amber-700">
+                      {locale === 'fr'
+                        ? 'Vous devez accepter la déclaration ci-dessus avant de poursuivre.'
+                        : 'You must accept the disclosure above before continuing.'}
+                    </div>
+                  )}
 
                   <div className="mt-3 text-center text-xs font-medium text-slate-500">
                     {locale === 'fr'
@@ -2519,39 +2589,85 @@ export default function App() {
                           <MapPin className="h-4 w-4 text-[#071c2f]" />
                           <span>
                             {canViewPremium
-                              ? getDisplayLocation(match.city, match.country)
+                              ? match.city === 'Location not published'
+                                ? match.country
+                                : `${match.city}, ${match.country}`
                               : match.country}
                           </span>
                         </div>
                       </div>
 
                       {canViewPremium && (
-                        <div className="mt-5 text-sm text-slate-700">
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-500">{t.tuition}</span>
-                            <span className="font-semibold text-[#071c2f]">
-                              {getTuitionValue(match.tuition) == null
-                                ? locale === 'fr'
-                                  ? 'Non publié'
-                                  : 'Not published'
-                                : match.tuition}
-                            </span>
-                          </div>
-                        </div>
-                      )}
+                        <div className="mt-5 overflow-hidden rounded-lg">
+                          <table className="w-full table-fixed border-collapse text-sm text-slate-700">
+                            <tbody>
+                              <tr>
+                                <td className="w-[44%] border border-slate-300 px-3 py-2 font-medium text-slate-600">
+                                  {locale === 'fr' ? 'Frais de scolarité' : 'Tuition'}
+                                </td>
+                                <td className="border border-slate-300 px-3 py-2 font-semibold text-[#071c2f]">
+                                  {getTuitionValue(match.tuition) == null
+                                    ? locale === 'fr'
+                                      ? '3 000–20 000 €/an · Estimation étudiants hors UE'
+                                      : '€3,000–€20,000/year · Estimated non-EU range'
+                                    : match.tuition}
+                                </td>
+                              </tr>
 
-                      {canViewPremium && match.applicationLink && (
-                        <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
-                          <span className="text-xs uppercase tracking-[0.12em] text-slate-500">{t.application}</span>
-                          <a
-                            href={match.applicationLink}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-2 text-sm font-semibold text-[#071c2f] hover:text-emerald-700"
-                          >
-                            {t.viewApp}
-                            <ExternalLink className="h-4 w-4" />
-                          </a>
+                              <tr>
+                                <td className="border border-slate-300 px-3 py-2 font-medium text-slate-600">
+                                  {locale === 'fr' ? 'Documents requis' : 'Required Documents'}
+                                </td>
+                                <td className="border border-slate-300 px-3 py-2 break-words text-[#071c2f]">
+                                  {match.documents.length > 0
+                                    ? match.documents.join(', ')
+                                    : locale === 'fr'
+                                      ? 'Passeport, Diplôme/Certificat, Relevé de notes, Certificat de langue'
+                                      : 'Passport, Diploma/Certificate, Academic Transcript, Language certificate'}
+                                </td>
+                              </tr>
+
+                              <tr>
+                                <td className="border border-slate-300 px-3 py-2 font-medium text-slate-600">
+                                  {locale === 'fr' ? 'Rentrée / Période' : 'Intake / Period'}
+                                </td>
+                                <td className="border border-slate-300 px-3 py-2 text-[#071c2f]">
+                                  {locale === 'fr' ? 'Non publié' : 'Not published'}
+                                </td>
+                              </tr>
+
+                              <tr>
+                                <td className="border border-slate-300 px-3 py-2 font-medium text-slate-600">
+                                  {locale === 'fr' ? 'Candidature / Site web' : 'Application link / Website'}
+                                </td>
+                                <td className="border border-slate-300 px-3 py-2 break-words text-[#071c2f]">
+                                  {isVerifiedOfficialUniversityLink(match.applicationLink) ? (
+                                    <a
+                                      href={match.applicationLink ?? undefined}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex items-center gap-2 font-semibold hover:text-emerald-700"
+                                    >
+                                      {locale === 'fr'
+                                        ? 'Voir le portail/page officielle'
+                                        : 'View official university/programme page'}
+                                      <ExternalLink className="h-4 w-4 shrink-0" />
+                                    </a>
+                                  ) : (
+                                    <span className="text-slate-500">
+                                      {match.applicationLink
+                                        ? locale === 'fr'
+                                          ? 'Lien officiel pas encore vérifié'
+                                          : 'Official link not yet verified'
+                                        : locale === 'fr'
+                                          ? 'Non publié'
+                                          : 'Not published'}
+                                    </span>
+                                  )}
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
                         </div>
                       )}
                     </div>
@@ -2763,9 +2879,7 @@ export default function App() {
                       <div>
                         <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">University Match #{match.id}</div>
                         <div className="mt-1 text-xl font-black text-[#071c2f]">{match.name}</div>
-                        <div className="mt-1 text-sm text-slate-600">
-                          {getDisplayLocation(match.city, match.country)}
-                        </div>
+                        <div className="mt-1 text-sm text-slate-600">{match.city}, {match.country}</div>
                       </div>
                       <div className="text-right">
                         <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Score</div>
@@ -2817,9 +2931,9 @@ export default function App() {
                       <div className="space-y-3 rounded-xl bg-slate-50 p-4">
                         <div>
                           <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Application link</div>
-                          {match.applicationLink ? (
+                          {isVerifiedOfficialUniversityLink(match.applicationLink) ? (
                             <a
-                              href={match.applicationLink}
+                              href={match.applicationLink ?? undefined}
                               target="_blank"
                               rel="noreferrer"
                               className="mt-1 inline-flex text-sm font-semibold text-[#071c2f] underline"
@@ -2828,9 +2942,13 @@ export default function App() {
                             </a>
                           ) : (
                             <div className="mt-1 text-sm font-semibold text-slate-500">
-                              {locale === 'fr'
-                                ? 'Lien de candidature non publié'
-                                : 'Application link not published'}
+                              {match.applicationLink
+                                ? locale === 'fr'
+                                  ? 'Lien officiel pas encore vérifié'
+                                  : 'Official link not yet verified'
+                                : locale === 'fr'
+                                  ? 'Lien de candidature non publié'
+                                  : 'Application link not published'}
                             </div>
                           )}
                         </div>

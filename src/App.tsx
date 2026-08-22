@@ -422,6 +422,56 @@ const getTuitionValue = (tuition: string) => {
   return average;
 };
 
+const getDisplayLocation = (
+  city: string,
+  country: string,
+) => {
+  const normalizedCity = city.trim();
+
+  if (
+    !normalizedCity ||
+    normalizedCity === 'Location not published'
+  ) {
+    return country;
+  }
+
+  return `${normalizedCity}, ${country}`;
+};
+
+const getDataCompletenessScore = (
+  uni: UniversityRecord,
+) => {
+  let score = 0;
+
+  if (
+    uni.city &&
+    uni.city !== 'Location not published'
+  ) {
+    score += 3;
+  }
+
+  if (getTuitionValue(uni.tuition) != null) {
+    score += 4;
+  }
+
+  if (uni.applicationLink) {
+    score += 2;
+  }
+
+  if (
+    uni.deadline &&
+    uni.deadline !== 'Check official programme page'
+  ) {
+    score += 1;
+  }
+
+  if (uni.documents.length > 0) {
+    score += 2;
+  }
+
+  return score;
+};
+
 const getAffordabilityScore = (uni: UniversityRecord) => {
   const moderateCostCountries = ['Belgium', 'Romania', 'Hungary', 'Bulgaria', 'Serbia', 'Portugal', 'Italy', 'Spain', 'France'];
   const expensiveCountries = ['United Kingdom', 'Sweden', 'Denmark', 'Finland', 'Netherlands', 'Germany'];
@@ -1426,17 +1476,50 @@ export default function App() {
       schengenCountries.has(match.country)
     );
 
-    const exactMatches = schengenScored.filter(
-      (match) => match.recommendationType === 'exact'
-    );
+    const preferCompleteData = (
+      a: MatchResult,
+      b: MatchResult,
+    ) => {
+      const scoreDifference = b.score - a.score;
 
-    const relatedMatches = schengenScored.filter(
-      (match) => match.recommendationType === 'related'
-    );
+      // Preserve meaningful academic-score differences.
+      if (Math.abs(scoreDifference) >= 3) {
+        return scoreDifference;
+      }
 
-    const broaderMatches = schengenScored.filter(
-      (match) => match.recommendationType === 'broader'
-    );
+      // For academically similar programmes, prefer richer
+      // published information for the paid report.
+      const completenessDifference =
+        getDataCompletenessScore(b) -
+        getDataCompletenessScore(a);
+
+      if (completenessDifference !== 0) {
+        return completenessDifference;
+      }
+
+      return scoreDifference;
+    };
+
+    const exactMatches = schengenScored
+      .filter(
+        (match) =>
+          match.recommendationType === 'exact'
+      )
+      .sort(preferCompleteData);
+
+    const relatedMatches = schengenScored
+      .filter(
+        (match) =>
+          match.recommendationType === 'related'
+      )
+      .sort(preferCompleteData);
+
+    const broaderMatches = schengenScored
+      .filter(
+        (match) =>
+          match.recommendationType === 'broader'
+      )
+      .sort(preferCompleteData);
 
     const selected: MatchResult[] = [];
     const selectedIds = new Set<number>();
@@ -2436,20 +2519,14 @@ export default function App() {
                           <MapPin className="h-4 w-4 text-[#071c2f]" />
                           <span>
                             {canViewPremium
-                              ? `${match.city}, ${match.country}`
+                              ? getDisplayLocation(match.city, match.country)
                               : match.country}
                           </span>
                         </div>
                       </div>
 
                       {canViewPremium && (
-                        <div className="mt-5 space-y-3 text-sm text-slate-700">
-                          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
-                            <span className="text-slate-500">{t.exactBreakdown}</span>
-                            <span className="font-semibold text-[#071c2f]">
-                              {locale === 'fr' ? 'Note' : 'Grade'} {match.gradeComponent} · {locale === 'fr' ? 'Langue' : 'Language'} {match.languageComponent} · {locale === 'fr' ? 'Domaine' : 'Field'} {match.fieldComponent}
-                            </span>
-                          </div>
+                        <div className="mt-5 text-sm text-slate-700">
                           <div className="flex items-center justify-between">
                             <span className="text-slate-500">{t.tuition}</span>
                             <span className="font-semibold text-[#071c2f]">
@@ -2686,7 +2763,9 @@ export default function App() {
                       <div>
                         <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">University Match #{match.id}</div>
                         <div className="mt-1 text-xl font-black text-[#071c2f]">{match.name}</div>
-                        <div className="mt-1 text-sm text-slate-600">{match.city}, {match.country}</div>
+                        <div className="mt-1 text-sm text-slate-600">
+                          {getDisplayLocation(match.city, match.country)}
+                        </div>
                       </div>
                       <div className="text-right">
                         <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Score</div>

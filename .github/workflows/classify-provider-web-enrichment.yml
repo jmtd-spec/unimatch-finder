@@ -1,0 +1,114 @@
+name: Classify provider web enrichment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  classify:
+    name: classify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Find latest successful enrichment run
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          RUN_ID="$(
+            gh api \
+              --method GET \
+              "repos/${REPO}/actions/workflows/bulk-enrich-provider-websites.yml/runs" \
+              -f branch=main \
+              -f status=success \
+              -f event=workflow_dispatch \
+              -f per_page=20 \
+              --jq '.workflow_runs[0].id'
+          )"
+
+          if [ -z "${RUN_ID}" ] || [ "${RUN_ID}" = "null" ]; then
+            echo "No successful bulk-enrich-provider-websites.yml run found on main."
+            exit 1
+          fi
+
+          echo "run_id=${RUN_ID}" >> "$GITHUB_OUTPUT"
+          echo "Using enrichment run: ${RUN_ID}"
+
+      - name: Download enrichment artifact
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          pattern: provider-web-enrichment-*
+          merge-multiple: true
+          path: input-artifact
+
+      - name: Show downloaded input
+        shell: bash
+        run: |
+          set -euo pipefail
+          find input-artifact -maxdepth 2 -type f -print
+
+      - name: Classify SAFE_AUTO REVIEW REJECT
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/classify-provider-web-enrichment.py \
+            --input-dir input-artifact \
+            --output-dir classification-output
+
+      - name: Publish summary
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          summary = json.loads(
+              Path("classification-output/summary.json").read_text(encoding="utf-8")
+          )
+          c = summary["classification"]
+
+          lines = [
+              "# Provider web enrichment classification",
+              "",
+              f"- Input rows: **{summary['input_rows']}**",
+              f"- Input accepted: **{summary['input_accepted']}**",
+              f"- SAFE_AUTO: **{c['SAFE_AUTO']}**",
+              f"- REVIEW: **{c['REVIEW']}**",
+              f"- REJECT: **{c['REJECT']}**",
+              "",
+              "## Safety gate",
+              "",
+              "- This workflow does **not** write provider data back to the repository.",
+              "- SAFE_AUTO is **website-only**.",
+              "- Proposed addresses remain audit-only and are **not promoted**.",
+              "- No university-site network probes are performed.",
+          ]
+
+          with Path.home().joinpath("summary.md").open("w", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
+
+          cat "$HOME/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload classification artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-web-enrichment-classified-${{ github.run_id }}
+          path: classification-output/
+          if-no-files-found: error
+          retention-days: 30

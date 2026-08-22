@@ -1634,7 +1634,7 @@ export default function App() {
   }, [matches.length, verifiedOfficialLinkCount]);
 
   const handleUnlock = () => {
-    if (!paymentDisclosureAccepted) {
+    if (matches.length === 0 || !paymentDisclosureAccepted) {
       return;
     }
     setIsUnlocked(false);
@@ -2305,9 +2305,13 @@ export default function App() {
                     </h2>
 
                     <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
-                      {locale === 'fr'
-                        ? 'Vos recommandations ont été calculées à partir de votre profil académique, de votre domaine d’études et de votre niveau visé.'
-                        : 'Your recommendations were calculated from your academic profile, field of study and target degree level.'}
+                      {matches.length === 0
+                        ? locale === 'fr'
+                          ? 'Aucune correspondance n’a été trouvée avec ces critères. Modifiez votre domaine, votre sujet ou les filtres du formulaire pour lancer une nouvelle recherche.'
+                          : 'No matches were found with these criteria. Change your subject, study topic or form filters and run a new search.'
+                        : locale === 'fr'
+                          ? 'Vos recommandations ont été calculées à partir de votre profil académique, de votre domaine d’études et de votre niveau visé.'
+                          : 'Your recommendations were calculated from your academic profile, field of study and target degree level.'}
                     </p>
                   </div>
 
@@ -2330,7 +2334,7 @@ export default function App() {
                         {t.pdf}
                       </button>
                     </div>
-                  ) : (
+                  ) : matches.length > 0 ? (
                     <div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-center backdrop-blur-sm">
                       <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-300">
                         {locale === 'fr' ? 'Rapport complet' : 'Full report'}
@@ -2340,7 +2344,7 @@ export default function App() {
                         {locale === 'fr' ? 'paiement unique' : 'one-time payment'}
                       </div>
                     </div>
-                  )}
+                  ) : null}
                 </div>
               </div>
 
@@ -2414,7 +2418,7 @@ export default function App() {
               </div>
             </section>
 
-            {!canViewPremium && (
+            {!canViewPremium && matches.length > 0 && (
               <section className="grid overflow-hidden rounded-[30px] border border-emerald-200 bg-white shadow-[0_22px_60px_rgba(7,28,47,0.09)] lg:grid-cols-[1fr_auto]">
                 <div className="p-5 sm:p-7">
                   <div className="text-xs font-black uppercase tracking-[0.15em] text-emerald-700">
@@ -2522,6 +2526,43 @@ export default function App() {
                       ? 'Paiement sécurisé via Stripe'
                       : 'Secure payment via Stripe'}
                   </div>
+                </div>
+              </section>
+            )}
+
+            {!canViewPremium && matches.length === 0 && (
+              <section className="rounded-[30px] border border-amber-200 bg-white p-6 shadow-[0_22px_60px_rgba(7,28,47,0.09)] sm:p-8">
+                <div className="mx-auto max-w-3xl text-center">
+                  <div className="text-xs font-black uppercase tracking-[0.15em] text-amber-700">
+                    {locale === 'fr' ? 'Aucun paiement nécessaire' : 'No payment required'}
+                  </div>
+
+                  <h3 className="mt-2 text-2xl font-black tracking-tight text-[#071c2f]">
+                    {locale === 'fr'
+                      ? 'Modifiez vos critères pour obtenir des correspondances'
+                      : 'Change your criteria to find university matches'}
+                  </h3>
+
+                  <p className="mt-3 text-sm leading-6 text-slate-600">
+                    {locale === 'fr'
+                      ? 'Nous ne vous demanderons jamais de payer lorsqu’aucune université ne correspond à votre recherche. Revenez au formulaire et essayez un autre domaine, sujet ou ensemble de filtres.'
+                      : 'We will never ask you to pay when no universities match your search. Return to the form and try another subject, study topic or set of filters.'}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaymentDisclosureAccepted(false);
+                      setSubmitted(false);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="mt-5 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#071c2f] px-6 py-3.5 text-sm font-black text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2946] focus:outline-none focus:ring-4 focus:ring-[#071c2f]/15"
+                  >
+                    <ArrowRight className="h-4 w-4 rotate-180" />
+                    {locale === 'fr'
+                      ? 'Modifier ma recherche'
+                      : 'Change my search'}
+                  </button>
                 </div>
               </section>
             )}

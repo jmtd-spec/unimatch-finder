@@ -1,0 +1,81 @@
+name: Recheck provider review URLs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recheck:
+    name: recheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install "requests>=2.32,<3" "beautifulsoup4>=4.12,<5"
+
+      - name: Recheck 112 exact-name unique-ROR URLs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/recheck-provider-review-urls.py \
+            --candidates scripts/provider-review-url-recheck-20260822.json \
+            --output-dir scripts/data/provider-review-url-recheck
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f scripts/data/provider-review-url-recheck/summary.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          p = Path("scripts/data/provider-review-url-recheck/summary.json")
+          s = json.loads(p.read_text(encoding="utf-8"))
+          lines = [
+              "# Provider review URL recheck",
+              "",
+              f"- Candidates: **{s['candidates']}**",
+              f"- Database access: **{s['database_access']}**",
+              f"- Database writes: **{s['database_writes']}**",
+              f"- Write-approved rows: **{s['write_approved_rows']}**",
+              "",
+              "## Probe status",
+          ]
+          for key, value in sorted(s["probe_status_counts"].items()):
+              lines.append(f"- {key}: **{value}**")
+          lines += [
+              "",
+              "## Gate",
+              "",
+              "**Human review is required before any second SAFE_WRITE batch.**",
+          ]
+          Path("recheck-summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+            cat recheck-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload URL recheck artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-review-url-recheck-${{ github.run_id }}
+          path: scripts/data/provider-review-url-recheck/
+          if-no-files-found: error
+          retention-days: 30

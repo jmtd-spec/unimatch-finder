@@ -1,0 +1,95 @@
+name: Verify 71 ROR candidate websites
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-sites:
+    name: verify-sites
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install "requests>=2.32,<3" "beautifulsoup4>=4.12,<5"
+
+      - name: Verify 71 current ROR candidate websites
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/verify-ror-candidate-websites-71.py \
+            --candidates scripts/provider-ror-site-verification-71-20260822.json \
+            --output-dir scripts/data/provider-ror-site-verification-71
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f scripts/data/provider-ror-site-verification-71/summary.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          s = json.loads(
+              Path("scripts/data/provider-ror-site-verification-71/summary.json")
+              .read_text(encoding="utf-8")
+          )
+
+          lines = [
+              "# Verify 71 ROR candidate websites",
+              "",
+              f"- Candidates: **{s['candidates']}**",
+              f"- Strong unique site candidates: **{s['strong_unique_site_candidates']}**",
+              f"- Strong collision site candidates: **{s['strong_collision_site_candidates']}**",
+              f"- Database access: **{s['database_access']}**",
+              f"- Database writes: **{s['database_writes']}**",
+              f"- ROR requests: **{s['ror_requests']}**",
+              f"- Write-approved rows: **{s['write_approved_rows']}**",
+              f"- TLS verification bypassed: **{s['tls_verification_bypassed']}**",
+              "",
+              "## Verification classes",
+          ]
+
+          for key, value in sorted(s["verification_counts"].items()):
+              lines.append(f"- {key}: **{value}**")
+
+          lines += [
+              "",
+              "## Gate",
+              "",
+              "**No write is approved by this workflow. "
+              "Audit the artifact before SAFE_WRITE batch 8.**",
+          ]
+
+          Path("site-verification-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+            cat site-verification-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload site-verification artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-ror-site-verification-71-${{ github.run_id }}
+          path: scripts/data/provider-ror-site-verification-71/
+          if-no-files-found: error
+          retention-days: 30

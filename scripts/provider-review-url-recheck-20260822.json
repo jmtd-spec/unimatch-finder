@@ -1,0 +1,1572 @@
+{
+  "batch": "provider-review-url-recheck-20260822",
+  "expected_candidates": 112,
+  "source_counts": {
+    "REVIEW_URL_ONLY": 99,
+    "MANUAL_CONSERVATIVE_EXCLUSION": 13
+  },
+  "purpose": "Network audit only. Re-check the 112 exact-name, unique-ROR candidates whose remaining concern is URL shape/canonicality. No database access and no writes.",
+  "rows": [
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "bfdb22c3-36b1-5844-8151-ca46428600d9",
+      "provider_name": "Bertha von Suttner Privatuniversität St. Pölten GmbH",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/00v6d2h12",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://suttneruni.at/de/universitaet",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "0f65e1c6-7246-50d3-a1ec-d5a61db13e92",
+      "provider_name": "Danube Private University",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/054ebrh70",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.danube-private-university.at/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "090928e0-b36c-5a47-86b2-5fda477edab9",
+      "provider_name": "fhg - Zentrum für Gesundheitsberufe Tirol GmbH",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/00b063968",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.fhg-tirol.ac.at/page.cfm?vpath=index",
+      "prior_reasons": [
+        "website_has_query"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "b5e6a9db-31d3-5860-9d0e-3bfbcdf5f402",
+      "provider_name": "Universität für angewandte Kunst Wien",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/05yjy4360",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.dieangewandte.at/jart/prj3/angewandte-2016/main.jart?rel=en&content-id=1436195997896&reserve-mode=active",
+      "prior_reasons": [
+        "website_has_query",
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "28af5625-7fba-57fe-a330-431a7c02d628",
+      "provider_name": "European Polytechnical University",
+      "country_code": "BG",
+      "city": null,
+      "ror_id": "https://ror.org/054y8ka78",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.epu.bg/index.php/en/",
+      "prior_reasons": [
+        "website_not_https",
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "1056bc9e-650f-52f3-9135-2fad505926e2",
+      "provider_name": "Technical University of Varna",
+      "country_code": "BG",
+      "city": null,
+      "ror_id": "https://ror.org/03zrwm897",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://new.tu-varna.bg/en/index.php/bg/",
+      "prior_reasons": [
+        "website_not_https",
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "bb5ea081-02f4-59ee-8208-a818dbe8495f",
+      "provider_name": "Policejní akademie České republiky v Praze",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/02h92td50",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.polac.cz/g2/view.php?anglicky/index.html",
+      "prior_reasons": [
+        "website_not_https",
+        "website_has_query",
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "97a4a237-262d-5bf9-92a2-8431eef9f291",
+      "provider_name": "Slezská univerzita v Opavě",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/02w4f2z17",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.slu.cz/slu/cz/",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "3effda18-11ce-56cd-8151-5091606211a5",
+      "provider_name": "Univerzita obrany",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/04arkmn57",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.vojenskaskola.cz/en/isms/Pages/default.aspx",
+      "prior_reasons": [
+        "website_not_https",
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "e9e4bf6a-9884-5900-814c-df7653fbb8cc",
+      "provider_name": "Veterinární univerzita Brno",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/04rk6w354",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.vetuni.cz/turnstile.php?from=%2F",
+      "prior_reasons": [
+        "website_has_query"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "8c216b4a-b538-55c9-b60d-1af786d7f4b7",
+      "provider_name": "Vysoká škola uměleckoprůmyslová v Praze",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/02ea0g317",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.umprum.cz/web/en/",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "53ae8a29-1a65-5d57-afdc-741a2015d223",
+      "provider_name": "Západočeská univerzita v Plzni",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/040t43x18",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.zcu.cz/cs/index.html",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "5906ba2a-e2c4-58a2-9b27-63fba1e4682e",
+      "provider_name": "Bauhaus-Universität Weimar",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/033bb5z47",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.uni-weimar.de/de/universitaet/start/",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "8148580c-d592-5a73-ab81-39de6a421645",
+      "provider_name": "bbw Hochschule",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/03afcx965",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.bbw-hochschule.de/Start_English.html",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "9ac7d1f5-6c3f-57c7-859a-2fd6e70c5983",
+      "provider_name": "Duale Hochschule Baden-Württemberg",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/02xdzy536",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.dhbw.de/english/home",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "16991b3c-00cc-5ab5-a994-7ad3098736b0",
+      "provider_name": "Eberhard Karls Universität Tübingen",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/03a1kwz48",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://uni-tuebingen.de/en/university.html",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "5d3952eb-89c8-549a-9239-cba43fceb298",
+      "provider_name": "Frankfurt School of Finance & Management",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/05gxyna29",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.frankfurt-school.de/content/de",
+      "prior_reasons": [
+        "website_not_https",
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "3a517f3c-af41-5676-8f72-8eed22f04777",
+      "provider_name": "Georg-August-Universität Göttingen",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/01y9bpm73",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.uni-goettingen.de/en/1.html",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "98ee6aab-59f3-5573-87a1-5baeb57cf90f",
+      "provider_name": "Hertie School",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/0473a4773",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.hertie-school.org",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "f8182e4c-d989-5227-bb2c-6ae5779d2fdd",
+      "provider_name": "hochschule 21",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/00xdvw685",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.hs21.de/startseite/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "0b503613-56a3-5614-a582-b1628b19f797",
+      "provider_name": "Hochschule Albstadt-Sigmaringen",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/03crxcn36",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.hs-albsig.de/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "af003590-4740-5b05-b23c-9892d245873a",
+      "provider_name": "Hochschule für Gestaltung Offenbach",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/030sdwr92",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.hfg-offenbach.de/en#feature_and_news",
+      "prior_reasons": [
+        "website_has_fragment"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "2a22c8cb-24a8-5db5-af48-cac12e1208b6",
+      "provider_name": "Hochschule für Grafik und Buchkunst Leipzig",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/03hzkp562",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.hgb-leipzig.de/index.php?a=aktuell&js=2",
+      "prior_reasons": [
+        "website_has_query"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "757d3b45-30bb-549c-9b69-a2de531d6cbe",
+      "provider_name": "Hochschule für Musik Franz Liszt Weimar",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/000evwg49",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.hfm-weimar.de/de/start.html",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "9b392088-f68a-5f2c-afb4-6a44e9a4b015",
+      "provider_name": "Hochschule für Musik Nürnberg",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/05b7xvc63",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.hfm-nuernberg.de/studium-und-lehre/nuremberg-university-of-music/",
+      "prior_reasons": [
+        "website_not_https",
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "be3870e8-9cd1-5315-b09a-be46e3c465d4",
+      "provider_name": "Hochschule für Musik Saar",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/029r33q13",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.hfm.saarland.de/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "8c3f5719-0df5-5894-8b72-032dac718b7f",
+      "provider_name": "Hochschule für Musik und Theater München",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/02m7p2c22",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://website.musikhochschule-muenchen.de/de/index.php",
+      "prior_reasons": [
+        "website_not_https",
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "ceb5a208-6174-5388-87fb-8fb878550c6d",
+      "provider_name": "Hochschule für Musik, Theater und Medien Hannover",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/00x67m532",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.hmtm-hannover.de/de/start/",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "aec76f8f-b541-559e-a735-a4b1a84cab37",
+      "provider_name": "Hochschule Geisenheim",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/05myv7q56",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.hs-geisenheim.de/startseite.html",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "559e1385-89c7-5cd1-ac6e-1c87b2a73369",
+      "provider_name": "Hochschule Koblenz",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/04j351e79",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.hs-koblenz.de/en/home/",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "c9a78467-aed6-5af3-9f2c-af3d352feb96",
+      "provider_name": "Hochschule Magdeburg-Stendal",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/04vjfp916",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.h2.de/en/home.html",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "3b31ebf4-6e38-5bdb-9553-9046ac3e569b",
+      "provider_name": "Hochschule Mainz",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/02re32a17",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.hs-mainz.de/startpage/index.html",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "60233b62-8c5f-52b6-9455-db51a42a4681",
+      "provider_name": "Hochschule Merseburg",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/04f8x5b20",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.hs-merseburg.de/en/university/",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "f9388fbc-eb75-514e-9266-d7df8002f7d2",
+      "provider_name": "Humboldt-Universität zu Berlin",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/01hcx6992",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.hu-berlin.de/?set_language=en&cl=en",
+      "prior_reasons": [
+        "website_has_query"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "5e499189-55ae-54f0-abeb-fb1264d46309",
+      "provider_name": "Julius-Maximilians-Universität Würzburg",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/00fbnyb24",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.uni-wuerzburg.de/en/ueber/university/",
+      "prior_reasons": [
+        "website_not_https",
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "c27a8d9b-eaaa-5d1b-af98-2cecc10bbe32",
+      "provider_name": "Kunstakademie Düsseldorf",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/040d40q10",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://kunstakademie-duesseldorf.com/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "58cc13ad-70bc-55b9-aedf-54a5061f0134",
+      "provider_name": "Martin-Luther-Universität Halle-Wittenberg",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/05gqaka33",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.uni-halle.de/?lang=en",
+      "prior_reasons": [
+        "website_has_query"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "9f2c81c7-b6d0-575a-a29e-9eb1a720959f",
+      "provider_name": "Musikhochschule Lübeck",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/021f61w41",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.mh-luebeck.de/en/home/",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "e5438f74-f09b-57ee-b44a-cdddc17eb8ba",
+      "provider_name": "Palucca Hochschule für Tanz Dresden",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/01ptm9403",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.palucca.eu/en.html",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "1b1d5f9f-0041-5860-b907-a750ddb88f41",
+      "provider_name": "Rheinisch-Westfälische Technische Hochschule Aachen",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/04xfq0f34",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.rwth-aachen.de/cms/~a/root/lidx/1/",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "bf69ce7b-af94-598e-9144-4573b382335d",
+      "provider_name": "Technische Hochschule Köln",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/014nnvj65",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.th-koeln.de/en/homepage_26.php",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "a0d6422e-b169-5461-842a-8af461a7b8c0",
+      "provider_name": "Technische Universität Hamburg",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/04bs1pb34",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.tuhh.de/tuhh/startseite",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "6346cad2-3246-581b-941b-f926756adf60",
+      "provider_name": "Universität Bayreuth",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/0234wmv40",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.en.uni-bayreuth.de/home/index.html",
+      "prior_reasons": [
+        "website_not_https",
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "a1a8a827-6a76-5911-99a8-40596e033ba4",
+      "provider_name": "Universität des Saarlandes",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/01jdpyv68",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.uni-saarland.de/en/home.html",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "e9c9efa0-90ff-5d0a-b438-38200b90f8e5",
+      "provider_name": "Universität Erfurt",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/03606hw36",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.uni-erfurt.de/index.php?id=1&L=1",
+      "prior_reasons": [
+        "website_has_query"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "553ea5ff-ea7d-5d87-9652-38cd327a45d9",
+      "provider_name": "Universität Potsdam",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/03bnmw459",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.uni-potsdam.de/en/university-of-potsdam",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "306330b4-4bfd-54f7-a353-84be95f36c73",
+      "provider_name": "Universität zu Lübeck",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/00t3r8h32",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.uni-luebeck.de/universitaet/universitaet.html",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "d73e6989-ebaa-5efe-9fee-41b06ece8414",
+      "provider_name": "École de biologie industrielle",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/029rzwj76",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.ebi-edu.com/en/the-school-of-industrial-biology/",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "a9bd9c7e-166a-52d9-b105-b1531bcdebc8",
+      "provider_name": "École des ingénieurs de la ville de Paris",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/038k8pw28",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.eivp-paris.fr/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "e3f8604c-e5df-5710-928d-f3a0069033f5",
+      "provider_name": "École nationale d'ingénieurs de Tarbes",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/01fdvj254",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.enit.fr/fr/index.html",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "0549abe8-43d4-5e25-bccd-3a12b0fca575",
+      "provider_name": "École nationale de la météorologie",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/01bn93e28",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.enm.meteo.fr/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "a10450c6-ffbf-54eb-9c91-c2a7040f0b9a",
+      "provider_name": "École nationale des greffes",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/01pcs0h38",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.eng.justice.fr/index.php",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "9efb9694-eac2-5c90-a2be-3c357bdfdfc6",
+      "provider_name": "École nationale supérieure d'art et de design de Nancy",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/02hce4k71",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.ensa-nancy.fr/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "208c83d5-dbdc-52a5-be2d-e25eb13644d4",
+      "provider_name": "École nationale supérieure d'ingénieurs du Mans",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/01em43w09",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://ensim.univ-lemans.fr/fr/index.html",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "b1851b16-3470-5ae1-ab70-c8cbf63a5ff3",
+      "provider_name": "École nationale supérieure de formation de l'enseignement agricole",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/03ac68784",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.ensfea.fr/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "36e881df-88d2-58a6-865c-a89e0b0dc3a2",
+      "provider_name": "École normale supérieure de Lyon",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/04zmssz18",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.ens-lyon.eu/ecole-normale-superieure-de-lyon-accueil-77247.kjsp",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "fdce534a-6fd0-598e-8eb8-1cc7a09f4f25",
+      "provider_name": "École spéciale militaire de Saint-Cyr",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/00aac9t94",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.st-cyr.terre.defense.gouv.fr/index.php/Les-formations-d-eleves/L-Ecole-Speciale-Militaire-de-Saint-Cyr2",
+      "prior_reasons": [
+        "website_not_https",
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "528d97fd-6048-5361-8edb-b1ce10b2407c",
+      "provider_name": "École supérieure d'art et de design de Reims",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/04ch3k260",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://esad-reims.fr/en/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "a4380ab1-922c-5682-a0f4-ac3399365c13",
+      "provider_name": "École supérieure d'art et design de Saint-Étienne",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/01fss9e11",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.citedudesign.com/fr/esadse/lecole",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "7528ee18-d856-50fc-a545-147af3430eb5",
+      "provider_name": "École supérieure de chimie, physique, électronique de Lyon",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/01cbtr271",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.cpe.fr/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "71b39b47-ba7d-5586-8c78-2f02e084c424",
+      "provider_name": "NEOMA Business School",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/01g1pe685",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.neoma-bs.com/en/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "370887d8-2785-5b97-b010-58b44d1e80a6",
+      "provider_name": "Međimursko veleučilište u Čakovcu",
+      "country_code": "HR",
+      "city": null,
+      "ror_id": "https://ror.org/024gf7f83",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.mev.hr/?lang=en",
+      "prior_reasons": [
+        "website_has_query"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "45cd90a6-0246-5ff4-94be-ad63ce098344",
+      "provider_name": "RIT Croatia",
+      "country_code": "HR",
+      "city": null,
+      "ror_id": "https://ror.org/03jgxzm03",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.croatia.rit.edu/undergraduate-admission/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "024d016c-dae6-5f15-aff7-ec4e76f78093",
+      "provider_name": "Veleučilište RRiF",
+      "country_code": "HR",
+      "city": null,
+      "ror_id": "https://ror.org/007vdx129",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://rvs.hr/hr/naslovna/",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "61230e24-ece1-5d75-ae28-c694bcb5a534",
+      "provider_name": "Állatorvostudományi Egyetem",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/03vayv672",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.univet.hu/en",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "9d86fd1e-4927-5d17-a781-fd59285cba72",
+      "provider_name": "Egri Hittudományi Főiskola",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/02zgetr42",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.eghf.hu/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "f06c5dea-5d66-50e2-a5e1-d4fa12aed6c8",
+      "provider_name": "Károli Gáspár Református Egyetem",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/03efbq855",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.kre.hu/english/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "ef94f127-3922-54e9-977d-8e6ab8956401",
+      "provider_name": "Pannon Egyetem",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/03y5egs41",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://englishweb.uni-pannon.hu/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "d01110b3-c782-52e0-99f5-400711ba05f9",
+      "provider_name": "Semmelweis Egyetem",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/01g9ty582",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://semmelweis.hu/english/2019/05/the-university-at-the-time-of-great-historic-events-part-2-1914-1918/",
+      "prior_reasons": [
+        "website_path_too_deep",
+        "website_looks_like_dated_content"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "3cbcaf46-9d47-543f-97f1-d95b0d643e27",
+      "provider_name": "Szent Atanáz Görögkatolikus Hittudományi Főiskola",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/0593bd590",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.atanaz.hu/?q=content/english",
+      "prior_reasons": [
+        "website_not_https",
+        "website_has_query"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "f88eba4f-4b16-5a50-bd34-747b592c5d9e",
+      "provider_name": "Szent Pál Akadémia",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/05bhbn736",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.szpa.hu/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "adbe7fa7-363d-52a5-b615-6bb1c6cf22d8",
+      "provider_name": "Wesley János Lelkészképző Főiskola",
+      "country_code": "HU",
+      "city": null,
+      "ror_id": "https://ror.org/00hn38v76",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.wesley.hu/english",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "8ea43e11-fc1f-571d-836f-7f480f9e2748",
+      "provider_name": "Libera Università di Lingue e Comunicazione (IULM)",
+      "country_code": "IT",
+      "city": null,
+      "ror_id": "https://ror.org/04pp4xq32",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.iulm.it/it/home",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "bde4005c-d0fd-5349-9e34-383f67eaaa64",
+      "provider_name": "Politecnico di Bari",
+      "country_code": "IT",
+      "city": null,
+      "ror_id": "https://ror.org/03c44v465",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.poliba.it/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "3c065157-74c6-5aa5-9e75-e592c5098773",
+      "provider_name": "Università degli studi della Basilicata",
+      "country_code": "IT",
+      "city": null,
+      "ror_id": "https://ror.org/03tc05689",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://portale.unibas.it/site/home.html",
+      "prior_reasons": [
+        "website_not_https",
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "6585fd5d-63c9-5ee9-a408-faeb0e6fb2d3",
+      "provider_name": "Università degli studi della Campania \"Luigi Vanvitelli\"",
+      "country_code": "IT",
+      "city": null,
+      "ror_id": "https://ror.org/02kqnpp86",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://unina2.it/index.php/en/",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "23194529-9199-5dea-81f3-dc3613e26411",
+      "provider_name": "Università degli studi di Roma \"Foro Italico\"",
+      "country_code": "IT",
+      "city": null,
+      "ror_id": "https://ror.org/03j4zvd18",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.uniroma4.it/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "75f69906-0b35-545a-8e3e-6d065da14c8a",
+      "provider_name": "Kaunas University of Technology",
+      "country_code": "LT",
+      "city": null,
+      "ror_id": "https://ror.org/01me6gb93",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://ktu.edu/wp-content/uploads/2024/02/en.gif",
+      "prior_reasons": [
+        "website_path_too_deep",
+        "website_looks_like_file",
+        "website_looks_like_dated_content"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "01606d52-6a6e-5700-a11f-8cf773c7aba6",
+      "provider_name": "Panevezys College",
+      "country_code": "LT",
+      "city": null,
+      "ror_id": "https://ror.org/05j03hp45",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://panko.lt/2019/11/13/english-2019-m-gruodzio-4-d-11-val-vyks-panevezio-kolegijos-tarybos-posedis/",
+      "prior_reasons": [
+        "website_path_too_deep",
+        "website_looks_like_dated_content"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "9518e12c-181d-5f84-9440-52663d095c6e",
+      "provider_name": "Marnix Academie",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/03xws5b35",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://english.marnixacademie.nl/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "de3c8f88-67f6-5014-8385-f03ce3ef0024",
+      "provider_name": "Akademia Finansów i Biznesu Vistula",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/044sqta95",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://vistula.edu.pl/kierunki-studiow/filologia-angielska/eng",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "6bd4b5e4-6d23-5bff-9baa-7eafdf201628",
+      "provider_name": "Akademia Muzyczna im. Feliksa Nowowiejskiego w Bydgoszczy",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/04x60fh82",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.amuz.bydgoszcz.pl/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "97cf3dee-3737-5655-92b0-1315d34cfa87",
+      "provider_name": "Akademia Muzyczna im. Grażyny i Kiejstuta Bacewiczów w Łodzi",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/046wvt864",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.amuz.lodz.pl/index.php/pl/",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "0e232203-6858-57ac-b002-a704e927345d",
+      "provider_name": "Akademia Pedagogiki Specjalnej im. Marii Grzegorzewskiej",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/02w6v9q55",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.aps.edu.pl/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "4f7a10bb-cf34-5cd5-a6e8-c69046b127bc",
+      "provider_name": "Akademia Sztuki w Szczecinie",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/01xszvp42",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.akademiasztuki.eu/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "d81a232c-42ce-565a-9f03-304cde04df4c",
+      "provider_name": "Akademia Sztuki Wojennej",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/05113d564",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.akademia.mil.pl/en/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "c7ae8155-02f9-5dd2-9232-92878b84b325",
+      "provider_name": "Akademia Wychowania Fizycznego i Sportu im. Jędrzeja Śniadeckiego w Gdańsku",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/03rq9c547",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.en.awf.gda.pl/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "4db5f6fa-5a9c-59dd-8bfe-18b822f07fbc",
+      "provider_name": "Politechnika Krakowska im. Tadeusza Kościuszki",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/00pdej676",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.pk.edu.pl/index.php?lang=pl",
+      "prior_reasons": [
+        "website_has_query"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "d82a961e-4638-5d46-b6d6-3bd3a11b54ca",
+      "provider_name": "Radomska Szkoła Wyższa",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/015qf5s17",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.rsw.edu.pl/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "462f6c01-27da-5ddf-aa15-852e72c4023c",
+      "provider_name": "Szkoła Główna Gospodarstwa Wiejskiego w Warszawie",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/05srvzs48",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.sggw.pl/en/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "002d3d00-97ac-5e4e-bca5-0b2055f9e7fe",
+      "provider_name": "Uniwersytet Przyrodniczy w Poznaniu",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/03tth1e03",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://en.puls.edu.pl/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "67c1d0e2-1a22-5b4d-aaa8-135bd8c9163e",
+      "provider_name": "Uniwersytet Rolniczy im. Hugona Kołłątaja w Krakowie",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/012dxyr07",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://en.ur.krakow.pl/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "03b16ba8-8c27-588b-b27b-6185957a2b7a",
+      "provider_name": "Uniwersytet Rzeszowski",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/03pfsnq21",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.ur.edu.pl/en/home",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "d0bc510c-e03e-5c8e-b169-539efc377134",
+      "provider_name": "Wyższa Szkoła Ekonomiczna w Białymstoku",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/04cvmcb43",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.wse.edu.pl/pl/english",
+      "prior_reasons": [
+        "website_not_https",
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "0505bf81-bc67-5bba-a6cb-7fea86bc7e24",
+      "provider_name": "Wyższa Szkoła Gospodarki w Bydgoszczy",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/04hjmn382",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://eurostudies.pl",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "0b41ff90-bf10-505e-ae06-46c944eb74ad",
+      "provider_name": "Zachodniopomorski Uniwersytet Technologiczny w Szczecinie",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/0596m7f19",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.zut.edu.pl/uczelnia/aktualnosci.html",
+      "prior_reasons": [
+        "website_path_too_deep"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "88168dfd-af91-5acc-8382-d50967c2c78d",
+      "provider_name": "Instituto Superior de Ciências Policiais e Segurança Interna",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/0307h0f23",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.iscpsi.pt/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "58eef4f6-f47c-55e3-b75f-7453f4fb48e4",
+      "provider_name": "UNIVERSITATEA \"PETRE ANDREI\" DIN IAȘI",
+      "country_code": "RO",
+      "city": null,
+      "ror_id": "https://ror.org/026qypj38",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://www.upa.ro/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "REVIEW_URL_ONLY",
+      "provider_id": "094b81ad-6618-5e74-bc80-6c428a54979c",
+      "provider_name": "UNIVERSITATEA DE ȘTIINȚE AGRONOMICE ȘI MEDICINĂ VETERINARĂ DIN BUCUREȘTI",
+      "country_code": "RO",
+      "city": null,
+      "ror_id": "https://ror.org/04rssyw40",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "http://en.usamv.ro/",
+      "prior_reasons": [
+        "website_not_https"
+      ]
+    },
+    {
+      "source_group": "MANUAL_CONSERVATIVE_EXCLUSION",
+      "provider_id": "479a7dcd-d083-5099-918c-ee1c525d55d9",
+      "provider_name": "American University in Bulgaria",
+      "country_code": "BG",
+      "city": null,
+      "ror_id": "https://ror.org/05n8fe870",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.aubg.edu/region-selector/",
+      "prior_reasons": []
+    },
+    {
+      "source_group": "MANUAL_CONSERVATIVE_EXCLUSION",
+      "provider_id": "3543838a-ed34-5d2c-8667-6c718537466b",
+      "provider_name": "Univerzita Karlova",
+      "country_code": "CZ",
+      "city": null,
+      "ror_id": "https://ror.org/024d6js02",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://cuni.cz/UK-1.html",
+      "prior_reasons": []
+    },
+    {
+      "source_group": "MANUAL_CONSERVATIVE_EXCLUSION",
+      "provider_id": "63d48ff3-f359-5c07-b2f0-7d06912260be",
+      "provider_name": "Fachhochschule der Wirtschaft",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/046ns5110",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.fhdw.de/information-for-incomings",
+      "prior_reasons": []
+    },
+    {
+      "source_group": "MANUAL_CONSERVATIVE_EXCLUSION",
+      "provider_id": "56f9ec21-a4d2-5bef-badb-eaee5e456e95",
+      "provider_name": "Hochschule für Öffentliche Verwaltung Bremen",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/05q2pee13",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.hfoev.bremen.de/herzlich-willkommen-auf-den-internetseiten-der-hochschule-1459",
+      "prior_reasons": []
+    },
+    {
+      "source_group": "MANUAL_CONSERVATIVE_EXCLUSION",
+      "provider_id": "e71338d0-f224-5d51-b511-e9735bc7bdac",
+      "provider_name": "Universität Kassel",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/04zc7p361",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.uni-kassel.de/uni/",
+      "prior_reasons": []
+    },
+    {
+      "source_group": "MANUAL_CONSERVATIVE_EXCLUSION",
+      "provider_id": "7c6be4dd-9f79-5834-888f-35f93e5f33d1",
+      "provider_name": "École nationale supérieure d'architecture et de paysage de Lille",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/02xredb51",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.lille.archi.fr/ensapl/",
+      "prior_reasons": []
+    },
+    {
+      "source_group": "MANUAL_CONSERVATIVE_EXCLUSION",
+      "provider_id": "f26003a9-269d-50a1-aef5-6e70447fb97e",
+      "provider_name": "Veleučilište \"Nikola Tesla\" u Gospiću",
+      "country_code": "HR",
+      "city": null,
+      "ror_id": "https://ror.org/02b61re56",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://velegs-nikolatesla.hr/veleuciliste-doniralo-15-racunala-udruzi-tjelesnih-invalida-i-djece-sa-poteskocama-u-razvoju-svjetlost/",
+      "prior_reasons": []
+    },
+    {
+      "source_group": "MANUAL_CONSERVATIVE_EXCLUSION",
+      "provider_id": "76279592-2e90-51f9-913a-0eec8d2207d0",
+      "provider_name": "Akademia Wojsk Lądowych imienia generała Tadeusza Kościuszki",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/0126bwd54",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://www.wojsko-polskie.pl/awl/",
+      "prior_reasons": []
+    },
+    {
+      "source_group": "MANUAL_CONSERVATIVE_EXCLUSION",
+      "provider_id": "9a88b612-4101-5ee5-961f-e1565480f77e",
+      "provider_name": "Escola Superior de Educação de Fafe",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/016jxby71",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://iees.pt/escola-superior-de-educacao-de-fafe/",
+      "prior_reasons": []
+    },
+    {
+      "source_group": "MANUAL_CONSERVATIVE_EXCLUSION",
+      "provider_id": "ada42fbb-708b-5a89-b6aa-18ac70b8b8c3",
+      "provider_name": "Escola Superior de Saúde Jean Piaget de Viseu",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/05120qw60",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://ipiaget.org/escola-superior-de-saude-viseu/",
+      "prior_reasons": []
+    },
+    {
+      "source_group": "MANUAL_CONSERVATIVE_EXCLUSION",
+      "provider_id": "1f6a2bc7-77bc-5932-9fc4-4d99a1d9b5ed",
+      "provider_name": "Escola Superior de Tecnologias de Fafe",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/04qs3nf63",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://iees.pt/escola-superior-de-tecnologias-de-fafe/",
+      "prior_reasons": []
+    },
+    {
+      "source_group": "MANUAL_CONSERVATIVE_EXCLUSION",
+      "provider_id": "b07b4c85-1a6d-5d42-b4f8-475b6754a657",
+      "provider_name": "Instituto Superior de Estudos Interculturais e Transdisciplinares de Almada",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/04mayb497",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://ipiaget.org/iseitalmada",
+      "prior_reasons": []
+    },
+    {
+      "source_group": "MANUAL_CONSERVATIVE_EXCLUSION",
+      "provider_id": "4a201b9d-548f-50f5-895c-8104f4d052e7",
+      "provider_name": "Instituto Superior de Estudos Interculturais e Transdisciplinares de Viseu",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/03dfh0s94",
+      "ror_name_similarity": 1.0,
+      "ror_duplicate_accepted_count": 1,
+      "proposed_website": "https://ipiaget.org/iseit-ensino-universitario-viseu",
+      "prior_reasons": []
+    }
+  ]
+}

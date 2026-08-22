@@ -120,6 +120,8 @@ const translations = {
     noVerifiedMatches: 'No verified university matches are available for this profile yet. Please check back as the live catalogue expands.',
     lockedUniversity: 'Locked University',
     europe: 'Europe',
+    lockedPremium: 'Locked premium details',
+    lockedPremiumCopy: 'Verified tuition information and official programme/application links',
     languageToggleLabel: 'Language',
   },
   fr: {
@@ -161,6 +163,8 @@ const translations = {
     noVerifiedMatches: 'Aucune correspondance universitaire vérifiée n’est encore disponible pour ce profil. Revenez bientôt pendant que le catalogue s’enrichit.',
     lockedUniversity: 'Université verrouillée',
     europe: 'Europe',
+    lockedPremium: 'Détails premium verrouillés',
+    lockedPremiumCopy: 'Frais, dates d’admission, adresse de l’ambassade, documents & lien de candidature',
     languageToggleLabel: 'Langue',
   },
 } as const;

@@ -1,0 +1,321 @@
+{
+  "batch": "provider-web-safe-write-batch15-20260822",
+  "source_final_deep_run_id": 32600147451,
+  "source_candidates": 15,
+  "final_strong_candidates": 8,
+  "safe_write_batch15_count": 8,
+  "selected_family_counts": {
+    "UNIQUE_ROR": 4,
+    "NO_LIVE_HTML": 3,
+    "COLLISION": 1
+  },
+  "left_out": {
+    "final_weak": 6,
+    "final_unverified": 1
+  },
+  "policy": {
+    "final_class": "FINAL_STRONG only",
+    "identity_requirement": "provider exact in metadata or body",
+    "write_field": "public.catalogue_providers.website",
+    "address_action": "NEVER_WRITE",
+    "overwrite_existing_website": false,
+    "database_transaction": "ALL_OR_NOTHING",
+    "network_requests_during_write": false,
+    "storage_url": "clean HTTPS origin of already-verified final official host"
+  },
+  "rows": [
+    {
+      "provider_id": "d31ec7e7-30b8-501e-b36c-245e5847ff6d",
+      "provider_name": "Fachhochschule Vorarlberg GmbH",
+      "country_code": "AT",
+      "city": null,
+      "website": "https://www.fhv.at/",
+      "ror_id": "https://ror.org/031wyx077",
+      "family": "UNIQUE_ROR",
+      "latest_bucket": "UNIQUE_HIGH_SITE_WEAK",
+      "best_current_ror_name": "Fachhochschule Vorarlberg",
+      "current_ror_name_similarity": 0.9091,
+      "final_class": "FINAL_STRONG",
+      "final_score": 190,
+      "provider_exact_in_metadata": false,
+      "provider_exact_in_body": true,
+      "provider_token_coverage": 1.0,
+      "ror_token_coverage": 1.0,
+      "verified_final_url": "https://www.fhv.at/impressum",
+      "probe_title": "Impressum",
+      "probe_h1": "Impressum",
+      "wikidata_matches": [
+        {
+          "item": "http://www.wikidata.org/entity/Q1391237",
+          "label": "Fachhochschule Vorarlberg (Dornbirn)",
+          "website": "https://www.fhv.at/"
+        }
+      ],
+      "openalex_match": {
+        "id": "https://openalex.org/I675453",
+        "display_name": "Vorarlberg University of Applied Sciences",
+        "country_code": "AT",
+        "homepage_url": "https://www.fhv.at/",
+        "ror": "https://ror.org/031wyx077"
+      },
+      "classification": "SAFE_WRITE_BATCH15"
+    },
+    {
+      "provider_id": "cf724b5c-31e8-528f-b3bb-3634858696d1",
+      "provider_name": "FH JOANNEUM GmbH",
+      "country_code": "AT",
+      "city": null,
+      "website": "https://www.fh-joanneum.at/",
+      "ror_id": "https://ror.org/03kkbqm48",
+      "family": "UNIQUE_ROR",
+      "latest_bucket": "UNIQUE_MEDIUM_SITE_WEAK",
+      "best_current_ror_name": "FH Joanneum",
+      "current_ror_name_similarity": 0.8148,
+      "final_class": "FINAL_STRONG",
+      "final_score": 190,
+      "provider_exact_in_metadata": false,
+      "provider_exact_in_body": true,
+      "provider_token_coverage": 1.0,
+      "ror_token_coverage": 1.0,
+      "verified_final_url": "https://www.fh-joanneum.at/hochschule/organisation/datenschutz/",
+      "probe_title": "Datenschutz",
+      "probe_h1": "Datenschutz",
+      "wikidata_matches": [
+        {
+          "item": "http://www.wikidata.org/entity/Q1388308",
+          "label": "FH Joanneum",
+          "website": "http://www.fh-joanneum.at"
+        }
+      ],
+      "openalex_match": {
+        "id": "https://openalex.org/I103365165",
+        "display_name": "FH JOANNEUM University of Applied Sciences",
+        "country_code": "AT",
+        "homepage_url": "http://fh-joanneum.at/",
+        "ror": "https://ror.org/03kkbqm48"
+      },
+      "classification": "SAFE_WRITE_BATCH15"
+    },
+    {
+      "provider_id": "89c33dee-8860-55ba-9c5d-e400428078c7",
+      "provider_name": "École nationale des chartes - PSL",
+      "country_code": "FR",
+      "city": null,
+      "website": "https://www.chartes.psl.eu/",
+      "ror_id": "https://ror.org/013xvg556",
+      "family": "UNIQUE_ROR",
+      "latest_bucket": "UNIQUE_HIGH_SITE_UNVERIFIED",
+      "best_current_ror_name": "École Nationale des Chartes",
+      "current_ror_name_similarity": 0.931,
+      "final_class": "FINAL_STRONG",
+      "final_score": 207,
+      "provider_exact_in_metadata": true,
+      "provider_exact_in_body": true,
+      "provider_token_coverage": 1.0,
+      "ror_token_coverage": 1.0,
+      "verified_final_url": "https://www.chartes.psl.eu/",
+      "probe_title": "École nationale des chartes - PSL",
+      "probe_h1": null,
+      "wikidata_matches": [
+        {
+          "item": "http://www.wikidata.org/entity/Q273570",
+          "label": "École des chartes",
+          "website": "https://www.chartes.psl.eu/"
+        }
+      ],
+      "openalex_match": null,
+      "classification": "SAFE_WRITE_BATCH15"
+    },
+    {
+      "provider_id": "3cbcaf46-9d47-543f-97f1-d95b0d643e27",
+      "provider_name": "Szent Atanáz Görögkatolikus Hittudományi Főiskola",
+      "country_code": "HU",
+      "city": null,
+      "website": "https://szentatanaz.hu/",
+      "ror_id": "https://ror.org/0593bd590",
+      "family": "NO_LIVE_HTML",
+      "latest_bucket": "NO_LIVE_HTML_UNRECOVERED",
+      "best_current_ror_name": "Szent Atanáz Görögkatolikus Hittudományi Főiskola",
+      "current_ror_name_similarity": 1.0,
+      "final_class": "FINAL_STRONG",
+      "final_score": 150,
+      "provider_exact_in_metadata": false,
+      "provider_exact_in_body": true,
+      "provider_token_coverage": 1.0,
+      "ror_token_coverage": 1.0,
+      "verified_final_url": "https://szentatanaz.hu/",
+      "probe_title": "Szent Atanáz Főiskola",
+      "probe_h1": null,
+      "wikidata_matches": [
+        {
+          "item": "http://www.wikidata.org/entity/Q16522932",
+          "label": "St. Athanasius Greek Orthodox Theological College",
+          "website": "https://szentatanaz.hu/"
+        }
+      ],
+      "openalex_match": null,
+      "classification": "SAFE_WRITE_BATCH15"
+    },
+    {
+      "provider_id": "5ae7fc63-da7e-5009-b54e-321661d18514",
+      "provider_name": "Hogeschool Rotterdam",
+      "country_code": "NL",
+      "city": null,
+      "website": "https://www.hogeschoolrotterdam.nl/",
+      "ror_id": "https://ror.org/0481e1q24",
+      "family": "COLLISION",
+      "latest_bucket": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE__SITE_IDENTITY_WEAK",
+      "best_current_ror_name": "Hogeschool Rotterdam",
+      "current_ror_name_similarity": 1.0,
+      "final_class": "FINAL_STRONG",
+      "final_score": 220,
+      "provider_exact_in_metadata": true,
+      "provider_exact_in_body": true,
+      "provider_token_coverage": 1.0,
+      "ror_token_coverage": 1.0,
+      "verified_final_url": "https://www.hogeschoolrotterdam.nl/",
+      "probe_title": "Hogeschool Rotterdam - Word toekomstmaker met een van onze opleidingen - Hogeschool Rotterdam",
+      "probe_h1": null,
+      "wikidata_matches": [
+        {
+          "item": "http://www.wikidata.org/entity/Q2139672",
+          "label": "Rotterdam University of Applied Sciences",
+          "website": "http://www.hogeschoolrotterdam.nl/"
+        },
+        {
+          "item": "http://www.wikidata.org/entity/Q2139672",
+          "label": "Rotterdam University of Applied Sciences",
+          "website": "http://www.hogeschoolrotterdam.nl/"
+        },
+        {
+          "item": "http://www.wikidata.org/entity/Q2139672",
+          "label": "Rotterdam University of Applied Sciences",
+          "website": "http://www.hogeschoolrotterdam.nl/"
+        },
+        {
+          "item": "http://www.wikidata.org/entity/Q2139672",
+          "label": "Rotterdam University of Applied Sciences",
+          "website": "http://www.hogeschoolrotterdam.nl/"
+        },
+        {
+          "item": "http://www.wikidata.org/entity/Q2139672",
+          "label": "Rotterdam University of Applied Sciences",
+          "website": "https://www.rotterdamuas.com/"
+        },
+        {
+          "item": "http://www.wikidata.org/entity/Q2139672",
+          "label": "Rotterdam University of Applied Sciences",
+          "website": "https://www.rotterdamuas.com/"
+        },
+        {
+          "item": "http://www.wikidata.org/entity/Q2139672",
+          "label": "Rotterdam University of Applied Sciences",
+          "website": "https://www.rotterdamuas.com/"
+        },
+        {
+          "item": "http://www.wikidata.org/entity/Q2139672",
+          "label": "Rotterdam University of Applied Sciences",
+          "website": "https://www.rotterdamuas.com/"
+        }
+      ],
+      "openalex_match": {
+        "id": "https://openalex.org/I907135538",
+        "display_name": "Rotterdam University of Applied Sciences",
+        "country_code": "NL",
+        "homepage_url": "http://www.rotterdamuas.com/",
+        "ror": "https://ror.org/0481e1q24"
+      },
+      "classification": "SAFE_WRITE_BATCH15"
+    },
+    {
+      "provider_id": "34d41a23-d57b-5f70-af86-ff527d51e70d",
+      "provider_name": "Akademia Wychowania Fizycznego im. Jerzego Kukuczki w Katowicach",
+      "country_code": "PL",
+      "city": null,
+      "website": "https://awf.katowice.pl/",
+      "ror_id": "https://ror.org/05wtrdx73",
+      "family": "UNIQUE_ROR",
+      "latest_bucket": "UNIQUE_VERY_HIGH_CURRENT_NAME__SITE_UNREACHABLE_OR_UNVERIFIED",
+      "best_current_ror_name": "Akademii Wychowania Fizycznego im. Jerzego Kukuczki w Katowicach",
+      "current_ror_name_similarity": 0.9841,
+      "final_class": "FINAL_STRONG",
+      "final_score": 150,
+      "provider_exact_in_metadata": false,
+      "provider_exact_in_body": true,
+      "provider_token_coverage": 1.0,
+      "ror_token_coverage": 1.0,
+      "verified_final_url": "https://awf.katowice.pl/",
+      "probe_title": "im. Jerzego Kukuczki w Katowicach / Akademia Wychowania Fizycznego",
+      "probe_h1": null,
+      "wikidata_matches": [
+        {
+          "item": "http://www.wikidata.org/entity/Q413833",
+          "label": "Jerzy Kukuczka Academy of Physical Education in Katowice",
+          "website": "http://www.awf.katowice.pl"
+        }
+      ],
+      "openalex_match": null,
+      "classification": "SAFE_WRITE_BATCH15"
+    },
+    {
+      "provider_id": "002d3d00-97ac-5e4e-bca5-0b2055f9e7fe",
+      "provider_name": "Uniwersytet Przyrodniczy w Poznaniu",
+      "country_code": "PL",
+      "city": null,
+      "website": "https://www.up.poznan.pl/",
+      "ror_id": "https://ror.org/03tth1e03",
+      "family": "NO_LIVE_HTML",
+      "latest_bucket": "NO_LIVE_HTML_UNRECOVERED",
+      "best_current_ror_name": "University of Life Sciences in Poznań",
+      "current_ror_name_similarity": 1.0,
+      "final_class": "FINAL_STRONG",
+      "final_score": 195,
+      "provider_exact_in_metadata": true,
+      "provider_exact_in_body": true,
+      "provider_token_coverage": 1.0,
+      "ror_token_coverage": 1.0,
+      "verified_final_url": "https://www.up.poznan.pl/",
+      "probe_title": "Strona główna | Uniwersytet Przyrodniczy w Poznaniu",
+      "probe_h1": null,
+      "wikidata_matches": [
+        {
+          "item": "http://www.wikidata.org/entity/Q2364321",
+          "label": "University of Life Sciences in Poznań",
+          "website": "http://www.up.poznan.pl"
+        }
+      ],
+      "openalex_match": null,
+      "classification": "SAFE_WRITE_BATCH15"
+    },
+    {
+      "provider_id": "67c1d0e2-1a22-5b4d-aaa8-135bd8c9163e",
+      "provider_name": "Uniwersytet Rolniczy im. Hugona Kołłątaja w Krakowie",
+      "country_code": "PL",
+      "city": null,
+      "website": "https://urk.edu.pl/",
+      "ror_id": "https://ror.org/012dxyr07",
+      "family": "NO_LIVE_HTML",
+      "latest_bucket": "NO_LIVE_HTML_UNRECOVERED",
+      "best_current_ror_name": "University of Agriculture in Krakow",
+      "current_ror_name_similarity": 1.0,
+      "final_class": "FINAL_STRONG",
+      "final_score": 157,
+      "provider_exact_in_metadata": false,
+      "provider_exact_in_body": true,
+      "provider_token_coverage": 1.0,
+      "ror_token_coverage": 1.0,
+      "verified_final_url": "https://urk.edu.pl/",
+      "probe_title": "Strona główna - Uniwersytet Rolniczy w Krakowie",
+      "probe_h1": "Rekrutacja na studia I stopnia",
+      "wikidata_matches": [
+        {
+          "item": "http://www.wikidata.org/entity/Q1804769",
+          "label": "Agricultural University of Kraków",
+          "website": "https://urk.edu.pl/"
+        }
+      ],
+      "openalex_match": null,
+      "classification": "SAFE_WRITE_BATCH15"
+    }
+  ]
+}

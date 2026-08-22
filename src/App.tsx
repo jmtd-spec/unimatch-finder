@@ -277,52 +277,6 @@ const COUNTRIES: CountryOption[] = [
   },
 ];
 
-type SupabaseCountryRow = {
-  id?: string;
-  name?: string;
-  iso_code?: string;
-};
-
-type SupabaseInstitutionRow = {
-  id?: string;
-  name?: string;
-  country_id?: string;
-  city?: string;
-  source_url?: string;
-  last_verified_at?: string;
-  is_verified?: boolean;
-  countries?: SupabaseCountryRow;
-};
-
-type SupabaseAdmissionRequirementRow = {
-  id?: string;
-  program_id?: string;
-  min_grade_canonical?: number | null;
-  required_documents?: string[] | null;
-  source_url?: string;
-  last_verified_at?: string;
-  is_verified?: boolean;
-};
-
-type SupabaseProgramRow = {
-  id?: string;
-  name?: string;
-  institution_id?: string;
-  field_of_study?: string;
-  degree_level?: DegreeLevel;
-  language?: LanguageRequirement;
-  tuition_amount?: string | number;
-  tuition_currency?: string;
-  application_url?: string;
-  duration_months?: number;
-  next_intake_date?: string;
-  source_url?: string;
-  last_verified_at?: string;
-  is_verified?: boolean;
-  institutions?: SupabaseInstitutionRow;
-  admission_requirements?: SupabaseAdmissionRequirementRow | SupabaseAdmissionRequirementRow[] | null;
-};
-
 const BASE_DOCUMENT_REQUIREMENTS = ['Passport', 'Diploma / GCE Certificate', 'Transcript'];
 
 const normalizeUniversityDocuments = (documents: string[] = []) => {
@@ -362,98 +316,6 @@ const normalizeUniversityDocuments = (documents: string[] = []) => {
     seen.add(key);
     return true;
   });
-};
-
-const MAX_VERIFICATION_AGE_DAYS = 365;
-
-const isFreshVerification = (timestamp?: string) => {
-  if (!timestamp) return false;
-  const verifiedAt = new Date(timestamp).getTime();
-  if (!Number.isFinite(verifiedAt)) return false;
-  const ageMs = Date.now() - verifiedAt;
-  return ageMs >= 0 && ageMs <= MAX_VERIFICATION_AGE_DAYS * 24 * 60 * 60 * 1000;
-};
-
-const mapSupabaseProgramsToUniversityPool = (
-  programRows: SupabaseProgramRow[] = [],
-): UniversityRecord[] => {
-  if (!programRows.length) {
-    return [];
-  }
-
-  return programRows
-    .map((program, index) => {
-      // Get institution data from nested relation
-      const institution = program.institutions;
-      if (!institution) return null;
-
-      const countryName = institution.countries?.name ?? 'Europe';
-      const city =
-        institution.city ??
-        'Location not published';
-      const programName = program.name ?? institution?.name ?? `Program ${index + 1}`;
-
-      // Get admission requirement data (normalized grade)
-      const admissionReq = Array.isArray(program.admission_requirements)
-        ? program.admission_requirements[0]
-        : program.admission_requirements ?? undefined;
-
-      // Programme and institution verification are mandatory.
-      // Admission requirements are optional enrichment data.
-      if (
-        program.is_verified !== true ||
-        institution.is_verified !== true
-      ) return null;
-
-      if (!program.source_url || !institution.source_url) return null;
-
-      if (
-        !isFreshVerification(program.last_verified_at) ||
-        !isFreshVerification(institution.last_verified_at)
-      ) return null;
-
-      const admissionIsUsable =
-        admissionReq?.is_verified === true &&
-        Boolean(admissionReq?.source_url) &&
-        isFreshVerification(admissionReq?.last_verified_at);
-
-      const requiredGrade =
-        admissionIsUsable &&
-        typeof admissionReq?.min_grade_canonical === 'number'
-          ? admissionReq.min_grade_canonical
-          : null;
-
-      // Map normalized fields to the shape consumed by the existing matching engine.
-      const degreeLevel = (program.degree_level ?? 'undergraduate') as DegreeLevel;
-      const languageRequirement = (program.language ?? 'Other') as LanguageRequirement;
-      const fieldArea = program.field_of_study ?? 'General Studies';
-
-      const tuition = program.tuition_amount == null
-        ? 'Not published'
-        : `${program.tuition_currency ?? 'EUR'} ${Number(program.tuition_amount).toLocaleString()}`;
-
-      const deadline = program.next_intake_date ?? 'Check official programme page';
-      const documents = normalizeUniversityDocuments(admissionReq?.required_documents ?? []);
-      const embassy = 'Verify current consular guidance with the destination country';
-      const applicationLink = program.application_url ?? program.source_url;
-
-      return {
-        id: index + 1,
-        name: programName,
-        country: countryName,
-        city,
-        degreeLevel,
-        languageRequirement,
-        fieldArea,
-        requiredGrade,
-        tuition,
-        deadline,
-        documents,
-        embassy,
-        applicationLink,
-      } satisfies UniversityRecord;
-    })
-    .filter((program): program is UniversityRecord => Boolean(program && program.name && program.applicationLink));
 };
 
 const UNIVERSITY_POOL: UniversityRecord[] = [
@@ -2513,7 +2375,7 @@ export default function App() {
 
             <div className="grid gap-6 md:grid-cols-2">
               {matches.length > 0 ? (
-                matches.map((match, index) => {
+                matches.map((match) => {
                   const academicFitLabel =
                     match.recommendationType === 'exact'
                       ? locale === 'fr'
@@ -2527,18 +2389,7 @@ export default function App() {
                           ? 'Alternative académique'
                           : 'Broader alternative';
 
-                  const resultCategoryLabel =
-                    match.tier === 'Safety'
-                      ? locale === 'fr'
-                        ? 'Meilleure correspondance'
-                        : 'Best match'
-                      : match.tier === 'Match'
-                        ? locale === 'fr'
-                          ? 'Bonne correspondance'
-                          : 'Good match'
-                        : locale === 'fr'
-                          ? 'Option plus ambitieuse'
-                          : 'More ambitious option';
+
 
                   return (
                     <div
@@ -2642,7 +2493,7 @@ export default function App() {
                         </div>
                       )}
 
-                      {canViewPremium && (
+                      {canViewPremium && match.applicationLink && (
                         <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
                           <span className="text-xs uppercase tracking-[0.12em] text-slate-500">{t.application}</span>
                           <a

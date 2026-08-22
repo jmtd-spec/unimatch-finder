@@ -1,0 +1,100 @@
+name: Verify 47 unique high ROR websites
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-unique-high:
+    name: verify-unique-high
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install "requests>=2.32,<3" "beautifulsoup4>=4.12,<5"
+
+      - name: Verify 47 unique high ROR websites
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/verify-unique-high-ror-websites-47.py \
+            --candidates scripts/provider-unique-high-ror-verification-47-20260822.json \
+            --output-dir scripts/data/provider-unique-high-ror-verification-47
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ -f scripts/data/provider-unique-high-ror-verification-47/summary.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          s = json.loads(
+              Path(
+                  "scripts/data/provider-unique-high-ror-verification-47/summary.json"
+              ).read_text(encoding="utf-8")
+          )
+
+          lines = [
+              "# Verify 47 unique high ROR websites",
+              "",
+              f"- Candidates: **{s['candidates']}**",
+              f"- Strong candidates: **{s['strong_candidates']}**",
+              f"- Medium candidates: **{s['medium_candidates']}**",
+              f"- Database access: **{s['database_access']}**",
+              f"- Database writes: **{s['database_writes']}**",
+              f"- ROR requests: **{s['ror_requests']}**",
+              f"- Write-approved rows: **{s['write_approved_rows']}**",
+              f"- TLS verification bypassed: **{s['tls_verification_bypassed']}**",
+              "",
+              "## Verification classes",
+          ]
+
+          for key, value in sorted(
+              s["verification_counts"].items()
+          ):
+              lines.append(f"- {key}: **{value}**")
+
+          lines += [
+              "",
+              "## Gate",
+              "",
+              "**No write is approved by this workflow. "
+              "Audit the artifact before SAFE_WRITE batch 9.**",
+          ]
+
+          Path("unique-high-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+            cat unique-high-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload verification artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-unique-high-ror-verification-47-${{ github.run_id }}
+          path: scripts/data/provider-unique-high-ror-verification-47/
+          if-no-files-found: error
+          retention-days: 30

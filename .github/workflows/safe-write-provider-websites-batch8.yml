@@ -1,0 +1,63 @@
+name: SAFE write provider websites batch 8
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run dry-run first. Use write only after reviewing the dry-run."
+        required: true
+        default: "dry-run"
+        type: choice
+        options:
+          - dry-run
+          - write
+
+permissions:
+  contents: read
+
+jobs:
+  safe-write-batch8:
+    name: safe-write-batch8
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install database driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install "psycopg[binary]>=3.2,<4"
+
+      - name: Run pinned SAFE_WRITE batch 8 gate
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          EXTRA=""
+          if [ "${{ inputs.mode }}" = "write" ]; then
+            EXTRA="--write"
+          fi
+
+          python scripts/safe-write-provider-websites-batch8.py \
+            --allowlist scripts/safe-write-provider-websites-batch8-20260822.json \
+            $EXTRA
+
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-web-safe-write-batch8-${{ github.run_id }}
+          path: scripts/data/provider-web-safe-write-batch8/*.json
+          if-no-files-found: error
+          retention-days: 30

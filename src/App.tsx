@@ -2377,17 +2377,17 @@ export default function App() {
               {matches.length > 0 ? (
                 matches.map((match) => {
                   const academicFitLabel =
-                    match.recommendationType === 'exact'
+                    match.tier === 'Safety'
                       ? locale === 'fr'
-                        ? 'Correspondance exacte'
-                        : 'Exact academic fit'
-                      : match.recommendationType === 'related'
+                        ? 'Forte compatibilité académique'
+                        : 'Strong academic fit'
+                      : match.tier === 'Match'
                         ? locale === 'fr'
-                          ? 'Parcours proche'
-                          : 'Related pathway'
+                          ? 'Bonne compatibilité académique'
+                          : 'Good academic fit'
                         : locale === 'fr'
-                          ? 'Alternative académique'
-                          : 'Broader alternative';
+                          ? 'Option ambitieuse'
+                          : 'Ambitious option';
 
 
 

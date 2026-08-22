@@ -497,6 +497,30 @@ const isVerifiedOfficialUniversityLink = (link: string | null) => {
 };
 
 
+
+const getOfficialUniversityDisplayName = (
+  universityName: string | undefined,
+) => {
+  if (!universityName) return undefined;
+
+  const trimmed = universityName.trim();
+
+  // Official Bulgarian university naming.
+  // Remove the erroneous source suffix "(AU)" for this institution only.
+  if (
+    trimmed ===
+      '"St. Cyril and St. Methodius" University of Veliko Tarnovo (AU)' ||
+    trimmed ===
+      'St. Cyril and St. Methodius University of Veliko Tarnovo (AU)' ||
+    trimmed ===
+      'St. Cyril and St. Methodius University of Veliko Turnovo (AU)'
+  ) {
+    return 'St. Cyril and St. Methodius University of Veliko Tarnovo';
+  }
+
+  return trimmed;
+};
+
 const normalizeUniversityLookupKey = (value: string) =>
   value
     .normalize('NFD')
@@ -518,6 +542,17 @@ type VerifiedOfficialUrl = {
  * This resolver is display/data enrichment only and does not affect matching.
  */
 const VERIFIED_PROGRAM_URLS: Record<string, string> = {
+  // Bocconi University — International Economics and Management
+  'universita commerciale luigi bocconi di milano|international economics and management':
+    'https://www.unibocconi.it/en/current-students/bachelor-programs/international-economics-and-management',
+  'bocconi university|international economics and management':
+    'https://www.unibocconi.it/en/current-students/bachelor-programs/international-economics-and-management',
+
+  // University of Bonn — Law and Economics
+  'rheinische friedrich wilhelms universitat bonn|law and economics':
+    'https://www.uni-bonn.de/en/studying/degree-programs/degree-programs-a-z/law-and-economics-llb',
+  'university of bonn|law and economics':
+    'https://www.uni-bonn.de/en/studying/degree-programs/degree-programs-a-z/law-and-economics-llb',
   'university of regensburg|data science':
     'https://www.uni-regensburg.de/en/studies/prospective-students/study-programs/bachelor/data-science-bsc',
   'universitat regensburg|data science':
@@ -544,6 +579,34 @@ const VERIFIED_PROGRAM_URLS: Record<string, string> = {
 };
 
 const VERIFIED_UNIVERSITY_WEBSITES: Record<string, string> = {
+  // St. Cyril and St. Methodius University of Veliko Tarnovo
+  'st cyril and st methodius university of veliko tarnovo':
+    'https://www.uni-vt.bg/eng/',
+  'st cyril and st methodius university of veliko turnovo':
+    'https://www.uni-vt.bg/eng/',
+  'university of veliko tarnovo':
+    'https://www.uni-vt.bg/eng/',
+  // University of Vienna
+  'universitat wien': 'https://www.univie.ac.at/',
+  'university of vienna': 'https://www.univie.ac.at/',
+
+  // Bocconi University
+  'universita commerciale luigi bocconi di milano': 'https://www.unibocconi.it/',
+  'universita commerciale luigi bocconi': 'https://www.unibocconi.it/',
+  'bocconi university': 'https://www.unibocconi.it/',
+
+  // University of Bonn
+  'rheinische friedrich wilhelms universitat bonn': 'https://www.uni-bonn.de/',
+  'university of bonn': 'https://www.uni-bonn.de/',
+
+  // Lazarski University
+  'uczelnia lazarskiego w warszawie': 'https://www.lazarski.pl/en',
+  'uczelnia lazarskiego': 'https://www.lazarski.pl/en',
+  'lazarski university': 'https://www.lazarski.pl/en',
+
+  // Masaryk University
+  'masarykova univerzita': 'https://www.muni.cz/',
+  'masaryk university': 'https://www.muni.cz/',
   'university of regensburg': 'https://www.uni-regensburg.de/en/',
   'universitat regensburg': 'https://www.uni-regensburg.de/en/',
 
@@ -1320,7 +1383,9 @@ export default function App() {
           mappedPrograms.push({
             id: mappedPrograms.length + 1,
             name: mapped.name,
-            universityName: row.provider?.name?.trim() || undefined,
+            universityName: getOfficialUniversityDisplayName(
+              row.provider?.name,
+            ),
             country: mapped.country,
             city: mapped.city,
             degreeLevel: mapped.degreeLevel,

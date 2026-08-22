@@ -8,6 +8,16 @@ export type LanguageRequirement =
   | 'Any'
   | 'Unknown';
 
+export type CatalogueOfferingRow = {
+  location?: string | null;
+  study_language?: unknown;
+  tuition_numeric?: number | null;
+  tuition_raw?: string | null;
+  tuition_currency?: string | null;
+  application_deadline?: string | null;
+  source_url?: string | null;
+};
+
 export type CatalogueProgramRow = {
   id: string;
   name: string | null;
@@ -27,15 +37,7 @@ export type CatalogueProgramRow = {
     city?: string | null;
   } | null;
 
-  offerings?: Array<{
-    location?: string | null;
-    study_language?: unknown;
-    tuition_numeric?: number | null;
-    tuition_raw?: string | null;
-    tuition_currency?: string | null;
-    application_deadline?: string | null;
-    source_url?: string | null;
-  }> | null;
+  offerings?: CatalogueOfferingRow[] | null;
 };
 
 export type CatalogueUniversityRecord = {
@@ -79,20 +81,92 @@ const toLanguageRequirement = (
 ): LanguageRequirement => {
   const text = scalarText(value);
 
-  // Missing source language is unknown, not proof that
-  // every candidate language is accepted.
   if (!text) return 'Unknown';
 
   const lower = text.toLowerCase();
 
-  const english = lower.includes('english');
-  const french = lower.includes('french');
+  const english =
+    lower.includes('english') ||
+    lower === 'en';
+
+  const french =
+    lower.includes('french') ||
+    lower === 'fr';
 
   if (english && french) return 'English/French';
   if (english) return 'English';
   if (french) return 'French';
 
   return 'Other';
+};
+
+const hasTuition = (
+  offering: CatalogueOfferingRow,
+) =>
+  scalarText(offering.tuition_raw) != null ||
+  offering.tuition_numeric != null;
+
+const offeringCompletenessScore = (
+  offering: CatalogueOfferingRow,
+) => {
+  let score = 0;
+
+  if (hasTuition(offering)) score += 8;
+  if (scalarText(offering.location)) score += 4;
+  if (scalarText(offering.source_url)) score += 3;
+  if (scalarText(offering.application_deadline)) score += 2;
+  if (scalarText(offering.study_language)) score += 1;
+
+  return score;
+};
+
+const selectBestOffering = (
+  offerings: CatalogueOfferingRow[] | null | undefined,
+): CatalogueOfferingRow | null => {
+  if (!offerings?.length) {
+    return null;
+  }
+
+  return [...offerings].sort(
+    (a, b) =>
+      offeringCompletenessScore(b) -
+      offeringCompletenessScore(a),
+  )[0] ?? null;
+};
+
+const firstOfferingValue = <T>(
+  offerings: CatalogueOfferingRow[] | null | undefined,
+  getter: (offering: CatalogueOfferingRow) => T | null,
+): T | null => {
+  for (const offering of offerings ?? []) {
+    const value = getter(offering);
+
+    if (value != null) {
+      return value;
+    }
+  }
+
+  return null;
+};
+
+const formatOfferingTuition = (
+  offering: CatalogueOfferingRow | null,
+): string | null => {
+  if (!offering) return null;
+
+  const raw = scalarText(offering.tuition_raw);
+
+  if (raw) return raw;
+
+  if (offering.tuition_numeric == null) {
+    return null;
+  }
+
+  return `${
+    offering.tuition_currency ?? 'EUR'
+  } ${Number(
+    offering.tuition_numeric,
+  ).toLocaleString()}`;
 };
 
 export const mapCatalogueProgram = (
@@ -102,7 +176,9 @@ export const mapCatalogueProgram = (
     return null;
   }
 
-  const offering = row.offerings?.[0] ?? null;
+  const offerings = row.offerings ?? [];
+  const bestOffering =
+    selectBestOffering(offerings);
 
   const name = scalarText(row.name);
 
@@ -111,7 +187,12 @@ export const mapCatalogueProgram = (
   }
 
   const city =
-    scalarText(offering?.location) ??
+    scalarText(bestOffering?.location) ??
+    firstOfferingValue(
+      offerings,
+      (offering) =>
+        scalarText(offering.location),
+    ) ??
     scalarText(row.provider?.city) ??
     'Location not published';
 
@@ -122,30 +203,47 @@ export const mapCatalogueProgram = (
   const languageRequirement =
     toLanguageRequirement(
       row.study_language ??
-      offering?.study_language,
+      bestOffering?.study_language ??
+      firstOfferingValue(
+        offerings,
+        (offering) =>
+          offering.study_language == null
+            ? null
+            : offering.study_language,
+      ),
     );
-
-  const tuitionRaw =
-    scalarText(offering?.tuition_raw);
 
   const tuition =
-    tuitionRaw ??
-    (
-      offering?.tuition_numeric != null
-        ? `${
-            offering.tuition_currency ?? 'EUR'
-          } ${Number(
-            offering.tuition_numeric,
-          ).toLocaleString()}`
-        : 'Not published'
-    );
+    formatOfferingTuition(
+      hasTuition(bestOffering ?? {})
+        ? bestOffering
+        : (
+            offerings.find(hasTuition) ??
+            null
+          ),
+    ) ??
+    'Not published';
 
   const deadline =
-    scalarText(offering?.application_deadline) ??
+    scalarText(
+      bestOffering?.application_deadline,
+    ) ??
+    firstOfferingValue(
+      offerings,
+      (offering) =>
+        scalarText(
+          offering.application_deadline,
+        ),
+    ) ??
     'Check official programme page';
 
   const applicationLink =
-    scalarText(offering?.source_url) ??
+    scalarText(bestOffering?.source_url) ??
+    firstOfferingValue(
+      offerings,
+      (offering) =>
+        scalarText(offering.source_url),
+    ) ??
     scalarText(row.source_url);
 
   return {

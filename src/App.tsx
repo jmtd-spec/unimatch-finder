@@ -120,8 +120,6 @@ const translations = {
     noVerifiedMatches: 'No verified university matches are available for this profile yet. Please check back as the live catalogue expands.',
     lockedUniversity: 'Locked University',
     europe: 'Europe',
-    lockedPremium: 'Locked premium details',
-    lockedPremiumCopy: 'Verified tuition information and official programme/application links',
     languageToggleLabel: 'Language',
   },
   fr: {
@@ -163,8 +161,6 @@ const translations = {
     noVerifiedMatches: 'Aucune correspondance universitaire vérifiée n’est encore disponible pour ce profil. Revenez bientôt pendant que le catalogue s’enrichit.',
     lockedUniversity: 'Université verrouillée',
     europe: 'Europe',
-    lockedPremium: 'Détails premium verrouillés',
-    lockedPremiumCopy: 'Frais, dates d’admission, adresse de l’ambassade, documents & lien de candidature',
     languageToggleLabel: 'Langue',
   },
 } as const;
@@ -2442,12 +2438,6 @@ export default function App() {
                         </div>
                       </div>
 
-                      {!canViewPremium && (
-                        <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
-                          <span className="font-medium">🔒</span> {t.lockedPremiumCopy}
-                        </div>
-                      )}
-
                       {canViewPremium && (
                         <div className="mt-5 space-y-3 text-sm text-slate-700">
                           <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
@@ -2465,30 +2455,6 @@ export default function App() {
                                   : 'Not published'
                                 : match.tuition}
                             </span>
-                          </div>
-                        </div>
-                      )}
-
-                      {!canViewPremium && (
-                        <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
-                          <div className="flex items-start gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#071c2f]">
-                              <Lock className="h-4 w-4 text-amber-300" />
-                            </div>
-
-                            <div>
-                              <div className="text-sm font-black text-[#071c2f]">
-                                {locale === 'fr'
-                                  ? 'Identité et détails premium verrouillés'
-                                  : 'University identity & premium details locked'}
-                              </div>
-
-                              <div className="mt-1 text-xs leading-5 text-slate-600">
-                                {locale === 'fr'
-                                  ? 'Débloquez le nom, la ville, les frais de scolarité, les dates de rentrée, les documents requis et le lien officiel de candidature.'
-                                  : 'Unlock the university name, city, tuition, intake dates, required documents and official application link.'}
-                              </div>
-                            </div>
                           </div>
                         </div>
                       )}

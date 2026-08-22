@@ -1,0 +1,101 @@
+name: Reconcile provider website enrichment state
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reconcile:
+    name: reconcile
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install database driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install "psycopg[binary]>=3.2,<4"
+
+      - name: Reconcile live database state
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/audit-provider-web-enrichment-state.py \
+            --manifest scripts/provider-web-enrichment-state-manifest-20260822.json \
+            --output-dir scripts/data/provider-web-enrichment-state-reconciliation
+
+      - name: Publish reconciliation summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ -f scripts/data/provider-web-enrichment-state-reconciliation/summary.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          s = json.loads(
+              Path(
+                  "scripts/data/provider-web-enrichment-state-reconciliation/summary.json"
+              ).read_text(encoding="utf-8")
+          )
+
+          lines = [
+              "# Provider website enrichment reconciliation",
+              "",
+              f"- DB total providers: **{s['global_database']['total_providers']}**",
+              f"- DB providers with website: **{s['global_database']['providers_with_website']}**",
+              f"- Accepted manifest rows: **{s['manifest']['accepted_rows']}**",
+              f"- SAFE_AUTO with website: **{s['live_campaign_state']['safe_auto_with_website']}**",
+              f"- SAFE_AUTO without website: **{s['live_campaign_state']['safe_auto_without_website']}**",
+              f"- REVIEW with website: **{s['live_campaign_state']['review_with_website']}**",
+              f"- REVIEW without website: **{s['live_campaign_state']['review_without_website']}**",
+              f"- Known committed rows missing website: **{s['drift_checks']['known_committed_rows_missing_website']}**",
+              f"- Unexpected non-batch fills: **{s['drift_checks']['non_batch_rows_now_filled']}**",
+              "",
+              "## Remaining REVIEW families",
+          ]
+
+          for key, value in sorted(s["remaining_review_family_counts"].items()):
+              lines.append(f"- {key}: **{value}**")
+
+          lines += [
+              "",
+              "## Safety",
+              "",
+              "- Database transaction: **READ ONLY**",
+              "- Database writes: **0**",
+          ]
+
+          Path("reconciliation-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+            cat reconciliation-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload reconciliation artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-web-enrichment-state-${{ github.run_id }}
+          path: scripts/data/provider-web-enrichment-state-reconciliation/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,1492 @@
+{
+  "batch": "provider-verify-ror-candidate-sites-71-20260822",
+  "source_ror_identity_audit_run_id": 32593621330,
+  "expected_candidates": 71,
+  "source_counts": {
+    "unique_strong_candidates": 28,
+    "collision_winner_candidates": 43
+  },
+  "purpose": "Verify current official-site identity for the 71 strongest candidates from the 384-row ROR identity audit. Audit only: no database access and no writes.",
+  "rows": [
+    {
+      "provider_id": "d3d8522d-7d85-595c-99eb-79f3e25853f5",
+      "provider_name": "IT:U Interdisciplinary Transformation University Austria",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/03jzk4720",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9533,
+      "best_current_name": "Interdisciplinary Transformation University Austria",
+      "best_current_name_types": [
+        "label",
+        "ror_display"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.it-u.at"
+      ],
+      "current_ror_domains": [
+        "it-u.at"
+      ]
+    },
+    {
+      "provider_id": "c45c055d-432b-5c3c-87ab-fa8a462f9be1",
+      "provider_name": "Karl Landsteiner Privatuniversität für Gesundheitswissenschaften GmbH",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/04t79ze18",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9624,
+      "best_current_name": "Karl Landsteiner Privatuniversität für Gesundheitswissenschaften",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.kl.ac.at"
+      ],
+      "current_ror_domains": [
+        "kl.ac.at"
+      ]
+    },
+    {
+      "provider_id": "93142bc9-fb1a-59e5-a749-68c569fc4896",
+      "provider_name": "\"St. Cyril and St. Methodius\" University of Veliko Tarnovo (AU)",
+      "country_code": "BG",
+      "city": null,
+      "ror_id": "https://ror.org/027n8z047",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.973,
+      "best_current_name": "St. Cyril and St. Methodius University of Veliko Tarnovo",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.uni-vt.bg/bul/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "7830fcd9-2aeb-575f-8889-deec587f6aa3",
+      "provider_name": "National Sports Academy \"Vasil Levski\"",
+      "country_code": "BG",
+      "city": null,
+      "ror_id": "https://ror.org/05fe2ew26",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9863,
+      "best_current_name": "National Sports Academy Vassil Levski",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.nsa.bg/"
+      ],
+      "current_ror_domains": [
+        "nsa.bg"
+      ]
+    },
+    {
+      "provider_id": "476cc0b9-9c02-5350-8c84-c76281dfbd16",
+      "provider_name": "University of Mining and Geology \"St. Ivan Rilski\"",
+      "country_code": "BG",
+      "city": null,
+      "ror_id": "https://ror.org/01z014940",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9691,
+      "best_current_name": "University of Mining and Geology \"Saint Ivan Rilski\"",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://mgu.bg"
+      ],
+      "current_ror_domains": [
+        "mgu.bg"
+      ]
+    },
+    {
+      "provider_id": "3a45d9ef-e354-5e8c-b98b-4e21612f1681",
+      "provider_name": "Deutsche Hochschule für Prävention und Gesundheitsmanagement GmbH",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/047h65335",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.96,
+      "best_current_name": "Deutsche Hochschule für Prävention und Gesundheitsmanagement",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.dhfpg.de/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "4b5d802e-fa67-5973-bc13-c36d8796a01f",
+      "provider_name": "EHIP – Europäische Hochschule für Innovation und Perspektive",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/00ep5v251",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.955,
+      "best_current_name": "Europäische Hochschule für Innovation und Perspektive",
+      "best_current_name_types": [
+        "label",
+        "ror_display"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.ehip.eu"
+      ],
+      "current_ror_domains": [
+        "ehip.eu"
+      ]
+    },
+    {
+      "provider_id": "8089bf1a-a27e-586f-ac5c-7feb19f742ed",
+      "provider_name": "Hochschule Bielefeld – University of Applied Sciences and Arts (HSBI)",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/00edvg943",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.96,
+      "best_current_name": "Hochschule Bielefeld - University of Applied Sciences and Arts",
+      "best_current_name_types": [
+        "alias"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.hsbi.de"
+      ],
+      "current_ror_domains": [
+        "hsbi.de"
+      ]
+    },
+    {
+      "provider_id": "69ae2a0a-e249-57c0-90b3-d466ef51d0ce",
+      "provider_name": "Conservatoire national supérieur d'art dramatique - PSL",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/05rrxz787",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9608,
+      "best_current_name": "Conservatoire national supérieur d'art dramatique",
+      "best_current_name_types": [
+        "label",
+        "ror_display"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://cnsad.psl.eu"
+      ],
+      "current_ror_domains": [
+        "cnsad.psl.eu"
+      ]
+    },
+    {
+      "provider_id": "9e9b88a0-a1d8-50cb-b6bd-cee925bebe27",
+      "provider_name": "École nationale supérieure d'architecture Paris Malaquais - PSL",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/05hca2307",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9661,
+      "best_current_name": "École Nationale Supérieure d’Architecture Paris-Malaquais",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://paris-malaquais.archi.fr"
+      ],
+      "current_ror_domains": [
+        "paris-malaquais.archi.fr"
+      ]
+    },
+    {
+      "provider_id": "91c36c63-3808-5308-9476-f81a5ac37479",
+      "provider_name": "École nationale supérieure d'ingénieurs de Caen et centre de recherche",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/01fpqqe90",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9645,
+      "best_current_name": "École Nationale Supérieure d'ingénieurs de Caen & Centre de Recherche",
+      "best_current_name_types": [
+        "alias"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.ensicaen.fr"
+      ],
+      "current_ror_domains": [
+        "ensicaen.fr"
+      ]
+    },
+    {
+      "provider_id": "44a8f4bd-f641-5b86-ad71-64dc10a57c20",
+      "provider_name": "École nationale supérieure de Chimie de Paris - PSL",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/05q65zh81",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9574,
+      "best_current_name": "École nationale supérieure de chimie de Paris",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.chimie-paristech.fr/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "9c395f33-b9f9-5692-9ace-12ed8196327d",
+      "provider_name": "École nationale supérieure de police",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/00mnan534",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.96,
+      "best_current_name": "École nationale supérieure de la Police",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.ensp.interieur.gouv.fr"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "af4b2063-64b9-5f3e-b8d9-85d1ddcc3b93",
+      "provider_name": "École nationale supérieure des Arts Décoratifs - PSL",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/05xsxn838",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9583,
+      "best_current_name": "École Nationale Supérieure des Arts Décoratifs",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.ensad.fr"
+      ],
+      "current_ror_domains": [
+        "ensad.fr"
+      ]
+    },
+    {
+      "provider_id": "7d7956f9-5242-5285-996b-76b695a9de3a",
+      "provider_name": "ISIT - Institut de management et de communication interculturels",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/0248pfh71",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.958,
+      "best_current_name": "Institut de management et de communication interculturels",
+      "best_current_name_types": [
+        "label",
+        "ror_display"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.isit-paris.fr"
+      ],
+      "current_ror_domains": [
+        "isit-paris.fr"
+      ]
+    },
+    {
+      "provider_id": "fa22ff0b-f069-5336-b9de-f841b7bb95e4",
+      "provider_name": "Pôle supérieur d'enseignement artistique Paris Boulogne-Billancourt",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/00drbxw02",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9781,
+      "best_current_name": "Pôle Supérieur d'Enseignement Artistique of Paris Boulogne-Billancourt",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.pspbb.fr/en/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "e94d9dc6-b7ee-52bc-bce2-4fd453073410",
+      "provider_name": "\"ISM University of Management and Economics\", JSC",
+      "country_code": "LT",
+      "city": null,
+      "ror_id": "https://ror.org/05rky1t53",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9545,
+      "best_current_name": "ISM University of Management and Economics",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.ism.lt"
+      ],
+      "current_ror_domains": [
+        "ism.lt"
+      ]
+    },
+    {
+      "provider_id": "b12e1a5b-678f-5132-80db-9b2a7ad453ef",
+      "provider_name": "Akademia Nauk Stosowanych w Wałczu",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/04yrth272",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9851,
+      "best_current_name": "Akademia Nauk Stosowanych w Wałcz",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://answalcz.pl"
+      ],
+      "current_ror_domains": [
+        "answalcz.pl"
+      ]
+    },
+    {
+      "provider_id": "33d7ad2b-c689-5530-ac0a-1b5409f4e143",
+      "provider_name": "Akademia Sztuk Pięknych im. Eugeniusza Gepperta we Wrocławiu",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/04ztvfe59",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9831,
+      "best_current_name": "Akademia Sztuk Pieknych im. Eugeniusza Gepperta we Wroclawiu",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.asp.wroc.pl"
+      ],
+      "current_ror_domains": [
+        "asp.wroc.pl"
+      ]
+    },
+    {
+      "provider_id": "34d41a23-d57b-5f70-af86-ff527d51e70d",
+      "provider_name": "Akademia Wychowania Fizycznego im. Jerzego Kukuczki w Katowicach",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/05wtrdx73",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9841,
+      "best_current_name": "Akademii Wychowania Fizycznego im. Jerzego Kukuczki w Katowicach",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://en.awf.katowice.pl/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "f9ff6b93-0118-5995-87e8-e0f61f7a840f",
+      "provider_name": "Państwowa Wyższa Szkoła Filmowa, Telewizyjna i Teatralna im. Leona Schillera w Łodzi",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/000vknf06",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9548,
+      "best_current_name": "Państwowa Wyższa Szkoła Filmowa, Telewizyjna i Teatralna im. Leona Schillera",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.filmschool.lodz.pl"
+      ],
+      "current_ror_domains": [
+        "filmschool.lodz.pl"
+      ]
+    },
+    {
+      "provider_id": "11db52cc-3e55-5ed1-b520-b20c28e410ea",
+      "provider_name": "Uniwersytet Jana Długosza w Częstochowie",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/0566yhn94",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9873,
+      "best_current_name": "Uniwersytet Jana Długosza wCzęstochowie",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.ujd.edu.pl"
+      ],
+      "current_ror_domains": [
+        "ujd.edu.pl"
+      ]
+    },
+    {
+      "provider_id": "d1ba24ca-b6fe-5063-9b9e-147e896ec020",
+      "provider_name": "Escola Superior de Atividades Imobiliárias",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/01vsrcf54",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9882,
+      "best_current_name": "Escola Superior de Actividades Imobiliárias",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://esai.pt/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "0eb4363a-6493-54ef-bfcd-62e5f2184149",
+      "provider_name": "Escola Superior de Enfermagem São Francisco das Misericórdias",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/01n85qf05",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9833,
+      "best_current_name": "Escola Superior de Enfermagem S. Francisco das Misericórdias",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.enfermagem.edu.pt/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "eacfd0d3-8ecd-505f-91b9-8d7463d4d294",
+      "provider_name": "Escola Superior Náutica Infante D. Henrique",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/01xdt7541",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9767,
+      "best_current_name": "Escola Superior Náutica Infante Dom Henrique",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.enautica.pt"
+      ],
+      "current_ror_domains": [
+        "enautica.pt"
+      ]
+    },
+    {
+      "provider_id": "1eb7184d-fd5b-5695-8e75-2d904b8f8fac",
+      "provider_name": "ISLA - Instituto Superior de Gestão e Administração de Santarém",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/01g2xkw11",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9573,
+      "best_current_name": "Instituto Superior de Gestão e Administração de Santarém",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.islasantarem.pt"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "aa1dc5ea-f062-5790-8479-d8ed64876d3c",
+      "provider_name": "ISPA - Instituto Universitário de Ciências Psicológicas, Sociais e da Vida",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/019yg0716",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9635,
+      "best_current_name": "Instituto Universitário de Ciências Psicológicas, Sociais e da Vida",
+      "best_current_name_types": [
+        "alias"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.ispa.pt"
+      ],
+      "current_ror_domains": [
+        "ispa.pt"
+      ]
+    },
+    {
+      "provider_id": "50e18ecb-354a-54a7-bb24-2b5fa1ebe404",
+      "provider_name": "UNIVERSITATEA DE MEDICINĂ ȘI FARMACIE \"VICTOR BABEȘ\" DIN TIMIȘOARA",
+      "country_code": "RO",
+      "city": null,
+      "ror_id": "https://ror.org/00afdp487",
+      "audit_class": "UNIQUE_VERY_HIGH_CURRENT_NAME",
+      "current_name_similarity": 0.9677,
+      "best_current_name": "Universitatea de Medicină și Farmacie \"Victor Babeş\", Timișoara",
+      "best_current_name_types": [
+        "alias"
+      ],
+      "collision_group_size": 1,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.umft.ro/acasa"
+      ],
+      "current_ror_domains": [
+        "umft.ro"
+      ]
+    },
+    {
+      "provider_id": "eed5bf54-fab5-5d13-9744-e21e2692375c",
+      "provider_name": "Universität für Musik und darstellende Kunst Graz",
+      "country_code": "AT",
+      "city": null,
+      "ror_id": "https://ror.org/0541v4g57",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Universität für Musik und darstellende Kunst Graz",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 3,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.kug.ac.at"
+      ],
+      "current_ror_domains": [
+        "kug.ac.at"
+      ]
+    },
+    {
+      "provider_id": "033fa612-266b-5fd0-99df-b93177be815a",
+      "provider_name": "Bergische Universität Wuppertal",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/00613ak93",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Bergische Universität Wuppertal",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.uni-wuppertal.de"
+      ],
+      "current_ror_domains": [
+        "uni-wuppertal.de"
+      ]
+    },
+    {
+      "provider_id": "e95a63af-bf2d-52f6-90c9-ed7aa23bff56",
+      "provider_name": "HAWK Hochschule für angewandte Wissenschaft und Kunst Hildesheim/Holzminden/Göttingen",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/00f5q5839",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "HAWK Hochschule für angewandte Wissenschaft und Kunst Hildesheim/Holzminden/Göttingen",
+      "best_current_name_types": [
+        "alias"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.hawk.de"
+      ],
+      "current_ror_domains": [
+        "hawk.de"
+      ]
+    },
+    {
+      "provider_id": "1e9b14ce-d86b-514d-ab16-e136e3029166",
+      "provider_name": "Hochschule für Angewandte Wissenschaften Hamburg",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/00fkqwx76",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Hochschule für Angewandte Wissenschaften Hamburg",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.haw-hamburg.de"
+      ],
+      "current_ror_domains": [
+        "haw-hamburg.de"
+      ]
+    },
+    {
+      "provider_id": "21dd5559-e132-5198-8976-ec665dc9dee0",
+      "provider_name": "Hochschule für angewandte Wissenschaften Hof",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/04q5vv384",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Hochschule für Angewandte Wissenschaften Hof",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 5,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.hof-university.de/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "e6c50c39-cdc6-57ae-95d1-d25c52b3d322",
+      "provider_name": "IU Internationale Hochschule",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/04fdat027",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "IU Internationale Hochschule",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.iu.org"
+      ],
+      "current_ror_domains": [
+        "iu.org"
+      ]
+    },
+    {
+      "provider_id": "4638a8a0-278b-5228-8e76-0a25f0254492",
+      "provider_name": "Johann Wolfgang Goethe-Universität, Frankfurt am Main",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/04cvxnb49",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Johann Wolfgang Goethe-Universität Frankfurt am Main",
+      "best_current_name_types": [
+        "alias"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.uni-frankfurt.de"
+      ],
+      "current_ror_domains": [
+        "uni-frankfurt.de"
+      ]
+    },
+    {
+      "provider_id": "3bf7d7df-ead7-5ccb-aa0d-38ce7029d802",
+      "provider_name": "Ludwig-Maximilians-Universität München",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/05591te55",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Ludwig-Maximilians-Universität München",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.lmu.de"
+      ],
+      "current_ror_domains": [
+        "lmu.de"
+      ]
+    },
+    {
+      "provider_id": "bf39d0cb-2d22-5343-a05c-691635dcc4b6",
+      "provider_name": "Otto-Friedrich-Universität Bamberg",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/01c1w6d29",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Otto-Friedrich-Universität Bamberg",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.uni-bamberg.de/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "c05d9c42-805b-5613-b8b3-69b148a5f826",
+      "provider_name": "Staatliche Hochschule für Musik Trossingen",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/02832sw36",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Staatliche Hochschule für Musik Trossingen",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.mh-trossingen.de/english/home.html"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "ec40fe22-bb48-52ac-a867-e6118a42f598",
+      "provider_name": "Technische Hochschule Ostwestfalen-Lippe",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/04eka8j06",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Technische Hochschule Ostwestfalen-Lippe",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.th-owl.de/"
+      ],
+      "current_ror_domains": [
+        "th-owl.de"
+      ]
+    },
+    {
+      "provider_id": "47df0474-a041-550d-9420-b70af3755761",
+      "provider_name": "Technische Universität Dresden",
+      "country_code": "DE",
+      "city": null,
+      "ror_id": "https://ror.org/042aqky30",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Technische Universität Dresden",
+      "best_current_name_types": [
+        "label",
+        "ror_display"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://tu-dresden.de"
+      ],
+      "current_ror_domains": [
+        "tu-dresden.de"
+      ]
+    },
+    {
+      "provider_id": "a7bfc201-acac-5c33-8696-7a79e06b96d3",
+      "provider_name": "École nationale supérieure d'architecture de Lyon",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/05mhx5h16",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "École Nationale Supérieure d'Architecture de Lyon",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.lyon.archi.fr"
+      ],
+      "current_ror_domains": [
+        "lyon.archi.fr"
+      ]
+    },
+    {
+      "provider_id": "4471788c-0b60-5e5b-9506-cb2faa3d10e3",
+      "provider_name": "École nationale supérieure d'art",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/02kgft750",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "École Nationale Supérieure d'Art",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 4,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.ensa-bourges.fr/index.php/fr/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "07e65a3b-9920-51dd-9ee2-bf21ed48c56f",
+      "provider_name": "Faculté libre de droit",
+      "country_code": "FR",
+      "city": null,
+      "ror_id": "https://ror.org/05q4ybv44",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Faculté Libre de Droit",
+      "best_current_name_types": [
+        "alias"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.iels.eu/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "5eb028af-5e1b-573f-a526-62d0b8e60cfa",
+      "provider_name": "Sveučilište Josipa Jurja Strossmayera u Osijeku",
+      "country_code": "HR",
+      "city": null,
+      "ror_id": "https://ror.org/05sw4wc49",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Sveučilište Josipa Jurja Strossmayera u Osijeku",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 6,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.unios.hr/"
+      ],
+      "current_ror_domains": [
+        "unios.hr"
+      ]
+    },
+    {
+      "provider_id": "36156a28-ee22-500b-a5b3-eaea368116af",
+      "provider_name": "Università degli studi di Catania",
+      "country_code": "IT",
+      "city": null,
+      "ror_id": "https://ror.org/03a64bh57",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Università degli Studi di Catania",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.unict.it"
+      ],
+      "current_ror_domains": [
+        "unict.it"
+      ]
+    },
+    {
+      "provider_id": "85162c61-108c-53ef-a564-53b5e1a6b511",
+      "provider_name": "Kauno kolegija / Higher Education Institution",
+      "country_code": "LT",
+      "city": null,
+      "ror_id": "https://ror.org/03qk8fz33",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Kauno kolegija Higher Education Institution",
+      "best_current_name_types": [
+        "label",
+        "ror_display"
+      ],
+      "collision_group_size": 3,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.kaunokolegija.lt"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "b65265af-15b1-54e2-838f-ace2b7b2af59",
+      "provider_name": "Amsterdamse Hogeschool voor de Kunsten",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/04dde1554",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Amsterdamse Hogeschool voor de Kunsten",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.ahk.nl"
+      ],
+      "current_ror_domains": [
+        "ahk.nl"
+      ]
+    },
+    {
+      "provider_id": "97b6ff69-fe98-5d1c-a289-95bfd711da2d",
+      "provider_name": "Breda University of Applied Sciences",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/04mfj5474",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Breda University of Applied Sciences",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.buas.nl"
+      ],
+      "current_ror_domains": [
+        "buas.nl"
+      ]
+    },
+    {
+      "provider_id": "56d58d37-038f-5800-b246-9f25bd175a12",
+      "provider_name": "Design Academy Eindhoven",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/039vq9023",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Design Academy Eindhoven",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.designacademy.nl/"
+      ],
+      "current_ror_domains": [
+        "designacademy.nl"
+      ]
+    },
+    {
+      "provider_id": "0c1454fe-1290-51c0-ba63-28a32b301ca6",
+      "provider_name": "HAN_ University of Applied Sciences",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/0500gea42",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "HAN University of Applied Sciences",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.han.nl"
+      ],
+      "current_ror_domains": [
+        "han.nl"
+      ]
+    },
+    {
+      "provider_id": "5ae7fc63-da7e-5009-b54e-321661d18514",
+      "provider_name": "Hogeschool Rotterdam",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/0481e1q24",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Hogeschool Rotterdam",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.rotterdamuas.com/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "efbb7dce-f211-5ad8-a752-f92193386887",
+      "provider_name": "Hogeschool Utrecht",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/028z9kw20",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Hogeschool Utrecht",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.english.hu.nl/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "4432df53-d8cc-5776-8fe1-3dbb6a621e0a",
+      "provider_name": "Hogeschool van Amsterdam",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/00y2z2s03",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Hogeschool van Amsterdam",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.hva.nl"
+      ],
+      "current_ror_domains": [
+        "hva.nl"
+      ]
+    },
+    {
+      "provider_id": "0b7e3480-62f2-55a2-9043-e87f9ba21baf",
+      "provider_name": "Hogeschool Van Hall Larenstein",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/02mdbnd10",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Hogeschool Van Hall Larenstein",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.hvhl.nl"
+      ],
+      "current_ror_domains": [
+        "hvhl.nl"
+      ]
+    },
+    {
+      "provider_id": "377ddd93-feaf-5b26-9620-00ff171205d6",
+      "provider_name": "HZ University of Applied Sciences",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/047cqa323",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "HZ University of Applied Sciences",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://hz.nl/"
+      ],
+      "current_ror_domains": [
+        "hz.nl"
+      ]
+    },
+    {
+      "provider_id": "86bbbed7-dd6b-5b04-8dc4-1edaaae2100b",
+      "provider_name": "Iselinge Hogeschool",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/047kqmy39",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Iselinge Hogeschool",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.iselinge.nl"
+      ],
+      "current_ror_domains": [
+        "iselinge.nl"
+      ]
+    },
+    {
+      "provider_id": "4c6127f2-1c4e-5bc0-8665-9b3d976324d0",
+      "provider_name": "Universiteit Maastricht",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/02jz4aj89",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Universiteit Maastricht",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.maastrichtuniversity.nl"
+      ],
+      "current_ror_domains": [
+        "maastrichtuniversity.nl"
+      ]
+    },
+    {
+      "provider_id": "c768bd26-5d44-5084-920b-fdf475696940",
+      "provider_name": "Universiteit voor Humanistiek",
+      "country_code": "NL",
+      "city": null,
+      "ror_id": "https://ror.org/04w5ec154",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Universiteit voor Humanistiek",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.uvh.nl/english/home"
+      ],
+      "current_ror_domains": [
+        "uvh.nl"
+      ]
+    },
+    {
+      "provider_id": "8cef28e1-35cd-5fbc-8eb0-42a1c8c27a68",
+      "provider_name": "Akademia Humanistyczno-Ekonomiczna w Łodzi",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/05ty46q84",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Akademia Humanistyczno-Ekonomiczna w Łodzi",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 6,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.ahe.lodz.pl"
+      ],
+      "current_ror_domains": [
+        "ahe.lodz.pl"
+      ]
+    },
+    {
+      "provider_id": "74352055-0be8-5512-90bf-8ace431371c6",
+      "provider_name": "Akademia Nauk Stosowanych im. Józefa Gołuchowskiego",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/03dfz9238",
+      "audit_class": "COLLISION_CLEAR_SIMILARITY_LEADER_CANDIDATE",
+      "current_name_similarity": 0.98,
+      "best_current_name": "Akademii Nauk Stosowanych im. Józefa Gołuchowskiego",
+      "best_current_name_types": [
+        "label",
+        "ror_display"
+      ],
+      "collision_group_size": 3,
+      "collision_similarity_margin": 0.1495,
+      "current_ror_websites": [
+        "https://goluchowski.edu.pl"
+      ],
+      "current_ror_domains": [
+        "goluchowski.edu.pl"
+      ]
+    },
+    {
+      "provider_id": "6504a233-5890-599c-b105-3ea323a99624",
+      "provider_name": "Akademia Teatralna im. Aleksandra Zelwerowicza w Warszawie",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/01przwh33",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Akademia Teatralna im. Aleksandra Zelwerowicza w Warszawie",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://akademia.at.edu.pl/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "8dc5c18b-0ea6-5504-9132-6b8df8f2974e",
+      "provider_name": "Kujawska Szkoła Wyższa we Włocławku",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/00rmfhk22",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Kujawska Szkoła Wyższa we Włocławku",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://ksw.wloclawek.pl/en/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "819d2dbe-a07b-5595-ad36-97612c6bf261",
+      "provider_name": "Prywatna Wyższa Szkoła Ochrony Środowiska w Radomiu",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/00qghhw55",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Prywatna Wyższa Szkoła Ochrony Środowiska w Radomiu",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.pwsos.pl/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "3985054d-3d34-5df4-8829-2c8c7e814bc6",
+      "provider_name": "Uniwersytet Ekonomiczny w Katowicach",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/01vxt3d40",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Uniwersytet Ekonomiczny w Katowicach",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.ue.katowice.pl"
+      ],
+      "current_ror_domains": [
+        "ue.katowice.pl"
+      ]
+    },
+    {
+      "provider_id": "74a0fdc5-83e4-5890-9940-1a5fb7c924c7",
+      "provider_name": "Uniwersytet Jana Kochanowskiego w Kielcach",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/00krbh354",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Uniwersytet Jana Kochanowskiego w Kielcach",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://ujk.edu.pl"
+      ],
+      "current_ror_domains": [
+        "ujk.edu.pl"
+      ]
+    },
+    {
+      "provider_id": "a2af4f53-7934-5ddc-9556-dcbb02c012f4",
+      "provider_name": "Uniwersytet Medyczny im. Piastów Śląskich we Wrocławiu",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/01qpw1b93",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Uniwersytet Medyczny im Piastów Śląskich we Wrocławiu",
+      "best_current_name_types": [
+        "alias"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.umw.edu.pl"
+      ],
+      "current_ror_domains": [
+        "umw.edu.pl"
+      ]
+    },
+    {
+      "provider_id": "f1a17b04-9a62-5c25-b4a1-e1cbb0638605",
+      "provider_name": "Uniwersytet Warmińsko-Mazurski w Olsztynie",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/05s4feg49",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Uniwersytet Warmińsko-Mazurski w Olsztynie",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://uwm.edu.pl"
+      ],
+      "current_ror_domains": [
+        "uwm.edu.pl"
+      ]
+    },
+    {
+      "provider_id": "41bdd82f-1c99-5d76-8a4a-d65dcd5f3c17",
+      "provider_name": "Warszawska Akademia Medyczna Nauk Stosowanych",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/038faz260",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Warszawska Akademia Medyczna Nauk Stosowanych",
+      "best_current_name_types": [
+        "label",
+        "ror_display"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://wam.edu.pl"
+      ],
+      "current_ror_domains": [
+        "wam.edu.pl"
+      ]
+    },
+    {
+      "provider_id": "d837f980-2790-52d4-8009-4597c818fde9",
+      "provider_name": "Wyższa Szkoła Turystyki i Ekologii w Suchej Beskidzkiej",
+      "country_code": "PL",
+      "city": null,
+      "ror_id": "https://ror.org/00gkm5b90",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Wyższa Szkoła Turystyki i Ekologii w Suchej Beskidzkiej",
+      "best_current_name_types": [
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.stara.wste.edu.pl/en"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "cd74851f-1b18-5cda-9770-14ef0be07a1e",
+      "provider_name": "Instituto Superior de Ciências da Informação e da Administração",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/02b730m35",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Instituto Superior de Ciências da Informação e da Administração",
+      "best_current_name_types": [
+        "ror_display",
+        "label"
+      ],
+      "collision_group_size": 2,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "http://www.iscia.edu.pt/"
+      ],
+      "current_ror_domains": []
+    },
+    {
+      "provider_id": "78a762dd-a6c1-516c-b488-26dd504a4758",
+      "provider_name": "Instituto Universitário Militar",
+      "country_code": "PT",
+      "city": null,
+      "ror_id": "https://ror.org/029me2p54",
+      "audit_class": "COLLISION_SINGLE_EXACT_NAME_CANDIDATE",
+      "current_name_similarity": 1.0,
+      "best_current_name": "Instituto Universitário Militar",
+      "best_current_name_types": [
+        "label",
+        "ror_display"
+      ],
+      "collision_group_size": 3,
+      "collision_similarity_margin": null,
+      "current_ror_websites": [
+        "https://www.ium.pt"
+      ],
+      "current_ror_domains": [
+        "um.pt"
+      ]
+    }
+  ]
+}

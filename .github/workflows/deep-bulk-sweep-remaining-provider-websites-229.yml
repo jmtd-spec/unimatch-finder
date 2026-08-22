@@ -1,0 +1,102 @@
+name: Deep bulk sweep 229 remaining provider websites
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deep-bulk-sweep:
+    name: deep-bulk-sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install "requests>=2.32,<3" "beautifulsoup4>=4.12,<5"
+
+      - name: Deep bulk sweep all 229 remaining providers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/deep-bulk-sweep-remaining-provider-websites-229.py \
+            --candidates scripts/provider-deep-bulk-sweep-remaining-229-20260822.json \
+            --output-dir scripts/data/provider-deep-bulk-sweep-remaining-229
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ -f scripts/data/provider-deep-bulk-sweep-remaining-229/summary.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          s = json.loads(
+              Path(
+                  "scripts/data/provider-deep-bulk-sweep-remaining-229/summary.json"
+              ).read_text(encoding="utf-8")
+          )
+
+          lines = [
+              "# Deep bulk sweep 229 remaining provider websites",
+              "",
+              f"- Candidates: **{s['candidates']}**",
+              f"- Strong candidates: **{s['strong_candidates']}**",
+              f"- Medium candidates: **{s['medium_candidates']}**",
+              f"- Database access: **{s['database_access']}**",
+              f"- Database writes: **{s['database_writes']}**",
+              f"- ROR requests: **{s['ror_requests']}**",
+              f"- Write-approved rows: **{s['write_approved_rows']}**",
+              f"- TLS verification bypassed: **{s['tls_verification_bypassed']}**",
+              "",
+              "## Overall classes",
+          ]
+
+          for key, value in sorted(s["deep_bulk_class_counts"].items()):
+              lines.append(f"- {key}: **{value}**")
+
+          lines += ["", "## By family"]
+
+          for family, counts in sorted(s["family_class_counts"].items()):
+              lines.append(f"- **{family}**: {counts}")
+
+          lines += [
+              "",
+              "## Gate",
+              "",
+              "**No write is approved. Review this one artifact to build one bulk SAFE_WRITE batch 13.**",
+          ]
+
+          Path("deep-bulk-sweep-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+            cat deep-bulk-sweep-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload deep bulk sweep artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-deep-bulk-sweep-remaining-229-${{ github.run_id }}
+          path: scripts/data/provider-deep-bulk-sweep-remaining-229/
+          if-no-files-found: error
+          retention-days: 30

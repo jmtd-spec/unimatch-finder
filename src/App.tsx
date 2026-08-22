@@ -34,6 +34,7 @@ type CountryOption = {
 type UniversityRecord = {
   id: number;
   name: string;
+  universityName?: string;
   country: string;
   city: string;
   degreeLevel: DegreeLevel;
@@ -1204,6 +1205,7 @@ export default function App() {
           mappedPrograms.push({
             id: mappedPrograms.length + 1,
             name: mapped.name,
+            universityName: row.provider?.name?.trim() || undefined,
             country: mapped.country,
             city: mapped.city,
             degreeLevel: mapped.degreeLevel,
@@ -2626,6 +2628,14 @@ export default function App() {
                               ? `Université correspondante #${match.id}`
                               : `University Match #${match.id}`}
                         </h3>
+
+                        {canViewPremium && match.universityName && (
+                          <div className="mt-1 text-sm font-bold text-slate-700">
+                            {locale === 'fr' ? 'Université : ' : 'University: '}
+                            {match.universityName}
+                          </div>
+                        )}
+
                         <div className="mt-2 flex items-center gap-2 text-sm text-slate-600">
                           <MapPin className="h-4 w-4 text-[#071c2f]" />
                           <span>
@@ -2920,7 +2930,17 @@ export default function App() {
                       <div>
                         <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">University Match #{match.id}</div>
                         <div className="mt-1 text-xl font-black text-[#071c2f]">{match.name}</div>
-                        <div className="mt-1 text-sm text-slate-600">{match.city}, {match.country}</div>
+                        {match.universityName && (
+                          <div className="mt-1 text-sm font-bold text-slate-700">
+                            {locale === 'fr' ? 'Université : ' : 'University: '}
+                            {match.universityName}
+                          </div>
+                        )}
+                        <div className="mt-1 text-sm text-slate-600">
+                          {match.city === 'Location not published'
+                            ? match.country
+                            : `${match.city}, ${match.country}`}
+                        </div>
                       </div>
                       <div className="text-right">
                         <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Score</div>

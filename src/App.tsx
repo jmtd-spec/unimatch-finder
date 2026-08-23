@@ -2778,7 +2778,18 @@ export default function App() {
                     </div>
                   </div>
 
-                  <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-xs font-medium leading-5 text-slate-700">
+                  <div className="mt-5 rounded-xl border border-emerald-200 bg-white p-3 text-xs leading-5 text-slate-700">
+                    <div className="font-black uppercase tracking-[0.1em] text-emerald-700">
+                      {locale === 'fr' ? 'Information sur l’utilisation de l’IA' : 'AI transparency notice'}
+                    </div>
+                    <p className="mt-1">
+                      {locale === 'fr'
+                        ? 'Ce rapport personnalisé de matching universitaire est généré avec l’assistance de l’intelligence artificielle à partir des informations que vous fournissez et des données académiques d’UniMatch. Les recommandations sont fournies à titre informatif et ne constituent ni une décision d’admission ni une garantie d’acceptation.'
+                        : 'This personalised university matching report is generated with the assistance of artificial intelligence using the information you provide and UniMatch’s academic data. The recommendations are informational guidance only and do not constitute an admission decision or guarantee of acceptance.'}
+                    </p>
+                  </div>
+
+                  <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-xs font-medium leading-5 text-slate-700">
                     <input
                       type="checkbox"
                       checked={paymentDisclosureAccepted}
@@ -3173,10 +3184,12 @@ export default function App() {
                     <div style={{ textAlign: 'center', marginTop: 20 }}>
                       <img
                         src={reportQrCodeUrl}
-                        alt="QR code to open this site on mobile"
+                        alt="QR code to open UniMatch on mobile"
                         style={{ width: '100px', height: '100px', border: '1px solid #ddd', padding: '4px', borderRadius: '8px' }}
                       />
-                      <p style={{ fontSize: '10px', color: '#666', marginTop: '5px' }}>Open this site on mobile</p>
+                      <p style={{ fontSize: '10px', color: '#666', marginTop: '5px' }}>
+                        {locale === 'fr' ? 'Ouvrir UniMatch sur mobile' : 'Open UniMatch on mobile'}
+                      </p>
                     </div>
                     <div className="text-right">
                       <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">

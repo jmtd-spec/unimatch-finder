@@ -76,8 +76,14 @@ const desiredFieldAliases: Record<string, string[]> = {
 
 const normalizeDesiredFieldText = (value: string) =>
   value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[%_]/g, ' ')
+    // PostgREST `.or()` uses commas/parentheses as syntax. Strip all
+    // punctuation here so a user-facing academic label can never break the
+    // filter expression. `%` and `_` are also removed so they cannot become
+    // unintended LIKE wildcards.
+    .replace(/[^a-z0-9]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -161,7 +167,8 @@ export const fetchCatalogueMatchPool = async ({
       ),
       provider:catalogue_providers!catalogue_programmes_primary_provider_id_fkey(
         name,
-        city
+        city,
+        website
       ),
       offerings:catalogue_offerings(
         location,

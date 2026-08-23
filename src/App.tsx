@@ -46,6 +46,7 @@ type UniversityRecord = {
   documents: string[];
   embassy: string;
   applicationLink: string | null;
+  universityWebsite?: string | null;
 };
 
 type RecommendationType =
@@ -499,7 +500,7 @@ const isVerifiedOfficialUniversityLink = (link: string | null) => {
 
 
 const getOfficialUniversityDisplayName = (
-  universityName: string | undefined,
+  universityName: string | null | undefined,
 ) => {
   if (!universityName) return undefined;
 
@@ -622,10 +623,27 @@ const VERIFIED_UNIVERSITY_WEBSITES: Record<string, string> = {
   'ustp university of applied sciences st polten': 'https://www.ustp.at/en/',
 };
 
+const isVerifiedProviderWebsite = (link: string | null | undefined) => {
+  if (!link) return false;
+
+  try {
+    const url = new URL(link);
+
+    return (
+      url.protocol === 'https:' &&
+      Boolean(url.hostname) &&
+      !url.username &&
+      !url.password
+    );
+  } catch {
+    return false;
+  }
+};
+
 const getResolvedOfficialUrl = (
   match: Pick<
     UniversityRecord,
-    'name' | 'universityName' | 'applicationLink'
+    'name' | 'universityName' | 'applicationLink' | 'universityWebsite'
   >,
 ): VerifiedOfficialUrl | null => {
   // Step 1: preserve an already-valid official link from the catalogue.
@@ -633,6 +651,16 @@ const getResolvedOfficialUrl = (
     return {
       url: match.applicationLink as string,
       kind: 'programme',
+    };
+  }
+
+  // Step 2: use the provider website stored in the canonical catalogue.
+  // These URLs are populated only through the provider website verification
+  // pipeline, so they are a stronger fallback than the old hard-coded map.
+  if (isVerifiedProviderWebsite(match.universityWebsite)) {
+    return {
+      url: match.universityWebsite as string,
+      kind: 'university',
     };
   }
 
@@ -647,7 +675,7 @@ const getResolvedOfficialUrl = (
     match.name,
   );
 
-  // Step 2A: manually verified programme page.
+  // Step 3A: manually verified programme page.
   const programmeUrl =
     VERIFIED_PROGRAM_URLS[
       `${universityKey}|${programmeKey}`
@@ -660,7 +688,7 @@ const getResolvedOfficialUrl = (
     };
   }
 
-  // Step 2B: manually verified university homepage.
+  // Step 3B: manually verified university homepage.
   const universityUrl =
     VERIFIED_UNIVERSITY_WEBSITES[universityKey];
 
@@ -1372,6 +1400,7 @@ export default function App() {
         if (!isMounted) return;
 
         const mappedPrograms: UniversityRecord[] = [];
+        const seenProgrammeKeys = new Set<string>();
 
         for (const row of catalogueRows) {
           const mapped = mapCatalogueProgram(row);
@@ -1379,6 +1408,24 @@ export default function App() {
           if (!mapped) {
             continue;
           }
+
+          // Imports can contain the same programme more than once from
+          // different source snapshots. Avoid showing duplicate cards while
+          // preserving genuinely distinct programmes at the same provider.
+          const programmeKey = [
+            row.primary_provider_id ?? normalizeUniversityLookupKey(
+              row.provider?.name ?? '',
+            ),
+            normalizeUniversityLookupKey(mapped.name),
+            mapped.countryCode,
+            mapped.degreeLevel,
+          ].join('|');
+
+          if (seenProgrammeKeys.has(programmeKey)) {
+            continue;
+          }
+
+          seenProgrammeKeys.add(programmeKey);
 
           mappedPrograms.push({
             id: mappedPrograms.length + 1,
@@ -1397,6 +1444,7 @@ export default function App() {
             documents: mapped.documents,
             embassy: mapped.embassy,
             applicationLink: mapped.applicationLink,
+            universityWebsite: mapped.universityWebsite,
           });
         }
 

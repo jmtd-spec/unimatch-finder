@@ -35,6 +35,7 @@ export type CatalogueProgramRow = {
   provider?: {
     name?: string | null;
     city?: string | null;
+    website?: string | null;
   } | null;
 
   offerings?: CatalogueOfferingRow[] | null;
@@ -55,6 +56,7 @@ export type CatalogueUniversityRecord = {
   documents: string[];
   embassy: string;
   applicationLink: string | null;
+  universityWebsite: string | null;
 };
 
 const scalarText = (value: unknown): string | null => {
@@ -264,5 +266,7 @@ export const mapCatalogueProgram = (
     embassy:
       'Verify current consular guidance with the destination country',
     applicationLink,
+    universityWebsite:
+      scalarText(row.provider?.website),
   };
 };

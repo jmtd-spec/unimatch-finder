@@ -24,7 +24,8 @@ export const fetchCataloguePrograms = async (): Promise<
       ),
       provider:catalogue_providers!catalogue_programmes_primary_provider_id_fkey(
         name,
-        city
+        city,
+        website
       ),
       offerings:catalogue_offerings(
         location,

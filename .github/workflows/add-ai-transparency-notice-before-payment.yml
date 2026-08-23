@@ -1,0 +1,176 @@
+name: Add AI transparency notice before payment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply-and-validate:
+    name: apply-and-validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Guard exact audited App source
+        shell: bash
+        env:
+          EXPECTED_APP_SHA: "1dd09ee7db41b6113d4a67753bd6b72141bfd2896f2b9963e171bd570df7bef3"
+        run: |
+          set -euo pipefail
+
+          ACTUAL_APP_SHA="$(sha256sum src/App.tsx | awk '{print $1}')"
+
+          echo "Expected App.tsx: $EXPECTED_APP_SHA"
+          echo "Actual App.tsx:   $ACTUAL_APP_SHA"
+
+          if [ "$ACTUAL_APP_SHA" != "$EXPECTED_APP_SHA" ]; then
+            echo "::error::src/App.tsx changed since the audited payment-return version. No AI notice was applied."
+            exit 2
+          fi
+
+      - name: Add bilingual AI transparency notice
+        shell: bash
+        env:
+          EXPECTED_PATCHED_SHA: "dbe74281de4bf045f033d3591cbdd949f2e81bf9e90b947842bbd51f9028b649"
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          from pathlib import Path
+
+          path = Path("src/App.tsx")
+          source = path.read_text(encoding="utf-8")
+
+          old = """                  <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-xs font-medium leading-5 text-slate-700">
+"""
+          new = """                  <div className="mt-5 rounded-xl border border-emerald-200 bg-white p-3 text-xs leading-5 text-slate-700">
+                    <div className="font-black uppercase tracking-[0.1em] text-emerald-700">
+                      {locale === 'fr' ? 'Information sur l’utilisation de l’IA' : 'AI transparency notice'}
+                    </div>
+                    <p className="mt-1">
+                      {locale === 'fr'
+                        ? 'Ce rapport personnalisé de matching universitaire est généré avec l’assistance de l’intelligence artificielle à partir des informations que vous fournissez et des données académiques d’UniMatch. Les recommandations sont fournies à titre informatif et ne constituent ni une décision d’admission ni une garantie d’acceptation.'
+                        : 'This personalised university matching report is generated with the assistance of artificial intelligence using the information you provide and UniMatch’s academic data. The recommendations are informational guidance only and do not constitute an admission decision or guarantee of acceptance.'}
+                    </p>
+                  </div>
+
+                  <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-xs font-medium leading-5 text-slate-700">
+"""
+
+          if source.count(old) != 1:
+              raise SystemExit(
+                  "AI transparency insertion gate failed: payment disclosure block not found exactly once."
+              )
+
+          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          PY
+
+          git diff --check
+
+          ACTUAL_PATCHED_SHA="$(sha256sum src/App.tsx | awk '{print $1}')"
+          echo "Expected patched App.tsx: $EXPECTED_PATCHED_SHA"
+          echo "Actual patched App.tsx:   $ACTUAL_PATCHED_SHA"
+
+          if [ "$ACTUAL_PATCHED_SHA" != "$EXPECTED_PATCHED_SHA" ]; then
+            echo "::error::Patched App.tsx does not match the audited AI-notice result."
+            exit 3
+          fi
+
+      - name: Verify AI transparency contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          from pathlib import Path
+
+          source = Path("src/App.tsx").read_text(encoding="utf-8")
+
+          checks = {
+              "English AI notice heading":
+                  "AI transparency notice" in source,
+              "French AI notice heading":
+                  "Information sur l’utilisation de l’IA" in source,
+              "English AI assistance disclosed":
+                  "generated with the assistance of artificial intelligence" in source,
+              "French AI assistance disclosed":
+                  "généré avec l’assistance de l’intelligence artificielle" in source,
+              "admission disclaimer present":
+                  "do not constitute an admission decision or guarantee of acceptance" in source,
+              "existing report/link disclosure preserved":
+                  "paymentDisclosureAccepted" in source
+                  and "verifiedOfficialLinkCount" in source,
+              "Stripe checkout handler preserved":
+                  "window.location.assign(checkoutUrl.toString())" in source,
+          }
+
+          failed = [name for name, ok in checks.items() if not ok]
+
+          print("=== AI TRANSPARENCY NOTICE CONTRACTS ===")
+          for name, ok in checks.items():
+              print(f"{'PASS' if ok else 'FAIL'}  {name}")
+
+          if failed:
+              raise SystemExit(
+                  "AI transparency contract failure: " + ", ".join(failed)
+              )
+          PY
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+
+      - name: Production build
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run build
+
+      - name: Commit AI transparency notice
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if git diff --quiet -- src/App.tsx; then
+            echo "No App.tsx changes to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add src/App.tsx
+          git commit -m "Add AI transparency notice before payment"
+          git push origin HEAD:main
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "# AI transparency notice before payment"
+            echo
+            echo "If this job is green:"
+            echo
+            echo "- the €99 panel shows a bilingual AI transparency notice before payment;"
+            echo "- the notice explains that AI assists generation of the personalised report;"
+            echo "- it states that recommendations are informational, not admission decisions or guarantees;"
+            echo "- the existing disclosure about available official links remains unchanged;"
+            echo "- the production TypeScript/Vite build passed before commit;"
+            echo "- Vercel will deploy the main-branch commit automatically."
+          } >> "$GITHUB_STEP_SUMMARY"

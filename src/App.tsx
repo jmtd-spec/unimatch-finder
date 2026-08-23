@@ -65,6 +65,21 @@ type MatchResult = UniversityRecord & {
   rationale: string;
 };
 
+type StoredPaidReport = {
+  reportRef: string;
+  studentName?: string;
+  selectedCountry?: string;
+  targetLevel?: DegreeLevel;
+  selectedQualType?: string;
+  rawGrade?: string;
+  fieldOfInterest?: string;
+  desiredFields?: string[];
+  locale?: Locale;
+  reportGeneratedAt?: string;
+  verifiedSessionId?: string;
+  verifiedAt?: string;
+};
+
 const STRIPE_LINK = 'https://buy.stripe.com/3cI6oH9wA7YCb8E2o08N201';
 
 const ROUTES = {
@@ -1882,6 +1897,8 @@ export default function App() {
         selectedQualType,
         rawGrade,
         fieldOfInterest,
+        desiredFields,
+        locale,
         reportGeneratedAt,
         paymentDisclosureAccepted: true,
         totalMatches: matches.length,
@@ -1902,52 +1919,64 @@ export default function App() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-
     const payment = params.get('payment');
-    const sessionId = params.get('session_id');
+    const returnedSessionId = params.get('session_id');
+    const isPaymentReturn =
+      payment === 'success' && Boolean(returnedSessionId);
 
-    if (payment !== 'success' || !sessionId) {
-      return;
-    }
-
-    setPaymentReturnPending(true);
-
-    const stored = sessionStorage.getItem(
+    const pendingRaw = sessionStorage.getItem(
       'unimatch_pending_report',
     );
+    const verifiedRaw = sessionStorage.getItem(
+      'unimatch_verified_report',
+    );
 
-    if (!stored) {
-      console.warn(
-        '[Payment] No pending UniMatch report was found.',
-      );
-      return;
-    }
+    const parseStoredReport = (
+      raw: string | null,
+    ): StoredPaidReport | null => {
+      if (!raw) return null;
 
-    let report: {
-      reportRef?: string;
-      studentName?: string;
-      selectedCountry?: string;
-      targetLevel?: DegreeLevel;
-      selectedQualType?: string;
-      rawGrade?: string;
-      fieldOfInterest?: string;
-      reportGeneratedAt?: string;
+      try {
+        const parsed = JSON.parse(raw) as Partial<StoredPaidReport>;
+
+        if (
+          typeof parsed.reportRef !== 'string' ||
+          !parsed.reportRef
+        ) {
+          return null;
+        }
+
+        return parsed as StoredPaidReport;
+      } catch {
+        return null;
+      }
     };
 
-    try {
-      report = JSON.parse(stored);
-    } catch {
-      console.warn('[Payment] Invalid pending report state.');
+    const pendingReport = parseStoredReport(pendingRaw);
+    const verifiedReport = parseStoredReport(verifiedRaw);
+
+    const report = isPaymentReturn
+      ? pendingReport
+      : verifiedReport;
+
+    const sessionId = isPaymentReturn
+      ? returnedSessionId
+      : verifiedReport?.verifiedSessionId ?? null;
+
+    if (!report || !sessionId) {
+      if (isPaymentReturn) {
+        setPaymentReturnPending(true);
+        console.warn(
+          '[Payment] No recoverable pending report was found.',
+        );
+      }
       return;
     }
 
-    if (!report.reportRef) {
-      console.warn('[Payment] Missing report reference.');
-      return;
-    }
-
-    // Restore the candidate report in the same state
-    // it had immediately before checkout.
+    // Restore the exact matching criteria captured before checkout.
+    // In particular, Desired Fields must be restored; otherwise the
+    // live catalogue query falls back to a different local pool after
+    // returning from Stripe.
     if (report.studentName != null)
       setStudentName(report.studentName);
 
@@ -1966,13 +1995,25 @@ export default function App() {
     if (report.fieldOfInterest != null)
       setFieldOfInterest(report.fieldOfInterest);
 
+    if (Array.isArray(report.desiredFields)) {
+      setDesiredFields(
+        report.desiredFields
+          .filter(
+            (field): field is string =>
+              typeof field === 'string' && Boolean(field.trim()),
+          )
+          .slice(0, 3),
+      );
+    }
+
+    if (report.locale === 'en' || report.locale === 'fr') {
+      setLocale(report.locale);
+    }
+
     if (report.reportGeneratedAt != null)
       setReportGeneratedAt(report.reportGeneratedAt);
 
-    // Do not display the results page until React has restored
-    // the qualification derived from the saved country/type.
-    // Payment verification can happen immediately; submitted is
-    // restored in a separate effect once the profile is complete.
+    setPaymentReturnPending(true);
 
     let active = true;
 
@@ -2005,26 +2046,41 @@ export default function App() {
         return;
       }
 
-      // This is the ONLY customer-payment path
-      // that unlocks premium content.
-      setIsUnlocked(true);
-      setPaymentReturnPending(false);
+      // Premium access is granted only after fresh server-side Stripe
+      // verification. Persist only the checkout identifiers + report
+      // criteria in sessionStorage so a browser refresh can re-verify
+      // the same paid report without trusting a client-side unlock flag.
+      const verifiedState: StoredPaidReport = {
+        ...report,
+        verifiedSessionId: sessionId,
+        verifiedAt: new Date().toISOString(),
+      };
 
+      sessionStorage.setItem(
+        'unimatch_verified_report',
+        JSON.stringify(verifiedState),
+      );
       sessionStorage.removeItem(
         'unimatch_pending_report',
       );
 
-      // Remove Stripe identifiers from the visible URL
-      // after successful verification.
-      const cleanUrl = new URL(window.location.href);
-      cleanUrl.searchParams.delete('payment');
-      cleanUrl.searchParams.delete('session_id');
+      setIsUnlocked(true);
+      setPaymentReturnPending(false);
 
-      window.history.replaceState(
-        {},
-        '',
-        `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`,
-      );
+      if (isPaymentReturn) {
+        // Remove Stripe identifiers from the visible URL after
+        // successful verification. A refresh will use the verified
+        // sessionStorage record and re-check Stripe server-side.
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('payment');
+        cleanUrl.searchParams.delete('session_id');
+
+        window.history.replaceState(
+          {},
+          '',
+          `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`,
+        );
+      }
     };
 
     void verifyPayment();
@@ -2041,14 +2097,21 @@ export default function App() {
       Boolean(params.get('session_id'));
 
     if (
-      isPaymentReturn &&
+      (isPaymentReturn || isUnlocked) &&
       selectedCountry &&
       selectedQualification &&
-      rawGrade.trim()
+      rawGrade.trim() &&
+      desiredFields.length > 0
     ) {
       setSubmitted(true);
     }
-  }, [selectedCountry, selectedQualification, rawGrade]);
+  }, [
+    desiredFields.length,
+    isUnlocked,
+    rawGrade,
+    selectedCountry,
+    selectedQualification,
+  ]);
 
   const handleDownloadPdf = () => {
     if (typeof window !== 'undefined') {

@@ -1,0 +1,201 @@
+name: Finalize AI notice and QR mobile label
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply-and-validate:
+    name: apply-and-validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Guard audited App source
+        shell: bash
+        env:
+          PRE_AI_SHA: "1dd09ee7db41b6113d4a67753bd6b72141bfd2896f2b9963e171bd570df7bef3"
+          POST_AI_SHA: "dbe74281de4bf045f033d3591cbdd949f2e81bf9e90b947842bbd51f9028b649"
+        run: |
+          set -euo pipefail
+
+          ACTUAL_SHA="$(sha256sum src/App.tsx | awk '{print $1}')"
+
+          echo "Current App.tsx: $ACTUAL_SHA"
+          echo "Allowed pre-AI:   $PRE_AI_SHA"
+          echo "Allowed post-AI:  $POST_AI_SHA"
+
+          if [ "$ACTUAL_SHA" != "$PRE_AI_SHA" ] && [ "$ACTUAL_SHA" != "$POST_AI_SHA" ]; then
+            echo "::error::src/App.tsx is not one of the two audited versions. Refusing to modify it."
+            exit 2
+          fi
+
+      - name: Finalize notice and QR wording
+        shell: bash
+        env:
+          EXPECTED_FINAL_SHA: "1ee5491126d2c5e7c8762ac9010b822f080ad7c3d790db5dc58903833cad6103"
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          from pathlib import Path
+
+          path = Path("src/App.tsx")
+          source = path.read_text(encoding="utf-8")
+
+          # Add the bilingual AI transparency block only if the earlier
+          # AI-notice workflow has not already been run.
+          if "AI transparency notice" not in source:
+              old = """                  <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-xs font-medium leading-5 text-slate-700">
+"""
+
+              new = """                  <div className="mt-5 rounded-xl border border-emerald-200 bg-white p-3 text-xs leading-5 text-slate-700">
+                    <div className="font-black uppercase tracking-[0.1em] text-emerald-700">
+                      {locale === 'fr' ? 'Information sur l’utilisation de l’IA' : 'AI transparency notice'}
+                    </div>
+                    <p className="mt-1">
+                      {locale === 'fr'
+                        ? 'Ce rapport personnalisé de matching universitaire est généré avec l’assistance de l’intelligence artificielle à partir des informations que vous fournissez et des données académiques d’UniMatch. Les recommandations sont fournies à titre informatif et ne constituent ni une décision d’admission ni une garantie d’acceptation.'
+                        : 'This personalised university matching report is generated with the assistance of artificial intelligence using the information you provide and UniMatch’s academic data. The recommendations are informational guidance only and do not constitute an admission decision or guarantee of acceptance.'}
+                    </p>
+                  </div>
+
+                  <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-xs font-medium leading-5 text-slate-700">
+"""
+
+              if source.count(old) != 1:
+                  raise SystemExit(
+                      "AI notice insertion gate failed: payment disclosure label not found exactly once."
+                  )
+
+              source = source.replace(old, new, 1)
+
+          # The QR intentionally opens UniMatch itself, not a persisted report.
+          # Make the label explicit so users are not misled.
+          old_alt = 'alt="QR code to open this site on mobile"'
+          new_alt = 'alt="QR code to open UniMatch on mobile"'
+
+          old_caption = """<p style={{ fontSize: '10px', color: '#666', marginTop: '5px' }}>Open this site on mobile</p>"""
+          new_caption = """<p style={{ fontSize: '10px', color: '#666', marginTop: '5px' }}>
+                        {locale === 'fr' ? 'Ouvrir UniMatch sur mobile' : 'Open UniMatch on mobile'}
+                      </p>"""
+
+          if source.count(old_alt) != 1:
+              raise SystemExit("QR alt-text gate failed.")
+          if source.count(old_caption) != 1:
+              raise SystemExit("QR caption gate failed.")
+
+          source = source.replace(old_alt, new_alt, 1)
+          source = source.replace(old_caption, new_caption, 1)
+
+          path.write_text(source, encoding="utf-8")
+          PY
+
+          git diff --check
+
+          ACTUAL_FINAL_SHA="$(sha256sum src/App.tsx | awk '{print $1}')"
+          echo "Expected final App.tsx: $EXPECTED_FINAL_SHA"
+          echo "Actual final App.tsx:   $ACTUAL_FINAL_SHA"
+
+          if [ "$ACTUAL_FINAL_SHA" != "$EXPECTED_FINAL_SHA" ]; then
+            echo "::error::Final App.tsx differs from the audited result."
+            exit 3
+          fi
+
+      - name: Verify frontend contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          from pathlib import Path
+
+          source = Path("src/App.tsx").read_text(encoding="utf-8")
+
+          checks = {
+              "English AI notice present":
+                  "AI transparency notice" in source,
+              "French AI notice present":
+                  "Information sur l’utilisation de l’IA" in source,
+              "English QR caption":
+                  "Open UniMatch on mobile" in source,
+              "French QR caption":
+                  "Ouvrir UniMatch sur mobile" in source,
+              "QR still points to app origin":
+                  "window.location.origin" in source,
+              "payment disclosure remains":
+                  "paymentDisclosureAccepted" in source,
+              "Stripe checkout remains":
+                  "window.location.assign(checkoutUrl.toString())" in source,
+          }
+
+          failed = [name for name, ok in checks.items() if not ok]
+
+          print("=== FRONTEND FINALIZATION CONTRACTS ===")
+          for name, ok in checks.items():
+              print(f"{'PASS' if ok else 'FAIL'}  {name}")
+
+          if failed:
+              raise SystemExit(
+                  "Frontend finalization failure: " + ", ".join(failed)
+              )
+          PY
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+
+      - name: Production build
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run build
+
+      - name: Commit final frontend wording
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if git diff --quiet -- src/App.tsx; then
+            echo "No App.tsx changes to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add src/App.tsx
+          git commit -m "Clarify AI notice and mobile QR label"
+          git push origin HEAD:main
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "# AI notice + QR mobile label"
+            echo
+            echo "If this job is green:"
+            echo
+            echo "- the bilingual AI transparency notice is present before payment;"
+            echo "- the Preview Report QR caption now says Open UniMatch on mobile;"
+            echo "- the French caption says Ouvrir UniMatch sur mobile;"
+            echo "- the QR behavior itself is unchanged and still opens the UniMatch site;"
+            echo "- the production TypeScript/Vite build passed before commit;"
+            echo "- Vercel will redeploy the main-branch commit automatically."
+          } >> "$GITHUB_STEP_SUMMARY"

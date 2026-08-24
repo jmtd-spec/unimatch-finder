@@ -1,0 +1,118 @@
+name: Reconcile current provider website state
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reconcile-provider-websites:
+    name: reconcile-provider-websites
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify script and Supabase secret
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f scripts/reconcile-provider-website-state.py
+
+          if [ -z "${SUPABASE_DB_URL:-}" ]; then
+            echo "::error::Missing SUPABASE_DB_URL"
+            exit 1
+          fi
+
+          echo "Required script and secret: OK"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install database driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install "psycopg[binary]>=3.2,<4"
+
+      - name: Run full read-only reconciliation
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/reconcile-provider-website-state.py
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SUMMARY="scripts/data/provider-website-reconciliation-current/summary.json"
+
+          if [ -f "$SUMMARY" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          s = json.loads(
+              Path(
+                  "scripts/data/provider-website-reconciliation-current/summary.json"
+              ).read_text(encoding="utf-8")
+          )
+
+          lines = [
+              "# Provider website reconciliation — current production state",
+              "",
+              f"- Provider rows total: **{s['provider_rows_total']}**",
+              f"- Providers with website: **{s['providers_with_website']}**",
+              f"- Providers missing website: **{s['providers_missing_website']}**",
+              f"- Coverage: **{s['coverage_percent']}%**",
+              f"- Website URL issue rows: **{s['website_url_issue_rows']}**",
+              f"- Exact duplicate website groups: **{s['duplicate_exact_website_groups']}**",
+              f"- Duplicate host groups: **{s['duplicate_host_groups']}**",
+              f"- Expected 8,172 / 1,068 / 7,104 state matches: **{s['expected_state_matches']}**",
+              f"- Database transaction: **{s['database_transaction']}**",
+              f"- Database writes: **{s['database_writes']}**",
+              f"- Network requests: **{s['network_requests']}**",
+          ]
+
+          if s["website_url_issue_counts"]:
+              lines += ["", "## URL issues"]
+              for key, value in s["website_url_issue_counts"].items():
+                  lines.append(f"- {key}: **{value}**")
+
+          lines += [
+              "",
+              "## Safety",
+              "",
+              "**READ ONLY. This workflow performs no database or network writes.**",
+          ]
+
+          Path("provider-website-reconciliation-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+            cat provider-website-reconciliation-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload reconciliation artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-website-reconciliation-current-${{ github.run_id }}
+          path: scripts/data/provider-website-reconciliation-current/
+          if-no-files-found: error
+          retention-days: 30

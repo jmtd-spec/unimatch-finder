@@ -1,0 +1,110 @@
+name: Phase 2 bulk audit all missing provider websites
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "0 = all phase-2 candidates. Use only for troubleshooting."
+        required: true
+        default: "0"
+
+permissions:
+  contents: read
+
+jobs:
+  phase2-openalex:
+    name: phase2-openalex
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install "psycopg[binary]>=3.2,<4" "requests>=2.32,<3" "beautifulsoup4>=4.12,<5"
+
+      - name: Audit all previously unexhausted missing websites
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          EXTRA=""
+          if [ "${{ inputs.limit }}" != "0" ]; then
+            EXTRA="--limit ${{ inputs.limit }}"
+          fi
+
+          python scripts/audit-provider-websites-phase2-openalex.py \
+            --skip-manifest scripts/provider-website-phase2-skip-reviewed-213-20260824.json \
+            $EXTRA
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ -f scripts/data/provider-website-phase2-openalex/summary.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          s = json.loads(
+              Path(
+                  "scripts/data/provider-website-phase2-openalex/summary.json"
+              ).read_text(encoding="utf-8")
+          )
+
+          lines = [
+              "# Provider website phase 2 — OpenAlex bulk",
+              "",
+              f"- DB rows currently missing website: **{s['db_missing_website_rows']}**",
+              f"- Previously exhausted REVIEW rows skipped: **{s['known_review_rows_skipped']}**",
+              f"- Phase-2 candidates scanned: **{s['phase2_candidates_scanned']}**",
+              f"- Strong candidates: **{s['strong_candidates']}**",
+              f"- Review candidates: **{s['review_candidates']}**",
+              f"- Database transaction: **{s['database_transaction']}**",
+              f"- Database writes: **{s['database_writes']}**",
+              f"- ROR requests: **{s['ror_requests']}**",
+              "",
+              "## Classes",
+          ]
+
+          for key, value in sorted(s["class_counts"].items()):
+              lines.append(f"- {key}: **{value}**")
+
+          lines += [
+              "",
+              "## Safety gate",
+              "",
+              "**Audit only. No row is write-approved. Send the artifact for review before any SAFE_WRITE.**",
+          ]
+
+          Path("phase2-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+            cat phase2-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload phase-2 audit artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-website-phase2-openalex-${{ github.run_id }}
+          path: scripts/data/provider-website-phase2-openalex/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,176 @@
+name: Phase 2 v3 bulk audit all missing provider websites
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phase2-openalex-v3:
+    name: phase2-openalex-v3
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify required repo files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f scripts/audit-provider-websites-phase2-openalex-v2.py
+          test -f scripts/provider-website-phase2-skip-reviewed-213-20260824.json
+
+          echo "Phase-2 v2 script: OK"
+          echo "Existing 213-row skip manifest: OK"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install "psycopg[binary]>=3.2,<4" "requests>=2.32,<3" "beautifulsoup4>=4.12,<5"
+
+      - name: Automatic 25-row preflight
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python scripts/audit-provider-websites-phase2-openalex-v2.py \
+            --skip-manifest scripts/provider-website-phase2-skip-reviewed-213-20260824.json \
+            --limit 25 \
+            --output-dir scripts/data/provider-website-phase2-openalex-v3-smoke
+
+      - name: Gate full scan on preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path(
+              "scripts/data/provider-website-phase2-openalex-v3-smoke/phase2-results.json"
+          )
+          results = json.loads(path.read_text(encoding="utf-8"))
+          rows = results["rows"]
+          summary = results["summary"]
+
+          if len(rows) != 25:
+              raise SystemExit(f"Smoke expected 25 rows, got {len(rows)}")
+
+          technical = [
+              r for r in rows
+              if r.get("error")
+              or r.get("phase2_class") == "PHASE2_EXCEPTION"
+          ]
+
+          print("=== PHASE 2 V3 SMOKE GATE ===")
+          print("Rows:", len(rows))
+          print("Technical errors:", len(technical))
+          print("Classes:", summary.get("class_counts"))
+
+          if len(technical) >= 20:
+              for row in technical[:10]:
+                  print(row.get("provider_name"), "=>", row.get("error"))
+              raise SystemExit(
+                  "Systemic technical failure detected in smoke test; full scan blocked."
+              )
+
+          print("Smoke gate passed; proceeding to full scan.")
+          PY
+
+      - name: Full phase-2 v3 audit
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python scripts/audit-provider-websites-phase2-openalex-v2.py \
+            --skip-manifest scripts/provider-website-phase2-skip-reviewed-213-20260824.json \
+            --output-dir scripts/data/provider-website-phase2-openalex-v3
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ -f scripts/data/provider-website-phase2-openalex-v3/summary.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          s = json.loads(
+              Path(
+                  "scripts/data/provider-website-phase2-openalex-v3/summary.json"
+              ).read_text(encoding="utf-8")
+          )
+
+          lines = [
+              "# Provider website phase 2 v3 — OpenAlex bulk",
+              "",
+              f"- DB rows currently missing website: **{s['db_missing_website_rows']}**",
+              f"- Previously exhausted REVIEW rows skipped: **{s['known_review_rows_skipped']}**",
+              f"- Phase-2 candidates scanned: **{s['phase2_candidates_scanned']}**",
+              f"- Strong candidates: **{s['strong_candidates']}**",
+              f"- Review candidates: **{s['review_candidates']}**",
+              f"- Technical error rows: **{s['technical_error_rows']}**",
+              f"- Database transaction: **{s['database_transaction']}**",
+              f"- Database writes: **{s['database_writes']}**",
+              f"- ROR requests: **{s['ror_requests']}**",
+              "",
+              "## Classes",
+          ]
+
+          for key, value in sorted(s["class_counts"].items()):
+              lines.append(f"- {key}: **{value}**")
+
+          if s.get("technical_error_counts"):
+              lines += ["", "## Top technical errors"]
+              for key, value in s["technical_error_counts"].items():
+                  lines.append(f"- `{key}`: **{value}**")
+
+          lines += [
+              "",
+              "## Safety gate",
+              "",
+              "**Audit only. No row is write-approved. Send the artifact for review before any SAFE_WRITE.**",
+          ]
+
+          Path("phase2-v3-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+            cat phase2-v3-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+          elif [ -f scripts/data/provider-website-phase2-openalex-v3-smoke/summary.json ]; then
+            echo "# Phase 2 v3 stopped at smoke gate" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "The full scan was intentionally not started because the 25-row preflight detected a systemic technical problem." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload phase-2 v3 artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-website-phase2-openalex-v3-${{ github.run_id }}
+          path: |
+            scripts/data/provider-website-phase2-openalex-v3/
+            scripts/data/provider-website-phase2-openalex-v3-smoke/
+          if-no-files-found: warn
+          retention-days: 30

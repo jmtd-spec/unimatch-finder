@@ -1,0 +1,784 @@
+{
+  "manifest": "provider-website-phase2-v6-wikidata-web-44-20260824",
+  "source_v5_run_id": 32700113349,
+  "source_v5_unverified_count": 44,
+  "purpose": "Final read-only pass over the 44 DEEP_UNVERIFIED providers using current DB source_metadata, Wikidata P856 official website claims, and a bounded targeted public web search fallback.",
+  "rows": [
+    {
+      "provider_id": "565f2f30-e937-5af9-a1f0-fc94f3a284eb",
+      "provider_name": "Pädagogische Hochschule Kärnten",
+      "country_code": "AT",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://phwien.ac.at/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "1c957f26-386c-5719-9f65-2d63719709c1",
+      "provider_name": "\"G. S. Rakovski\" National Defense College",
+      "country_code": "BG",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://rnda.armf.bg/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "7d337a1f-d299-5746-9eaf-e98bcb83cec6",
+      "provider_name": "Medical University of Plovdiv",
+      "country_code": "BG",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://mu-plovdiv.bg/",
+          "source": "v4_proposed"
+        },
+        {
+          "url": "https://www.meduniversity-plovdiv.bg/en/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "5bdb64c0-b3ab-5b32-b1a9-05dff3e07c57",
+      "provider_name": "University of New York in Prague, s.r.o.",
+      "country_code": "CZ",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.unyp.cz/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "e16bb56a-fbda-595f-a062-21af21aeccb7",
+      "provider_name": "Evangelische Hochschule Hessen",
+      "country_code": "DE",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://ehs-dresden.de/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "76fe30ff-affb-595c-bcbb-16f0d90c3859",
+      "provider_name": "Hochschule Stralsund",
+      "country_code": "DE",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.hochschule-stralsund.de/",
+          "source": "v4_proposed"
+        },
+        {
+          "url": "https://www.fh-stralsund.de/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "6f98867e-f66e-518c-823b-a3e505ecde51",
+      "provider_name": "ECO-Conseil",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.tec-conseil.com/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "c60cf46e-3306-5df9-8265-5d79d3d1db46",
+      "provider_name": "EFA Toulouse",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.toulouse.archi.fr/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "a9228475-92fe-527f-8c0b-1288f67f1efe",
+      "provider_name": "ESG Montpellier",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://groupe-espi.fr/",
+          "source": "v4_proposed"
+        },
+        {
+          "url": "https://groupe-espi.fr/campus/espi-montpellier/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "3b5484da-a520-5d6f-ada6-18aec723bbd4",
+      "provider_name": "ESG Toulouse",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.toulouse.archi.fr/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "d759b5a0-e53d-5f51-9c3f-9d9f9f9f38b5",
+      "provider_name": "ESUP Lyon",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://groupe-espi.fr/",
+          "source": "v4_proposed"
+        },
+        {
+          "url": "https://groupe-espi.fr/campus/espi-lyon/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "164e87eb-920a-55cf-a206-83b066034b62",
+      "provider_name": "ISG Paris",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.iscparis.com/",
+          "source": "v4_proposed"
+        },
+        {
+          "url": "https://iscparis.com/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "f04a18ec-598d-5ea6-b02e-be5f487730e8",
+      "provider_name": "ISTEC Paris",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.iscparis.com/",
+          "source": "v4_proposed"
+        },
+        {
+          "url": "https://iscparis.com/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "1a5da0f0-f89a-5150-b103-928f132f88f6",
+      "provider_name": "Institut d'administration des entreprises de La Réunion",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.iae-paris.com/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "8baeb78d-5063-5d07-be08-d85088ec741f",
+      "provider_name": "Institut universitaire de santé",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://iuf.amue.fr/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "17cf16ec-a817-5ebf-8ed7-ee4986d94745",
+      "provider_name": "Institut universitaire européen de la mer - Brest",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www-iuem.univ-brest.fr/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "24280605-cdff-5f61-b319-82874bb6496a",
+      "provider_name": "Institution Saint-Pierre",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.institut-st-pierre.com/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "34c9bf21-0248-50bf-bb85-831bc0e559d7",
+      "provider_name": "Lycée Léonard de Vinci",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.devinci.fr/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "fb7fc5d6-6632-5438-aee6-d53ecee1afe0",
+      "provider_name": "Observatoire des sciences de l'Univers - Institut Pythéas",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_live_https_site_verified",
+      "v5_openalex_id": "https://openalex.org/I4210093025",
+      "v5_openalex_name": "Institut Pytheas",
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.osupytheas.fr/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "ed32bbfb-4703-5051-9867-5238cef4d379",
+      "provider_name": "UFR Centre d'études supérieures de la Renaissance",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.cesr.cnrs.fr/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "f8d80cc8-1dfe-5141-b0f8-bcfd0c5ce713",
+      "provider_name": "École des Avocats du Nord-Ouest",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.cfpa-online.com/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "1ee9e697-7ed6-5755-a04a-0191945c66a9",
+      "provider_name": "École nationale supérieure d'ingénieurs Sud Alsace",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.ensicaen.fr/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "6662681f-dcd2-55cd-89fb-c674d986ae99",
+      "provider_name": "École nationale supérieure de techniques avancées site de Palaiseau",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.ensta.fr/",
+          "source": "v4_proposed"
+        },
+        {
+          "url": "https://www.ensta-paris.fr/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "d8b9b1dd-93ed-5861-ac08-d89e7e33da7b",
+      "provider_name": "École supérieure d'arts et médias de Caen - site de Cherbourg",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.esam-c2.fr/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "ccf6a66d-42e3-5856-9be0-032d3df4ca64",
+      "provider_name": "École supérieure de commerce d'Annecy",
+      "country_code": "FR",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.rennes-sb.fr/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "f96954e5-3605-5a57-86db-1b40489caec0",
+      "provider_name": "Università degli studi Gabriele D'Annunzio di Chieti e Pescara",
+      "country_code": "IT",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.unich.it/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "d04e8709-c702-52f0-9fe0-60b5d098f4d6",
+      "provider_name": "Università degli studi di L'Aquila",
+      "country_code": "IT",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.univaq.it/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "11148834-82a0-5847-8a85-22ac7ac0c297",
+      "provider_name": "Università telematica Unitelma Sapienza di Roma",
+      "country_code": "IT",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.unitelmasapienza.it/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "bdaa754a-bfc9-5ee5-b6f5-85dee637f1f0",
+      "provider_name": "General Jonas Zemaitis Military Academy of Lithuania",
+      "country_code": "LT",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://lka.lt/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "e25db9cf-d567-5070-a193-fedcdb1e82e8",
+      "provider_name": "Akademia Mazowiecka w Płocku",
+      "country_code": "PL",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://mazowiecka.edu.pl/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "45b6c721-8f6f-5171-9227-e42892cf7706",
+      "provider_name": "Akademia Nauk Stosowanych w Nowym Sączu",
+      "country_code": "PL",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://answalcz.pl/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "296c6560-f8ce-5834-bbb5-c36118eca008",
+      "provider_name": "Akademia Nauk Stosowanych w Raciborzu",
+      "country_code": "PL",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://answalcz.pl/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "080b81cb-955d-593f-a7a6-c26b10e0232c",
+      "provider_name": "Akademia Wychowania Fizycznego im. Polskich Olimpijczyków we Wrocławiu",
+      "country_code": "PL",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://awf.wroc.pl/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "4735bcf0-a1c8-57a4-bcf2-525c5f693bc9",
+      "provider_name": "Gdańska Akademia Medyczna Nauk Stosowanych",
+      "country_code": "PL",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://wam.edu.pl/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "cccb5ac4-21cf-5897-b4ce-16a79dbab884",
+      "provider_name": "Państwowa Akademia Nauk Stosowanych w Nysie",
+      "country_code": "PL",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://pansp.pl/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "a197708f-7c52-5ded-a638-66bc2c56ecb9",
+      "provider_name": "Wyższa Szkoła Biznesu w Gorzowie Wlkp.",
+      "country_code": "PL",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.wsb.gorzow.pl/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "ec27925d-2985-5b89-98ca-1d0e41592f32",
+      "provider_name": "Wyższa Szkoła Informatyki i Zarządzania z siedzibą w Rzeszowie",
+      "country_code": "PL",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://kandydaci.wsiz.rzeszow.pl/en/lang.html",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "0a1799eb-bc38-5483-bcca-09f8b09b0a01",
+      "provider_name": "Instituto Politécnico do Porto - Escola Superior de Música e Artes do Espetáculo",
+      "country_code": "PT",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.esmae.ipp.pt/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "fda00af5-7ee1-5fee-80c6-7db578f938f4",
+      "provider_name": "INSTITUTUL TEOLOGIC PENTICOSTAL DIN BUCUREȘTI",
+      "country_code": "RO",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://itb.ro/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "6fe31594-99dc-5df0-8742-10e8ce047437",
+      "provider_name": "UNIVERSITATEA DE ȘTIINȚE AGRICOLE ȘI MEDICINĂ VETERINARĂ DIN CLUJ-NAPOCA",
+      "country_code": "RO",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.usamvcluj.ro/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "25ab544c-1154-5e9a-b3ef-8a2498ff2fbc",
+      "provider_name": "UNIVERSITATEA NAȚIONALĂ DE ARTE \"GEORGE ENESCU\" DIN IAȘI",
+      "country_code": "RO",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://www.arteiasi.ro/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "dd826c85-c08a-5f99-aa98-0f3f07b4f7ce",
+      "provider_name": "UNIVERSITATEA NAȚIONALĂ DE ARTĂ TEATRALĂ ȘI CINEMATOGRAFICĂ",
+      "country_code": "RO",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://unatc.ro/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "86dd1b3d-af5f-5489-8ccb-51405852519f",
+      "provider_name": "UNIVERSITATEA NAȚIONALĂ DE ARTĂ TEATRALĂ ȘI CINEMATOGRAFICĂ \"I. L. CARAGIALE\" DIN BUCUREȘTI",
+      "country_code": "RO",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://unatc.ro/",
+          "source": "v4_openalex"
+        }
+      ],
+      "v5_proposed_website": null
+    },
+    {
+      "provider_id": "f61f1230-3867-59cf-a830-0a691f669c7b",
+      "provider_name": "UNIVERSITATEA NAȚIONALĂ DE EDUCAȚIE FIZICĂ ȘI SPORT DIN BUCUREȘTI",
+      "country_code": "RO",
+      "city": null,
+      "v5_class": "DEEP_UNVERIFIED",
+      "v5_reason": "no_same_country_openalex_candidate",
+      "v5_openalex_id": null,
+      "v5_openalex_name": null,
+      "v5_candidate_urls": [
+        {
+          "url": "https://unefs.ro/",
+          "source": "v4_proposed"
+        }
+      ],
+      "v5_proposed_website": null
+    }
+  ]
+}

@@ -1,0 +1,1498 @@
+{
+  "manifest": "provider-website-phase2-skip-reviewed-213-20260824",
+  "count": 213,
+  "purpose": "Skip the 213 provider rows already exhausted by prior ROR, cross-registry, deep-web, and name-discovery audits. The phase-2 bulk workflow focuses on the previously untouched/rejected missing-website population instead of repeating the same work.",
+  "rows": [
+    {
+      "provider_id": "451e7fce-e7d9-5359-8fd7-3520bcd5296c",
+      "provider_name": "FH JOANNEUM GmbH, Universität für Musik und darstellende Kunst Graz",
+      "country_code": "AT",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "021a0029-f2c2-555d-b790-1ca8c03cd198",
+      "provider_name": "Universität Graz, Universität für Musik und darstellende Kunst Graz",
+      "country_code": "AT",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "93142bc9-fb1a-59e5-a749-68c569fc4896",
+      "provider_name": "\"St. Cyril and St. Methodius\" University of Veliko Tarnovo (AU)",
+      "country_code": "BG",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "7830fcd9-2aeb-575f-8889-deec587f6aa3",
+      "provider_name": "National Sports Academy \"Vasil Levski\"",
+      "country_code": "BG",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "1056bc9e-650f-52f3-9135-2fad505926e2",
+      "provider_name": "Technical University of Varna",
+      "country_code": "BG",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "476cc0b9-9c02-5350-8c84-c76281dfbd16",
+      "provider_name": "University of Mining and Geology \"St. Ivan Rilski\"",
+      "country_code": "BG",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "5a9fd017-c0e7-50f0-a7a4-2f6f089b1599",
+      "provider_name": "Varna University of Management - Varna",
+      "country_code": "BG",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "f7ece796-220f-58fb-9381-5e9efa78bc6d",
+      "provider_name": "Anglo-americká vysoká škola, a. s.",
+      "country_code": "CZ",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "339e1cb9-f178-5bb3-9e2d-5e3b67823300",
+      "provider_name": "Albert-Ludwigs-Universität Freiburg im Breisgau",
+      "country_code": "DE",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "dab26cd8-e13d-5153-afe7-624ff9a889b8",
+      "provider_name": "Bergische Universität Wuppertal, RWTH Aachen",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "4f12ac25-6c67-5129-a737-956dbfca1641",
+      "provider_name": "Berlin International University of Applied Sciences",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "70238b3f-5a54-5634-8f82-625f17236a2e",
+      "provider_name": "HAWK Hochschule für angewandte Wissenschaft und Kunst Hildesheim/Holzminden/Göttingen, Universität Göttingen",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "0e4cf56f-e543-517c-9b5d-3dfdfafee9fd",
+      "provider_name": "HMU Health and Medical University Potsdam",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "fec493c7-b3e5-56f4-b4ad-6996a0502ac5",
+      "provider_name": "Hochschule Anhalt - Anhalt University of Applied Sciences",
+      "country_code": "DE",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "caba0ab1-fef9-55c1-9b23-c0591ab81b45",
+      "provider_name": "Hochschule Fulda - University of Applied Sciences",
+      "country_code": "DE",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "ce9c7cac-4c57-5f89-9610-735920f0ad3f",
+      "provider_name": "Hochschule für angewandte Wissenschaften Ansbach",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "f66383c6-223b-5a96-811a-452b9e417c4c",
+      "provider_name": "Hochschule für angewandte Wissenschaften Coburg",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "3f206799-8694-5f58-aa7a-3738b3a7e816",
+      "provider_name": "Hochschule für angewandte Wissenschaften Neu-Ulm",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "c894ac9d-e047-551e-b448-50ce45b337d0",
+      "provider_name": "Hochschule für angewandte Wissenschaften Weihenstephan-Triesdorf",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "94ea2f74-5a59-5a76-9743-664abcf568a9",
+      "provider_name": "Hochschule für Bildende Künste (Städelschule)",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "ceb5a208-6174-5388-87fb-8fb878550c6d",
+      "provider_name": "Hochschule für Musik, Theater und Medien Hannover",
+      "country_code": "DE",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "36707ec1-73fb-508e-98d5-33557006ee43",
+      "provider_name": "Hochschule Neubrandenburg - University of Applied Sciences",
+      "country_code": "DE",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "35020071-fe8a-5be0-b250-edf3e546afe1",
+      "provider_name": "Johann Wolfgang Goethe-Universität, Frankfurt am Main, Universität Mainz",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "7b507696-3f85-5acb-831e-89fe48e23a9f",
+      "provider_name": "Ludwig-Maximilians-Universität München, TU München",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "1acba580-c164-591d-aadd-7c7d8217aeaa",
+      "provider_name": "Otto-Friedrich-Universität Bamberg, Hochschule Coburg",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "e60e12ed-335b-5713-8846-d415b42074af",
+      "provider_name": "Private Hochschule für Wirtschaft und Technik Vechta/Diepholz",
+      "country_code": "DE",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "a9915e73-a0ce-5c54-a901-afa662ca32ec",
+      "provider_name": "Staatliche Hochschule für Musik Trossingen, Hochschule Furtwangen",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "579d6972-5c1b-5910-8a20-55c3e9756dd1",
+      "provider_name": "Technische Universität Dresden, RWTH Aachen",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "55a15120-8866-5921-894a-553c9da8d16f",
+      "provider_name": "Tomorrow University of Applied Sciences",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "35194dde-226a-58b3-8863-435113980a87",
+      "provider_name": "Universität Hamburg, Hochschule für Angewandte Wissenschaften Hamburg",
+      "country_code": "DE",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "6c4e5c9d-d77e-5627-937b-8e2143cf4354",
+      "provider_name": "ACESTE-Conservatoire national des arts et métiers",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "f5e76460-2c14-566e-b183-a8afff80c111",
+      "provider_name": "Campus de Caen de l'Institut d'études politiques de Rennes",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "b955767c-808b-5a2b-b82a-073d53a7fb53",
+      "provider_name": "Conservatoire national des arts et métiers - site de Paris",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "036b2f5d-0041-5dbf-89ae-30a05816f8cb",
+      "provider_name": "Conservatoire national des arts et métiers de la Martinique",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "4d491b03-38e2-563b-9c7c-8e3d4ebbb668",
+      "provider_name": "École de Psychologues Praticiens - Paris",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "65781065-cdaf-5875-a2b5-76deae427edc",
+      "provider_name": "École des beaux-arts de Beaune",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "5da7daf1-a1ee-5e4a-8ecf-b70306b53f65",
+      "provider_name": "École des beaux-arts de Sète",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "bd0e9d03-2d55-53ba-b1fa-36cb3ca84b74",
+      "provider_name": "École européenne supérieure d'art de Bretagne - site de Brest",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "452e86b2-f6f7-5819-9a09-4b061daf8e1c",
+      "provider_name": "École européenne supérieure d'art de Bretagne - site de Lorient",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "91508d4b-be79-57d6-82c9-44d74c200612",
+      "provider_name": "École européenne supérieure d'art de Bretagne - site de Quimper",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "34655ca3-8295-5ee5-a49a-b5b7f9dc4a77",
+      "provider_name": "École européenne supérieure d'art de Bretagne - site de Rennes",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "a10450c6-ffbf-54eb-9c91-c2a7040f0b9a",
+      "provider_name": "École nationale des greffes",
+      "country_code": "FR",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "eeb779cf-39db-523b-97e2-d117c5c7edd5",
+      "provider_name": "École nationale supérieure d'architecture",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "14e409ef-0a38-542b-aa8b-eed8793b3df5",
+      "provider_name": "École nationale supérieure d'architecture de Montpellier",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "4471788c-0b60-5e5b-9506-cb2faa3d10e3",
+      "provider_name": "École nationale supérieure d'art",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "021e0558-ecc4-539d-8b62-c3f492f62bcb",
+      "provider_name": "École nationale supérieure d'art dramatique",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "edb4c13a-5032-5d06-816a-d7186488ba73",
+      "provider_name": "École nationale supérieure d'art Villa Arson",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "44a8f4bd-f641-5b86-ad71-64dc10a57c20",
+      "provider_name": "École nationale supérieure de Chimie de Paris - PSL",
+      "country_code": "FR",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "d3ec3b4f-1f11-54ec-ba28-f2cef1695e6e",
+      "provider_name": "École nationale supérieure de paysage site de Versailles",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "9c395f33-b9f9-5692-9ace-12ed8196327d",
+      "provider_name": "École nationale supérieure de police",
+      "country_code": "FR",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "ebd32285-f622-5fa0-a222-7ec7f59714a8",
+      "provider_name": "École nationale supérieure des Mines d'Albi - IMT Mines Albi",
+      "country_code": "FR",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "17c89ff5-61d5-5541-a248-6ba77b357456",
+      "provider_name": "École nationale supérieure des mines de Saint-Étienne - campus de Saint-Étienne",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "4a5d330d-817a-51e0-afe4-14b504ac0df7",
+      "provider_name": "École nationale supérieure des mines de Saint-Étienne - Campus Provence",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "9b5b4c1a-4952-53f7-90f9-f606afb47f30",
+      "provider_name": "École nationale supérieure du paysage site de Marseille",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "fe975e30-221e-5bf5-b9ee-8c200cf33ba7",
+      "provider_name": "École nationale supérieure Mines-Télécom Atlantique Bretagne Pays de la Loire - campus de Brest",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "b64c14b4-7ecd-5520-9a3d-04ac3b30b8fc",
+      "provider_name": "École nationale supérieure Mines-Télécom Atlantique Bretagne Pays de la Loire - campus de Nantes",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "d9dd8795-c32f-589f-bb37-943f96a541da",
+      "provider_name": "École nationale supérieure Mines-Télécom Atlantique Bretagne Pays de la Loire - campus de Rennes",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "3855f881-2212-5e6b-b64c-75ef26fd73de",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Bordeaux",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "599c2c65-cd7d-59ab-90f0-340fd7ffdb39",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de La Réunion",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "32ba408a-be38-5d3a-8dbf-5a3a467d6a1b",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Lille",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "ac4f0cff-2e06-58e1-8b48-2d8d37f9192d",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Lyon",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "5ffa301d-90e1-5129-b90a-2bca001e24e7",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Marseille",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "537827c6-a7ca-5e79-9811-87648fabaa37",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Montpellier",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "df672aad-6a0b-5ffb-b93f-8acc54f142fb",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Moulins",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "72ae9b1f-ef8e-5ce6-93e1-08742624fcc3",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Mulhouse",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "e3b6389d-5c73-5ab8-b015-cc7a9d83bda4",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Nancy",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "4eb538ea-3d3b-5a2d-8385-0843bf042290",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Nantes",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "94227ca0-156d-5b25-9daf-7211c9903283",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Nice",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "621e1698-89c4-5405-b35a-9ad5abaa5cb8",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Paris",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "f50143cf-116e-5448-b219-0ed1243cb0d6",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Rennes",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "329378a8-4df0-57eb-9d68-c6f929be825c",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Strasbourg",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "16ec916f-04fc-55e4-8341-fd1e5e244d99",
+      "provider_name": "École pour l'informatique et les nouvelles technologies - campus de Toulouse",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "17f8a3bc-68df-5346-8b22-4551098720e6",
+      "provider_name": "École pour l'informatique et les techniques avancées - site de Lyon",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "a80560a0-77a0-59cd-8af8-3da47735ba39",
+      "provider_name": "École pour l'informatique et les techniques avancées - site de Rennes",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "35c530b5-702d-5d20-99e6-9867d9caf885",
+      "provider_name": "École pour l'informatique et les techniques avancées - site de Strasbourg",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "8557484c-1a9d-574c-810b-13ad47de0268",
+      "provider_name": "École pour l'informatique et les techniques avancées - site de Toulouse",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "1b1635ed-4005-5164-999f-5885e3937949",
+      "provider_name": "École pour l'informatique et les techniques avancées - site du Kremlin-Bicêtre",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "fdce534a-6fd0-598e-8eb8-1cc7a09f4f25",
+      "provider_name": "École spéciale militaire de Saint-Cyr",
+      "country_code": "FR",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "36764d43-4193-58cd-8783-c1233efcc2c1",
+      "provider_name": "École supérieure angevine d'informatique et de productique - site d'Aix-en-Provence",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "88478456-27eb-5f7e-9e3c-783eeab20935",
+      "provider_name": "École supérieure angevine d'informatique et de productique - site d'Angers",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "a92e316f-a2fe-5e46-b6b0-562b50888c3f",
+      "provider_name": "École Supérieure d'Art et Design Le Havre-Rouen - Campus Le Havre",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "f849d60b-49dd-5089-8254-af6d4a4b47cf",
+      "provider_name": "École Supérieure d'Art et Design Le Havre-Rouen - Campus Rouen",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "5bc48266-5f95-5d20-917e-47a5afb238ce",
+      "provider_name": "École supérieure d'électronique de l'Ouest - site Angers",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "ef79c70c-8dfc-51ea-b384-14e4440373d8",
+      "provider_name": "École supérieure d'électronique de l'Ouest - site Dijon",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "df4ba01e-1349-5b15-8776-23a40bdf8739",
+      "provider_name": "École supérieure d'électronique de l'Ouest - site Paris-Vélizy",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "98b7ca00-57b8-5348-9b91-88fef107794c",
+      "provider_name": "École supérieure d'informatique électronique automatique - campus d'Agen",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "492abd32-abda-5376-bc5c-54f10b6e3f94",
+      "provider_name": "École supérieure d'informatique électronique automatique - campus d'Ivry-sur-Seine",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "134093ac-11e0-5c74-ae81-5b5a30b8283f",
+      "provider_name": "École supérieure d'informatique électronique automatique - campus de Laval",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "3905fa5d-3d1c-5c9b-b575-fa751b8a9fb3",
+      "provider_name": "École supérieure d'informatique électronique automatique - campus de Paris",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "4a64d75e-b609-5cd9-94ed-a30f85921b27",
+      "provider_name": "École supérieure d'ingénieurs Léonard de Vinci - campus cyber",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "9acb97c5-fa4e-5fe1-8395-73741697b027",
+      "provider_name": "École supérieure d'ingénieurs Léonard de Vinci - campus de Montpellier",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "6585725b-889c-5db0-8877-87c67f8fe84d",
+      "provider_name": "École supérieure d'ingénieurs Léonard de Vinci - campus de Nantes",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "25565d8a-b3eb-5a2a-a1a4-a1a57956e7ff",
+      "provider_name": "École supérieure d'ingénieurs Léonard de Vinci - campus de Paris",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "7528ee18-d856-50fc-a545-147af3430eb5",
+      "provider_name": "École supérieure de chimie, physique, électronique de Lyon",
+      "country_code": "FR",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "048b89dd-5627-5a71-892e-06dd448bb7b7",
+      "provider_name": "École supérieure des agricultures - campus d'Angers",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "57c3e657-caa9-5e58-9664-acd315f1e741",
+      "provider_name": "École supérieure des agricultures - Paris - St Quentin",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "ef2a08c6-5b53-5c43-ac6c-2b6a6ccac107",
+      "provider_name": "École supérieure des professions immobilières - campus Bordeaux",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "edeb492f-4441-5376-9d22-16e66c8b8cc2",
+      "provider_name": "École supérieure des professions immobilières - campus de Lyon",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "1c32f760-5b4f-58c9-b287-6d304819c814",
+      "provider_name": "École supérieure des professions immobilières - campus Lille",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "cf48ce36-2477-5af8-a687-098dc20c84aa",
+      "provider_name": "École supérieure des professions immobilières - campus Montpellier",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "c477939f-9412-524b-ab52-110c2d18b409",
+      "provider_name": "École supérieure des professions immobilières - campus Nantes",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "df590bb8-ca5d-5bd9-b1ae-2a1b56f951c9",
+      "provider_name": "École supérieure des professions immobilières - Campus Paris - Groupe ESPI",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "def46f03-03ea-50b0-a284-be6bad1e56f5",
+      "provider_name": "École supérieure des techniques aéronautiques et de construction automobile - Bordeaux",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "3e6c28c5-7244-52d9-abde-bb0b7d7b4b2c",
+      "provider_name": "École supérieure des techniques aéronautiques et de construction automobile - Laval",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "259631ad-7471-518c-a797-b688e4c1623c",
+      "provider_name": "École supérieure des techniques aéronautiques et de construction automobile - Paris-Saclay",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "bb7216c2-a3ad-581d-ae45-6414a4fbf422",
+      "provider_name": "Faculté libre de droit Paris",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "2b9094d9-35ee-5316-9d28-a8cbecbdb357",
+      "provider_name": "Institut d'administration des entreprises de Perpignan",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "377b5fa3-a397-5032-9c4e-3f0e0d96a15b",
+      "provider_name": "Institut d'administration des entreprises Paris-Est - Site Créteil",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "54d95393-37e3-58b6-99ee-b636f87dfd32",
+      "provider_name": "Institut d'administration des entreprises Paris-Est - Site Sénart",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "2fbaaf85-79b6-5c54-be43-787870f73699",
+      "provider_name": "Institut d'études politiques (Sciences Po Rennes)",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "6c0b5f77-57f9-5c65-96af-6232e679c455",
+      "provider_name": "Institut d'optique théorique et appliquée - campus de Bordeaux",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "d73f0141-1984-5598-ae06-a77696e8ec18",
+      "provider_name": "Institut d'optique théorique et appliquée - campus de Palaiseau",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "b47325d1-3383-57c0-b91d-2cd2eeb16e38",
+      "provider_name": "Institut Mines - Télécom École de Management",
+      "country_code": "FR",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "a59e367e-dc4a-56d7-a5b0-b8735dd43d92",
+      "provider_name": "Institut national des sciences appliquées Centre-Val de Loire - site de Blois",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "c60a2d07-363f-55ba-8e9b-e46c06730655",
+      "provider_name": "Institut national des sciences appliquées Centre-Val de Loire - site de Bourges",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "51fadf38-6b70-5a8a-99fc-82da6168fac0",
+      "provider_name": "Institut national des sciences appliquées de Lyon - site de Lyon",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "6512dbbe-6ec9-5148-b18e-208010a4087f",
+      "provider_name": "Institut national des sciences appliquées de Lyon - site Oyonnax",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "fbef0b02-bc59-5f9d-86d0-b7f6cb39c7e5",
+      "provider_name": "Institut polytechnique des sciences avancées - campus d'Ivry-sur-Seine",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "7a226d38-17ef-58f9-8b19-8676f34a8b80",
+      "provider_name": "Institut polytechnique des sciences avancées - campus de Lyon",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "03127fa1-b696-58e3-8545-c26f83a89f2d",
+      "provider_name": "Institut polytechnique des sciences avancées - campus de Toulouse",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "c172f32a-6dc5-54fa-ac08-80ceb098f93a",
+      "provider_name": "Institut supérieur d'agriculture Rhône-Alpes - campus d'Avignon",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "5a836fbd-e8a0-5aea-8e41-4c4fd7def6f4",
+      "provider_name": "Institut supérieur d'agriculture Rhône-Alpes - campus de Lyon",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "3fd967d8-467b-5c5b-8eee-117ced001d79",
+      "provider_name": "Institut supérieur de biotechnologies de Paris - campus de Lyon",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "082e3d1e-9ce6-5782-8881-ba0cfd304ba5",
+      "provider_name": "Institut supérieur de biotechnologies de Paris - campus de Villejuif",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "6865f1d3-a723-5781-b403-651c7a8e92e8",
+      "provider_name": "Institut supérieur de l'électronique et du numérique Yncréa Ouest - campus de Brest",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "38bce76f-e525-58fa-a882-c32959e666d8",
+      "provider_name": "Institut supérieur de l'électronique et du numérique Yncréa Ouest - campus de Caen",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "fdaef664-aeca-567b-ba02-8c5821cf58b4",
+      "provider_name": "Institut supérieur des matériaux du Mans - ISMANS CESI Le Mans",
+      "country_code": "FR",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "5eb85149-bf9a-5131-b8a5-be588b0621d5",
+      "provider_name": "Institut universitaire de technologie d'Amiens",
+      "country_code": "FR",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "2300ddd3-a093-59c9-8ab3-96d14c22f752",
+      "provider_name": "JUNIA Institut supérieur de l'électronique et du numérique - campus de Bordeaux",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "8d82c0f5-7bb1-5ce1-8af6-0bfee21ca763",
+      "provider_name": "JUNIA Institut supérieur de l'électronique et du numérique - campus de Lille",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "2878aebf-c2f8-5059-bf6f-09805ef29e33",
+      "provider_name": "L'École de design Nantes Atlantique - site de Laval",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "fd211e0a-5271-5cc0-a60e-c9eff16c3b20",
+      "provider_name": "L'École de design Nantes Atlantique - site de Nantes",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "d27fde9a-bc0a-5347-88a7-fa67331186c0",
+      "provider_name": "Université de technologie de Belfort-Montbéliard - campus de Belfort",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "af86ded5-0e43-585e-9e52-ccb6152200b7",
+      "provider_name": "Université de technologie de Belfort-Montbéliard - campus de Montbéliard",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "103b871f-a84e-5d89-933a-1e7908b81f6a",
+      "provider_name": "Université de technologie de Belfort-Montbéliard - campus de Sevenans",
+      "country_code": "FR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "7bdbe827-da88-5876-bb1f-8def01775937",
+      "provider_name": "Sveučilište Josipa Jurja Strossmayera u Osijeku - Odjel za biologiju",
+      "country_code": "HR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "de036cba-c9d3-5d3c-bc55-e110a77764dd",
+      "provider_name": "Sveučilište Josipa Jurja Strossmayera u Osijeku - Odjel za fiziku",
+      "country_code": "HR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "ae9969e9-3d57-5c6b-b0c2-a68315506e53",
+      "provider_name": "Sveučilište Josipa Jurja Strossmayera u Osijeku - Odjel za kemiju",
+      "country_code": "HR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "11f1893a-3da7-5751-86e4-37cc6e4f7145",
+      "provider_name": "Sveučilište Josipa Jurja Strossmayera u Osijeku, Filozofski fakultet",
+      "country_code": "HR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "908274e6-10e8-52f2-82c8-2ed254bf6d0f",
+      "provider_name": "Sveučilište Josipa Jurja Strossmayera u Osijeku, Pravni fakultet Osijek",
+      "country_code": "HR",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "9d86fd1e-4927-5d17-a781-fd59285cba72",
+      "provider_name": "Egri Hittudományi Főiskola",
+      "country_code": "HU",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "29b3e10a-fa20-58e4-b387-4ad2224f0c3b",
+      "provider_name": "IBS Nemzetközi Üzleti Főiskola",
+      "country_code": "HU",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "f88eba4f-4b16-5a50-bd34-747b592c5d9e",
+      "provider_name": "Szent Pál Akadémia",
+      "country_code": "HU",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "adbe7fa7-363d-52a5-b615-6bb1c6cf22d8",
+      "provider_name": "Wesley János Lelkészképző Főiskola",
+      "country_code": "HU",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "be1da1ed-8546-5eb8-bb4b-0e79fc2d4565",
+      "provider_name": "Libera Università Maria SS.Assunta - (LUMSA) di Roma",
+      "country_code": "IT",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "931dd5a5-f568-50d6-8aa3-08b526658dd4",
+      "provider_name": "Link Campus University di Roma",
+      "country_code": "IT",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "bde4005c-d0fd-5349-9e34-383f67eaaa64",
+      "provider_name": "Politecnico di Bari",
+      "country_code": "IT",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "0c8e6042-e394-5f43-8898-92c322843f2e",
+      "provider_name": "Università degli studi di Catanzaro - Magna Grecia",
+      "country_code": "IT",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "23194529-9199-5dea-81f3-dc3613e26411",
+      "provider_name": "Università degli studi di Roma \"Foro Italico\"",
+      "country_code": "IT",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "b0514c46-3a5f-5fc6-8ecc-650c07b664bf",
+      "provider_name": "Università telematica internazionale UNINETTUNO di Roma",
+      "country_code": "IT",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "e94d9dc6-b7ee-52bc-bce2-4fd453073410",
+      "provider_name": "\"ISM University of Management and Economics\", JSC",
+      "country_code": "LT",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "c33254de-8860-5a35-af56-ff463e71823b",
+      "provider_name": "Alytus Faculty of Kauno kolegija / Higher Education Institution",
+      "country_code": "LT",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "85162c61-108c-53ef-a564-53b5e1a6b511",
+      "provider_name": "Kauno kolegija / Higher Education Institution",
+      "country_code": "LT",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "fcf80373-cfa9-527f-8972-c3630b8fa386",
+      "provider_name": "Public institution Lithuania Business University of Applied Sciences",
+      "country_code": "LT",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "5191182f-11c9-52ec-bded-f2c2be2c20a5",
+      "provider_name": "Šiaulių valstybinė kolegija / Higher Education Institution",
+      "country_code": "LT",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "6c25b6b2-d530-5eaa-9092-577058df049b",
+      "provider_name": "Tauragė Subdivision of Kauno kolegija / Higher Education Institution",
+      "country_code": "LT",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "97b6ff69-fe98-5d1c-a289-95bfd711da2d",
+      "provider_name": "Breda University of Applied Sciences",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "fdcf789b-478f-5251-8d19-9dcab3cdc1c4",
+      "provider_name": "Stichting Amsterdamse Hogeschool voor de Kunsten",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "9f88883c-873e-5bf6-bdd2-1231eaefd300",
+      "provider_name": "Stichting Breda University of Applied Sciences",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "b6353c59-8dfe-50e6-b8dd-c0ffd9858969",
+      "provider_name": "Stichting Design Academy Eindhoven",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "9a1ebe45-188d-5fa1-9180-d3cd4c7ff06e",
+      "provider_name": "Stichting Hanzehogeschool Groningen",
+      "country_code": "NL",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "29fa9497-8687-57f7-811b-906c4d94b702",
+      "provider_name": "Stichting Hogeschool Rotterdam",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "27bdce27-57ab-51f3-af08-16664643944b",
+      "provider_name": "Stichting Hogeschool Utrecht",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "90f948ab-85ba-55f1-9be8-4fa30065116b",
+      "provider_name": "Stichting Hogeschool van Amsterdam",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "a2fa8038-f889-59c0-af10-283756379f69",
+      "provider_name": "Stichting Hogeschool van Arnhem en Nijmegen",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "630744bf-c2f5-531d-92ec-4f5adbebd841",
+      "provider_name": "Stichting HZ University of Applied Sciences",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "e52e8d6b-8c2a-5b5b-88c3-1882b129861f",
+      "provider_name": "Stichting Iselinge Hogeschool",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "3cbe4d4b-249b-53f7-8a9b-4b67c5dc2d50",
+      "provider_name": "Stichting Universiteit voor Humanistiek",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "172a069f-d4d2-52a6-8eb8-36dc3f43a4b6",
+      "provider_name": "Stichting Van Hall Larenstein",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "804e9a02-b3b9-5bca-9d1e-037841673b5e",
+      "provider_name": "UMIO | Maastricht University",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "4c6127f2-1c4e-5bc0-8665-9b3d976324d0",
+      "provider_name": "Universiteit Maastricht",
+      "country_code": "NL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "65053974-9c1f-530f-b18a-69c83067524d",
+      "provider_name": "Akademia Ekonomiczno-Humanistyczna w Warszawie",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "f7484277-eadf-5602-9cbe-a434898cda2e",
+      "provider_name": "Akademia Humanistyczno-Ekonomiczna w Łodzi; Filia AHE w Jaśle",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "6975c693-6506-50e5-93ad-ce2905ae94f9",
+      "provider_name": "Akademia Humanistyczno-Ekonomiczna w Łodzi; Filia AHE w Sieradzu",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "aad48438-dffe-5d16-8194-c4c34071b185",
+      "provider_name": "Akademia Humanistyczno-Ekonomiczna w Łodzi; Filia AHE w Świdnicy",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "d154a91d-331d-5a47-a340-513c6c1069dc",
+      "provider_name": "Akademia Humanistyczno-Ekonomiczna w Łodzi; Filia AHE w Trzciance",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "c1dd6c9a-72c6-5ae2-abb1-a863d4d0251f",
+      "provider_name": "Akademia Humanistyczno-Ekonomiczna w Łodzi; Filia AHE w Warszawie",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "6bd4b5e4-6d23-5bff-9baa-7eafdf201628",
+      "provider_name": "Akademia Muzyczna im. Feliksa Nowowiejskiego w Bydgoszczy",
+      "country_code": "PL",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "74352055-0be8-5512-90bf-8ace431371c6",
+      "provider_name": "Akademia Nauk Stosowanych im. Józefa Gołuchowskiego",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "f3a5a0ec-3849-5c4d-9cae-c8f4acda1e04",
+      "provider_name": "Akademia Nauk Stosowanych im. Józefa Gołuchowskiego; Filia w Limanowej",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "fb430728-40e2-5575-a57f-8b439470751d",
+      "provider_name": "Akademia Nauk Stosowanych im. Józefa Gołuchowskiego; Filia w Miechowie",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "4f7a10bb-cf34-5cd5-a6e8-c69046b127bc",
+      "provider_name": "Akademia Sztuki w Szczecinie",
+      "country_code": "PL",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "dd32d5ff-65aa-5f9f-892c-e95fd53803e3",
+      "provider_name": "Gdańska Wyższa Szkoła Humanistyczna w likwidacji",
+      "country_code": "PL",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "2950e641-c347-5990-9225-3cd87dcf911f",
+      "provider_name": "Kujawska Szkoła Wyższa we Włocławku; Filia w Grudziądzu",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "f9ff6b93-0118-5995-87e8-e0f61f7a840f",
+      "provider_name": "Państwowa Wyższa Szkoła Filmowa, Telewizyjna i Teatralna im. Leona Schillera w Łodzi",
+      "country_code": "PL",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "cae21782-41e6-588e-8341-f42f1f5668a0",
+      "provider_name": "Prywatna Wyższa Szkoła Ochrony Środowiska w Radomiu; Filia w Miechowie",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "462f6c01-27da-5ddf-aa15-852e72c4023c",
+      "provider_name": "Szkoła Główna Gospodarstwa Wiejskiego w Warszawie",
+      "country_code": "PL",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "b852139e-cdca-5550-9555-d1e5d7a758d4",
+      "provider_name": "Szkoła Wyższa im. Bogdana Jańskiego w Warszawie",
+      "country_code": "PL",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "e66ca2b6-a154-5806-922e-5f54c929d543",
+      "provider_name": "Uniwersytet Jana Kochanowskiego w Kielcach; Filia w Sandomierzu",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "8ee9fe90-ad33-5489-8b95-83479cb686b6",
+      "provider_name": "Uniwersytet Medyczny im. Piastów Śląskich we Wrocławiu; Filia w Wałbrzychu",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "1777f72a-5726-541d-94cc-9be4f4105958",
+      "provider_name": "Uniwersytet Warmińsko-Mazurski w Olsztynie; Filia w Ełku",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "41bdd82f-1c99-5d76-8a4a-d65dcd5f3c17",
+      "provider_name": "Warszawska Akademia Medyczna Nauk Stosowanych",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "bc525cb5-f0d5-5b43-ae93-4077ee643f28",
+      "provider_name": "Warszawska Akademia Medyczno-Techniczna Nauk Stosowanych",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "f1159eb9-27c4-5426-9a60-eccc71239e25",
+      "provider_name": "Warszawska Wyższa Szkoła Informatyki w Warszawie",
+      "country_code": "PL",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "5b49f018-555f-5d7b-abf2-cd056f8ba5ce",
+      "provider_name": "Wojskowa Akademia Techniczna im. Jarosława Dąbrowskiego",
+      "country_code": "PL",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "0505bf81-bc67-5bba-a6cb-7fea86bc7e24",
+      "provider_name": "Wyższa Szkoła Gospodarki w Bydgoszczy",
+      "country_code": "PL",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "e6b7e2cc-8c20-5ea3-8f87-eb00b4e51eda",
+      "provider_name": "Wyższa Szkoła Inżynieryjno-Ekonomiczna z siedzibą w Rzeszowie w likwidacji",
+      "country_code": "PL",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "ccfbca3c-ea4e-536a-881e-d8cf2c1927dd",
+      "provider_name": "Wyższa Szkoła Języków Obcych im. Samuela Bogumiła Lindego z siedzibą w Poznaniu",
+      "country_code": "PL",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "d837f980-2790-52d4-8009-4597c818fde9",
+      "provider_name": "Wyższa Szkoła Turystyki i Ekologii w Suchej Beskidzkiej",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "edfdce77-fb83-5f84-b77b-974068bc9e7a",
+      "provider_name": "Wyższa Szkoła Turystyki i Ekologii w Suchej Beskidzkiej; Wydział Turystyki",
+      "country_code": "PL",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "d1ba24ca-b6fe-5063-9b9e-147e896ec020",
+      "provider_name": "Escola Superior de Atividades Imobiliárias",
+      "country_code": "PT",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "88168dfd-af91-5acc-8382-d50967c2c78d",
+      "provider_name": "Instituto Superior de Ciências Policiais e Segurança Interna",
+      "country_code": "PT",
+      "family": "NO_LIVE_HTML",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "0a980aaa-669d-5245-b387-8b22193994d7",
+      "provider_name": "Instituto Universitário Militar - Academia Militar",
+      "country_code": "PT",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "204347c4-1380-5ca7-b85f-9acf25794d4e",
+      "provider_name": "Instituto Universitário Militar - Escola Naval",
+      "country_code": "PT",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "d15f9725-efe8-5564-9c75-8e59ef242a67",
+      "provider_name": "ISAVE - Instituto Superior de Saúde Instituto Superior de Ciências da Informação e da Administração",
+      "country_code": "PT",
+      "family": "COLLISION",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "f73f9e03-25a1-59f4-b880-7dc7d36c9584",
+      "provider_name": "ISEC Lisboa - Instituto Superior de Educação e Ciências",
+      "country_code": "PT",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "1eb7184d-fd5b-5695-8e75-2d904b8f8fac",
+      "provider_name": "ISLA - Instituto Superior de Gestão e Administração de Santarém",
+      "country_code": "PT",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "a46aa8a5-7449-5421-8ab3-a04ea73c3649",
+      "provider_name": "Universidade Autónoma de Lisboa Luís de Camões",
+      "country_code": "PT",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "9db8d4d5-4919-5c03-b95a-b3f525837785",
+      "provider_name": "ACADEMIA FORȚELOR AERIENE \"HENRI COANDĂ\" DIN BRAȘOV",
+      "country_code": "RO",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "41db68c6-884a-5de8-a120-8a7211df2cc4",
+      "provider_name": "ACADEMIA FORȚELOR TERESTRE \"NICOLAE BĂLCESCU\" DIN SIBIU",
+      "country_code": "RO",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "a752cf7f-09ff-58f5-a38c-b57e6387b00d",
+      "provider_name": "INSTITUTUL TEOLOGIC PROTESTANT DIN CLUJ-NAPOCA",
+      "country_code": "RO",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "6a1fa91f-35aa-57a2-9d29-b992112ac818",
+      "provider_name": "UNIVERSITATEA \"SPIRU HARET\" DIN BUCUREȘTI",
+      "country_code": "RO",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    },
+    {
+      "provider_id": "cc1e8183-b641-578a-8cea-0ab70036eae8",
+      "provider_name": "UNIVERSITATEA CREȘTINĂ \"PARTIUM\" DIN ORADEA",
+      "country_code": "RO",
+      "family": "UNIQUE_ROR",
+      "reason": "already_exhausted_in_previous_deep_review"
+    }
+  ]
+}

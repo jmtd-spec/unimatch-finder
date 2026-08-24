@@ -1519,6 +1519,19 @@ export default function App() {
           return false;
         }
 
+        // France-specific catalogue quality rule:
+        // A French recommendation is eligible only when UniMatch can
+        // resolve a usable official programme/application URL or an
+        // official provider website. This prevents French catalogue
+        // rows without a verified destination from reaching a paid
+        // report. Other countries are intentionally unchanged.
+        if (
+          (uni.country === 'France' || uni.country === 'FR') &&
+          !getResolvedOfficialUrl(uni)
+        ) {
+          return false;
+        }
+
         const academicText = [
           uni.fieldArea,
           uni.name,

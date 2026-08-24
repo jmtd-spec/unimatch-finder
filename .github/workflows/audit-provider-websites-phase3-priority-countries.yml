@@ -1,0 +1,133 @@
+name: Phase 3 enrich priority countries websites
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  priority-country-audit:
+    name: priority-country-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify script and secrets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f scripts/audit-provider-websites-phase3-priority-countries.py
+
+          if [ -z "${SUPABASE_DB_URL:-}" ]; then
+            echo "::error::Missing SUPABASE_DB_URL"
+            exit 1
+          fi
+
+          if [ -z "${OPENALEX_API_KEY:-}" ]; then
+            echo "::error::Missing OPENALEX_API_KEY"
+            exit 1
+          fi
+
+          echo "Required script and secrets: OK"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install \
+            "psycopg[binary]>=3.2,<4" \
+            "requests>=2.32,<3" \
+            "beautifulsoup4>=4.12,<5"
+
+      - name: Run read-only priority-country audit
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python scripts/audit-provider-websites-phase3-priority-countries.py \
+            --output-dir scripts/data/provider-website-phase3-priority-countries
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SUMMARY="scripts/data/provider-website-phase3-priority-countries/summary.json"
+
+          if [ -f "$SUMMARY" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          s = json.loads(
+              Path(
+                  "scripts/data/provider-website-phase3-priority-countries/summary.json"
+              ).read_text(encoding="utf-8")
+          )
+
+          lines = [
+              "# Phase 3 — priority countries website audit",
+              "",
+              f"- Countries: **{', '.join(s['target_countries'])}**",
+              f"- Missing providers scanned: **{s['current_missing_rows_scanned']}**",
+              f"- Reconciliation count matches: **{s['counts_match_reconciliation']}**",
+              f"- Candidate website probes: **{s['candidate_site_probes']}**",
+              f"- PRIORITY_STRONG: **{s['priority_strong']}**",
+              f"- PRIORITY_REVIEW: **{s['priority_review']}**",
+              f"- PRIORITY_REJECT: **{s['priority_reject']}**",
+              f"- PRIORITY_UNVERIFIED: **{s['priority_unverified']}**",
+              f"- Database transaction: **{s['database_transaction']}**",
+              f"- Database writes: **{s['database_writes']}**",
+              "",
+              "## By country",
+          ]
+
+          for cc, stats in s["per_country"].items():
+              lines.append(
+                  f"- {cc}: **{stats['missing_rows_scanned']} scanned**, "
+                  f"**{stats['strong']} strong**, "
+                  f"**{stats['review']} review**"
+              )
+
+          lines += [
+              "",
+              "## Safety gate",
+              "",
+              "**READ ONLY. No provider is write-approved. Send the artifact before any SAFE_WRITE.**",
+          ]
+
+          Path("phase3-priority-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+            cat phase3-priority-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload priority-country artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-website-phase3-priority-countries-${{ github.run_id }}
+          path: scripts/data/provider-website-phase3-priority-countries/
+          if-no-files-found: error
+          retention-days: 30

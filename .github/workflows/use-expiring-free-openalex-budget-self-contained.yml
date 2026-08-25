@@ -1,0 +1,467 @@
+name: Use expiring free OpenAlex budget
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_searches:
+        description: "Default 800 searches ~= 8000 credits / $0.80"
+        required: true
+        default: "800"
+        type: string
+      reserve_credits:
+        description: "Safety buffer before prepaid balance could be used"
+        required: true
+        default: "1200"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  openalex-free-budget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify secrets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}"
+          test -n "${OPENALEX_API_KEY:-}"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install "psycopg[binary]>=3.2,<4" "requests>=2.32,<3"
+
+      - name: Run free-budget audit
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          MAX_SEARCHES: ${{ inputs.max_searches }}
+          RESERVE_CREDITS: ${{ inputs.reserve_credits }}
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/openalex_free_budget.py <<'PY'
+          from __future__ import annotations
+
+          import concurrent.futures
+          import difflib
+          import json
+          import os
+          import re
+          import threading
+          import time
+          import unicodedata
+          from collections import Counter, defaultdict
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import psycopg
+          import requests
+          from psycopg.rows import dict_row
+
+          TARGET_QUOTAS = {"PT": 277, "PL": 175, "HR": 154, "DE": 133, "NL": 61}
+          MAX_SEARCHES = int(os.environ.get("MAX_SEARCHES", "800"))
+          RESERVE_CREDITS = int(os.environ.get("RESERVE_CREDITS", "1200"))
+          OPENALEX = "https://api.openalex.org/institutions"
+          TIMEOUT = 24
+          WORKERS = 4
+
+          RATE_LOCK = threading.Lock()
+          LAST_REQUEST = 0.0
+          MIN_INTERVAL = 0.14
+
+          GENERIC = {
+              "university","universitat","universite","universita","universidade",
+              "universitet","college","school","hochschule","fachhochschule",
+              "akademia","academy","escola","instituto","institute","institut",
+              "superior","higher","applied","sciences","science","studies",
+              "technology","national","state","public","private","business",
+              "arts","art","music","design","gmbh","ltd","inc","hogeschool",
+              "polytechnic","faculty","department","szkola","szkoła","uczelnia",
+              "stichting","of","de","der","die","des","du","da","di","do","dos",
+              "the","and","et","i","im","in","zu","fur","für","w","u",
+          }
+
+          def norm(value):
+              if not value:
+                  return ""
+              value = unicodedata.normalize("NFD", str(value))
+              value = "".join(c for c in value if unicodedata.category(c) != "Mn")
+              value = value.casefold().replace("&", " and ")
+              value = re.sub(r"[^a-z0-9]+", " ", value)
+              return re.sub(r"\s+", " ", value).strip()
+
+          def sim(a, b):
+              return difflib.SequenceMatcher(None, norm(a), norm(b)).ratio()
+
+          def tokens(name):
+              out = []
+              for t in norm(name).split():
+                  if len(t) >= 3 and t not in GENERIC and t not in out:
+                      out.append(t)
+              return out
+
+          def priority(row):
+              score = min(len(tokens(row["provider_name"])), 6) * 10
+              if row.get("city"):
+                  score += 5
+              n = len(norm(row["provider_name"]))
+              if 12 <= n <= 100:
+                  score += 4
+              return score
+
+          def load_rows(conn):
+              with conn.cursor(row_factory=dict_row) as cur:
+                  cur.execute("BEGIN TRANSACTION READ ONLY")
+                  cur.execute("""
+                      select column_name
+                      from information_schema.columns
+                      where table_schema='public' and table_name='catalogue_providers'
+                  """)
+                  cols = {r["column_name"] for r in cur.fetchall()}
+                  city_expr = "city" if "city" in cols else "NULL::text AS city"
+                  cur.execute(f"""
+                      select id::text as provider_id, name as provider_name,
+                             country_code, {city_expr}
+                      from public.catalogue_providers
+                      where country_code in ('PT','PL','HR','DE','NL')
+                        and name is not null
+                        and btrim(name) <> ''
+                        and (website is null or btrim(website) = '')
+                      order by country_code, name, id
+                  """)
+                  rows = cur.fetchall()
+
+              by_country = defaultdict(list)
+              for r in rows:
+                  by_country[r["country_code"]].append(r)
+
+              selected = []
+              selected_counts = {}
+
+              for cc, quota in TARGET_QUOTAS.items():
+                  ranked = sorted(
+                      by_country.get(cc, []),
+                      key=lambda r: (-priority(r), r["provider_name"], r["provider_id"]),
+                  )
+                  take = ranked[:quota]
+                  selected.extend(take)
+                  selected_counts[cc] = len(take)
+
+              return rows, selected[:MAX_SEARCHES], selected_counts
+
+          def near_reset():
+              now = datetime.now(timezone.utc)
+              return now.hour == 23 and now.minute >= 50
+
+          def remaining_header(headers):
+              value = headers.get("X-RateLimit-Remaining")
+              if value is None:
+                  return None
+              try:
+                  return int(float(value))
+              except Exception:
+                  return None
+
+          def search_one(row, api_key):
+              global LAST_REQUEST
+
+              if near_reset():
+                  return {"provider": row, "stop": "UTC_CUTOFF_23_50"}
+
+              with RATE_LOCK:
+                  wait = MIN_INTERVAL - (time.monotonic() - LAST_REQUEST)
+                  if wait > 0:
+                      time.sleep(wait)
+                  LAST_REQUEST = time.monotonic()
+
+              try:
+                  r = requests.get(
+                      OPENALEX,
+                      params={
+                          "api_key": api_key,
+                          "search": row["provider_name"],
+                          "filter": f"country_code:{row['country_code']}",
+                          "per_page": 5,
+                          "select": (
+                              "id,display_name,display_name_acronyms,"
+                              "display_name_alternatives,country_code,homepage_url,"
+                              "geo,ids,works_count"
+                          ),
+                      },
+                      headers={
+                          "User-Agent": "UniMatch-expiring-free-budget-audit/1.0",
+                          "Accept": "application/json",
+                      },
+                      timeout=TIMEOUT,
+                  )
+              except Exception as exc:
+                  return {"provider": row, "error": f"{type(exc).__name__}: {exc}"}
+
+              rem = remaining_header(r.headers)
+
+              if r.status_code == 429:
+                  return {"provider": row, "stop": "OPENALEX_429", "remaining": rem}
+
+              if r.status_code >= 400:
+                  return {"provider": row, "error": f"HTTP {r.status_code}", "remaining": rem}
+
+              payload = r.json()
+              candidates = []
+
+              for item in payload.get("results") or []:
+                  names = []
+                  display = str(item.get("display_name") or "").strip()
+                  if display:
+                      names.append(display)
+                  for key in ("display_name_acronyms", "display_name_alternatives"):
+                      vals = item.get(key)
+                      if isinstance(vals, list):
+                          names.extend(str(v).strip() for v in vals if str(v).strip())
+
+                  best = 0.0
+                  best_name = ""
+                  exact = False
+                  for n in names:
+                      s = sim(row["provider_name"], n)
+                      if s > best:
+                          best = s
+                          best_name = n
+                      if norm(row["provider_name"]) == norm(n):
+                          exact = True
+
+                  homepage = item.get("homepage_url")
+                  if not homepage:
+                      continue
+
+                  geo = item.get("geo") or {}
+                  city_sim = None
+                  if row.get("city") and geo.get("city"):
+                      city_sim = sim(row["city"], geo["city"])
+
+                  candidates.append({
+                      "openalex_id": item.get("id"),
+                      "display_name": display,
+                      "best_registry_name": best_name,
+                      "name_similarity": round(best, 4),
+                      "exact_alias": exact,
+                      "homepage_url": homepage,
+                      "city": geo.get("city"),
+                      "city_similarity": round(city_sim, 4) if city_sim is not None else None,
+                      "ids": item.get("ids") or {},
+                  })
+
+              candidates.sort(
+                  key=lambda x: (
+                      x["exact_alias"],
+                      x["name_similarity"],
+                      x.get("city_similarity") or 0,
+                  ),
+                  reverse=True,
+              )
+
+              best = candidates[0] if candidates else None
+
+              if best and best["exact_alias"]:
+                  klass = "OA_STRONG_CANDIDATE"
+              elif best and best["name_similarity"] >= 0.94:
+                  klass = "OA_STRONG_CANDIDATE"
+              elif best and best["name_similarity"] >= 0.82:
+                  klass = "OA_REVIEW_CANDIDATE"
+              else:
+                  klass = "OA_UNVERIFIED"
+
+              return {
+                  "provider": row,
+                  "remaining": rem,
+                  "credits_used_header": r.headers.get("X-RateLimit-Credits-Used"),
+                  "class": klass,
+                  "candidates": candidates[:5],
+                  "proposed_website": best["homepage_url"] if best and klass != "OA_UNVERIFIED" else None,
+                  "write_approved": False,
+              }
+
+          def main():
+              db_url = os.environ.get("SUPABASE_DB_URL")
+              api_key = os.environ.get("OPENALEX_API_KEY")
+              if not db_url:
+                  raise SystemExit("SUPABASE_DB_URL is required")
+              if not api_key:
+                  raise SystemExit("OPENALEX_API_KEY is required")
+
+              out = Path("scripts/data/openalex-expiring-free-budget")
+              out.mkdir(parents=True, exist_ok=True)
+
+              started = datetime.now(timezone.utc)
+
+              with psycopg.connect(db_url, autocommit=False) as conn:
+                  all_rows, selected, selection_counts = load_rows(conn)
+                  conn.rollback()
+
+              print("=== EXPIRING FREE OPENALEX BUDGET ===", flush=True)
+              print(f"Selected: {len(selected)}", flush=True)
+              print(f"Max estimated search credits: {len(selected) * 10}", flush=True)
+              print("Supabase: READ ONLY / 0 writes", flush=True)
+
+              results = []
+              stop_reason = None
+              batch_size = 40
+
+              for start in range(0, len(selected), batch_size):
+                  if near_reset():
+                      stop_reason = "UTC_CUTOFF_23_50"
+                      break
+
+                  batch = selected[start:start + batch_size]
+
+                  with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
+                      futures = [pool.submit(search_one, row, api_key) for row in batch]
+
+                      for future in concurrent.futures.as_completed(futures):
+                          result = future.result()
+                          results.append(result)
+
+                          if result.get("stop"):
+                              stop_reason = result["stop"]
+
+                          rem = result.get("remaining")
+                          if rem is not None and rem <= RESERVE_CREDITS:
+                              stop_reason = f"RESERVE_REACHED_{rem}"
+
+                  print(
+                      f"Searches completed: {len(results)}/{len(selected)}",
+                      flush=True,
+                  )
+
+                  if stop_reason:
+                      break
+
+              output_rows = []
+              for r in results:
+                  p = r["provider"]
+                  output_rows.append({
+                      "provider_id": p["provider_id"],
+                      "provider_name": p["provider_name"],
+                      "country_code": p["country_code"],
+                      "city": p.get("city"),
+                      "class": r.get("class", "OA_UNVERIFIED"),
+                      "proposed_website": r.get("proposed_website"),
+                      "openalex_candidates": r.get("candidates") or [],
+                      "error": r.get("error"),
+                      "stop": r.get("stop"),
+                      "write_approved": False,
+                  })
+
+              counts = Counter(r["class"] for r in output_rows)
+              remaining_values = [
+                  r.get("remaining")
+                  for r in results
+                  if r.get("remaining") is not None
+              ]
+
+              summary = {
+                  "status": "SUCCESS",
+                  "started_at": started.isoformat(),
+                  "finished_at": datetime.now(timezone.utc).isoformat(),
+                  "purpose": "use expiring free OpenAlex daily budget while keeping a safety reserve",
+                  "database_transaction": "READ ONLY",
+                  "database_writes": 0,
+                  "all_current_missing_priority_country_rows": len(all_rows),
+                  "selected_provider_count": len(selected),
+                  "selection_counts": selection_counts,
+                  "searches_completed": len(results),
+                  "estimated_search_credits_used": len(results) * 10,
+                  "max_searches": MAX_SEARCHES,
+                  "reserve_credits": RESERVE_CREDITS,
+                  "stop_reason": stop_reason,
+                  "first_remaining_header": remaining_values[0] if remaining_values else None,
+                  "last_remaining_header": remaining_values[-1] if remaining_values else None,
+                  "oa_strong_candidate": counts.get("OA_STRONG_CANDIDATE", 0),
+                  "oa_review_candidate": counts.get("OA_REVIEW_CANDIDATE", 0),
+                  "oa_unverified": counts.get("OA_UNVERIFIED", 0),
+                  "write_approved_rows": 0,
+                  "next_gate": "HUMAN_REVIEW_AND_SITE_VERIFICATION_BEFORE_SAFE_WRITE",
+              }
+
+              strong = [r for r in output_rows if r["class"] == "OA_STRONG_CANDIDATE"]
+              review = [r for r in output_rows if r["class"] == "OA_REVIEW_CANDIDATE"]
+              unverified = [r for r in output_rows if r["class"] == "OA_UNVERIFIED"]
+
+              for name, payload in {
+                  "summary.json": summary,
+                  "results.json": {"summary": summary, "rows": output_rows},
+                  "oa-strong-candidates.json": strong,
+                  "oa-review-candidates.json": review,
+                  "oa-unverified.json": unverified,
+              }.items():
+                  (out / name).write_text(
+                      json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+                      encoding="utf-8",
+                  )
+
+              print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
+
+          if __name__ == "__main__":
+              main()
+
+          PY
+          python -u /tmp/openalex_free_budget.py
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          REPORT="scripts/data/openalex-expiring-free-budget/summary.json"
+          if [ -f "$REPORT" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path(
+              "scripts/data/openalex-expiring-free-budget/summary.json"
+          ).read_text(encoding="utf-8"))
+          lines = [
+              "# Expiring free OpenAlex budget",
+              "",
+              f"- Searches completed: **{r['searches_completed']}**",
+              f"- Estimated credits used: **{r['estimated_search_credits_used']}**",
+              f"- Last remaining-credit header: **{r['last_remaining_header']}**",
+              f"- Stop reason: **{r['stop_reason']}**",
+              f"- Strong candidates: **{r['oa_strong_candidate']}**",
+              f"- Review candidates: **{r['oa_review_candidate']}**",
+              f"- Unverified: **{r['oa_unverified']}**",
+              f"- Database transaction: **{r['database_transaction']}**",
+              f"- Database writes: **{r['database_writes']}**",
+              "",
+              "**No SAFE_WRITE occurs here.**",
+          ]
+          Path("openalex-free-budget-summary.md").write_text(
+              "\n".join(lines) + "\n", encoding="utf-8"
+          )
+          PY
+            cat openalex-free-budget-summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No report generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openalex-expiring-free-budget-${{ github.run_id }}
+          path: scripts/data/openalex-expiring-free-budget/
+          if-no-files-found: warn
+          retention-days: 30

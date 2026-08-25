@@ -1,0 +1,238 @@
+name: SAFE WRITE provider websites batch 22 self-contained
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run dry_run first; use write only after a clean dry-run"
+        required: true
+        default: dry_run
+        type: choice
+        options:
+          - dry_run
+          - write
+
+permissions:
+  contents: read
+
+jobs:
+  batch22:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Supabase secret
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_DB_URL:-}" ]; then
+            echo "::error::Missing SUPABASE_DB_URL"
+            exit 1
+          fi
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install psycopg
+        run: pip install "psycopg[binary]>=3.2,<4"
+
+      - name: Run self-contained Batch 22
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p scripts/data/provider-web-safe-write-batch22-self-contained
+
+          cat > /tmp/batch22.py <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          import psycopg
+          from psycopg.rows import dict_row
+
+          ROWS = [
+    ("4f12ac25-6c67-5129-a737-956dbfca1641", "Berlin International University of Applied Sciences", "DE", "https://whitecliffe.de/"),
+    ("0e4cf56f-e543-517c-9b5d-3dfdfafee9fd", "HMU Health and Medical University Potsdam", "DE", "https://www.health-and-medical-university.de/"),
+    ("36707ec1-73fb-508e-98d5-33557006ee43", "Hochschule Neubrandenburg - University of Applied Sciences", "DE", "https://www.hs-nb.de/"),
+    ("ceb5a208-6174-5388-87fb-8fb878550c6d", "Hochschule für Musik, Theater und Medien Hannover", "DE", "https://www.hmtm-hannover.de/"),
+    ("97b6ff69-fe98-5d1c-a289-95bfd711da2d", "Breda University of Applied Sciences", "NL", "https://www.buas.nl/"),
+    ("fdcf789b-478f-5251-8d19-9dcab3cdc1c4", "Stichting Amsterdamse Hogeschool voor de Kunsten", "NL", "https://www.ahk.nl/"),
+    ("9f88883c-873e-5bf6-bdd2-1231eaefd300", "Stichting Breda University of Applied Sciences", "NL", "https://www.buas.nl/"),
+    ("804e9a02-b3b9-5bca-9d1e-037841673b5e", "UMIO | Maastricht University", "NL", "https://www.umio.nl/"),
+    ("e25db9cf-d567-5070-a193-fedcdb1e82e8", "Akademia Mazowiecka w Płocku", "PL", "https://mazowiecka.edu.pl/"),
+    ("6bd4b5e4-6d23-5bff-9baa-7eafdf201628", "Akademia Muzyczna im. Feliksa Nowowiejskiego w Bydgoszczy", "PL", "https://www.amuz.bydgoszcz.pl/"),
+    ("74352055-0be8-5512-90bf-8ace431371c6", "Akademia Nauk Stosowanych im. Józefa Gołuchowskiego", "PL", "https://goluchowski.edu.pl/"),
+    ("45b6c721-8f6f-5171-9227-e42892cf7706", "Akademia Nauk Stosowanych w Nowym Sączu", "PL", "https://ans-ns.edu.pl/"),
+    ("296c6560-f8ce-5834-bbb5-c36118eca008", "Akademia Nauk Stosowanych w Raciborzu", "PL", "https://akademiarac.edu.pl/"),
+    ("4f7a10bb-cf34-5cd5-a6e8-c69046b127bc", "Akademia Sztuki w Szczecinie", "PL", "https://akademiasztuki.eu/"),
+    ("080b81cb-955d-593f-a7a6-c26b10e0232c", "Akademia Wychowania Fizycznego im. Polskich Olimpijczyków we Wrocławiu", "PL", "https://awf.wroc.pl/"),
+    ("4735bcf0-a1c8-57a4-bcf2-525c5f693bc9", "Gdańska Akademia Medyczna Nauk Stosowanych", "PL", "https://gamns.edu.pl/"),
+    ("462f6c01-27da-5ddf-aa15-852e72c4023c", "Szkoła Główna Gospodarstwa Wiejskiego w Warszawie", "PL", "https://www.sggw.edu.pl/"),
+    ("41bdd82f-1c99-5d76-8a4a-d65dcd5f3c17", "Warszawska Akademia Medyczna Nauk Stosowanych", "PL", "https://wam.edu.pl/"),
+    ("bc525cb5-f0d5-5b43-ae93-4077ee643f28", "Warszawska Akademia Medyczno-Techniczna Nauk Stosowanych", "PL", "https://wamt.edu.pl/"),
+    ("0505bf81-bc67-5bba-a6cb-7fea86bc7e24", "Wyższa Szkoła Gospodarki w Bydgoszczy", "PL", "https://www.wsg.pl/"),
+    ("d837f980-2790-52d4-8009-4597c818fde9", "Wyższa Szkoła Turystyki i Ekologii w Suchej Beskidzkiej", "PL", "https://wste.edu.pl/"),
+    ("d1ba24ca-b6fe-5063-9b9e-147e896ec020", "Escola Superior de Atividades Imobiliárias", "PT", "https://esai.pt/"),
+    ("1eb7184d-fd5b-5695-8e75-2d904b8f8fac", "ISLA - Instituto Superior de Gestão e Administração de Santarém", "PT", "https://www.islasantarem.pt/"),
+    ("0a1799eb-bc38-5483-bcca-09f8b09b0a01", "Instituto Politécnico do Porto - Escola Superior de Música e Artes do Espetáculo", "PT", "https://www.esmae.ipp.pt/"),
+    ("88168dfd-af91-5acc-8382-d50967c2c78d", "Instituto Superior de Ciências Policiais e Segurança Interna", "PT", "https://www.iscpsi.pt/")
+]
+
+          mode = os.environ.get("MODE", "dry_run")
+          db_url = os.environ["SUPABASE_DB_URL"]
+
+          report = {
+              "mode": mode,
+              "expected_rows": len(ROWS),
+              "db_rows_found": 0,
+              "ready": 0,
+              "blockers": 0,
+              "written": 0,
+              "transaction_committed": False,
+              "website_only": True,
+              "network_requests": 0,
+              "started_at": datetime.now(timezone.utc).isoformat(),
+              "details": [],
+          }
+
+          with psycopg.connect(db_url, autocommit=False) as conn:
+              with conn.cursor(row_factory=dict_row) as cur:
+                  if mode == "dry_run":
+                      cur.execute("BEGIN TRANSACTION READ ONLY")
+                  else:
+                      cur.execute("BEGIN")
+
+                  blockers = []
+
+                  for provider_id, provider_name, country_code, website in ROWS:
+                      cur.execute(
+                          '''
+                          select id::text as provider_id, name as provider_name,
+                                 country_code, website
+                          from public.catalogue_providers
+                          where id = %s::uuid
+                          ''',
+                          (provider_id,),
+                      )
+                      row = cur.fetchone()
+
+                      blocker = None
+                      if not row:
+                          blocker = "provider_id_not_found"
+                      else:
+                          report["db_rows_found"] += 1
+                          if row["provider_name"] != provider_name:
+                              blocker = "provider_name_mismatch"
+                          elif row["country_code"] != country_code:
+                              blocker = "country_code_mismatch"
+                          elif isinstance(row.get("website"), str) and row["website"].strip():
+                              blocker = "website_already_nonempty"
+
+                      detail = {
+                          "provider_id": provider_id,
+                          "provider_name": provider_name,
+                          "country_code": country_code,
+                          "desired_website": website,
+                          "current_website": row.get("website") if row else None,
+                          "blocker": blocker,
+                      }
+                      report["details"].append(detail)
+
+                      if blocker:
+                          blockers.append(detail)
+                      else:
+                          report["ready"] += 1
+
+                  report["blockers"] = len(blockers)
+
+                  if blockers:
+                      conn.rollback()
+                      report["status"] = "BLOCKED_NO_WRITES"
+
+                  elif mode == "dry_run":
+                      conn.rollback()
+                      report["status"] = "DRY_RUN_READY_FOR_HUMAN_APPROVAL"
+
+                  else:
+                      for provider_id, provider_name, country_code, website in ROWS:
+                          cur.execute(
+                              '''
+                              update public.catalogue_providers
+                              set website = %s
+                              where id = %s::uuid
+                                and name = %s
+                                and country_code = %s
+                                and (website is null or btrim(website) = '')
+                              ''',
+                              (website, provider_id, provider_name, country_code),
+                          )
+                          if cur.rowcount != 1:
+                              conn.rollback()
+                              report["status"] = "WRITE_ROLLED_BACK_ROWCOUNT_MISMATCH"
+                              report["blockers"] += 1
+                              break
+                          report["written"] += 1
+                      else:
+                          conn.commit()
+                          report["transaction_committed"] = True
+                          report["status"] = f"SAFE_WRITE_BATCH22_COMMITTED_{report['written']}_WEBSITES"
+
+          report["finished_at"] = datetime.now(timezone.utc).isoformat()
+
+          out = Path("scripts/data/provider-web-safe-write-batch22-self-contained/report.json")
+          out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+          print("=== BATCH 22 SELF-CONTAINED ===")
+          print("Mode:", report["mode"])
+          print("Expected rows:", report["expected_rows"])
+          print("DB rows found:", report["db_rows_found"])
+          print("Ready:", report["ready"])
+          print("Blockers:", report["blockers"])
+          print("Written:", report["written"])
+          print("Transaction committed:", report["transaction_committed"])
+          print("Status:", report["status"])
+          print("Database writes:", report["written"] if report["transaction_committed"] else 0)
+
+          if report["blockers"]:
+              raise SystemExit(2)
+          PY
+
+          python /tmp/batch22.py
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          REPORT="scripts/data/provider-web-safe-write-batch22-self-contained/report.json"
+          if [ -f "$REPORT" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path("scripts/data/provider-web-safe-write-batch22-self-contained/report.json").read_text())
+          with open("batch22-summary.md", "w") as f:
+              f.write("# Batch 22 self-contained\n\n")
+              for key in ["mode","expected_rows","db_rows_found","ready","blockers","written","transaction_committed","status"]:
+                  f.write(f"- {key}: **{r[key]}**\n")
+          PY
+            cat batch22-summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No report was generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-web-safe-write-batch22-self-contained-${{ github.run_id }}
+          path: scripts/data/provider-web-safe-write-batch22-self-contained/
+          if-no-files-found: warn
+          retention-days: 30

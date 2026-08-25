@@ -1,0 +1,101 @@
+name: Phase 3 v2 budget-safe priority countries
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  priority-country-budget-safe:
+    name: priority-country-budget-safe
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify files and secrets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f scripts/audit-provider-websites-phase3-v2-budget-safe.py
+          test -f scripts/audit-provider-websites-phase2-openalex-v4.py
+          test -n "${SUPABASE_DB_URL:-}"
+          test -n "${OPENALEX_API_KEY:-}"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install "psycopg[binary]>=3.2,<4" "requests>=2.32,<3" "beautifulsoup4>=4.12,<5"
+
+      - name: Run budget-safe read-only audit
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/audit-provider-websites-phase3-v2-budget-safe.py \
+            --output-dir scripts/data/provider-website-phase3-v2-budget-safe
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          SUMMARY="scripts/data/provider-website-phase3-v2-budget-safe/summary.json"
+          if [ -f "$SUMMARY" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          s = json.loads(Path("scripts/data/provider-website-phase3-v2-budget-safe/summary.json").read_text(encoding="utf-8"))
+          lines = [
+              "# Phase 3 v2 — budget-safe",
+              "",
+              f"- Status: **{s['status']}**",
+              f"- Database transaction: **{s['database_transaction']}**",
+              f"- Database writes: **{s['database_writes']}**",
+          ]
+          if s["status"] == "PAUSED_NO_OPENALEX_BUDGET":
+              lines += [
+                  "",
+                  "**OpenAlex daily budget is exhausted. Nothing was written. Rerun after the daily reset.**",
+              ]
+          else:
+              lines += [
+                  f"- Providers scanned: **{s['providers_scanned']}**",
+                  f"- OpenAlex BULK list requests: **{s['openalex_list_requests_total']}**",
+                  f"- Institutions loaded: **{s['openalex_institutions_loaded']}**",
+                  f"- Website probes: **{s['website_probes']}**",
+                  f"- PRIORITY_STRONG: **{s['priority_strong']}**",
+                  f"- PRIORITY_REVIEW: **{s['priority_review']}**",
+                  f"- PRIORITY_REJECT: **{s['priority_reject']}**",
+                  f"- PRIORITY_UNVERIFIED: **{s['priority_unverified']}**",
+                  "",
+                  "**READ ONLY. Send the artifact before any SAFE_WRITE.**",
+              ]
+          Path("phase3-v2-summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+            cat phase3-v2-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-website-phase3-v2-budget-safe-${{ github.run_id }}
+          path: scripts/data/provider-website-phase3-v2-budget-safe/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,205 @@
+{
+  "batch": 22,
+  "created_at": "2026-08-25",
+  "purpose": "SAFE_WRITE official provider websites manually verified from Phase 3 v2 priority-country artifact",
+  "source_artifact": "provider-website-phase3-v2-budget-safe-32847853948.zip",
+  "expected_rows": 25,
+  "deliberately_excluded": [
+    {
+      "provider_id": "70238b3f-5a54-5634-8f82-625f17236a2e",
+      "provider_name": "HAWK Hochschule für angewandte Wissenschaft und Kunst Hildesheim/Holzminden/Göttingen, Universität Göttingen",
+      "country_code": "DE",
+      "reason": "Composite provider name references both HAWK and Universität Göttingen; HAWK homepage alone is not safe as the sole provider website."
+    }
+  ],
+  "safety": {
+    "website_only": true,
+    "never_overwrite_existing_website": true,
+    "exact_guard_fields": [
+      "provider_id",
+      "provider_name",
+      "country_code"
+    ],
+    "all_or_nothing_transaction": true,
+    "network_requests_during_safe_write": 0,
+    "address_changes": 0,
+    "source_metadata_changes": 0
+  },
+  "rows": [
+    {
+      "provider_id": "4f12ac25-6c67-5129-a737-956dbfca1641",
+      "provider_name": "Berlin International University of Applied Sciences",
+      "country_code": "DE",
+      "website": "https://whitecliffe.de/",
+      "review_note": "Current official successor site; Berlin International evolved into Whitecliffe University of Applied Sciences."
+    },
+    {
+      "provider_id": "0e4cf56f-e543-517c-9b5d-3dfdfafee9fd",
+      "provider_name": "HMU Health and Medical University Potsdam",
+      "country_code": "DE",
+      "website": "https://www.health-and-medical-university.de/",
+      "review_note": "Official HMU site."
+    },
+    {
+      "provider_id": "36707ec1-73fb-508e-98d5-33557006ee43",
+      "provider_name": "Hochschule Neubrandenburg - University of Applied Sciences",
+      "country_code": "DE",
+      "website": "https://www.hs-nb.de/",
+      "review_note": "Official Hochschule Neubrandenburg site."
+    },
+    {
+      "provider_id": "ceb5a208-6174-5388-87fb-8fb878550c6d",
+      "provider_name": "Hochschule für Musik, Theater und Medien Hannover",
+      "country_code": "DE",
+      "website": "https://www.hmtm-hannover.de/",
+      "review_note": "Official HMTM Hannover site; audit probe failed only because of TLS verification."
+    },
+    {
+      "provider_id": "97b6ff69-fe98-5d1c-a289-95bfd711da2d",
+      "provider_name": "Breda University of Applied Sciences",
+      "country_code": "NL",
+      "website": "https://www.buas.nl/",
+      "review_note": "Official BUas site; audit probe was blocked by HTTP 403."
+    },
+    {
+      "provider_id": "fdcf789b-478f-5251-8d19-9dcab3cdc1c4",
+      "provider_name": "Stichting Amsterdamse Hogeschool voor de Kunsten",
+      "country_code": "NL",
+      "website": "https://www.ahk.nl/",
+      "review_note": "Official Amsterdamse Hogeschool voor de Kunsten site."
+    },
+    {
+      "provider_id": "9f88883c-873e-5bf6-bdd2-1231eaefd300",
+      "provider_name": "Stichting Breda University of Applied Sciences",
+      "country_code": "NL",
+      "website": "https://www.buas.nl/",
+      "review_note": "Legal-entity catalogue row for Breda University of Applied Sciences; official BUas site."
+    },
+    {
+      "provider_id": "804e9a02-b3b9-5bca-9d1e-037841673b5e",
+      "provider_name": "UMIO | Maastricht University",
+      "country_code": "NL",
+      "website": "https://www.umio.nl/",
+      "review_note": "Manually corrected from broad Maastricht University homepage to UMIO's own official site."
+    },
+    {
+      "provider_id": "e25db9cf-d567-5070-a193-fedcdb1e82e8",
+      "provider_name": "Akademia Mazowiecka w Płocku",
+      "country_code": "PL",
+      "website": "https://mazowiecka.edu.pl/",
+      "review_note": "Official institution site."
+    },
+    {
+      "provider_id": "6bd4b5e4-6d23-5bff-9baa-7eafdf201628",
+      "provider_name": "Akademia Muzyczna im. Feliksa Nowowiejskiego w Bydgoszczy",
+      "country_code": "PL",
+      "website": "https://www.amuz.bydgoszcz.pl/",
+      "review_note": "Official institution site."
+    },
+    {
+      "provider_id": "74352055-0be8-5512-90bf-8ace431371c6",
+      "provider_name": "Akademia Nauk Stosowanych im. Józefa Gołuchowskiego",
+      "country_code": "PL",
+      "website": "https://goluchowski.edu.pl/",
+      "review_note": "Official institution site."
+    },
+    {
+      "provider_id": "45b6c721-8f6f-5171-9227-e42892cf7706",
+      "provider_name": "Akademia Nauk Stosowanych w Nowym Sączu",
+      "country_code": "PL",
+      "website": "https://ans-ns.edu.pl/",
+      "review_note": "Manual correction: phase3 candidate answalcz.pl was wrong; this is the official Nowy Sącz site."
+    },
+    {
+      "provider_id": "296c6560-f8ce-5834-bbb5-c36118eca008",
+      "provider_name": "Akademia Nauk Stosowanych w Raciborzu",
+      "country_code": "PL",
+      "website": "https://akademiarac.edu.pl/",
+      "review_note": "Manual correction: phase3 candidate answalcz.pl was wrong; this is the official Racibórz site."
+    },
+    {
+      "provider_id": "4f7a10bb-cf34-5cd5-a6e8-c69046b127bc",
+      "provider_name": "Akademia Sztuki w Szczecinie",
+      "country_code": "PL",
+      "website": "https://akademiasztuki.eu/",
+      "review_note": "Official institution site."
+    },
+    {
+      "provider_id": "080b81cb-955d-593f-a7a6-c26b10e0232c",
+      "provider_name": "Akademia Wychowania Fizycznego im. Polskich Olimpijczyków we Wrocławiu",
+      "country_code": "PL",
+      "website": "https://awf.wroc.pl/",
+      "review_note": "Official institution site."
+    },
+    {
+      "provider_id": "4735bcf0-a1c8-57a4-bcf2-525c5f693bc9",
+      "provider_name": "Gdańska Akademia Medyczna Nauk Stosowanych",
+      "country_code": "PL",
+      "website": "https://gamns.edu.pl/",
+      "review_note": "Manual correction: phase3 matched a Warsaw institution; official Gdańsk institution site verified."
+    },
+    {
+      "provider_id": "462f6c01-27da-5ddf-aa15-852e72c4023c",
+      "provider_name": "Szkoła Główna Gospodarstwa Wiejskiego w Warszawie",
+      "country_code": "PL",
+      "website": "https://www.sggw.edu.pl/",
+      "review_note": "Current official SGGW site; replaces stale OpenAlex homepage."
+    },
+    {
+      "provider_id": "41bdd82f-1c99-5d76-8a4a-d65dcd5f3c17",
+      "provider_name": "Warszawska Akademia Medyczna Nauk Stosowanych",
+      "country_code": "PL",
+      "website": "https://wam.edu.pl/",
+      "review_note": "Official institution site."
+    },
+    {
+      "provider_id": "bc525cb5-f0d5-5b43-ae93-4077ee643f28",
+      "provider_name": "Warszawska Akademia Medyczno-Techniczna Nauk Stosowanych",
+      "country_code": "PL",
+      "website": "https://wamt.edu.pl/",
+      "review_note": "Manual correction: distinct institution from Warszawska Akademia Medyczna; official WAMT site."
+    },
+    {
+      "provider_id": "0505bf81-bc67-5bba-a6cb-7fea86bc7e24",
+      "provider_name": "Wyższa Szkoła Gospodarki w Bydgoszczy",
+      "country_code": "PL",
+      "website": "https://www.wsg.pl/",
+      "review_note": "Current official website confirmed by the institution's public-information page."
+    },
+    {
+      "provider_id": "d837f980-2790-52d4-8009-4597c818fde9",
+      "provider_name": "Wyższa Szkoła Turystyki i Ekologii w Suchej Beskidzkiej",
+      "country_code": "PL",
+      "website": "https://wste.edu.pl/",
+      "review_note": "Current official institution site; OpenAlex held a stale legacy subdomain."
+    },
+    {
+      "provider_id": "d1ba24ca-b6fe-5063-9b9e-147e896ec020",
+      "provider_name": "Escola Superior de Atividades Imobiliárias",
+      "country_code": "PT",
+      "website": "https://esai.pt/",
+      "review_note": "Official ESAI site, corroborated by Portuguese higher-education registry."
+    },
+    {
+      "provider_id": "1eb7184d-fd5b-5695-8e75-2d904b8f8fac",
+      "provider_name": "ISLA - Instituto Superior de Gestão e Administração de Santarém",
+      "country_code": "PT",
+      "website": "https://www.islasantarem.pt/",
+      "review_note": "Official ISLA Santarém site; institution now operates as ISLA Santarém Instituto Politécnico."
+    },
+    {
+      "provider_id": "0a1799eb-bc38-5483-bcca-09f8b09b0a01",
+      "provider_name": "Instituto Politécnico do Porto - Escola Superior de Música e Artes do Espetáculo",
+      "country_code": "PT",
+      "website": "https://www.esmae.ipp.pt/",
+      "review_note": "Official ESMAE/P.PORTO site."
+    },
+    {
+      "provider_id": "88168dfd-af91-5acc-8382-d50967c2c78d",
+      "provider_name": "Instituto Superior de Ciências Policiais e Segurança Interna",
+      "country_code": "PT",
+      "website": "https://www.iscpsi.pt/",
+      "review_note": "Official ISCPSI site, corroborated by DGES; phase3 probe timed out."
+    }
+  ]
+}

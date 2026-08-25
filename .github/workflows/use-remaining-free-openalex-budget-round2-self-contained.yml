@@ -1,0 +1,469 @@
+name: Use remaining free OpenAlex budget round 2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  openalex-free-budget-round2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify secrets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}"
+          test -n "${OPENALEX_API_KEY:-}"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install "psycopg[binary]>=3.2,<4" "requests>=2.32,<3"
+
+      - name: Search 60 new PT/PL providers
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cat > /tmp/openalex_round2.py <<'PY'
+          from __future__ import annotations
+
+          import concurrent.futures
+          import difflib
+          import json
+          import os
+          import re
+          import threading
+          import time
+          import unicodedata
+          from collections import Counter
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import psycopg
+          import requests
+          from psycopg.rows import dict_row
+
+          OPENALEX = "https://api.openalex.org/institutions"
+          TIMEOUT = 24
+          WORKERS = 3
+          PT_QUOTA = 36
+          PL_QUOTA = 24
+          MAX_SEARCHES = PT_QUOTA + PL_QUOTA
+
+          SKIP_IDS = set(['004b5c53-35cc-590c-a03a-103fdf3fcad5', '005e5874-95a5-577e-a6ce-1e758757c85a', '00600916-a90b-587d-93bf-f8a64f7e4c2c', '008308bb-ed89-5123-ba36-3497cbdf11bf', '00c1a5c9-5b69-5d7c-b43e-804e480fdb47', '00cae934-b43d-5c68-86db-91bf75516958', '013f5987-e3dc-51ea-aece-d6dc736ee800', '01605a19-941c-51d4-b225-4836417144f6', '01f5f340-023b-5c15-953f-3d5c860eb096', '02204faf-55d5-53df-80f6-4db6cdfc07ff', '024eaa5e-2c53-5678-b2bb-854e3d348d65', '03a15c85-d524-59cb-aec9-b97c80bc153f', '03f4f2d5-6875-5732-b391-356b39b29cbb', '0505460f-1195-5a4e-874a-9a8edce62b69', '057855bc-9a5e-55da-9148-4dd68fc44be6', '05b24e42-2412-509d-8c91-edc6e46a217a', '0602f7d2-9cc2-5a21-a8d2-aef437eb3156', '0603776a-6511-567c-aca5-0897d499acf8', '0610d290-73bf-5fb1-832e-a97300634dda', '0611338d-c5df-509d-87a6-81eeb295f878', '06ca26bc-bc86-580c-af78-0215b6a27129', '06cf17b4-368f-56da-8090-b2aa23fa8566', '072dff96-f21f-56f9-be95-723a0050e94b', '075218d7-628f-5ce6-b94f-8fb7b69ad03f', '07774e8b-288c-511c-b2ef-fde3854437de', '089c051c-0008-518a-bf4e-3ae54367ad1e', '08db2a71-e4f9-5611-8d7a-1cbf832ca435', '08e2dcd8-2d47-5269-8254-8ca32722520c', '0907a99a-2fdc-5e6a-adb5-1b4bcf9d1e4b', '092163ac-baa8-524a-8e9a-69ddd1665bb9', '094dbd27-bd73-51c6-b47a-716f4f0746ff', '0954030c-7e75-5d89-8e1e-db891031d7b3', '09b99e05-2c91-5604-8497-294ba4ac90fa', '09c4c39e-18fa-5f5c-95fa-2afb200b82b7', '0a33dcbc-1c1c-5d49-80b8-933205d722ad', '0ae95026-522d-585a-b1f3-865074e02f5c', '0af3ad52-0acc-5b7f-b98b-533884e546c9', '0bb023ed-cbc2-5a0f-af2a-0835b40c96ad', '0bf67ba2-64c4-5d83-add4-e61bca324e9b', '0c2c6d57-2a82-5310-a9ff-6a3d3a0d27d5', '0c5d508d-6a07-560d-9223-c1b923835d86', '0c6b1610-30b8-573a-8144-ac850c9024a7', '0c71b5dc-c55b-5c6d-bb41-7cceb85b1063', '0c837140-c794-52bd-807e-6c3abcef5aa7', '0cca3dd1-5340-560a-8150-866bf274a5e8', '0cf633b8-ed8a-55f5-881a-21ba175c8a34', '0d08316c-84e7-59ba-a2ad-57cc8e514741', '0d69789a-70f9-5240-8b0e-57b3509ad815', '0d947055-d0ca-5611-a3b5-8641be367d21', '0dbcef18-34f7-5ae2-ac3e-07dc1844d635', '0dbf350e-4f51-5355-b60a-f6cbb7f367be', '0df652ed-fcb5-5cd1-858d-b01602aae859', '0f31a504-1ff6-5f16-a565-c77ec4b8964f', '0f744d02-79e2-5ce1-984a-deee3cc8a640', '0fd59a8b-f6db-5956-92f6-436c2e5cab36', '10367e20-8907-51f5-a71d-0712ac206452', '11359652-4a0b-515d-8a42-c6ba0e6fdda5', '113bcb6c-4e37-5026-affe-ea0a09975549', '11ae5dfa-6871-59ad-bd3b-15aed644bf6b', '11baf275-a451-5bac-9dfd-2fff621a0c16', '11e20342-e5bc-520d-9403-2f45b2c8dbef', '11f1893a-3da7-5751-86e4-37cc6e4f7145', '12197d60-5cc1-56ef-9b9f-a34fc8dbace6', '121caeb3-0634-5fdc-9922-b5d82536f37c', '12ab83b0-0e6b-5155-95b0-c59715afba57', '13513e6c-5d35-55cc-8e99-d21abc57e492', '139bbfd5-cfbe-5cbf-8998-a11e3106f472', '13b75991-3688-50fb-a988-519aca3b7b8d', '13bf6eff-f45c-58ec-9037-7bc0afe7d8de', '13dc6e09-8d4f-577c-b766-9ab86b478e0c', '142bc5c3-6d78-54d0-9799-f508bdf39a9f', '14467dbf-3146-5ae3-9816-07e4ae99c8d3', '152744e7-ce6a-5653-be4e-9b7c1e73d171', '15da2074-ddcc-520c-b704-a3faa3173e39', '169b3a6a-d52f-5e08-826d-680c507ea78f', '169df000-c126-5215-a9e0-5d19e060d835', '16bb3820-b96c-5acb-9ca9-d801b3e126d6', '16d16465-ad82-5cb8-b5c7-40fc25d73b92', '16fb4c67-65e5-56f6-9562-4a51142bfd28', '170f76eb-7322-583c-931c-b48599d86035', '17282845-7a07-5795-be5f-08be06a4bfe4', '172a069f-d4d2-52a6-8eb8-36dc3f43a4b6', '1730e329-603b-5fe3-8e22-d35115ef373b', '177c09e2-70a7-55d5-ba01-f7427ea0b095', '18364a9f-3406-5fee-b413-4e5871dd0fcd', '18657e96-1716-5373-8ad5-dba55bdb003d', '1875b7fa-0176-529a-a9a7-03b0c6d6e2bc', '18ca5b50-0bcc-57b8-aeae-b2c63d892c59', '192b90d9-a122-58da-8796-669531e708aa', '197018e2-8803-5ccc-8ead-67f171b7d74b', '199312e9-384d-585f-a9b6-1b2e4ca1400a', '19bb35ab-e7ca-5386-89ae-0ab6c19f820e', '19d7fae7-ab92-5c29-8daf-0f584f31dfdd', '1ab29269-8f0e-58de-8033-e4fe112bf25c', '1ac0dff0-f0b3-5f88-8c27-d6518dfb81c9', '1acba580-c164-591d-aadd-7c7d8217aeaa', '1b0c94ef-829a-5b15-b148-0cb2654478bc', '1b20a293-3c03-51a7-b0c5-11186abb3a73', '1bb404b1-8a30-5372-99c1-1c2a396d2ca3', '1d363ca5-307f-533d-a07a-695dc5dd80ca', '1d5d7dd4-1002-5b95-963f-4d7d548db094', '1d6db380-f414-58fa-89a3-c3335dd620ba', '1d7fb25f-f218-5895-b00a-03fd893825d0', '1e6e9260-daac-5c68-86ed-baad7d2642f3', '1e86e123-1c1e-5c05-8d50-a8ebabe9c8bf', '1ea6e8f9-7333-514e-b7cf-fbde80344073', '1f10a751-9810-50af-8369-ee679ffce343', '1f17f2ef-14bf-5943-83a9-ab43dabc8e7a', '1f889274-d909-5b39-b0a1-f35ceda2c225', '1fa5e3e8-d8c3-57f3-96e9-0470e29b6c49', '1fd327f0-a7d6-5dfd-9c78-1dbabbe2f423', '205ba8f0-9242-5bcb-ab3e-851e6941e6e7', '20967a39-369b-5c4b-ae41-5d12c8f2900f', '20dc8e8a-c926-5799-882c-bb2620ca6c3e', '21bb85b1-db6d-5f20-8036-9bc551078ffa', '22062c8f-9b2f-50a0-b32f-7c4a193f50be', '2247018c-1f8b-57ea-926b-a6302e3cfa42', '2258ba71-38c3-5518-997f-2e9ea5e10dbc', '227f0551-2468-5ee8-a28d-8375ca63fb1e', '2293cc14-76c4-57e5-b57e-963c3d306ab4', '22a32bef-3875-5909-b5ee-652be8095e19', '22e12cd9-2450-561c-b242-ac39f3e06b11', '2401ec3d-3bd6-5541-86f1-2c2144b2c70a', '253f5c1a-be2a-5d5c-877c-e207de960f06', '256dda46-7b13-58c2-964b-8b19e2a9589a', '25b2d86c-8b8d-51a1-8a64-32b437ce4e5c', '26147b4f-9f66-56ee-a8e0-e26d18f8c0f7', '2685e80c-494e-5cf2-b92e-e7a361e6a062', '26c9b165-2559-5fee-aaa2-48d19732a469', '27064043-845d-5334-ae03-ca8c6d3b44ad', '270a0741-b904-58b1-bf99-fdfa0db6487a', '27bdce27-57ab-51f3-af08-16664643944b', '27d37f33-ae54-51c6-ab1d-ac3465a976ed', '27dbea9c-f91d-5e6f-8763-362950163efb', '28862376-a61d-5583-9526-826cb7c60c6f', '28b29cc2-221d-55fe-b7de-1b68f3f5bd7d', '28e7549b-96b8-5d23-b25e-3d5e39776a0d', '28e7f634-73c1-5bf6-9cc7-cc6b59b98b5d', '2908a384-02fe-5cf1-b1e2-a8cbdeb3c9cb', '2950e641-c347-5990-9225-3cd87dcf911f', '29b7b723-40e4-5149-b001-07d9a4451216', '29fa9497-8687-57f7-811b-906c4d94b702', '2a748e52-1a32-5e64-b741-886c644bde51', '2a9cd6ce-f8c9-5c1d-82ff-7c1bcf1f4bff', '2aae4222-e797-5df9-9133-fef545223426', '2ab6939a-4b42-5420-8f79-56064ae9fe18', '2b00f180-1477-53f1-9cd7-b09852630dda', '2b257fb3-1779-5e62-8bb3-d89268d0ea7f', '2bf741eb-f24e-5465-8ec4-d4be09b6a275', '2c00adc8-2003-57bd-9b59-7b575ff42d7f', '2c0b223b-d2f6-5532-bacc-49bb4c2e1d0b', '2c1b674b-db19-5fa2-8a31-0ec0f992c859', '2c3744d9-6140-50cb-b2f0-4bde6f9ca7ed', '2c460df9-0277-53b3-b782-77314e172a04', '2c84d7a8-8bed-5442-a921-40998de26de0', '2ca7fc4f-d5f4-51b9-bc85-219b0e1d9e91', '2caa8bfb-66f7-533a-b115-7ecc53fcdc79', '2cc588fe-22d2-59c6-9a23-a7f3a3453322', '2d0ddee7-7efa-5848-a7fb-7718a865d00f', '2d316b48-7c34-52fe-bf56-15060bac100d', '2e1934fe-1e22-5f07-8fed-61eeaf250cd9', '2e3509dd-4b0d-558b-b837-9443b33bbe13', '2e41ae98-6e3b-5b81-a358-f841ee407058', '2e6cd12f-d584-5e7b-9ab2-4d6de617516c', '2e7f25dc-9b23-5818-ace9-b8dc248bd7d8', '2ea8a7e4-3a2f-521e-9f81-3dc188833ea6', '2f52c74a-fd56-5c7e-b323-88eacfe3660f', '2f79611c-4e85-5ad0-a72b-2e4af988b5c2', '305972ac-f2b8-51a0-8eff-fb5d9271e2ed', '30b211a4-b37c-5d0a-9889-0c00f3cb739b', '30bc61c0-641c-5008-aa5e-7f6e925bf094', '31fa4cb5-6015-5403-82da-17fd51c1f3b3', '32038687-9ec7-5cbf-ab68-d6b6a250c461', '323c2b1b-a4c9-5834-99af-acf0d46f95a7', '32bf6429-7289-5164-99f3-bd4ff5a68637', '32fd36b1-d88b-5510-94e8-33098eafa238', '33154a6b-544a-5617-bad9-856d49e45e3d', '3328620f-a358-5d99-9d78-ec506fe7bb83', '339e1cb9-f178-5bb3-9e2d-5e3b67823300', '33e6cc19-61d0-5bb8-aeb9-dff4a5228806', '344194a4-6041-5621-8179-e3b0c554d6e1', '346d4183-12e4-55a4-b9ce-a493e7f7a96e', '34d28726-904d-56ae-89c3-67e705ffdcc1', '35020071-fe8a-5be0-b250-edf3e546afe1', '35194dde-226a-58b3-8863-435113980a87', '3528cae1-3faf-5f84-a3d8-ca51a09725b5', '35631fcb-c260-5a1b-a8d8-d0ecb47d77b7', '35ed47e0-7c8a-575f-adbd-14760a60f9a1', '364de837-1e4e-51a3-9e7b-cd735b3dbdb1', '36cd14c8-f624-5912-a9f0-9a48ba15d375', '37436bd4-cde4-56f1-aec5-67c236757041', '375c8ed5-2b4f-5031-ab18-7565987a07e8', '37b7667d-7258-5351-9191-e8181e8b6a90', '383576de-2ddf-5003-9223-45a5deb52523', '386c96c9-1e5d-557f-a26b-1c1e884e696e', '389817ec-338c-585b-b6d3-372b5f570626', '38b5cc93-8c30-571b-aadc-13079a4bd32f', '390b82f4-23b8-5b59-b798-9fea6205c76a', '39935295-0fe1-5bb1-b315-4c5b0103e4f9', '3a0e156d-69db-5aff-b3b9-0057661dad85', '3a12f996-298b-5ac4-9f25-dff1c6b050c2', '3a1671b4-5542-50b4-a9c6-e8d0e7fbda52', '3a6d0923-c2a5-57d3-bfa6-f758d9a7af0c', '3a70264c-7860-57b9-83c5-bf395c5fe6f3', '3ab647dd-5fcd-5203-98ea-42d238511f99', '3ac79d06-6ce2-522f-b085-d7e6cb9505e8', '3b05d996-c3e0-5ecd-b2cf-9b6c80da8ef1', '3baaf058-3d8a-5448-90ba-91fe3159e301', '3bd5319c-7196-5a29-9e1f-fe154057813d', '3c066912-f36d-5930-a90b-4e78f44c848f', '3c20e7c1-9828-5585-83d9-e87f24fa4867', '3c3ec07f-d0c2-531b-a91f-58706f1ef67f', '3cbe4d4b-249b-53f7-8a9b-4b67c5dc2d50', '3d05ee04-78e5-5bb9-b54c-4beb29f4136b', '3d732d62-8f1c-543d-8394-644b16dd923e', '3d82b7b3-1f58-5c6b-b870-63f2dfc5bb56', '3d961217-f3a7-5dcf-bc61-af8252344582', '3dc5e1f8-f19d-5e2c-8fb9-1986f21d0a6c', '3e2d1b14-4f3e-5c19-9327-19a84be4f515', '3f206799-8694-5f58-aa7a-3738b3a7e816', '3f43045b-e479-5153-b07c-97ab1c6b0e12', '3f59290c-3c94-535a-bc41-4a4f0bce19d6', '40361f0a-92c6-5541-83a8-ff6588c54921', '40b293e1-ef93-538a-8989-7046568c1f4e', '40d25f1c-1a0b-58f2-aff0-cd3c716e7238', '40fad819-54c9-5711-8636-35c78f998a43', '41024e12-8156-50b1-82c2-bfaee43e34ac', '4133c214-c0be-51c8-b620-89db9cdbe8b4', '41398255-a432-5ced-a633-a7f37d5cf179', '41ca0572-c472-579d-a4be-370db74c689f', '41dcf248-af7a-5725-8d85-b672cf7c8b8a', '4218da8f-9ac5-5aa5-ad5d-b52a20caf790', '428c1441-dc4d-52e1-a2fc-94179e29bbbf', '42a764dd-9b07-5d75-9faa-9ca5a82fe5f1', '42b41f23-4c2f-5e8d-a14f-030bc73385ed', '42db45db-2bfa-5988-bc99-e26ef555276d', '434fdb04-209c-5bf0-9f05-959f225344c2', '4373d889-4912-51cc-929d-2a2d3359e673', '4385d3d3-8f52-5d03-b41a-4e0bf2e53f9c', '43e032fd-5d68-584a-8dd8-3498fb275e8a', '4415a7dc-c8cf-5613-bc63-0276c1d04bb3', '456ce7db-5b41-5982-9288-e6275c12fb56', '45acef69-3fa0-5ed6-aafa-5fad2223d8ee', '45c24884-dcba-5a5c-8b42-d306ada6b1ba', '462a1f8f-6842-5191-86af-bb51bfe6b5e3', '4630e06e-5b93-5491-a69f-d15ea6da697b', '46775928-154e-5859-a78d-951683fca13b', '4678add2-966a-5d2e-b52a-4ac694503c0b', '46bc5d10-90c0-5d33-89f2-73ac0be76b40', '4754f82d-1fbe-581c-a58d-6dcc7d3e10f1', '477ac856-7e77-554f-a8a4-321cf7cccdcb', '484f3885-cedf-5d79-82eb-c9329c061746', '485da229-0486-5e41-8ad2-cf699f76e9c3', '48a3e247-8936-55a2-b277-5717b89e843f', '49ab244f-a437-5d01-b4c1-d23bafdd00db', '4a6f6947-835f-5f4d-b8d1-a918c488adbe', '4b7cfad2-a72d-5452-b99d-4d72ff6fbe79', '4b959ecc-2e5c-5601-81c6-8bcd2293876e', '4ba249e8-f044-5179-a1da-2b0976e423e9', '4c44c198-f9b5-58c9-84a2-6f14a300a16c', '4c6127f2-1c4e-5bc0-8665-9b3d976324d0', '4c6c74b4-60f8-5a99-bdcf-c2511acfe5e9', '4c7c9c8f-3276-5987-b22d-82ba663de45d', '4c91945a-30a9-5f97-a65c-708efe56a790', '4d65ea28-26bf-5cba-aed1-ec0b13a59df6', '4dbc5a1f-926a-540b-9889-8b0dd2e1519d', '4e200bea-cd09-5875-bdad-3f708393c7d8', '4e39253f-b64d-5f84-a9d2-8c3ebc6d4a5a', '4e3c3561-ff1d-5809-acf3-8a6664ce786a', '4eb4fbc1-3095-5012-839a-d69a8b4e506e', '4f2ea070-6d30-5326-af9a-599149724287', '4f5c51a1-13a0-5f47-bc50-b69d873c6300', '4f75f63b-610b-5f34-91d2-51ba931aa941', '4fdd5f12-ec96-5f91-aadb-f61fce5b5788', '4ff71fe6-a8c8-55c2-bb1e-e700bd90cf45', '51449aca-c972-595e-a58c-bbf69d91d8b0', '5168b0d9-9026-57c4-9b56-66f39e9b114c', '516fb44e-e4bb-5297-ae11-d1c1515258a4', '5180922b-e2a3-5710-bb84-ab3e62d52e6e', '51de19ed-da8b-5591-8551-61d46486c127', '52165e48-9e54-51a7-8d37-bdadf761a479', '5235f39d-ca86-59d7-b402-49c9ea337d02', '52624162-733e-5284-9e88-dcc0f6ce714f', '534b59c1-3d80-586c-b709-60a70d2b05fd', '53707e67-8418-5757-a9c6-edc66ea58445', '53ce127b-bef4-56e6-91f2-1ad84992d8ad', '53e9de8f-0a40-5d54-b3c6-6880b68a7747', '552f94c6-1ed6-58ed-94a8-5f6971aa209d', '553f586d-0ec7-59aa-ad93-c77cf5d0bd2a', '557f85ff-d36f-53bd-aecd-4f73d9750d2b', '55a15120-8866-5921-894a-553c9da8d16f', '560b8eef-8635-50a4-bfd8-0e70fcb35c37', '5652599b-8049-5d5b-af8e-979ba1a15a75', '56d6836f-7456-5e40-97f3-0f27437264dc', '56d85291-66d2-5169-8709-92052224d4d0', '574989bc-9aa4-530a-a06d-0c101fa8bb0f', '57833dd1-a221-566e-9f67-d9cc7bb320fd', '579d6972-5c1b-5910-8a20-55c3e9756dd1', '57c2a4ea-24e6-5e6f-a2b5-c67468321098', '5813a59c-e9d9-5731-b503-eeeac3f1f110', '587eab4a-467a-52a0-bb91-09805a78c070', '5885b612-1121-5289-8fe4-b7323d709f23', '59420cd8-5d69-5354-a3fc-7e04a1c2a170', '59c11557-e7ef-5a4c-a826-13ea1f41013d', '59c2346d-c70c-5d0d-af68-0769b0a2130b', '5a035a7d-78af-57c1-b990-ce93529e1d3d', '5b3bfefd-f454-55a2-a03b-43d5dbfe0a36', '5b6d2a81-97b7-5715-aaf4-7a21d5e9cc3e', '5ba9492e-a5fe-5252-a1b3-b954fe04866d', '5bad2a4d-8542-5a7f-b18c-3cbe8f2aaee5', '5bc98763-8036-5bc4-b48c-5803de473b0d', '5bd1e2d5-4d26-55ff-bc5d-a981da77f752', '5be5b383-16ba-5dda-9d5d-86fd854b76c6', '5c09304f-d531-5e1e-9609-281e2afac71a', '5c293413-f8d0-53f3-bbfe-0a2ebbd04d1e', '5c75635c-a4bc-51ab-8fc7-aec013188806', '5cb6477f-f690-57d6-bd54-c9de0e00b9f7', '5d07d3db-8747-57f7-9504-ddb3ebd9f468', '5d72a633-55db-57cd-88e8-1c1c071df9d6', '5dab3b63-a016-53e9-bb6b-6699207b989d', '5df92b8f-8776-576c-94e1-01ae9c055584', '5df9d302-2160-55a3-a011-b1605669a341', '5e2f7940-0741-52c4-b2b3-05a5fce34585', '5ec1d10b-9374-5516-845b-dad523993df5', '5ec41ea7-3b7b-58db-8ee0-4feda507ecdd', '5f29a786-9f0b-5aef-9108-9cbf53094e58', '5f6fac8e-9a9b-5751-89eb-24e473d98d28', '5fa64e50-2a04-52f3-9f59-44e1b130954c', '5fdeca73-2ace-5eba-8434-e3a63de7daed', '5ff65538-380a-59df-823f-f98ea20aac40', '6016bcd2-28f8-5e43-a84a-f82e7511bbd0', '60eb46c1-eafc-5d51-b647-b3db8e970da6', '61f47a83-70f5-560d-a54a-628a6cc2dbb2', '62868a95-02e6-5a00-8803-bae4b0b8017f', '62db6967-899b-5d6d-928b-d6a152ca1c90', '630744bf-c2f5-531d-92ec-4f5adbebd841', '631e1b7f-97eb-5693-981d-a09f883ed051', '6343bd1f-1400-5864-83ff-70a1c12f5946', '6377094a-abd4-57df-8c9a-979b55701d9c', '63e1cc20-cf12-574f-ba9a-979e833cb927', '64a18977-771f-5339-9aec-f1c5bfebe305', '64c3037e-74a4-59d7-a189-8d1e8da3fad0', '656356b3-8035-584c-a050-5676f9c91ddb', '6578050b-049d-5f4e-b40a-e65b3939b211', '65ac6e5e-8b08-5be8-87d0-ea89134ae280', '66507f98-6755-59b3-9812-14fbed6409e0', '66f2ada5-42c6-561b-8093-35e73fb34a7e', '66f457b8-c330-5985-bea3-801276e64bca', '67cc3a75-2ef2-5ed2-a2a1-7b1cc58f17bd', '680d7fe0-4d16-50ac-9b5b-94e60b0929cf', '6838526d-35d5-5c39-bd22-93ee19791076', '69114cc4-74ef-5c86-a000-7dc5d818c3f1', '6975c693-6506-50e5-93ad-ce2905ae94f9', '6a1bb396-8aed-5f16-8731-f44ba532c58d', '6ab78222-9d94-5ea0-a471-b53dd7f4d4cc', '6adb307d-a8ec-5a6e-8516-2590efbe1886', '6aeade70-96e0-5641-a3fc-4ee3b09e9848', '6b5607f6-6dc7-5fc6-b4d9-6b8cb04d6e35', '6bac7932-d028-5d80-9eb8-5573083689be', '6baf1ba0-3663-566e-ad85-997c4e8d6161', '6bb8a982-12fd-577c-b075-02f7d51f8297', '6c62b373-93f5-58bc-8d88-cbb98a3c37ca', '6c7cd22b-ed6f-5add-9cb1-22064a2254a4', '6cab8cac-18bd-59b9-8e48-00444f10e01d', '6cad4f8c-89de-5324-9b49-7d2ff65deeee', '6cd15941-6d8a-5ef9-9802-6b93745ab14b', '6d417ca3-890f-564a-9b13-4428d8c538da', '6d64b361-4cd7-5b10-898b-0164e4b04200', '6dd7f99f-9f3d-5199-936a-e2a1a7645c05', '6dddcdf8-d16e-501a-9bec-d6fd5ac94bda', '6e74dc3b-6d01-5bfc-802c-17b7df1d9255', '6eab108d-e23d-53b0-9410-e5c4277aa278', '6ef96b77-9e48-5a34-a891-636d0cbf2e29', '6f08d70a-e01a-5bb4-9414-1a948a48f095', '6f1edc24-28df-59e1-b1a1-523259effeb8', '6f394592-48b3-5ea8-ae66-29b83b59cb6f', '6fa3f8a4-2f4d-5831-8820-0703973ecba5', '6fc51395-4754-559f-977a-bcf2fd193745', '6fd4df29-57a8-50a0-8e70-940925c34357', '70238b3f-5a54-5634-8f82-625f17236a2e', '7069e6e5-7547-5cdd-b830-49f366553fdb', '7077409e-d36b-5b68-ba50-2263952fd795', '71169fc5-728b-568a-b585-851551f556fc', '71451f9d-c9f9-5274-8f51-38d755959f29', '71512f2f-46f3-5b95-954e-aa6948edfdd5', '71f1220d-f5ce-5abc-896a-356fa81f1611', '71f49bcb-36bb-55e8-8099-92e240da8fbd', '71f6a092-32ee-5713-98a0-58a9ab533fee', '72429aaa-8480-517b-8ab9-52f4bcd48c67', '725b6a6b-21b9-5bef-b077-ce5dacdec3b5', '730e5f73-7c1c-5cd8-a327-9b9297fcee91', '736401ed-b32a-5fb2-8664-6423eae8751a', '736d3ec0-f037-5846-9040-300597fec373', '737178d6-4f34-571c-bdb6-ff3312e90969', '73836709-4223-5411-a301-7d4532823823', '739c807a-46e7-5c5c-ac99-e3b225588c72', '7461ba86-78e6-5932-9fd3-134f974703eb', '747175f9-d0c4-59b3-8202-42b88dd6f368', '74ecea09-cd99-567c-a107-e5cf581dadf0', '75289021-3a5d-5802-8507-0d8d9f55d94d', '754b777e-fedc-569b-8fe5-42a1412e767e', '755a3a73-af71-5a02-86a7-c6910960ba9d', '7578ac5e-7cb9-513e-b054-965060aac542', '7581ad21-ab95-50bb-b84d-6933e724d672', '75870bf9-83d5-5f20-bcd1-cc88cf00a2ac', '75978f95-62dc-51b8-83e1-fe64d58aede2', '75a7b183-f6c7-5248-a22b-45e617322ca1', '75cf9f2f-c64a-58ca-a488-129082aab9ca', '75f8ce54-0c0b-5ac7-ba9c-8cf399c7b937', '76824b5a-ec8e-584f-bb76-c05fffaacfbc', '76d9b3d5-c31a-5d9c-9444-cdbd636a75ba', '7700862c-5c90-557a-b1bc-67de70fd0c66', '7703a8fd-1940-5ac1-83ff-8a2fc1ac52da', '7747e6ab-5cec-57bb-b5d1-ff26d51de81c', '777091e0-98ab-5325-8617-8e204b251573', '7776875f-a5b0-526a-8de0-573a3d07e911', '77be0dc1-487f-543a-9b93-c2bf5c867aad', '78b66f5e-011a-5b40-a799-e386ab9043eb', '78f44c4c-7a90-5042-bbf9-198e758b59d3', '7913dd64-c86a-5c07-b42c-9a801e759d75', '792a1630-c5d0-5cc2-b857-b1b7852a09b4', '794cb954-a750-5f2a-b74d-af8f1d2db6db', '79afdbc2-33b5-5c4e-be7f-d79d00f80627', '79bddb79-3629-5b8c-9ed1-99a90fa8edef', '7a3f57c1-584f-51a6-920d-c9fecc92352e', '7aa0edcf-3e85-50e0-8616-4ee0dde82a5f', '7b09b4d6-c2c6-5572-9abd-4aeb74c70f48', '7b3b6fa7-9e5b-56a3-85fe-ccee8ebb5361', '7b507696-3f85-5acb-831e-89fe48e23a9f', '7bb4fb0e-e603-5e0e-b118-1820dfc09292', '7bdbe827-da88-5876-bb1f-8def01775937', '7c9ee13c-6d3b-560e-96cc-76583b4cf0e4', '7d63832c-18a8-5cc1-bf4f-42369445ac2c', '7d7bece1-4a12-57e9-a590-0d0519c73d2d', '7e8593fb-5304-57b2-b5d5-de46eda68439', '7e982ad3-8b1d-5b33-8394-36f21b10621a', '7e99196c-0236-5478-aa28-a3bd1407fb32', '7eae634c-e945-5d8e-8568-e306d8f36565', '7edffedf-55ea-5b30-a4a7-c0466927af95', '7f0d116b-084e-5314-97ad-fc6158d6a1c7', '7f88baf7-6098-501f-a25d-16e0a28edffe', '80730a77-d502-5b55-b917-1b3b5d247dc0', '8152e336-0165-54f6-87ab-bd15d2619e0d', '81820839-8b10-55f7-b624-4146e26c4dae', '81d36859-bc5e-563f-ad3d-67e6262fff2a', '821fd946-c80f-59ca-8860-912c8167b068', '82781bb2-57b2-54ae-b066-703dd7cc451e', '8297e7b3-3e9f-56d3-b5e2-b0952659fa37', '831275b1-55c7-5160-b7f7-b428733748be', '83322350-d0ba-54df-9cf0-4933cbb69d31', '83949d68-8059-5159-8a8c-0d0e3151789d', '8397fcf5-54d9-5697-877e-d37cd6d1bbe4', '845c4b0b-02a2-5a69-bef6-6e7a6e44040c', '84e92c74-4c58-52d6-9498-31f39910c2bb', '84edbfc7-c542-5def-96ad-83a70752842e', '8549e81d-5e51-5001-b54d-05ebbe5ae071', '864502de-f8f9-5c83-ad6d-2ae9cdca16b5', '87479564-8c1c-5520-96e4-aa9d1d72f6c0', '876f0a88-c492-544a-b475-e19e5da86282', '87c27ecb-a2bb-5784-a43f-4460da2b2e4f', '87ee903d-15d7-55a2-bd74-52002fd0bb72', '888208b6-75a8-5125-b5f8-93f67327e817', '89192565-03cd-5c65-afc8-a91014b28fea', '8996ab52-28ca-504e-8c43-ea5b2153acfe', '89eac1da-4121-51f6-baa6-0ae7853820e6', '8a762b01-91c4-5832-9d31-62207ac37cc7', '8aad8894-0349-510f-81ce-6dd31d7fca25', '8b420506-07d7-5bde-80ae-e197014d66b8', '8b884bfc-5b2f-5d6e-980c-637b072496eb', '8c3c019c-be37-541b-9897-dc127e864fb9', '8c5ce9a2-1019-5c75-9f69-9223593f19b5', '8c9e85b8-3962-506c-9379-230af186618b', '8d711708-60c1-56ba-be51-ab9e17cdfaa7', '8de714e0-1d22-51d9-aa87-d7e47576dcf0', '8ea6ffab-d374-5692-9e34-5b2db9a3e316', '8ee9fe90-ad33-5489-8b95-83479cb686b6', '8ef18ac7-ee3e-5143-a7d8-a66116262605', '908274e6-10e8-52f2-82c8-2ed254bf6d0f', '90ce103a-de05-55f2-b9e9-5e1a2d532457', '90f948ab-85ba-55f1-9be8-4fa30065116b', '91a1caa9-196e-5e72-891f-46fb9af1b9ed', '91aa6ab7-5d2a-5c34-8f36-2651080f4ec0', '92541cad-1db0-50f2-9f2d-edc70cf74df0', '9255e529-6d27-5a0b-8b16-efd68074f8e9', '92779e21-87ea-5d9a-a1e6-98b384cfb3f1', '9345c9c9-cf5b-5d11-bcf5-5f33ba5e7d7b', '93833250-a1f2-55e1-bd1d-5cf9447a5739', '93d4c075-4d4f-5600-84c1-c7a3686ed3c2', '9452f1b8-3061-50a7-978e-09daf5315321', '94b839dc-05b6-5873-930a-4cb61cc05f58', '94ea2f74-5a59-5a76-9743-664abcf568a9', '94f4d6b6-6c96-59c8-a14d-464ee7c19e5e', '95095df1-b9c5-5954-a269-dd7d9bf32c3c', '951dceb0-1c59-5038-8226-b2ce867690e2', '955d9776-c889-515c-a65a-34dc7efb394a', '9562921f-d593-5d3f-b32f-0c7a99ace938', '95cc6c90-5d57-5736-a842-648aee40b74e', '960b86cc-491b-52c6-83cf-2a67ac30c47b', '967a01cc-b275-5377-be9a-cc79e4787439', '969d5e16-8628-5270-bec1-946b27dc714d', '96b32d9b-f15c-59dc-bf31-de6b3823756d', '96ddce46-3b61-5868-b62a-aa3df21dd43b', '975bc8e3-d732-5883-9240-8782fd3f7499', '97f057b5-45ab-5069-8305-0f9c279bb247', '98392d77-8b5a-5d31-b817-20321e63375f', '98790223-57d6-5db3-8059-ea288cd33738', '98a7e0e2-1721-5840-a4d7-e916da1cb9a3', '98dffcf7-52ed-5753-ab82-ab6b774835c4', '9a1ebe45-188d-5fa1-9180-d3cd4c7ff06e', '9a2428a1-c165-527b-a125-99eea41454b3', '9a558ae6-9827-531f-8eea-4d77540164fc', '9aa828b9-0719-5a52-b444-400978f09606', '9ac709c1-12fc-5360-a971-f835c90db6e0', '9c671e22-4aea-507e-972e-d83c30b5ba99', '9c7c7473-6416-537e-8c93-5c19ed79bbde', '9cb83eeb-fdf4-5aa1-9272-91f7770fae8c', '9ce5bbb8-1e30-5d5d-909c-7a8f0b593221', '9d5b25cf-c8a2-5cd2-96c2-d158b57a73ee', '9e0ddf6e-ca74-5ded-bb3f-10895dbf8f53', '9ea45406-ac81-5521-a705-2eaf485d6dbd', '9f00bb29-ae0b-5804-a96b-718d97bf4399', '9f78aa18-dc0f-51f2-ba9e-503233261141', '9f972067-e4ed-51d5-8de0-ae52cd1c93b1', '9f99bc43-dd0a-5313-b6f0-79f84e373ca3', '9fe3e899-8aa4-5276-86f1-dc01a6be85d4', 'a0583cb1-dc57-5070-bf6f-583e05b0391d', 'a05f21c5-261a-575f-9a81-8ed0e60fcdae', 'a0cc964a-0913-501b-a255-5d171f33dc44', 'a0cdc3f2-dd56-5fb8-a6ee-c649d2093384', 'a1a64c1e-3edf-5f5a-b3af-1410e361d930', 'a2725cb6-9dbc-56e2-82a0-3c4b6e912af5', 'a2d541d9-4836-5399-9180-d6e9c3f2a46c', 'a2fa8038-f889-59c0-af10-283756379f69', 'a32d9a3c-8d2e-5ac2-ad2a-fbc6aabbc877', 'a3afcd9d-40ac-5bc6-a4be-308c36d0dcc1', 'a4acea00-b897-5342-aed3-bb0783e5534d', 'a4efebeb-a013-5f77-ac30-ede8c5074e91', 'a559f3d7-ae47-5863-8322-6963ac86add4', 'a5d1dcef-3d04-51c0-88fd-5cc368fb7ce4', 'a60353ae-db0e-5207-9ff0-1cc9f0d73a11', 'a605075f-f042-5447-92e0-0889f71ccffb', 'a60b7ce1-4a59-5878-ac4f-289153358b3d', 'a6787396-22f1-5683-a634-14e1de9eafea', 'a6b61781-9b58-5738-b8b3-8549f08a2ceb', 'a6e4d64c-6b8f-51a3-a3e9-dfba23a113d2', 'a7a04db9-07a5-5235-b545-6adfce5bb27f', 'a8d38530-a4d6-5380-a4be-b31aa07d9fdd', 'a8e286d9-94c5-5f4d-8c3a-e79595af1573', 'a924202d-adf9-56a0-ae65-20b9bafa0ea3', 'a9242bba-b293-5331-8685-c8403021304b', 'a9361cf5-bbda-5771-8df5-20054f4d78fa', 'a93ccc61-7af5-5966-b5b3-3c2a53344050', 'a9915e73-a0ce-5c54-a901-afa662ca32ec', 'aa10ef25-8795-5b7d-a4a5-53c3e380ece4', 'aa676c1f-8d36-5432-8cdc-d979815c7a06', 'aad48438-dffe-5d16-8194-c4c34071b185', 'aae2ccc6-ad68-51a6-83de-d0b4af47461d', 'ab261a77-f0ba-5ecc-a1c6-9e1191e3f148', 'ab45d49a-ae82-5f49-9d60-161e7a012bdc', 'ab95ee2c-07b5-5edf-a576-21d7d8f741a1', 'ac0826ae-2f68-580d-a34c-2ea2e2bad673', 'ac19bf49-49b0-593f-9bff-91311fc7e61f', 'ac9071b1-8c24-5722-962d-c80d4d92206c', 'ad128901-f6b2-5f1b-9c54-f247c6cc77a0', 'ad8ac2ff-d0af-5c67-a684-476b24df501a', 'ad95d669-7984-5092-8828-0651f21f1bf1', 'adc541a0-268a-5d9d-83c5-5cd1f277919f', 'ae7cbe84-b956-5199-93f8-ef7fea40be83', 'ae92052e-a3f0-5116-b1a7-23a8a7295fda', 'ae9969e9-3d57-5c6b-b0c2-a68315506e53', 'b036dac9-b720-5dc5-a61c-622e10c0736a', 'b0f9c8a5-c233-5799-8893-c22d9490fdfc', 'b1636c28-c6a5-57ca-8dd0-218eab9f7b70', 'b1e273ef-87fb-548f-b435-518d4d202e67', 'b1e3b606-2a86-5872-b450-c34026e22065', 'b21010a3-a250-5874-9fc4-929fd7e5e29e', 'b29fc957-9780-5295-9335-34e332d48aa0', 'b2e68d21-d400-5485-a6a7-b3b9ee8f9084', 'b3cbf0ae-e5b6-5e56-8f49-f5df0ba470fc', 'b3d5eb74-a2bf-53dd-ab3d-68e5a86db1f0', 'b40ee882-30b6-509e-8ad3-498ef2f20e66', 'b4bc8bf8-9524-580f-91de-481044d18621', 'b4d149c6-caef-5937-aa27-aa20710da686', 'b4e81adc-97d7-510c-b50e-4bc8224e76af', 'b514355e-2dbc-58d0-8d50-db4a2c886f5e', 'b523fdbe-1a26-5746-98be-5cbacf7d993d', 'b5281d7b-ce03-51e8-9bc6-795aabcc87c6', 'b52e3b59-a7bf-5fd7-ae59-e2e787be940b', 'b53d40b6-6992-5b2f-a743-8e66b16f0e7d', 'b58bd517-9eba-5682-a8ce-969d2b568b43', 'b620e450-c50a-559d-b8e7-99747dc71e1f', 'b628e237-3c8d-5279-8ecc-a9dee7e66f15', 'b63388b8-f431-5c4c-a75d-9e3e64e67f03', 'b6353c59-8dfe-50e6-b8dd-c0ffd9858969', 'b70f42b4-db02-5e48-9c11-1552fe1cecf6', 'b717865f-ef3d-5d53-9d77-677cc1f8bb19', 'b774e8ef-aa22-5e3f-af74-98287907c220', 'b79f5bf8-be87-519a-af6b-dfc51eaedb73', 'b83e44f8-9843-5b46-8ce9-22bab27bac5a', 'b84862de-0b6d-5996-8219-ecde30c688d2', 'b8ce0d03-73cd-5713-825c-5e6ce565ba20', 'b9810409-cc4d-5695-b5e9-586fcd74c443', 'b98dc4db-96fd-5e12-a6ab-906de3b173f8', 'bb552859-a8e9-5e2d-9dee-a091ab205412', 'bc3d7558-dfe9-54c8-b2bd-a417ee9ca2bd', 'bc57c21a-04ca-53eb-8663-0a02dc11d73b', 'bc69af05-7a34-5ee6-b3a0-1b1f09737458', 'bcab7411-a40c-5d71-b199-83a0f649741e', 'bcd8ac84-93e1-58fa-aa6c-47b2c5a9be63', 'bceef12b-f36c-5e95-a1a2-6fe95ab98a63', 'bd90c993-7f4e-5f55-93fe-6a0c5aabd79b', 'be155078-a7ee-5689-b1db-2486f0caf1bb', 'be942aeb-61a4-56de-a08b-bced8453799b', 'bebfbdce-49df-51c8-bbf8-7f37467d117b', 'bf733f9f-8f83-51be-9f31-ab1d7aeaff67', 'c02e1f77-162e-5bc0-ae58-f58abb75535c', 'c034ebc9-caa6-5175-a726-42b8647cde61', 'c04182a7-c7df-54af-a62b-1c06c611fef8', 'c0c4084f-19ab-513a-aeab-15b7030e584e', 'c15cdb33-e876-55d1-ae4f-95569d202def', 'c1b9714a-ddc2-5841-a9b5-2be60942b485', 'c1dc761e-ed0a-5658-9023-c515ae8084d6', 'c1dd6c9a-72c6-5ae2-abb1-a863d4d0251f', 'c2022e2c-1e77-5879-a8cb-9d15a51dcb05', 'c2f31b57-3a60-566b-adfc-ac84095ff340', 'c3159add-65a6-59c0-9309-4ec72997f7c2', 'c31688b2-cc93-5226-a744-e73cab9e3b7e', 'c43a4a69-9949-52d9-a325-a0a136572d5e', 'c51f3a1a-374d-52ef-b7c4-ec046f088528', 'c54b9652-dcdd-50c5-a4c3-44c185d344d1', 'c5e08b56-1c93-5f55-a719-d29171de71dc', 'c60c2f31-ec0a-5b27-be96-5def83168e89', 'c6590510-a805-58da-a382-555676b607c4', 'c699b535-d8e6-515e-a666-e04f51749e11', 'c6b4daa8-b91b-5320-9c6d-463f29981879', 'c770fae2-d0fb-5c52-a02f-6e177a0058f7', 'c7bd5358-c725-5c95-bda7-68b6789cf196', 'c863df3c-80f3-5504-812a-74f9c46f13f2', 'c869cfb6-854f-5492-9de0-81a8e708452c', 'c894ac9d-e047-551e-b448-50ce45b337d0', 'c8e70686-f3cd-5e5c-94f3-dc65829c6f36', 'c938de51-0103-559e-b42f-278c9cf99078', 'c96588b5-c7ec-544c-9447-565efcc51ed4', 'ca0806fc-7e91-5d70-a6be-1dbb016ae370', 'ca3a96b9-1779-5499-bf49-0b7d1510b907', 'ca8f12b2-786d-5df6-9209-afec4ded8d0c', 'caa5ee0b-1e8d-571c-a4d1-594395a47430', 'caba0ab1-fef9-55c1-9b23-c0591ab81b45', 'cad1c67f-ee86-5b24-b043-9e7b48badf79', 'cae21782-41e6-588e-8341-f42f1f5668a0', 'cb755337-5ee7-561d-9d47-7b83c1659d08', 'cb8c0c4d-4886-57a4-8ade-eb4693bbc540', 'cb8f4b4d-ac48-59f6-a0d1-617a1572305d', 'cba02da4-a10b-5794-93a7-cd4a43c3c5e3', 'cbfe82c7-e21d-5966-acb8-db5d032e65a3', 'cc390a54-102a-5beb-ba2a-279c7111327d', 'ccc16089-4f8b-585c-9b60-82a88b98c1f2', 'cce1f37b-29ee-5072-9a9e-897d56f2162d', 'ccea3bb4-00f7-5664-93e3-74cfd2e46a0e', 'cd0a2337-a1ad-5cef-95e2-b75c5c374241', 'cd4de45a-8925-5bbb-87fb-296643cd6ebe', 'cd78e8bb-5e33-55b8-b999-4050af0dbecb', 'cdcccfa7-e744-5872-b4e8-2fd3b1a160a0', 'cde04b3a-61ab-5890-9fd2-15fae242ce4c', 'ce684308-71f2-594f-9f49-a7882712955a', 'ce9c7cac-4c57-5f89-9610-735920f0ad3f', 'cf17f7d4-7f32-552d-9a97-9958e5f3f71f', 'cf2d1a72-9fce-5941-bc15-3d9b9361b71d', 'cf42fda1-edde-5120-aafe-bd54dc87c46b', 'cf82e7aa-7d6f-594d-b81b-4c917238ffb8', 'cf9ccb06-efcf-5a71-aba5-8f4234b61091', 'd09d6c40-d4e8-5b59-847f-814e7dc4629e', 'd0a275c2-a295-587c-a823-4f3a534439fb', 'd0bc81ee-94de-5489-835c-2c0d0f185dfe', 'd0c889d4-ee38-54db-8b5a-a0fadd21205b', 'd0f890f3-a556-510d-a4a8-99cccd9f800c', 'd154a91d-331d-5a47-a340-513c6c1069dc', 'd180391a-67f9-5732-a532-2a0b6ebd3afb', 'd1aa1451-1d0d-515d-97ed-97ee0774cafb', 'd1fff7c1-4981-549d-a287-0b8d818c0a00', 'd253da4c-da62-5ade-aea5-9cbaad3e17c2', 'd25adffe-d1f6-5881-9910-788fb04ba886', 'd2644dd3-67e1-573e-924c-1ae3adff95d0', 'd300cf4e-aca4-5fd2-9145-3cdf459ccf79', 'd336f657-2087-5bbd-8da0-14a11647657b', 'd4babcb5-b6c0-53b7-a72a-67f5037c341d', 'd4edbd75-048b-5203-acd1-020e74f19c08', 'd68c710c-7edc-5ef3-a1dc-84b3d2d2d26c', 'd6d9304c-16ff-537d-8119-8b71633e9eed', 'd6f0d445-12cc-5cd7-bf4d-dcef6f7627ba', 'd734ebac-11d3-5526-ad4e-4d656ed427c3', 'd7b144a7-d27f-5dc4-848f-86c78ee6da39', 'd7b5164a-81e0-5957-871c-952ee49f17db', 'd7bc92b6-1cca-5e56-bc90-f0a009d862c7', 'd7e3b23f-616a-530e-bdca-31b8f14727a0', 'd87a2398-8a66-5133-ac3e-ba2f11e10b63', 'd935004f-1ad8-57b3-b35a-8eb37ba2b3c7', 'd9a36ac5-c689-5e7b-827c-fdf93f34d510', 'da110dd0-eb87-5b90-a274-92a787a6adc1', 'da8c7007-6a38-503a-8cbb-82af1af93283', 'dab26cd8-e13d-5153-afe7-624ff9a889b8', 'dadc26ac-993d-5a77-a95d-1952126280d2', 'dafb049a-24e4-50b2-bfd5-ed0c72844a2f', 'db776be9-4d0a-518c-8fa3-76593e3d10f3', 'dc589aa5-25e1-5704-bfec-2aaddfa508f3', 'dcbb5a85-a0c7-5702-b776-f16ff40904b5', 'dd122aec-6183-53a9-b26b-f76765f4725c', 'ddf3c56d-159d-5785-8696-e3bcd8f65d71', 'de036cba-c9d3-5d3c-bc55-e110a77764dd', 'de2a2033-162a-55de-8d9a-ec184839ab63', 'de742d78-db3b-5ddd-bace-5fa06012f48e', 'dea3e5b4-7b99-5755-a13d-fb2e9dbf3b7c', 'dec39ed7-4b44-5781-a0e8-90bd1ae1a718', 'dec6b4d8-cba6-58c7-9733-65ad6dfef833', 'df3c8d3a-a1d4-5409-970f-13ecf6928b00', 'dfe287d0-ddd4-55f0-9d86-7b0a23b8b588', 'e083aab2-c910-5bf4-87af-0a0c2c1081be', 'e08c7d35-b3c0-5311-9fe3-eb8288b856a8', 'e0cba37f-20e4-5ffd-a0b5-1d5dac48e64c', 'e135dbfe-b100-538a-a8a3-617117a09747', 'e234e1b1-62c9-56e5-a725-c9608ddb032d', 'e26dd7a8-56d5-5afa-8d73-215fa25e3485', 'e315008f-4140-57f1-9a9e-eeead6405e59', 'e39374f7-dc57-5826-8929-12e8b32d98ee', 'e443bb45-9b8f-5152-b953-f1c82475f601', 'e496b043-6835-5fcd-a831-5cd357eacd0c', 'e4feea7b-3497-5473-9180-b2227b1567f0', 'e50b17ad-eecd-5b87-a63a-31503a91c1fc', 'e52e8d6b-8c2a-5b5b-88c3-1882b129861f', 'e5ca9e2c-d0b8-558b-b78e-a52dabdf52b0', 'e60e12ed-335b-5713-8846-d415b42074af', 'e643872a-25ed-592f-91bc-369a619fa0c4', 'e66ca2b6-a154-5806-922e-5f54c929d543', 'e700df0f-e45c-540f-9aad-edf982013ca2', 'e716375e-30db-5156-9010-851cd91b03a1', 'e77e7261-4f78-5825-a6b1-b6621215970a', 'e828b500-305f-5ae2-b7f0-bbd957af4c43', 'e8742d8c-5a16-54df-a931-8bcea42a328a', 'e971d9de-9f63-58d6-8a0c-eabe1b8ab0b8', 'ea33fae6-5360-5f24-9a62-cf56b2cd144f', 'ea6ed190-3942-504a-ae0c-959b13415d1d', 'eae8dbaa-8026-5e9a-a928-f98efd488da4', 'eb7117b3-6892-58cd-8726-39b812942c42', 'ebb15b19-612d-5682-9979-b3511094f9a2', 'ebd2456f-6b1f-5b58-8e4e-16935d9b094d', 'ece090d7-c5ba-5a9e-a910-f2c87b554065', 'ed8a9f17-ccac-59aa-b365-8ed98def3afd', 'edd2b06a-67d8-57b6-8f0c-80d332d2d781', 'ee5c80b4-ba05-59ff-8346-3266ff185f1a', 'ee9d25d3-11c5-515e-ba0a-2686ffaadf66', 'ee9f2a01-8667-5fbb-ae16-56668219e5b2', 'ef28067b-960c-562f-92a4-cc384e9543ee', 'efd634fe-ba29-543f-b110-1297d608ff87', 'f00a49ac-d6ba-5917-b3e5-ec1b6653595a', 'f0b122b0-9d5a-56b1-a6bb-d2e80644ceef', 'f1624a26-f3aa-50cb-9d03-682a40ce987d', 'f1a7038b-39fe-518a-b6f1-1b355707f5f1', 'f1cff4dc-f206-56c8-9e63-50fd1328816f', 'f2211afc-c7d6-5ec9-8fd0-ef6e0bef42f2', 'f2411ff5-e0f0-5922-b1c1-dac0633c8389', 'f253516c-08a8-5a65-91b1-228aaf9ef122', 'f360c3f3-4785-5455-83dc-2e78ac6c034a', 'f390fc22-ce82-5b35-86e8-4e1027517b93', 'f3a5a0ec-3849-5c4d-9cae-c8f4acda1e04', 'f3d7f3f0-a801-587e-8017-78ba9150b5db', 'f41c7dc2-57e3-5af3-a2f7-fa6ebac09633', 'f4ba0039-ff01-5f11-a2b2-d89902378c17', 'f4d279c2-d83b-5282-ba9e-140adaa26487', 'f57d0aae-6786-58cf-b33d-30d6ab275cd0', 'f59c3da9-a00c-58dd-876e-3d4212e8925d', 'f5c0a0ec-2d51-5d6a-9036-c74314b1b852', 'f64db9e4-aa61-5902-8cb5-20848983cfe5', 'f66383c6-223b-5a96-811a-452b9e417c4c', 'f6d0de23-8782-5962-8921-3a5e088b7d77', 'f7484277-eadf-5602-9cbe-a434898cda2e', 'f79e6560-58f2-55f2-a964-27a2f3f474df', 'f7e17cea-9abe-5768-b69d-26a5f424356d', 'f82ab173-bd3b-5bac-a665-b3b0bb61af63', 'f846ee8e-12f7-53a1-8220-8b75fda2c884', 'f8e67428-0918-5465-b21a-29cbbcad8855', 'f90f793f-8c41-5d73-b34c-17bb67b953cf', 'f921fe1c-1624-5928-b358-1f481ef869bb', 'f9b6068f-044a-59dd-a668-1ab496aa8a4f', 'f9fb841f-297b-54bc-b16b-ab7301ed1eaa', 'f9ff6b93-0118-5995-87e8-e0f61f7a840f', 'fa2949ec-aaf3-539d-8a81-39f171720673', 'fa5ae5f6-74f4-5eaa-be78-2a62486b80f8', 'fb430728-40e2-5575-a57f-8b439470751d', 'fb5ee076-1e6e-556b-80d4-e31321d17070', 'fbc2021b-33bc-554c-8e7d-79106cd5074c', 'fc61298c-2620-5354-a5b9-90e4a6741bfc', 'fc7a65d6-ab95-50f9-9bdc-eaf08caadb60', 'fc8fc472-903d-57b3-9751-73b2c98b02cb', 'fc9486eb-3718-5ff9-b0de-f77ae41e76e9', 'fce12064-f251-59e2-894b-1312d781fe85', 'fe159ea8-7127-57d7-b2c7-3161f024612f', 'feb4df00-4be1-5aa4-9a00-644d0b36b2fe', 'fec493c7-b3e5-56f4-b4ad-6996a0502ac5', 'ff6eacd8-4969-5902-bc79-cebbc8eafdc1', 'ffc1c08c-e020-530f-aa8d-5a2a8cb34d92'])
+
+          GENERIC = {
+              "university","universitat","universite","universita","universidade",
+              "universitet","college","school","hochschule","fachhochschule",
+              "akademia","academy","escola","instituto","institute","institut",
+              "superior","higher","applied","sciences","science","studies",
+              "technology","national","state","public","private","business",
+              "arts","art","music","design","gmbh","ltd","inc","hogeschool",
+              "polytechnic","faculty","department","szkola","szkoła","uczelnia",
+              "stichting","of","de","der","die","des","du","da","di","do","dos",
+              "the","and","et","i","im","in","zu","fur","für","w","u",
+          }
+
+          RATE_LOCK = threading.Lock()
+          LAST_REQUEST = 0.0
+          MIN_INTERVAL = 0.16
+
+          def norm(value):
+              if not value:
+                  return ""
+              value = unicodedata.normalize("NFD", str(value))
+              value = "".join(c for c in value if unicodedata.category(c) != "Mn")
+              value = value.casefold().replace("&", " and ")
+              value = re.sub(r"[^a-z0-9]+", " ", value)
+              return re.sub(r"\s+", " ", value).strip()
+
+          def sim(a, b):
+              return difflib.SequenceMatcher(None, norm(a), norm(b)).ratio()
+
+          def distinctive_tokens(name):
+              out = []
+              for token in norm(name).split():
+                  if len(token) >= 3 and token not in GENERIC and token not in out:
+                      out.append(token)
+              return out
+
+          def priority(row):
+              score = min(len(distinctive_tokens(row["provider_name"])), 6) * 10
+              if row.get("city"):
+                  score += 5
+              n = len(norm(row["provider_name"]))
+              if 12 <= n <= 100:
+                  score += 4
+              return score
+
+          def load_next_rows(conn):
+              with conn.cursor(row_factory=dict_row) as cur:
+                  cur.execute("BEGIN TRANSACTION READ ONLY")
+                  cur.execute("""
+                      select column_name
+                      from information_schema.columns
+                      where table_schema='public'
+                        and table_name='catalogue_providers'
+                  """)
+                  cols = {r["column_name"] for r in cur.fetchall()}
+                  city_expr = "city" if "city" in cols else "NULL::text AS city"
+
+                  cur.execute(f"""
+                      select id::text as provider_id, name as provider_name,
+                             country_code, {city_expr}
+                      from public.catalogue_providers
+                      where country_code in ('PT','PL')
+                        and name is not null
+                        and btrim(name) <> ''
+                        and (website is null or btrim(website) = '')
+                      order by country_code, name, id
+                  """)
+                  rows = cur.fetchall()
+
+              rows = [r for r in rows if r["provider_id"] not in SKIP_IDS]
+
+              pt = sorted(
+                  [r for r in rows if r["country_code"] == "PT"],
+                  key=lambda r: (-priority(r), r["provider_name"], r["provider_id"]),
+              )[:PT_QUOTA]
+
+              pl = sorted(
+                  [r for r in rows if r["country_code"] == "PL"],
+                  key=lambda r: (-priority(r), r["provider_name"], r["provider_id"]),
+              )[:PL_QUOTA]
+
+              return pt + pl
+
+          def remaining_header(headers):
+              value = headers.get("X-RateLimit-Remaining")
+              if value is None:
+                  return None
+              try:
+                  return int(float(value))
+              except Exception:
+                  return None
+
+          def search_one(row, api_key):
+              global LAST_REQUEST
+
+              with RATE_LOCK:
+                  wait = MIN_INTERVAL - (time.monotonic() - LAST_REQUEST)
+                  if wait > 0:
+                      time.sleep(wait)
+                  LAST_REQUEST = time.monotonic()
+
+              try:
+                  response = requests.get(
+                      OPENALEX,
+                      params={
+                          "api_key": api_key,
+                          "search": row["provider_name"],
+                          "filter": f"country_code:{row['country_code']}",
+                          "per_page": 5,
+                          "select": (
+                              "id,display_name,display_name_acronyms,"
+                              "display_name_alternatives,country_code,homepage_url,"
+                              "geo,ids,works_count"
+                          ),
+                      },
+                      headers={
+                          "User-Agent": "UniMatch-expiring-free-budget-round2/1.0",
+                          "Accept": "application/json",
+                      },
+                      timeout=TIMEOUT,
+                  )
+              except Exception as exc:
+                  return {
+                      "provider": row,
+                      "class": "OA2_UNVERIFIED",
+                      "error": f"{type(exc).__name__}: {exc}",
+                  }
+
+              remaining = remaining_header(response.headers)
+
+              if response.status_code == 429:
+                  return {
+                      "provider": row,
+                      "class": "OA2_UNVERIFIED",
+                      "stop": "OPENALEX_429",
+                      "remaining": remaining,
+                  }
+
+              if response.status_code >= 400:
+                  return {
+                      "provider": row,
+                      "class": "OA2_UNVERIFIED",
+                      "error": f"HTTP {response.status_code}",
+                      "remaining": remaining,
+                  }
+
+              candidates = []
+
+              for item in (response.json().get("results") or []):
+                  names = []
+                  display = str(item.get("display_name") or "").strip()
+                  if display:
+                      names.append(display)
+
+                  for key in ("display_name_acronyms", "display_name_alternatives"):
+                      vals = item.get(key)
+                      if isinstance(vals, list):
+                          names.extend(str(v).strip() for v in vals if str(v).strip())
+
+                  best_sim = 0.0
+                  best_name = ""
+                  exact = False
+
+                  for name in names:
+                      score = sim(row["provider_name"], name)
+                      if score > best_sim:
+                          best_sim = score
+                          best_name = name
+                      if norm(row["provider_name"]) == norm(name):
+                          exact = True
+
+                  homepage = item.get("homepage_url")
+                  if not homepage:
+                      continue
+
+                  geo = item.get("geo") or {}
+                  city_sim = None
+                  if row.get("city") and geo.get("city"):
+                      city_sim = sim(row["city"], geo["city"])
+
+                  candidates.append({
+                      "openalex_id": item.get("id"),
+                      "display_name": display,
+                      "best_registry_name": best_name,
+                      "name_similarity": round(best_sim, 4),
+                      "exact_alias": exact,
+                      "homepage_url": homepage,
+                      "city": geo.get("city"),
+                      "city_similarity": round(city_sim, 4) if city_sim is not None else None,
+                      "ids": item.get("ids") or {},
+                  })
+
+              candidates.sort(
+                  key=lambda c: (
+                      c["exact_alias"],
+                      c["name_similarity"],
+                      c.get("city_similarity") or 0,
+                  ),
+                  reverse=True,
+              )
+
+              best = candidates[0] if candidates else None
+
+              if best and (best["exact_alias"] or best["name_similarity"] >= 0.94):
+                  klass = "OA2_STRONG_CANDIDATE"
+              elif best and best["name_similarity"] >= 0.82:
+                  klass = "OA2_REVIEW_CANDIDATE"
+              else:
+                  klass = "OA2_UNVERIFIED"
+
+              return {
+                  "provider": row,
+                  "class": klass,
+                  "remaining": remaining,
+                  "credits_used_header": response.headers.get("X-RateLimit-Credits-Used"),
+                  "candidates": candidates[:5],
+                  "proposed_website": (
+                      best["homepage_url"]
+                      if best and klass != "OA2_UNVERIFIED"
+                      else None
+                  ),
+                  "write_approved": False,
+              }
+
+          def main():
+              db_url = os.environ.get("SUPABASE_DB_URL")
+              api_key = os.environ.get("OPENALEX_API_KEY")
+
+              if not db_url:
+                  raise SystemExit("SUPABASE_DB_URL is required")
+              if not api_key:
+                  raise SystemExit("OPENALEX_API_KEY is required")
+
+              out = Path("scripts/data/openalex-expiring-free-budget-round2")
+              out.mkdir(parents=True, exist_ok=True)
+
+              started = datetime.now(timezone.utc)
+
+              with psycopg.connect(db_url, autocommit=False) as conn:
+                  selected = load_next_rows(conn)
+                  conn.rollback()
+
+              if len(selected) != MAX_SEARCHES:
+                  raise SystemExit(
+                      f"Expected {MAX_SEARCHES} new providers but selected {len(selected)}"
+                  )
+
+              print("=== OPENALEX FREE BUDGET ROUND 2 ===", flush=True)
+              print(f"Skipped previous provider IDs: {len(SKIP_IDS)}", flush=True)
+              print(f"New searches: {len(selected)}", flush=True)
+              print("PT: 36 / PL: 24", flush=True)
+              print("Estimated credits: 600 (~$0.06)", flush=True)
+              print("Supabase READ ONLY / 0 writes", flush=True)
+
+              results = []
+
+              with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
+                  futures = [
+                      pool.submit(search_one, row, api_key)
+                      for row in selected
+                  ]
+
+                  done = 0
+                  for future in concurrent.futures.as_completed(futures):
+                      results.append(future.result())
+                      done += 1
+                      if done % 10 == 0 or done == len(futures):
+                          print(f"Searches completed: {done}/{len(futures)}", flush=True)
+
+              rows = []
+
+              for result in results:
+                  provider = result["provider"]
+                  rows.append({
+                      "provider_id": provider["provider_id"],
+                      "provider_name": provider["provider_name"],
+                      "country_code": provider["country_code"],
+                      "city": provider.get("city"),
+                      "class": result.get("class", "OA2_UNVERIFIED"),
+                      "proposed_website": result.get("proposed_website"),
+                      "openalex_candidates": result.get("candidates") or [],
+                      "remaining": result.get("remaining"),
+                      "error": result.get("error"),
+                      "stop": result.get("stop"),
+                      "write_approved": False,
+                  })
+
+              rows.sort(
+                  key=lambda r: (
+                      r["country_code"],
+                      r["provider_name"],
+                      r["provider_id"],
+                  )
+              )
+
+              counts = Counter(r["class"] for r in rows)
+              remaining_values = [
+                  r["remaining"] for r in rows
+                  if r.get("remaining") is not None
+              ]
+
+              summary = {
+                  "status": "SUCCESS",
+                  "started_at": started.isoformat(),
+                  "finished_at": datetime.now(timezone.utc).isoformat(),
+                  "database_transaction": "READ ONLY",
+                  "database_writes": 0,
+                  "previous_provider_ids_skipped": len(SKIP_IDS),
+                  "new_searches": len(rows),
+                  "estimated_credits_used": len(rows) * 10,
+                  "selection": {"PT": 36, "PL": 24},
+                  "last_remaining_header": (
+                      min(remaining_values) if remaining_values else None
+                  ),
+                  "oa2_strong_candidate": counts.get("OA2_STRONG_CANDIDATE", 0),
+                  "oa2_review_candidate": counts.get("OA2_REVIEW_CANDIDATE", 0),
+                  "oa2_unverified": counts.get("OA2_UNVERIFIED", 0),
+                  "write_approved_rows": 0,
+                  "next_gate": "HUMAN_REVIEW_AND_SITE_VERIFICATION",
+              }
+
+              strong = [r for r in rows if r["class"] == "OA2_STRONG_CANDIDATE"]
+              review = [r for r in rows if r["class"] == "OA2_REVIEW_CANDIDATE"]
+              unverified = [r for r in rows if r["class"] == "OA2_UNVERIFIED"]
+
+              for filename, payload in {
+                  "summary.json": summary,
+                  "results.json": {"summary": summary, "rows": rows},
+                  "oa2-strong-candidates.json": strong,
+                  "oa2-review-candidates.json": review,
+                  "oa2-unverified.json": unverified,
+              }.items():
+                  (out / filename).write_text(
+                      json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+                      encoding="utf-8",
+                  )
+
+              print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
+
+          if __name__ == "__main__":
+              main()
+
+          PY
+
+          python -u /tmp/openalex_round2.py
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          REPORT="scripts/data/openalex-expiring-free-budget-round2/summary.json"
+
+          if [ -f "$REPORT" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          r = json.loads(
+              Path(
+                  "scripts/data/openalex-expiring-free-budget-round2/summary.json"
+              ).read_text(encoding="utf-8")
+          )
+
+          lines = [
+              "# OpenAlex remaining free budget — round 2",
+              "",
+              f"- Previous provider IDs skipped: **{r['previous_provider_ids_skipped']}**",
+              f"- New searches: **{r['new_searches']}**",
+              f"- Estimated credits used: **{r['estimated_credits_used']}**",
+              f"- Last remaining-credit header: **{r['last_remaining_header']}**",
+              f"- OA2_STRONG_CANDIDATE: **{r['oa2_strong_candidate']}**",
+              f"- OA2_REVIEW_CANDIDATE: **{r['oa2_review_candidate']}**",
+              f"- OA2_UNVERIFIED: **{r['oa2_unverified']}**",
+              f"- Database transaction: **{r['database_transaction']}**",
+              f"- Database writes: **{r['database_writes']}**",
+              "",
+              "**No SAFE_WRITE occurs here.**",
+          ]
+
+          Path("openalex-round2-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+            cat openalex-round2-summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No report generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openalex-expiring-free-budget-round2-${{ github.run_id }}
+          path: scripts/data/openalex-expiring-free-budget-round2/
+          if-no-files-found: warn
+          retention-days: 30

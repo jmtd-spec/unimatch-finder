@@ -1,0 +1,231 @@
+name: URL Recovery B28
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run dry_run first; use write only after a clean dry-run"
+        required: true
+        default: dry_run
+        type: choice
+        options:
+          - dry_run
+          - write
+
+permissions:
+  contents: read
+
+jobs:
+  batch28:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install psycopg
+        run: pip install "psycopg[binary]>=3.2,<4"
+
+      - name: SAFE WRITE Batch 28 bulk
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p scripts/data/provider-url-recovery-batch28
+
+          cat > /tmp/provider_url_recovery_batch28.py <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import psycopg
+          from psycopg.rows import dict_row
+
+          ROWS = [{'provider_id': '11f1893a-3da7-5751-86e4-37cc6e4f7145', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku, Filozofski fakultet', 'country_code': 'HR', 'website': 'https://www.ffos.unios.hr/'}, {'provider_id': 'b774e8ef-aa22-5e3f-af74-98287907c220', 'provider_name': 'Sveučilište u Rijeci, Medicinski fakultet u Rijeci', 'country_code': 'HR', 'website': 'https://medri.uniri.hr/'}, {'provider_id': '6cd15941-6d8a-5ef9-9802-6b93745ab14b', 'provider_name': 'Sveučilište u Zagrebu, Agronomski fakultet', 'country_code': 'HR', 'website': 'https://www.agr.unizg.hr/'}, {'provider_id': 'a4ba98ca-157c-58a0-9601-41604e8c6fbd', 'provider_name': 'UNIVERSITATEA DE ARTE DIN TÂRGU MUREȘ', 'country_code': 'RO', 'website': 'https://www.uat.ro/'}, {'provider_id': '5be5b383-16ba-5dda-9d5d-86fd854b76c6', 'provider_name': 'Sveučilište u Splitu, Umjetnička akademija u Splitu', 'country_code': 'HR', 'website': 'https://www.umas.unist.hr/'}, {'provider_id': '17282845-7a07-5795-be5f-08be06a4bfe4', 'provider_name': 'Sveučilište u Splitu, Filozofski fakultet', 'country_code': 'HR', 'website': 'https://web.ffst.hr/'}, {'provider_id': '0c71b5dc-c55b-5c6d-bb41-7cceb85b1063', 'provider_name': 'Sveučilište u Zagrebu, Fakultet hrvatskih studija', 'country_code': 'HR', 'website': 'https://fhs.unizg.hr/'}, {'provider_id': '931dd5a5-f568-50d6-8aa3-08b526658dd4', 'provider_name': 'Link Campus University di Roma', 'country_code': 'IT', 'website': 'https://www.unilink.it/'}, {'provider_id': '98a7e0e2-1721-5840-a4d7-e916da1cb9a3', 'provider_name': 'Sveučilište u Rijeci, Tehnički fakultet', 'country_code': 'HR', 'website': 'https://riteh.uniri.hr/'}, {'provider_id': '29b7b723-40e4-5149-b001-07d9a4451216', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku, Fakultet agrobiotehničkih znanosti Osijek', 'country_code': 'HR', 'website': 'https://www.fazos.unios.hr/'}, {'provider_id': '16d16465-ad82-5cb8-b5c7-40fc25d73b92', 'provider_name': 'Sveučilište u Zagrebu, Pravni fakultet', 'country_code': 'HR', 'website': 'https://www.pravo.unizg.hr/'}, {'provider_id': 'f8352fab-110f-5305-87e1-81eab3472971', 'provider_name': 'Universitas telematica Mercatorum di Roma', 'country_code': 'IT', 'website': 'https://www.unimercatorum.it/'}, {'provider_id': 'e5808b11-e969-58ef-be67-494e7adb8c42', 'provider_name': 'FH Kufstein Tirol Bildungs GmbH', 'country_code': 'AT', 'website': 'https://www.hok.ac.at/'}, {'provider_id': '78f44c4c-7a90-5042-bbf9-198e758b59d3', 'provider_name': 'Sveučilište u Rijeci, Ekonomski fakultet', 'country_code': 'HR', 'website': 'https://efri.uniri.hr/'}, {'provider_id': 'f2211afc-c7d6-5ec9-8fd0-ef6e0bef42f2', 'provider_name': 'Sveučilište u Splitu, Medicinski fakultet', 'country_code': 'HR', 'website': 'https://mefst.unist.hr/'}, {'provider_id': 'cce1f37b-29ee-5072-9a9e-897d56f2162d', 'provider_name': 'Sveučilište u Zagrebu, Akademija likovnih umjetnosti', 'country_code': 'HR', 'website': 'https://www.alu.unizg.hr/'}, {'provider_id': '4c7c9c8f-3276-5987-b22d-82ba663de45d', 'provider_name': 'Sveučilište u Zagrebu, Učiteljski fakultet', 'country_code': 'HR', 'website': 'https://www.ufzg.unizg.hr/'}, {'provider_id': '172a069f-d4d2-52a6-8eb8-36dc3f43a4b6', 'provider_name': 'Stichting Van Hall Larenstein', 'country_code': 'NL', 'website': 'https://www.hvhl.nl/'}, {'provider_id': '4a6f6947-835f-5f4d-b8d1-a918c488adbe', 'provider_name': 'Sveučilište u Zagrebu, Akademija dramske umjetnosti', 'country_code': 'HR', 'website': 'https://www.adu.hr/'}, {'provider_id': '90f948ab-85ba-55f1-9be8-4fa30065116b', 'provider_name': 'Stichting Hogeschool van Amsterdam', 'country_code': 'NL', 'website': 'https://www.hva.nl/'}, {'provider_id': 'b4d149c6-caef-5937-aa27-aa20710da686', 'provider_name': 'Sveučilište u Zagrebu, Fakultet prometnih znanosti', 'country_code': 'HR', 'website': 'https://www.fpz.unizg.hr/'}, {'provider_id': 'b4ad3e6c-91a9-5733-83ce-ca76885916e2', 'provider_name': "Università degli studi L'Orientale di Napoli", 'country_code': 'IT', 'website': 'https://www.unior.it/'}, {'provider_id': '7e982ad3-8b1d-5b33-8394-36f21b10621a', 'provider_name': 'Wageningen University', 'country_code': 'NL', 'website': 'https://www.wur.nl/'}, {'provider_id': '78168beb-4614-51f1-a9b9-0261e9920153', 'provider_name': 'UNIVERSITATEA "BIOTERRA" DIN BUCUREȘTI', 'country_code': 'RO', 'website': 'https://bioterra.ro/'}, {'provider_id': '3b05d996-c3e0-5ecd-b2cf-9b6c80da8ef1', 'provider_name': 'Sveučilište u Rijeci, Fakultet za menadžment u turizmu i ugostiteljstvu', 'country_code': 'HR', 'website': 'https://fthm.uniri.hr/'}, {'provider_id': 'e828b500-305f-5ae2-b7f0-bbd957af4c43', 'provider_name': 'Sveučilište u Rijeci, Fakultet zdravstvenih studija u Rijeci', 'country_code': 'HR', 'website': 'https://fzsri.uniri.hr/'}, {'provider_id': '18ca5b50-0bcc-57b8-aeae-b2c63d892c59', 'provider_name': 'Sveučilište u Zagrebu, Fakultet organizacije i informatike', 'country_code': 'HR', 'website': 'https://www.foi.unizg.hr/'}, {'provider_id': 'be155078-a7ee-5689-b1db-2486f0caf1bb', 'provider_name': 'Sveučilište u Splitu, Ekonomski fakultet', 'country_code': 'HR', 'website': 'https://www.efst.unist.hr/'}, {'provider_id': '09c4b3e0-1bc2-5460-8800-ba4e394f21a0', 'provider_name': 'MODUL University Vienna Private University', 'country_code': 'AT', 'website': 'https://www.modul.ac.at/'}, {'provider_id': '121caeb3-0634-5fdc-9922-b5d82536f37c', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku, Ekonomski fakultet u Osijeku', 'country_code': 'HR', 'website': 'https://www.efos.unios.hr/'}, {'provider_id': 'b4e81adc-97d7-510c-b50e-4bc8224e76af', 'provider_name': 'Sveučilište u Rijeci, Pomorski fakultet', 'country_code': 'HR', 'website': 'https://www.pfri.uniri.hr/'}, {'provider_id': 'b717865f-ef3d-5d53-9d77-677cc1f8bb19', 'provider_name': 'Sveučilište u Splitu - Sveučilišni odjel za stručne studije', 'country_code': 'HR', 'website': 'https://www.oss.unist.hr/'}, {'provider_id': '270a0741-b904-58b1-bf99-fdfa0db6487a', 'provider_name': 'Sveučilište u Splitu, Pomorski fakultet', 'country_code': 'HR', 'website': 'https://www.pfst.unist.hr/'}, {'provider_id': '41dcf248-af7a-5725-8d85-b672cf7c8b8a', 'provider_name': 'Sveučilište u Zagrebu, Fakultet političkih znanosti', 'country_code': 'HR', 'website': 'https://fpzg.unizg.hr/'}, {'provider_id': '821fd946-c80f-59ca-8860-912c8167b068', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku, Fakultet elektrotehnike, računarstva i informacijskih tehnologija', 'country_code': 'HR', 'website': 'https://www.ferit.unios.hr/'}, {'provider_id': '462a1f8f-6842-5191-86af-bb51bfe6b5e3', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku, Fakultet za odgojne i obrazovne znanosti', 'country_code': 'HR', 'website': 'https://www.foozos.hr/'}, {'provider_id': '66f457b8-c330-5985-bea3-801276e64bca', 'provider_name': 'Sveučilište u Splitu, Kemijsko-tehnološki fakultet', 'country_code': 'HR', 'website': 'https://www.ktf.unist.hr/'}, {'provider_id': 'f90ff3e0-d863-50d3-bb4f-c50bac4a7019', 'provider_name': 'Libera Università Mediterranea "Giuseppe Degennaro"', 'country_code': 'IT', 'website': 'https://www.lum.it/'}, {'provider_id': 'edcfad9b-b2fe-5699-8f8f-6d7b3f9c05f2', 'provider_name': 'UNIVERSITATEA "ARTIFEX" DIN BUCUREȘTI', 'country_code': 'RO', 'website': 'https://www.artifex.org.ro/'}, {'provider_id': '1698746d-f39c-50d3-8a30-72391ee6c108', 'provider_name': 'UNIVERSITATEA "BOGDAN VODĂ" DIN CLUJ-NAPOCA', 'country_code': 'RO', 'website': 'https://www.ubv.ro/'}, {'provider_id': '71451f9d-c9f9-5274-8f51-38d755959f29', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku, Građevinski i arhitektonski fakultet Osijek', 'country_code': 'HR', 'website': 'https://www.gfos.unios.hr/'}, {'provider_id': 'bd90c993-7f4e-5f55-93fe-6a0c5aabd79b', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku, Medicinski fakultet Osijek', 'country_code': 'HR', 'website': 'https://www.mefos.unios.hr/'}, {'provider_id': '908274e6-10e8-52f2-82c8-2ed254bf6d0f', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku, Pravni fakultet Osijek', 'country_code': 'HR', 'website': 'https://www.pravos.unios.hr/'}, {'provider_id': '075218d7-628f-5ce6-b94f-8fb7b69ad03f', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku, Prehrambeno-tehnološki fakultet Osijek', 'country_code': 'HR', 'website': 'https://www.ptfos.unios.hr/'}, {'provider_id': '8aad8894-0349-510f-81ce-6dd31d7fca25', 'provider_name': 'Sveučilište u Zagrebu, Stomatološki fakultet', 'country_code': 'HR', 'website': 'https://www.sfzg.unizg.hr/'}, {'provider_id': '5bd5e9d1-e247-53c7-8d25-722fce148ea1', 'provider_name': 'New Design University Privatuniversität GesmbH', 'country_code': 'AT', 'website': 'https://www.ndu.ac.at/'}, {'provider_id': 'c1dc761e-ed0a-5658-9023-c515ae8084d6', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku, Fakultet turizma i ruralnog razvoja u Požegi', 'country_code': 'HR', 'website': 'https://www.ftrr.hr/'}, {'provider_id': '11baf275-a451-5bac-9dfd-2fff621a0c16', 'provider_name': 'Sveučilište u Rijeci, Akademija primijenjenih umjetnosti', 'country_code': 'HR', 'website': 'https://apuri.uniri.hr/'}, {'provider_id': '89eac1da-4121-51f6-baa6-0ae7853820e6', 'provider_name': 'Sveučilište u Rijeci, Pravni fakultet', 'country_code': 'HR', 'website': 'https://pravri.uniri.hr/'}, {'provider_id': '5bad2a4d-8542-5a7f-b18c-3cbe8f2aaee5', 'provider_name': 'Sveučilište u Splitu, Kineziološki fakultet', 'country_code': 'HR', 'website': 'https://www.kifst.hr/'}, {'provider_id': '755a3a73-af71-5a02-86a7-c6910960ba9d', 'provider_name': 'Sveučilište u Zagrebu, Kineziološki fakultet', 'country_code': 'HR', 'website': 'https://www.kif.unizg.hr/'}, {'provider_id': '11148834-82a0-5847-8a85-22ac7ac0c297', 'provider_name': 'Università telematica Unitelma Sapienza di Roma', 'country_code': 'IT', 'website': 'https://www.unitelmasapienza.it/'}, {'provider_id': 'f1eaceb4-5382-558e-b25c-2e7c8b5231f2', 'provider_name': 'UNIVERSITATEA "APOLLONIA" DIN IAȘI', 'country_code': 'RO', 'website': 'https://www.univapollonia.ro/'}, {'provider_id': '379103d2-65b8-57e6-967c-1ef5a9d46fe2', 'provider_name': 'ACADEMIA NAȚIONALĂ DE INFORMAȚII "MIHAI VITEAZUL" DIN BUCUREȘTI', 'country_code': 'RO', 'website': 'https://www.animv.ro/'}, {'provider_id': '4f5c51a1-13a0-5f47-bc50-b69d873c6300', 'provider_name': 'Sveučilište u Rijeci, Fakultet biotehnologije i razvoja lijekova', 'country_code': 'HR', 'website': 'https://biotech.uniri.hr/'}, {'provider_id': '3d82b7b3-1f58-5c6b-b870-63f2dfc5bb56', 'provider_name': 'Sveučilište u Splitu, Pravni fakultet', 'country_code': 'HR', 'website': 'https://www.pravst.unist.hr/'}, {'provider_id': 'c31688b2-cc93-5226-a744-e73cab9e3b7e', 'provider_name': 'Sveučilište u Zagrebu, Arhitektonski fakultet', 'country_code': 'HR', 'website': 'https://www.arhitekt.unizg.hr/'}, {'provider_id': '83949d68-8059-5159-8a8c-0d0e3151789d', 'provider_name': 'Sveučilište u Zagrebu, Građevinski fakultet', 'country_code': 'HR', 'website': 'https://www.grad.unizg.hr/'}, {'provider_id': '59c99e6a-3550-5666-aea9-b54a708ad481', 'provider_name': 'University of Sustainability - Charlotte Fresenius Privatuniversität Wien', 'country_code': 'AT', 'website': 'https://www.uni-sustainability.at/'}, {'provider_id': '4754f82d-1fbe-581c-a58d-6dcc7d3e10f1', 'provider_name': 'Sveučilište u Rijeci, Fakultet za fiziku', 'country_code': 'HR', 'website': 'https://phy.uniri.hr/'}, {'provider_id': 'dadc26ac-993d-5a77-a95d-1952126280d2', 'provider_name': 'Sveučilište u Rijeci, Fakultet za matematiku', 'country_code': 'HR', 'website': 'https://math.uniri.hr/'}, {'provider_id': 'f57d0aae-6786-58cf-b33d-30d6ab275cd0', 'provider_name': 'Sveučilište u Rijeci, Građevinski fakultet u Rijeci', 'country_code': 'HR', 'website': 'https://gradri.uniri.hr/'}, {'provider_id': 'ebb15b19-612d-5682-9979-b3511094f9a2', 'provider_name': 'Sveučilište u Zagrebu, Grafički fakultet', 'country_code': 'HR', 'website': 'https://www.grf.unizg.hr/'}, {'provider_id': '0954030c-7e75-5d89-8e1e-db891031d7b3', 'provider_name': 'Sveučilište u Zagrebu, Metalurški fakultet', 'country_code': 'HR', 'website': 'https://www.simet.unizg.hr/'}, {'provider_id': '3cdeb0a5-441f-562c-98ea-451c512813b1', 'provider_name': 'College of Tourism - Blagoevgrad', 'country_code': 'BG', 'website': 'https://cotur.bg/'}, {'provider_id': '7bdbe827-da88-5876-bb1f-8def01775937', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku - Odjel za biologiju', 'country_code': 'HR', 'website': 'https://www.biologija.unios.hr/'}]
+
+          mode = os.environ.get("MODE", "dry_run")
+          if mode not in {"dry_run", "write"}:
+              raise SystemExit("Invalid MODE")
+
+          report = {
+              "batch": 28,
+              "mode": mode,
+              "expected_rows": len(ROWS),
+              "db_rows_found": 0,
+              "ready": 0,
+              "blockers": 0,
+              "written": 0,
+              "transaction_committed": False,
+              "website_only": True,
+              "existing_websites_overwritten": 0,
+              "address_changed": False,
+              "source_metadata_changed": False,
+              "network_requests": 0,
+              "rows": [],
+              "started_at": datetime.now(timezone.utc).isoformat(),
+          }
+
+          with psycopg.connect(os.environ["SUPABASE_DB_URL"], autocommit=False) as conn:
+              with conn.cursor(row_factory=dict_row) as cur:
+                  cur.execute("BEGIN TRANSACTION READ ONLY" if mode == "dry_run" else "BEGIN")
+
+                  ready = []
+                  blockers = []
+
+                  for wanted in ROWS:
+                      cur.execute(
+                          """
+                          select id::text as provider_id,
+                                 name as provider_name,
+                                 country_code,
+                                 website
+                          from public.catalogue_providers
+                          where id = %s::uuid
+                          """,
+                          (wanted["provider_id"],),
+                      )
+                      current = cur.fetchone()
+                      item = {
+                          "provider_id": wanted["provider_id"],
+                          "provider_name": wanted["provider_name"],
+                          "country_code": wanted["country_code"],
+                          "proposed_website": wanted["website"],
+                      }
+
+                      if not current:
+                          item["status"] = "BLOCKED_PROVIDER_ID_NOT_FOUND"
+                          blockers.append(item)
+                      else:
+                          report["db_rows_found"] += 1
+                          item["current_website"] = current.get("website")
+
+                          if current["provider_name"] != wanted["provider_name"]:
+                              item["status"] = "BLOCKED_PROVIDER_NAME_MISMATCH"
+                              blockers.append(item)
+                          elif current["country_code"] != wanted["country_code"]:
+                              item["status"] = "BLOCKED_COUNTRY_MISMATCH"
+                              blockers.append(item)
+                          elif isinstance(current.get("website"), str) and current["website"].strip():
+                              item["status"] = "BLOCKED_WEBSITE_ALREADY_NONEMPTY"
+                              blockers.append(item)
+                          else:
+                              item["status"] = "READY"
+                              ready.append(wanted)
+
+                      report["rows"].append(item)
+
+                  report["ready"] = len(ready)
+                  report["blockers"] = len(blockers)
+
+                  # All-or-nothing. One blocker prevents every write.
+                  if blockers or len(ready) != len(ROWS):
+                      conn.rollback()
+                      report["status"] = "BLOCKED_NO_WRITES"
+                  elif mode == "dry_run":
+                      conn.rollback()
+                      report["status"] = "DRY_RUN_READY_FOR_HUMAN_APPROVAL"
+                  else:
+                      for wanted in ready:
+                          cur.execute(
+                              """
+                              update public.catalogue_providers
+                              set website = %s
+                              where id = %s::uuid
+                                and name = %s
+                                and country_code = %s
+                                and (website is null or btrim(website) = '')
+                              """,
+                              (
+                                  wanted["website"],
+                                  wanted["provider_id"],
+                                  wanted["provider_name"],
+                                  wanted["country_code"],
+                              ),
+                          )
+                          if cur.rowcount != 1:
+                              conn.rollback()
+                              report["blockers"] = 1
+                              report["status"] = "WRITE_ROLLED_BACK_ROWCOUNT_MISMATCH"
+                              break
+                          report["written"] += 1
+                      else:
+                          conn.commit()
+                          report["transaction_committed"] = True
+                          report["status"] = "SAFE_WRITE_BATCH28_COMMITTED_66_WEBSITES"
+
+          report["finished_at"] = datetime.now(timezone.utc).isoformat()
+
+          out = Path("scripts/data/provider-url-recovery-batch28")
+          out.mkdir(parents=True, exist_ok=True)
+          (out / "report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+
+          if report["blockers"]:
+              raise SystemExit(2)
+
+          PY
+
+          python /tmp/provider_url_recovery_batch28.py
+
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          REPORT="scripts/data/provider-url-recovery-batch28/report.json"
+          if [ -f "$REPORT" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          r = json.loads(Path(
+              "scripts/data/provider-url-recovery-batch28/report.json"
+          ).read_text(encoding="utf-8"))
+
+          lines = [
+              "# SAFE WRITE provider URL recovery — Batch 28 bulk",
+              "",
+              f"- Mode: **{r['mode']}**",
+              f"- Expected rows: **{r['expected_rows']}**",
+              f"- DB rows found: **{r['db_rows_found']}**",
+              f"- Ready: **{r['ready']}**",
+              f"- Blockers: **{r['blockers']}**",
+              f"- Written: **{r['written']}**",
+              f"- Transaction committed: **{r['transaction_committed']}**",
+              f"- Status: **{r['status']}**",
+              "",
+              "- Website only: **yes**",
+              "- Existing website overwrite: **never**",
+              "- Address/source_metadata changes: **no**",
+              "- Network requests during SAFE_WRITE: **0**",
+              "- Transaction policy: **all-or-nothing**",
+          ]
+          Path("batch28-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+            cat batch28-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-url-recovery-batch28-${{ github.run_id }}
+          path: scripts/data/provider-url-recovery-batch28/
+          if-no-files-found: warn
+          retention-days: 30

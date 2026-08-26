@@ -3374,46 +3374,112 @@ export default function App() {
                     </p>
                   </div>
 
-                  <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-xs font-medium leading-5 text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={paymentDisclosureAccepted}
-                      onChange={(event) =>
-                        setPaymentDisclosureAccepted(event.target.checked)
-                      }
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#071c2f]"
-                    />
-                    <span>
-                      {locale === 'fr'
-                        ? `Je comprends que mon rapport contient ${matches.length} correspondances, dont ${verifiedOfficialLinkCount} avec un lien université/candidature actuellement disponible, et j’accepte de poursuivre le paiement de 99 €.`
-                        : `I understand that my report contains ${matches.length} matches, including ${verifiedOfficialLinkCount} with an official university/application link currently available, and I agree to continue with the €99 payment.`}
-                    </span>
+                  <label
+                    className={`mt-5 block cursor-pointer rounded-2xl border-2 p-4 shadow-sm transition duration-200 ${
+                      paymentDisclosureAccepted
+                        ? 'border-emerald-400 bg-emerald-50 ring-2 ring-emerald-100'
+                        : 'border-amber-400 bg-amber-50 ring-2 ring-amber-100'
+                    }`}
+                  >
+                    <div className="flex items-start gap-4">
+                      <input
+                        type="checkbox"
+                        checked={paymentDisclosureAccepted}
+                        onChange={(event) =>
+                          setPaymentDisclosureAccepted(event.target.checked)
+                        }
+                        className="mt-1 h-6 w-6 shrink-0 cursor-pointer accent-emerald-600"
+                      />
+
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.12em] ${
+                            paymentDisclosureAccepted
+                              ? 'bg-emerald-200 text-emerald-950'
+                              : 'bg-amber-200 text-amber-950'
+                          }`}
+                        >
+                          {locale === 'fr'
+                            ? 'Étape 1 — Confirmation obligatoire'
+                            : 'Step 1 — Required confirmation'}
+                        </div>
+
+                        <div className="mt-2 text-sm font-black leading-5 text-[#071c2f]">
+                          {locale === 'fr'
+                            ? 'Cochez cette case pour activer le paiement'
+                            : 'Tick this box to activate payment'}
+                        </div>
+
+                        <p className="mt-1 text-sm font-medium leading-6 text-slate-700">
+                          {locale === 'fr'
+                            ? `Je comprends que mon rapport contient ${matches.length} correspondances, dont ${verifiedOfficialLinkCount} avec un lien université/candidature actuellement disponible, et j’accepte de poursuivre le paiement de 99 €.`
+                            : `I understand that my report contains ${matches.length} matches, including ${verifiedOfficialLinkCount} with an official university/application link currently available, and I agree to continue with the €99 payment.`}
+                        </p>
+                      </div>
+                    </div>
                   </label>
 
-                  <button
-                    type="button"
-                    onClick={handleUnlock}
-                    disabled={!paymentDisclosureAccepted}
-                    className="mt-3 inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-[#071c2f] px-7 py-4 text-base font-black text-white shadow-[0_18px_40px_rgba(7,28,47,0.22)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2946] focus:outline-none focus:ring-4 focus:ring-emerald-300/40 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+                  <div
+                    className={`mt-4 rounded-2xl border-2 p-3 transition duration-200 ${
+                      paymentDisclosureAccepted
+                        ? 'border-emerald-300 bg-white shadow-[0_14px_34px_rgba(16,185,129,0.16)]'
+                        : 'border-slate-300 bg-slate-50 shadow-sm'
+                    }`}
                   >
-                    <Lock className="h-5 w-5 text-emerald-300" />
-                    {locale === 'fr'
-                      ? `Débloquer mes ${matches.length} universités — 99 €`
-                      : `Unlock My ${matches.length} Matches — €99`}
-                  </button>
-
-                  {!paymentDisclosureAccepted && (
-                    <div className="mt-2 text-center text-xs font-semibold text-amber-700">
-                      {locale === 'fr'
-                        ? 'Vous devez accepter la déclaration ci-dessus avant de poursuivre.'
-                        : 'You must accept the disclosure above before continuing.'}
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-black uppercase tracking-[0.12em]">
+                      <span className="text-[#071c2f]">
+                        {locale === 'fr'
+                          ? 'Étape 2 — Paiement sécurisé'
+                          : 'Step 2 — Secure payment'}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-1 ${
+                          paymentDisclosureAccepted
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        {paymentDisclosureAccepted
+                          ? locale === 'fr'
+                            ? 'Prêt'
+                            : 'Ready'
+                          : locale === 'fr'
+                            ? 'Complétez l’étape 1'
+                            : 'Complete step 1'}
+                      </span>
                     </div>
-                  )}
 
-                  <div className="mt-3 text-center text-xs font-medium text-slate-500">
+                    <button
+                      type="button"
+                      onClick={handleUnlock}
+                      disabled={!paymentDisclosureAccepted}
+                      className="inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-[#071c2f] px-7 py-5 text-base font-black text-white shadow-[0_18px_40px_rgba(7,28,47,0.22)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2946] focus:outline-none focus:ring-4 focus:ring-emerald-300/40 disabled:cursor-not-allowed disabled:bg-[#071c2f]/70 disabled:text-white disabled:opacity-100 disabled:hover:translate-y-0"
+                    >
+                      <Lock className="h-5 w-5 text-emerald-300" />
+                      {locale === 'fr'
+                        ? `Débloquer mes ${matches.length} universités — 99 €`
+                        : `Unlock My ${matches.length} Matches — €99`}
+                    </button>
+
+                    {!paymentDisclosureAccepted ? (
+                      <div className="mt-2 rounded-xl bg-amber-100 px-3 py-2 text-center text-sm font-black text-amber-900">
+                        {locale === 'fr'
+                          ? '↑ Cochez la confirmation ci-dessus pour activer ce bouton.'
+                          : '↑ Tick the confirmation above to activate this button.'}
+                      </div>
+                    ) : (
+                      <div className="mt-2 rounded-xl bg-emerald-50 px-3 py-2 text-center text-sm font-bold text-emerald-800">
+                        {locale === 'fr'
+                          ? 'Confirmation enregistrée — vous pouvez maintenant continuer.'
+                          : 'Confirmation accepted — you can now continue.'}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-3 text-center text-xs font-semibold text-slate-600">
                     {locale === 'fr'
-                      ? 'Paiement sécurisé via Stripe'
-                      : 'Secure payment via Stripe'}
+                      ? 'Paiement unique et sécurisé via Stripe'
+                      : 'Secure one-time payment via Stripe'}
                   </div>
                 </div>
               </section>

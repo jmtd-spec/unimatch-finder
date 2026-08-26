@@ -1,0 +1,818 @@
+name: Priority provider URL recovery bulk 200 v2
+
+on:
+  workflow_dispatch:
+    inputs:
+      country:
+        description: "Country code, or ALL. France is skipped by default."
+        required: true
+        default: "ALL"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        offset: [0, 50, 100, 150]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install \
+            "psycopg[binary]>=3.2,<4" \
+            "requests>=2.32,<3" \
+            "beautifulsoup4>=4.12,<5"
+
+      - name: Audit high-priority URL gaps
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          LIMIT: "50"
+          OFFSET: ${{ matrix.offset }}
+          COUNTRY: ${{ inputs.country }}
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p scripts/data/priority-provider-url-recovery
+
+          cat > /tmp/priority_provider_url_recovery.py <<'PY'
+          from __future__ import annotations
+
+          import concurrent.futures
+          import difflib
+          import html
+          import json
+          import os
+          import re
+          import time
+          import unicodedata
+          from collections import Counter
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from urllib.parse import parse_qs, unquote, urlparse
+
+          import psycopg
+          import requests
+          from bs4 import BeautifulSoup
+          from psycopg.rows import dict_row
+
+          LIMIT = max(1, min(int(os.environ.get("LIMIT", "50")), 200))
+          OFFSET = max(0, int(os.environ.get("OFFSET", "0")))
+          COUNTRY = os.environ.get("COUNTRY", "ALL").strip().upper() or "ALL"
+
+          TIMEOUT = 14
+          WORKERS = 8
+          MAX_BODY = 800_000
+
+          COUNTRY_NAMES = {
+              "AT": "Austria", "BE": "Belgium", "BG": "Bulgaria",
+              "CH": "Switzerland", "CZ": "Czechia", "DE": "Germany",
+              "DK": "Denmark", "EE": "Estonia", "ES": "Spain",
+              "FI": "Finland", "FR": "France", "GR": "Greece",
+              "HR": "Croatia", "HU": "Hungary", "IE": "Ireland",
+              "IS": "Iceland", "IT": "Italy", "LI": "Liechtenstein",
+              "LT": "Lithuania", "LU": "Luxembourg", "LV": "Latvia",
+              "MT": "Malta", "NL": "Netherlands", "NO": "Norway",
+              "PL": "Poland", "PT": "Portugal", "RO": "Romania",
+              "SE": "Sweden", "SI": "Slovenia", "SK": "Slovakia",
+          }
+
+          BLOCKED = {
+              "wikipedia.org", "wikidata.org", "facebook.com", "instagram.com",
+              "linkedin.com", "youtube.com", "twitter.com", "x.com",
+              "unirank.org", "4icu.org", "studyportals.com",
+              "mastersportal.com", "bachelorsportal.com", "phdportal.com",
+              "free-apply.com", "researchgate.net", "reddit.com",
+          }
+
+          GENERIC = {
+              "university","universite","universitat","universita","universidade",
+              "universiteit","uniwersytet","college","school","hochschule",
+              "fachhochschule","faculty","faculteit","academy","akademia",
+              "institute","institut","instituto","superior","higher","education",
+              "national","state","public","private","science","sciences",
+              "technology","business","management","arts","art","music",
+              "of","de","der","des","du","da","di","do","dos","the","and","et",
+              "in","for","fur","für","im","w","u","sro","gmbh","ltd","inc",
+          }
+
+          def norm(v):
+              if not v:
+                  return ""
+              v = unicodedata.normalize("NFD", str(v))
+              v = "".join(c for c in v if unicodedata.category(c) != "Mn")
+              v = v.casefold().replace("&", " and ")
+              v = re.sub(r"[^a-z0-9]+", " ", v)
+              return re.sub(r"\s+", " ", v).strip()
+
+          def sim(a, b):
+              return difflib.SequenceMatcher(None, norm(a), norm(b)).ratio()
+
+          def tokens(v):
+              return [
+                  t for t in dict.fromkeys(norm(v).split())
+                  if len(t) >= 3 and t not in GENERIC
+              ]
+
+          def coverage(needle, haystack):
+              ts = tokens(needle)
+              if not ts:
+                  return 0.0
+              h = norm(haystack)
+              return sum(t in h for t in ts) / len(ts)
+
+          def clean_url(v):
+              if not isinstance(v, str) or not v.strip():
+                  return None
+              try:
+                  p = urlparse(v.strip())
+              except Exception:
+                  return None
+              if p.scheme not in {"http", "https"} or not p.hostname:
+                  return None
+              host = p.hostname.lower().removeprefix("www.")
+              if any(host == x or host.endswith("." + x) for x in BLOCKED):
+                  return None
+              return v.strip()
+
+          def homepage(v):
+              v = clean_url(v)
+              if not v:
+                  return None
+              p = urlparse(v)
+              return f"https://{p.hostname.lower()}/"
+
+          def get(url, *, params=None, retries=2):
+              last = None
+              for attempt in range(retries):
+                  try:
+                      r = requests.get(
+                          url,
+                          params=params,
+                          timeout=TIMEOUT,
+                          allow_redirects=True,
+                          headers={
+                              "User-Agent": "UniMatch-priority-provider-url-recovery/1.0",
+                              "Accept": "text/html,application/json;q=0.9,*/*;q=0.5",
+                          },
+                      )
+                      if r.status_code in {403, 429}:
+                          last = RuntimeError(f"HTTP {r.status_code}")
+                          time.sleep(0.6 * (attempt + 1))
+                          continue
+                      r.raise_for_status()
+                      return r
+                  except Exception as exc:
+                      last = exc
+                      if attempt + 1 < retries:
+                          time.sleep(0.5 * (attempt + 1))
+              raise last or RuntimeError("request failed")
+
+          def load_queue():
+              country_sql = ""
+              params = []
+              if COUNTRY != "ALL":
+                  country_sql = " and p.country_code = %s "
+                  params.append(COUNTRY)
+
+              # France is intentionally not part of the provider recovery queue:
+              # the frontend rule excludes French matches without an official URL.
+              france_sql = " and p.country_code <> 'FR' "
+
+              sql = f"""
+                  select
+                    p.id::text as provider_id,
+                    p.name as provider_name,
+                    p.country_code,
+                    p.city,
+                    count(pr.id)::int as affected_programmes
+                  from public.catalogue_providers p
+                  join public.catalogue_programmes pr
+                    on pr.primary_provider_id = p.id
+                  where p.name is not null
+                    and btrim(p.name) <> ''
+                    and (p.website is null or btrim(p.website) = '')
+                    and (pr.source_url is null or btrim(pr.source_url) = '')
+                    {france_sql}
+                    {country_sql}
+                  group by p.id, p.name, p.country_code, p.city
+                  order by affected_programmes desc, p.country_code, p.name, p.id
+                  offset %s limit %s
+              """
+              params.extend([OFFSET, LIMIT])
+
+              with psycopg.connect(os.environ["SUPABASE_DB_URL"], autocommit=False) as conn:
+                  with conn.cursor(row_factory=dict_row) as cur:
+                      cur.execute("BEGIN TRANSACTION READ ONLY")
+                      cur.execute(sql, tuple(params))
+                      queue = [dict(r) for r in cur.fetchall()]
+
+                      providerless_sql = """
+                          select
+                            id::text as programme_id,
+                            name as programme_name,
+                            country_code,
+                            source_programme_id
+                          from public.catalogue_programmes
+                          where primary_provider_id is null
+                            and (source_url is null or btrim(source_url) = '')
+                            and country_code <> 'FR'
+                      """
+                      providerless_params = []
+                      if COUNTRY != "ALL":
+                          providerless_sql += " and country_code = %s "
+                          providerless_params.append(COUNTRY)
+                      providerless_sql += " order by country_code, name limit 100"
+
+                      cur.execute(providerless_sql, tuple(providerless_params))
+                      providerless = [dict(r) for r in cur.fetchall()]
+                  conn.rollback()
+
+              return queue, providerless
+
+          def ror(row):
+              affiliation = ", ".join(
+                  x for x in [
+                      row["provider_name"],
+                      row.get("city"),
+                      COUNTRY_NAMES.get(row["country_code"], row["country_code"]),
+                  ] if x
+              )
+              try:
+                  payload = get(
+                      "https://api.ror.org/v2/organizations",
+                      params={"affiliation": affiliation},
+                  ).json()
+              except Exception as exc:
+                  return [], f"{type(exc).__name__}: {exc}"
+
+              out = []
+              for item in (payload.get("items") or [])[:6]:
+                  org = item.get("organization") or {}
+                  if org.get("status") != "active":
+                      continue
+                  types = {str(x).lower() for x in (org.get("types") or [])}
+                  if types and "education" not in types:
+                      continue
+
+                  cc = set()
+                  for loc in org.get("locations") or []:
+                      d = loc.get("geonames_details") or {}
+                      if isinstance(d.get("country_code"), str):
+                          cc.add(d["country_code"].upper())
+                  if cc and row["country_code"] not in cc:
+                      continue
+
+                  names = [
+                      n.get("value")
+                      for n in (org.get("names") or [])
+                      if isinstance(n, dict) and isinstance(n.get("value"), str)
+                  ]
+                  best = max((sim(row["provider_name"], n) for n in names), default=0.0)
+
+                  for link in org.get("links") or []:
+                      if link.get("type") != "website":
+                          continue
+                      url = clean_url(link.get("value"))
+                      if url:
+                          out.append({
+                              "source": "ROR",
+                              "url": url,
+                              "ror_id": org.get("id"),
+                              "chosen": item.get("chosen") is True,
+                              "name_similarity": round(best, 4),
+                          })
+              return out[:3], None
+
+          def wikidata(row):
+              try:
+                  search = get(
+                      "https://www.wikidata.org/w/api.php",
+                      params={
+                          "action": "wbsearchentities",
+                          "search": row["provider_name"],
+                          "language": "en",
+                          "format": "json",
+                          "limit": 5,
+                          "type": "item",
+                      },
+                  ).json()
+              except Exception as exc:
+                  return [], f"{type(exc).__name__}: {exc}"
+
+              out = []
+              for hit in search.get("search") or []:
+                  label = hit.get("label") or ""
+                  if sim(row["provider_name"], label) < 0.70:
+                      continue
+                  qid = hit.get("id")
+                  if not qid:
+                      continue
+                  try:
+                      entity = get(
+                          f"https://www.wikidata.org/wiki/Special:EntityData/{qid}.json"
+                      ).json()["entities"][qid]
+                  except Exception:
+                      continue
+
+                  best = sim(row["provider_name"], label)
+                  for b in (entity.get("labels") or {}).values():
+                      if isinstance(b, dict) and b.get("value"):
+                          best = max(best, sim(row["provider_name"], b["value"]))
+
+                  for claim in (entity.get("claims") or {}).get("P856") or []:
+                      try:
+                          url = claim["mainsnak"]["datavalue"]["value"]
+                      except Exception:
+                          continue
+                      url = clean_url(url)
+                      if url:
+                          out.append({
+                              "source": "Wikidata P856",
+                              "url": url,
+                              "qid": qid,
+                              "name_similarity": round(best, 4),
+                          })
+              return out[:3], None
+
+          def ddg_target(href):
+              if not href:
+                  return None
+              href = html.unescape(href)
+              if href.startswith("//"):
+                  href = "https:" + href
+              try:
+                  p = urlparse(href)
+              except Exception:
+                  return None
+              if p.hostname and "duckduckgo.com" in p.hostname:
+                  q = parse_qs(p.query)
+                  if q.get("uddg"):
+                      return unquote(q["uddg"][0])
+              return href
+
+          def web(row):
+              query = " ".join(
+                  x for x in [
+                      f'"{row["provider_name"]}"',
+                      row.get("city"),
+                      COUNTRY_NAMES.get(row["country_code"], row["country_code"]),
+                      "official",
+                  ] if x
+              )
+              try:
+                  r = get("https://html.duckduckgo.com/html/", params={"q": query})
+              except Exception as exc:
+                  return [], f"{type(exc).__name__}: {exc}"
+
+              soup = BeautifulSoup(r.text, "html.parser")
+              out = []
+              for result in soup.select(".result")[:8]:
+                  a = result.select_one("a.result__a")
+                  if not a:
+                      continue
+                  url = clean_url(ddg_target(a.get("href")))
+                  if not url:
+                      continue
+                  sn = result.select_one(".result__snippet")
+                  title = a.get_text(" ", strip=True)
+                  snippet = sn.get_text(" ", strip=True) if sn else ""
+                  s = sim(row["provider_name"], title)
+                  c = coverage(row["provider_name"], title + " " + snippet)
+                  if s >= 0.62 or c >= 0.68:
+                      out.append({
+                          "source": "Targeted web search",
+                          "url": url,
+                          "title": title[:300],
+                          "snippet": snippet[:600],
+                          "title_similarity": round(s, 4),
+                          "search_token_coverage": round(c, 4),
+                      })
+              return out[:4], None
+
+          def probe(row, cand):
+              try:
+                  r = get(cand["url"])
+              except Exception as exc:
+                  return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+
+              final_url = clean_url(r.url)
+              if not final_url:
+                  return {"ok": False, "error": "invalid_final_url"}
+
+              body = r.content[:MAX_BODY]
+              soup = BeautifulSoup(body.decode("utf-8", errors="replace"), "html.parser")
+              title = soup.title.get_text(" ", strip=True) if soup.title else ""
+              h1 = soup.find("h1")
+              h1 = h1.get_text(" ", strip=True) if h1 else ""
+              for tag in soup(["script", "style", "noscript", "svg"]):
+                  tag.decompose()
+              text = re.sub(r"\s+", " ", soup.get_text(" ", strip=True))[:140000]
+              corpus = title + " " + h1 + " " + text
+
+              exact = norm(row["provider_name"]) in norm(corpus)
+              cov = coverage(row["provider_name"], corpus)
+              city = bool(row.get("city") and norm(row["city"]) in norm(corpus))
+              country_name = COUNTRY_NAMES.get(row["country_code"], row["country_code"])
+              country = bool(norm(country_name) in norm(corpus))
+
+              score = (5.0 if exact else 0.0) + min(3.0, cov * 3.0)
+              if city:
+                  score += 0.6
+              if country:
+                  score += 0.3
+
+              if cand["source"] == "ROR":
+                  score += 2.0
+                  if cand.get("chosen"):
+                      score += 0.8
+                  if cand.get("name_similarity", 0) >= 0.94:
+                      score += 0.8
+              elif cand["source"] == "Wikidata P856":
+                  score += 1.8
+                  if cand.get("name_similarity", 0) >= 0.94:
+                      score += 0.8
+              else:
+                  score += 0.5
+                  if cand.get("title_similarity", 0) >= 0.88:
+                      score += 0.7
+
+              return {
+                  "ok": True,
+                  "final_url": final_url,
+                  "homepage": homepage(final_url),
+                  "title": title[:400],
+                  "exact_provider_name": exact,
+                  "provider_token_coverage": round(cov, 4),
+                  "city_present": city,
+                  "country_present": country,
+                  "score": round(score, 4),
+              }
+
+          def audit_one(row):
+              errors = []
+              candidates = []
+
+              for fn, label in ((ror, "ROR"), (wikidata, "Wikidata")):
+                  found, err = fn(row)
+                  candidates.extend(found)
+                  if err:
+                      errors.append({"source": label, "error": err})
+
+              if len(candidates) < 2:
+                  found, err = web(row)
+                  candidates.extend(found)
+                  if err:
+                      errors.append({"source": "Web search", "error": err})
+
+              dedup = {}
+              for c in candidates:
+                  dedup.setdefault(homepage(c["url"]) or c["url"], c)
+              candidates = list(dedup.values())[:5]
+
+              for c in candidates:
+                  c["probe"] = probe(row, c)
+
+              live = [c for c in candidates if (c.get("probe") or {}).get("ok")]
+              live.sort(key=lambda c: c["probe"].get("score", 0), reverse=True)
+
+              result = {
+                  **row,
+                  "write_approved": False,
+                  "errors": errors,
+                  "candidates": candidates,
+              }
+
+              if not live:
+                  result["recovery_class"] = "RECOVERY_UNVERIFIED"
+                  return result
+
+              best = live[0]
+              second = live[1]["probe"]["score"] if len(live) > 1 else 0.0
+              margin = best["probe"]["score"] - second
+
+              source_strong = (
+                  best["source"] == "ROR"
+                  and best.get("name_similarity", 0) >= 0.90
+              ) or (
+                  best["source"] == "Wikidata P856"
+                  and best.get("name_similarity", 0) >= 0.94
+              )
+              identity_strong = (
+                  best["probe"].get("exact_provider_name")
+                  or best["probe"].get("provider_token_coverage", 0) >= 0.90
+              )
+
+              if (
+                  best["probe"]["score"] >= 7.0
+                  and margin >= 0.7
+                  and source_strong
+                  and identity_strong
+              ):
+                  cls = "RECOVERY_STRONG"
+              elif (
+                  best["probe"]["score"] >= 4.8
+                  and (
+                      best["probe"].get("exact_provider_name")
+                      or best["probe"].get("provider_token_coverage", 0) >= 0.68
+                  )
+              ):
+                  cls = "RECOVERY_REVIEW"
+              else:
+                  cls = "RECOVERY_UNVERIFIED"
+
+              result["recovery_class"] = cls
+              result["winner"] = best
+              result["score_margin"] = round(margin, 4)
+              if cls in {"RECOVERY_STRONG", "RECOVERY_REVIEW"}:
+                  result["proposed_website"] = best["probe"].get("homepage")
+              return result
+
+          def main():
+              queue, providerless = load_queue()
+              print(
+                  f"Priority queue: country={COUNTRY} offset={OFFSET} "
+                  f"limit={LIMIT} selected={len(queue)}",
+                  flush=True,
+              )
+
+              results = []
+              with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
+                  futures = {pool.submit(audit_one, row): row for row in queue}
+                  for i, future in enumerate(concurrent.futures.as_completed(futures), 1):
+                      row = futures[future]
+                      try:
+                          results.append(future.result())
+                      except Exception as exc:
+                          results.append({
+                              **row,
+                              "write_approved": False,
+                              "recovery_class": "RECOVERY_UNVERIFIED",
+                              "error": f"{type(exc).__name__}: {exc}",
+                          })
+                      if i % 10 == 0 or i == len(futures):
+                          print(f"Audited {i}/{len(futures)} providers", flush=True)
+
+              results.sort(
+                  key=lambda r: (
+                      -int(r.get("affected_programmes") or 0),
+                      r["country_code"],
+                      r["provider_name"],
+                  )
+              )
+
+              counts = Counter(r["recovery_class"] for r in results)
+              strong = [r for r in results if r["recovery_class"] == "RECOVERY_STRONG"]
+              review = [r for r in results if r["recovery_class"] == "RECOVERY_REVIEW"]
+              unverified = [r for r in results if r["recovery_class"] == "RECOVERY_UNVERIFIED"]
+
+              summary = {
+                  "checked_at": datetime.now(timezone.utc).isoformat(),
+                  "country_filter": COUNTRY,
+                  "offset": OFFSET,
+                  "limit": LIMIT,
+                  "providers_selected": len(queue),
+                  "affected_programmes_in_selected_queue": sum(
+                      int(r.get("affected_programmes") or 0) for r in queue
+                  ),
+                  "recovery_strong": len(strong),
+                  "recovery_review": len(review),
+                  "recovery_unverified": len(unverified),
+                  "providerless_programmes_without_source_url_sample": len(providerless),
+                  "france_policy": "FR excluded from this provider-recovery queue",
+                  "database_transaction": "READ ONLY",
+                  "database_writes": 0,
+                  "openalex_requests": 0,
+                  "next_gate": "HUMAN_ARTIFACT_REVIEW_BEFORE_ANY_SAFE_WRITE",
+              }
+
+              out = Path("scripts/data/priority-provider-url-recovery")
+              payloads = {
+                  "summary.json": summary,
+                  "priority-queue-results.json": {"summary": summary, "rows": results},
+                  "recovery-strong-for-human-review.json": strong,
+                  "recovery-review.json": review,
+                  "recovery-unverified.json": unverified,
+                  "providerless-programmes-sample.json": providerless,
+              }
+              for name, payload in payloads.items():
+                  (out / name).write_text(
+                      json.dumps(payload, ensure_ascii=False, indent=2, default=str) + "\n",
+                      encoding="utf-8",
+                  )
+
+              print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
+
+          if __name__ == "__main__":
+              main()
+          PY
+
+          python -u /tmp/priority_provider_url_recovery.py
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          REPORT="scripts/data/priority-provider-url-recovery/summary.json"
+
+          if [ -f "$REPORT" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          r = json.loads(Path(
+              "scripts/data/priority-provider-url-recovery/summary.json"
+          ).read_text(encoding="utf-8"))
+
+          lines = [
+              "# Priority provider URL recovery queue",
+              "",
+              f"- Country filter: **{r['country_filter']}**",
+              f"- Queue offset / limit: **{r['offset']} / {r['limit']}**",
+              f"- Providers selected: **{r['providers_selected']}**",
+              f"- Affected programmes: **{r['affected_programmes_in_selected_queue']}**",
+              f"- RECOVERY_STRONG: **{r['recovery_strong']}**",
+              f"- RECOVERY_REVIEW: **{r['recovery_review']}**",
+              f"- RECOVERY_UNVERIFIED: **{r['recovery_unverified']}**",
+              f"- Providerless programme gaps sampled: **{r['providerless_programmes_without_source_url_sample']}**",
+              f"- Database transaction: **{r['database_transaction']}**",
+              f"- Database writes: **{r['database_writes']}**",
+              f"- OpenAlex requests: **{r['openalex_requests']}**",
+              "",
+              "**No SAFE_WRITE occurs here. Human review is required first.**",
+          ]
+
+          Path("priority-url-recovery-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+            cat priority-url-recovery-summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "# Priority provider URL recovery queue" >> "$GITHUB_STEP_SUMMARY"
+            echo "No report generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload audit artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: priority-provider-url-recovery-chunk-${{ matrix.offset }}-${{ github.run_id }}
+          path: scripts/data/priority-provider-url-recovery/
+          if-no-files-found: warn
+          retention-days: 30
+
+  merge:
+    needs: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: always() && !cancelled()
+
+    steps:
+      - name: Download chunk artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: priority-provider-url-recovery-chunk-*-${{ github.run_id }}
+          path: chunks
+
+      - name: Merge the 4 chunks
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p merged
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          roots = sorted(Path("chunks").glob("priority-provider-url-recovery-chunk-*"))
+          if not roots:
+              raise SystemExit("No chunk artifacts found")
+
+          rows_by_id = {}
+          providerless_by_id = {}
+          chunk_summaries = []
+
+          for root in roots:
+              results_file = root / "priority-queue-results.json"
+              if not results_file.exists():
+                  continue
+
+              payload = json.loads(results_file.read_text(encoding="utf-8"))
+              chunk_summaries.append(payload.get("summary") or {})
+
+              for row in payload.get("rows") or []:
+                  provider_id = row.get("provider_id")
+                  if provider_id:
+                      rows_by_id[provider_id] = row
+
+              sample_file = root / "providerless-programmes-sample.json"
+              if sample_file.exists():
+                  for row in json.loads(sample_file.read_text(encoding="utf-8")):
+                      programme_id = row.get("programme_id")
+                      if programme_id:
+                          providerless_by_id[programme_id] = row
+
+          rows = list(rows_by_id.values())
+          rows.sort(
+              key=lambda r: (
+                  -int(r.get("affected_programmes") or 0),
+                  r.get("country_code") or "",
+                  r.get("provider_name") or "",
+              )
+          )
+
+          strong = [r for r in rows if r.get("recovery_class") == "RECOVERY_STRONG"]
+          review = [r for r in rows if r.get("recovery_class") == "RECOVERY_REVIEW"]
+          unverified = [r for r in rows if r.get("recovery_class") == "RECOVERY_UNVERIFIED"]
+
+          summary = {
+              "chunks_expected": 4,
+              "chunks_found": len(chunk_summaries),
+              "providers_selected": len(rows),
+              "affected_programmes": sum(
+                  int(r.get("affected_programmes") or 0) for r in rows
+              ),
+              "recovery_strong": len(strong),
+              "recovery_review": len(review),
+              "recovery_unverified": len(unverified),
+              "providerless_programme_gaps_deduped": len(providerless_by_id),
+              "database_transaction": "READ ONLY",
+              "database_writes": 0,
+              "openalex_requests": 0,
+              "next_gate": "HUMAN_ARTIFACT_REVIEW_BEFORE_ANY_SAFE_WRITE",
+              "chunk_summaries": chunk_summaries,
+          }
+
+          outputs = {
+              "summary.json": summary,
+              "priority-queue-results.json": {
+                  "summary": summary,
+                  "rows": rows,
+              },
+              "recovery-strong-for-human-review.json": strong,
+              "recovery-review.json": review,
+              "recovery-unverified.json": unverified,
+              "providerless-programmes-sample.json": list(providerless_by_id.values()),
+          }
+
+          for name, payload in outputs.items():
+              (Path("merged") / name).write_text(
+                  json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+                  encoding="utf-8",
+              )
+
+          print(json.dumps(summary, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Publish merged summary
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          r = json.loads(Path("merged/summary.json").read_text(encoding="utf-8"))
+          lines = [
+              "# Priority provider URL recovery — bulk 200 v2",
+              "",
+              f"- Chunks completed: **{r['chunks_found']} / {r['chunks_expected']}**",
+              f"- Providers audited: **{r['providers_selected']}**",
+              f"- Affected programmes: **{r['affected_programmes']}**",
+              f"- RECOVERY_STRONG: **{r['recovery_strong']}**",
+              f"- RECOVERY_REVIEW: **{r['recovery_review']}**",
+              f"- RECOVERY_UNVERIFIED: **{r['recovery_unverified']}**",
+              f"- Providerless programme gaps sampled/deduped: **{r['providerless_programme_gaps_deduped']}**",
+              f"- Database transaction: **{r['database_transaction']}**",
+              f"- Database writes: **{r['database_writes']}**",
+              f"- OpenAlex requests: **{r['openalex_requests']}**",
+              "",
+              "**No SAFE_WRITE occurs here. Send only the merged artifact for review.**",
+          ]
+          Path("merged-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+          cat merged-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload merged artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: priority-provider-url-recovery-bulk-200-${{ github.run_id }}
+          path: merged/
+          if-no-files-found: error
+          retention-days: 30
+

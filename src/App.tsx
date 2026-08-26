@@ -13,7 +13,7 @@ import {
 } from './fieldPathways';
 
 type DegreeLevel = 'undergraduate' | 'postgraduate';
-type QualificationScale = 'waec' | 'gce' | 'bac' | 'percent' | 'other';
+type QualificationScale = 'waec' | 'gce' | 'bac' | 'kcse' | 'percent' | 'gpa4' | 'gpa5' | 'other';
 type LanguageRequirement = 'English' | 'French' | 'English/French' | 'Other' | 'Any' | 'Unknown';
 type Locale = 'en' | 'fr';
 
@@ -22,7 +22,13 @@ type QualificationType = {
   name: string;
   level: DegreeLevel;
   scale: QualificationScale;
+  scaleOptions?: QualificationScale[];
   language: LanguageRequirement;
+};
+
+type SubjectGradeResult = {
+  subject: string;
+  grade: string;
 };
 
 type CountryOption = {
@@ -72,6 +78,7 @@ type StoredPaidReport = {
   targetLevel?: DegreeLevel;
   selectedQualType?: string;
   rawGrade?: string;
+  selectedGradeScale?: QualificationScale;
   fieldOfInterest?: string;
   desiredFields?: string[];
   locale?: Locale;
@@ -106,15 +113,18 @@ const translations = {
     heroCopy:
       'Your personalised university matches are built from your academic profile, interests, preferences, budget, and study goals — helping you find universities that fit you.',
     fullName: 'Full Name',
-    homeCountry: 'Home Country',
-    countryPlaceholder: 'Select your country',
+    homeCountry: 'Country where your qualification was obtained',
+    countryPlaceholder: 'Select the country of your qualification',
     targetLevel: 'Target Degree Level',
     undergrad: 'Undergraduate',
     postgrad: 'Postgraduate',
-    qualificationSystem: 'Qualification System',
+    qualificationSystem: 'Qualification already obtained',
     autoMatched: 'Auto-matched',
     selectQualification: 'Select your qualification type',
-    academicGrade: 'Academic Grade',
+    academicGrade: 'Academic result',
+    gradingScale: 'Grading scale used by your institution',
+    profileProgress: 'Profile completion',
+    readyToMatch: 'Profile complete — ready to match',
     fieldOfStudy: 'Field of Study',
     fieldPlaceholder: 'e.g. Computer Science, Mechanical Engineering',
     calculate: 'Find My University Matches',
@@ -149,15 +159,18 @@ const translations = {
     heroCopy:
       'Vos meilleurs matches universitaires sont construits à partir de votre profil académique, de vos intérêts, de vos préférences, de votre budget et de vos objectifs d’études.',
     fullName: 'Nom complet',
-    homeCountry: 'Pays d’origine',
-    countryPlaceholder: 'Sélectionnez votre pays',
+    homeCountry: 'Pays où votre diplôme a été obtenu',
+    countryPlaceholder: 'Sélectionnez le pays de votre diplôme',
     targetLevel: 'Niveau d’études visé',
     undergrad: 'Licence / Premier cycle',
     postgrad: 'Master / Deuxième cycle',
-    qualificationSystem: 'Système de qualification',
+    qualificationSystem: 'Diplôme déjà obtenu',
     autoMatched: 'Correspondance automatique',
     selectQualification: 'Sélectionnez votre système de diplôme',
-    academicGrade: 'Note académique',
+    academicGrade: 'Résultat académique',
+    gradingScale: 'Barème utilisé par votre établissement',
+    profileProgress: 'Progression du profil',
+    readyToMatch: 'Profil complet — prêt pour le matching',
     fieldOfStudy: 'Domaine d’études',
     fieldPlaceholder: 'ex. Informatique, Génie mécanique',
     calculate: 'Trouver mes universités',
@@ -191,16 +204,21 @@ const COUNTRIES: CountryOption[] = [
     id: 'ng',
     name: 'Nigeria',
     qualTypes: [
-      { id: 'ng-waec', name: 'WAEC / NECO (Senior School Certificate)', level: 'undergraduate', scale: 'waec', language: 'English' },
-      { id: 'ng-bsc', name: 'Nigeria Degree / Bachelor Transcript', level: 'postgraduate', scale: 'percent', language: 'English' },
+      { id: 'ng-waec', name: 'WAEC / WASSCE', level: 'undergraduate', scale: 'waec', language: 'English' },
+      { id: 'ng-neco', name: 'NECO Senior School Certificate', level: 'undergraduate', scale: 'waec', language: 'English' },
+      { id: 'ng-bsc', name: 'Bachelor Degree / Transcript', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
+      { id: 'ng-master', name: "Master's Degree", level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
+      { id: 'ng-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
     ],
   },
   {
     id: 'gh',
     name: 'Ghana',
     qualTypes: [
-      { id: 'gh-wassce', name: 'WASSCE / Senior Secondary', level: 'undergraduate', scale: 'waec', language: 'English' },
-      { id: 'gh-degree', name: 'Bachelor Degree', level: 'postgraduate', scale: 'percent', language: 'English' },
+      { id: 'gh-wassce', name: 'WASSCE', level: 'undergraduate', scale: 'waec', language: 'English' },
+      { id: 'gh-degree', name: 'Bachelor Degree', level: 'postgraduate', scale: 'gpa4', scaleOptions: ['gpa4', 'percent'], language: 'English' },
+      { id: 'gh-master', name: "Master's Degree", level: 'postgraduate', scale: 'gpa4', scaleOptions: ['gpa4', 'percent'], language: 'English' },
+      { id: 'gh-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'gpa4', scaleOptions: ['gpa4', 'percent'], language: 'English' },
     ],
   },
   {
@@ -208,64 +226,80 @@ const COUNTRIES: CountryOption[] = [
     name: 'Cameroon',
     qualTypes: [
       { id: 'cm-bac', name: 'Baccalauréat', level: 'undergraduate', scale: 'bac', language: 'French' },
-      { id: 'cm-gce', name: 'GCE A-Level', level: 'undergraduate', scale: 'gce', language: 'English' },
-      { id: 'cm-master', name: 'Cameroon Diploma / Degree', level: 'postgraduate', scale: 'percent', language: 'English/French' },
+      { id: 'cm-gce', name: 'GCE Advanced Level', level: 'undergraduate', scale: 'gce', language: 'English' },
+      { id: 'cm-licence', name: 'Licence / Bachelor Degree', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'English/French' },
+      { id: 'cm-master', name: "Master's Degree", level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'English/French' },
+      { id: 'cm-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'English/French' },
     ],
   },
   {
     id: 'sn',
     name: 'Senegal',
     qualTypes: [
-      { id: 'sn-bac', name: 'Baccalauréat / Secondary Certificate', level: 'undergraduate', scale: 'bac', language: 'French' },
-      { id: 'sn-degree', name: 'Diplôme de Licence / Degree', level: 'postgraduate', scale: 'percent', language: 'French' },
+      { id: 'sn-bac', name: 'Baccalauréat', level: 'undergraduate', scale: 'bac', language: 'French' },
+      { id: 'sn-degree', name: 'Licence / Bachelor Degree', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
+      { id: 'sn-master', name: "Master's Degree", level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
+      { id: 'sn-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
     ],
   },
   {
     id: 'ci',
     name: 'Côte d’Ivoire',
     qualTypes: [
-      { id: 'ci-bac', name: 'Baccalauréat / Terminale', level: 'undergraduate', scale: 'bac', language: 'French' },
-      { id: 'ci-degree', name: 'Diplôme supérieur / Degree', level: 'postgraduate', scale: 'percent', language: 'French' },
+      { id: 'ci-bac', name: 'Baccalauréat', level: 'undergraduate', scale: 'bac', language: 'French' },
+      { id: 'ci-degree', name: 'Licence / Bachelor Degree', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
+      { id: 'ci-master', name: "Master's Degree", level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
+      { id: 'ci-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
     ],
   },
   {
     id: 'bj',
     name: 'Benin',
     qualTypes: [
-      { id: 'bj-bac', name: 'Baccalauréat / Secondary Certificate', level: 'undergraduate', scale: 'bac', language: 'French' },
-      { id: 'bj-degree', name: 'Bachelor / Diploma', level: 'postgraduate', scale: 'percent', language: 'French' },
+      { id: 'bj-bac', name: 'Baccalauréat', level: 'undergraduate', scale: 'bac', language: 'French' },
+      { id: 'bj-degree', name: 'Licence / Bachelor Degree', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
+      { id: 'bj-master', name: "Master's Degree", level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
+      { id: 'bj-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
     ],
   },
   {
     id: 'ke',
     name: 'Kenya',
     qualTypes: [
-      { id: 'ke-kcse', name: 'KCSE / Secondary Certificate', level: 'undergraduate', scale: 'percent', language: 'English' },
-      { id: 'ke-degree', name: 'Kenyan Degree Transcript', level: 'postgraduate', scale: 'percent', language: 'English' },
+      { id: 'ke-kcse', name: 'KCSE', level: 'undergraduate', scale: 'kcse', language: 'English' },
+      { id: 'ke-degree', name: 'Bachelor Degree / Transcript', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4', 'gpa5'], language: 'English' },
+      { id: 'ke-master', name: "Master's Degree", level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4', 'gpa5'], language: 'English' },
+      { id: 'ke-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4', 'gpa5'], language: 'English' },
     ],
   },
   {
     id: 'ug',
     name: 'Uganda',
     qualTypes: [
-      { id: 'ug-uce', name: 'UCE / Uganda Certificate of Education', level: 'undergraduate', scale: 'percent', language: 'English' },
-      { id: 'ug-degree', name: 'Undergraduate Degree Transcript', level: 'postgraduate', scale: 'percent', language: 'English' },
+      { id: 'ug-uace', name: 'Uganda Advanced Certificate of Education (UACE)', level: 'undergraduate', scale: 'gce', language: 'English' },
+      { id: 'ug-degree', name: 'Bachelor Degree / Transcript', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
+      { id: 'ug-master', name: "Master's Degree", level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
+      { id: 'ug-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
     ],
   },
   {
     id: 'tz',
     name: 'Tanzania',
     qualTypes: [
-      { id: 'tz-acsee', name: 'ACSEE / Secondary School Certificate', level: 'undergraduate', scale: 'percent', language: 'English' },
-      { id: 'tz-degree', name: 'Bachelor Degree Transcript', level: 'postgraduate', scale: 'percent', language: 'English' },
+      { id: 'tz-acsee', name: 'ACSEE / Advanced Level', level: 'undergraduate', scale: 'gce', language: 'English' },
+      { id: 'tz-degree', name: 'Bachelor Degree / Transcript', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
+      { id: 'tz-master', name: "Master's Degree", level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
+      { id: 'tz-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
     ],
   },
   {
     id: 'za',
     name: 'South Africa',
     qualTypes: [
-      { id: 'za-nsc', name: 'National Senior Certificate', level: 'undergraduate', scale: 'percent', language: 'English' },
-      { id: 'za-degree', name: 'Bachelor Degree / Diploma', level: 'postgraduate', scale: 'percent', language: 'English' },
+      { id: 'za-nsc', name: 'National Senior Certificate (NSC)', level: 'undergraduate', scale: 'percent', language: 'English' },
+      { id: 'za-degree', name: 'Bachelor Degree / Diploma', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
+      { id: 'za-master', name: "Master's Degree", level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
+      { id: 'za-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
     ],
   },
   {
@@ -273,7 +307,9 @@ const COUNTRIES: CountryOption[] = [
     name: 'Egypt',
     qualTypes: [
       { id: 'eg-thannawia', name: 'Thanaweya Amma / Secondary Certificate', level: 'undergraduate', scale: 'percent', language: 'English' },
-      { id: 'eg-degree', name: 'Bachelor Degree', level: 'postgraduate', scale: 'percent', language: 'English' },
+      { id: 'eg-degree', name: 'Bachelor Degree', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
+      { id: 'eg-master', name: "Master's Degree", level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
+      { id: 'eg-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
     ],
   },
   {
@@ -281,15 +317,19 @@ const COUNTRIES: CountryOption[] = [
     name: 'Rwanda',
     qualTypes: [
       { id: 'rw-advanced', name: 'Advanced Level / Secondary Certificate', level: 'undergraduate', scale: 'gce', language: 'English' },
-      { id: 'rw-degree', name: 'Bachelor Degree / Diploma', level: 'postgraduate', scale: 'percent', language: 'English' },
+      { id: 'rw-degree', name: 'Bachelor Degree / Diploma', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
+      { id: 'rw-master', name: "Master's Degree", level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
+      { id: 'rw-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
     ],
   },
   {
     id: 'other',
     name: 'Other / International',
     qualTypes: [
-      { id: 'intl-any', name: 'International Equivalent / Other System', level: 'undergraduate', scale: 'other', language: 'Other' },
-      { id: 'intl-master', name: 'International Degree / Equivalent', level: 'postgraduate', scale: 'other', language: 'Other' },
+      { id: 'intl-secondary', name: 'Secondary school qualification / Other', level: 'undergraduate', scale: 'other', scaleOptions: ['percent', 'bac', 'gpa4', 'gpa5', 'other'], language: 'Other' },
+      { id: 'intl-bachelor', name: 'Bachelor Degree / Equivalent', level: 'postgraduate', scale: 'other', scaleOptions: ['percent', 'bac', 'gpa4', 'gpa5', 'other'], language: 'Other' },
+      { id: 'intl-master', name: "Master's Degree / Equivalent", level: 'postgraduate', scale: 'other', scaleOptions: ['percent', 'bac', 'gpa4', 'gpa5', 'other'], language: 'Other' },
+      { id: 'intl-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'other', scaleOptions: ['percent', 'bac', 'gpa4', 'gpa5', 'other'], language: 'Other' },
     ],
   },
 ];
@@ -374,14 +414,285 @@ const getLocalFallbackPool = () =>
     ? UNIVERSITY_POOL
     : [];
 
+const WAEC_SUBJECTS = [
+  'English Language',
+  'General Mathematics',
+  'Further Mathematics',
+  'Biology',
+  'Chemistry',
+  'Physics',
+  'Economics',
+  'Government',
+  'Geography',
+  'Accounting',
+  'Commerce',
+  'Marketing',
+  'Literature-in-English',
+  'Computer Science',
+  'Agriculture',
+  'French',
+  'History',
+  'Religious Studies',
+  'Other / not listed',
+] as const;
+
+const WAEC_GRADES = ['A1', 'B2', 'B3', 'C4', 'C5', 'C6', 'D7', 'E8', 'F9'] as const;
+const GCE_GRADES = ['A', 'B', 'C', 'D', 'E', 'O', 'F'] as const;
+const KCSE_GRADES = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'E'] as const;
+const DECIMAL_OPTIONS = Array.from({ length: 100 }, (_, index) => String(index).padStart(2, '0'));
+
+const getGradeScaleLabel = (scale: QualificationScale, locale: Locale) => {
+  const labels: Record<QualificationScale, { en: string; fr: string }> = {
+    waec: { en: 'WAEC / WASSCE / NECO subject grades', fr: 'Notes WAEC / WASSCE / NECO par matière' },
+    gce: { en: 'GCE / Advanced Level subject grades', fr: 'Notes GCE / Advanced Level par matière' },
+    bac: { en: '20-point scale (/20)', fr: 'Barème sur 20 (/20)' },
+    kcse: { en: 'KCSE letter grade', fr: 'Note alphabétique KCSE' },
+    percent: { en: 'Percentage (%)', fr: 'Pourcentage (%)' },
+    gpa4: { en: 'GPA / 4.00', fr: 'GPA / 4,00' },
+    gpa5: { en: 'GPA / 5.00', fr: 'GPA / 5,00' },
+    other: { en: 'Other / exact transcript format', fr: 'Autre / format exact du relevé' },
+  };
+  return labels[scale][locale];
+};
+
+const createInitialSubjectResults = (scale: QualificationScale): SubjectGradeResult[] => {
+  if (scale === 'waec') {
+    return [
+      { subject: 'English Language', grade: '' },
+      { subject: 'General Mathematics', grade: '' },
+      { subject: '', grade: '' },
+      { subject: '', grade: '' },
+      { subject: '', grade: '' },
+    ];
+  }
+
+  if (scale === 'gce') {
+    return [
+      { subject: '', grade: '' },
+      { subject: '', grade: '' },
+    ];
+  }
+
+  return [];
+};
+
+const serialiseSubjectResults = (results: SubjectGradeResult[]) =>
+  results
+    .filter((result) => result.subject && result.grade)
+    .map((result) => `${result.subject}:${result.grade}`)
+    .join('; ');
+
+function NumericGradeDropdown({
+  value,
+  onChange,
+  maxWhole,
+  suffix,
+  locale,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  maxWhole: number;
+  suffix: string;
+  locale: Locale;
+}) {
+  const match = value.match(/(\d{1,3})(?:[.,](\d{1,2}))?/);
+  const whole = match?.[1] ?? '';
+  const decimal = match?.[2]?.padEnd(2, '0').slice(0, 2) ?? '00';
+
+  const update = (nextWhole: string, nextDecimal: string) => {
+    if (!nextWhole) {
+      onChange('');
+      return;
+    }
+
+    const numericWhole = Number(nextWhole);
+    const safeDecimal = numericWhole >= maxWhole ? '00' : nextDecimal;
+    onChange(`${numericWhole}.${safeDecimal}${suffix}`);
+  };
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
+      <select
+        value={whole}
+        onChange={(event) => update(event.target.value, decimal)}
+        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+        aria-label={locale === 'fr' ? 'Partie entière de la note' : 'Whole-number grade'}
+      >
+        <option value="">--</option>
+        {Array.from({ length: maxWhole + 1 }, (_, index) => index).map((option) => (
+          <option key={option} value={option}>{option}</option>
+        ))}
+      </select>
+
+      <select
+        value={decimal}
+        onChange={(event) => update(whole, event.target.value)}
+        disabled={!whole || Number(whole) >= maxWhole}
+        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10 disabled:bg-slate-100"
+        aria-label={locale === 'fr' ? 'Décimales de la note' : 'Grade decimals'}
+      >
+        {DECIMAL_OPTIONS.map((option) => (
+          <option key={option} value={option}>.{option}</option>
+        ))}
+      </select>
+
+      <span className="min-w-16 text-sm font-bold text-slate-600">{suffix}</span>
+    </div>
+  );
+}
+
+function SubjectGradeEditor({
+  scale,
+  results,
+  onChange,
+  locale,
+}: {
+  scale: 'waec' | 'gce';
+  results: SubjectGradeResult[];
+  onChange: (results: SubjectGradeResult[]) => void;
+  locale: Locale;
+}) {
+  const minimum = scale === 'waec' ? 5 : 2;
+  const maximum = scale === 'waec' ? 9 : 5;
+  const rows = results.length > 0 ? results : createInitialSubjectResults(scale);
+  const grades = scale === 'waec' ? WAEC_GRADES : GCE_GRADES;
+  const completed = rows.filter((row) => row.subject && row.grade).length;
+
+  const updateRow = (index: number, patch: Partial<SubjectGradeResult>) => {
+    const next = rows.map((row, rowIndex) => rowIndex === index ? { ...row, ...patch } : row);
+    onChange(next);
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_110px_40px] gap-2 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">
+        <span>{locale === 'fr' ? 'Matière' : 'Subject'}</span>
+        <span>{locale === 'fr' ? 'Note' : 'Grade'}</span>
+        <span />
+      </div>
+
+      {rows.map((row, index) => (
+        <div key={`${index}-${row.subject}`} className="grid grid-cols-[minmax(0,1fr)_110px_40px] gap-2">
+          <select
+            value={row.subject}
+            onChange={(event) => updateRow(index, { subject: event.target.value })}
+            className="min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+          >
+            <option value="">{locale === 'fr' ? 'Sélectionner' : 'Select subject'}</option>
+            {WAEC_SUBJECTS.map((subject) => (
+              <option key={subject} value={subject}>{subject}</option>
+            ))}
+          </select>
+
+          <select
+            value={row.grade}
+            onChange={(event) => updateRow(index, { grade: event.target.value })}
+            className="rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-bold text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+          >
+            <option value="">--</option>
+            {grades.map((grade) => <option key={grade} value={grade}>{grade}</option>)}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => onChange(rows.filter((_, rowIndex) => rowIndex !== index))}
+            disabled={rows.length <= minimum}
+            className="rounded-xl border border-slate-200 text-lg font-bold text-slate-400 transition hover:border-red-200 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-25"
+            aria-label={locale === 'fr' ? 'Supprimer cette matière' : 'Remove this subject'}
+          >
+            ×
+          </button>
+        </div>
+      ))}
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={`text-xs font-semibold ${completed >= minimum ? 'text-emerald-700' : 'text-slate-500'}`}>
+          {locale === 'fr'
+            ? `${completed}/${minimum} résultats minimum complétés`
+            : `${completed}/${minimum} minimum results completed`}
+        </span>
+
+        {rows.length < maximum && (
+          <button
+            type="button"
+            onClick={() => onChange([...rows, { subject: '', grade: '' }])}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#071c2f] transition hover:bg-slate-50"
+          >
+            {locale === 'fr' ? '+ Ajouter une matière' : '+ Add subject'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 const normalizeGradeScore = (rawGrade: string, scale: QualificationScale) => {
   if (!rawGrade.trim()) return 65;
 
   const text = rawGrade.toLowerCase().trim();
-  const letterMap: Record<string, number> = {
+
+  const waecMap: Record<string, number> = {
     a1: 96,
+    b2: 88,
+    b3: 82,
+    c4: 76,
+    c5: 71,
+    c6: 66,
+    d7: 56,
+    e8: 46,
+    f9: 30,
+  };
+
+  const gceMap: Record<string, number> = {
+    a: 95,
+    b: 85,
+    c: 75,
+    d: 65,
+    e: 55,
+    o: 45,
+    f: 30,
+  };
+
+  const kcsePoints: Record<string, number> = {
+    a: 12,
+    'a-': 11,
+    'b+': 10,
+    b: 9,
+    'b-': 8,
+    'c+': 7,
+    c: 6,
+    'c-': 5,
+    'd+': 4,
+    d: 3,
+    'd-': 2,
+    e: 1,
+  };
+
+  if (scale === 'kcse' && kcsePoints[text]) {
+    return clamp((kcsePoints[text] / 12) * 100, 0, 100);
+  }
+
+  // Subject-by-subject exam results are stored as
+  // "Subject:Grade; Subject:Grade". Average only the completed grades.
+  if ((scale === 'waec' || scale === 'gce') && text.includes(':')) {
+    const map = scale === 'waec' ? waecMap : gceMap;
+    const scores = text
+      .split(';')
+      .map((entry) => entry.split(':').pop()?.trim() ?? '')
+      .map((grade) => map[grade])
+      .filter((score): score is number => typeof score === 'number');
+
+    if (scores.length > 0) {
+      return clamp(scores.reduce((sum, score) => sum + score, 0) / scores.length, 0, 100);
+    }
+  }
+
+  if (scale === 'waec' && waecMap[text]) return waecMap[text];
+  if (scale === 'gce' && gceMap[text]) return gceMap[text];
+
+  const letterMap: Record<string, number> = {
     a: 90,
     a2: 88,
     b1: 82,
@@ -413,19 +724,27 @@ const normalizeGradeScore = (rawGrade: string, scale: QualificationScale) => {
     return clamp((value / denominator) * 100, 0, 100);
   }
 
-  if (scale === 'waec' || scale === 'gce' || scale === 'bac') {
+  if (scale === 'bac') {
     if (value <= 20) return clamp((value / 20) * 100, 0, 100);
     if (value <= 100) return clamp(value, 0, 100);
   }
 
+  if (scale === 'gpa4') {
+    return clamp((value / 4) * 100, 0, 100);
+  }
+
+  if (scale === 'gpa5') {
+    return clamp((value / 5) * 100, 0, 100);
+  }
+
   if (scale === 'percent') {
-    if (value <= 100) return clamp(value, 0, 100);
-    return clamp((value / 10) * 10, 0, 100);
+    return clamp(value, 0, 100);
   }
 
   if (scale === 'other') {
+    if (value <= 5) return clamp((value / 5) * 100, 0, 100);
+    if (value <= 20) return clamp((value / 20) * 100, 0, 100);
     if (value <= 100) return clamp(value, 0, 100);
-    return clamp((value / 20) * 100, 0, 100);
   }
 
   return clamp(value, 0, 100);
@@ -1184,6 +1503,8 @@ export default function App() {
   const [selectedCountry, setSelectedCountry] = useState('');
   const [targetLevel, setTargetLevel] = useState<DegreeLevel>('undergraduate');
   const [selectedQualType, setSelectedQualType] = useState('');
+  const [selectedGradeScale, setSelectedGradeScale] = useState<QualificationScale | ''>('');
+  const [subjectGradeResults, setSubjectGradeResults] = useState<SubjectGradeResult[]>([]);
   const [rawGrade, setRawGrade] = useState('');
   const [fieldOfInterest, setFieldOfInterest] = useState('');
   const [desiredFields, setDesiredFields] = useState<string[]>([]);
@@ -1357,9 +1678,54 @@ export default function App() {
   );
 
   const selectedQualification = useMemo(
-    () => availableQualTypes.find((qual) => qual.id === selectedQualType) ?? availableQualTypes[0] ?? null,
+    () => availableQualTypes.find((qual) => qual.id === selectedQualType) ?? (availableQualTypes.length === 1 ? availableQualTypes[0] : null),
     [availableQualTypes, selectedQualType],
   );
+
+  const gradeScaleOptions = useMemo(
+    () => selectedQualification
+      ? (selectedQualification.scaleOptions?.length
+        ? selectedQualification.scaleOptions
+        : [selectedQualification.scale])
+      : [],
+    [selectedQualification],
+  );
+
+  const effectiveGradeScale: QualificationScale =
+    selectedGradeScale || selectedQualification?.scale || 'other';
+
+  const resetAcademicResult = (scale: QualificationScale | '' = '') => {
+    setSelectedGradeScale(scale);
+    setRawGrade('');
+    setSubjectGradeResults(scale ? createInitialSubjectResults(scale) : []);
+  };
+
+  const handleQualificationCountryChange = (countryId: string) => {
+    setSelectedCountry(countryId);
+    setSelectedQualType('');
+    resetAcademicResult('');
+  };
+
+  const handleTargetLevelChange = (level: DegreeLevel) => {
+    setTargetLevel(level);
+    setSelectedQualType('');
+    resetAcademicResult('');
+  };
+
+  const handleQualificationTypeChange = (qualificationId: string) => {
+    const qualification = availableQualTypes.find((qual) => qual.id === qualificationId);
+    setSelectedQualType(qualificationId);
+    resetAcademicResult(qualification?.scale ?? '');
+  };
+
+  const handleGradeScaleChange = (scale: QualificationScale) => {
+    resetAcademicResult(scale);
+  };
+
+  const handleSubjectGradeResultsChange = (results: SubjectGradeResult[]) => {
+    setSubjectGradeResults(results);
+    setRawGrade(serialiseSubjectResults(results));
+  };
 
   useEffect(() => {
     if (!currentCountry) {
@@ -1374,7 +1740,9 @@ export default function App() {
     }
 
     if (!fits.some((qual) => qual.id === selectedQualType)) {
-      setSelectedQualType(fits[0]?.id ?? '');
+      // Multiple current qualifications are possible (Bachelor, Master,
+      // PhD/Doctorate). Do not guess: let the student choose explicitly.
+      setSelectedQualType('');
     }
   }, [currentCountry, selectedQualType, targetLevel]);
 
@@ -1495,22 +1863,94 @@ export default function App() {
     };
   }, [desiredFields, fieldOfInterest, targetLevel]);
 
-  const gradePlaceholder = selectedQualification
-    ? selectedQualification.scale === 'waec'
-      ? 'e.g. A1, B2, 14/20, or 78%'
-      : selectedQualification.scale === 'gce'
-        ? 'e.g. A, B, or 12/15'
-        : selectedQualification.scale === 'bac'
-          ? 'e.g. 15/20 or 82%'
-          : 'e.g. 78% or 3.8/4.0'
-    : 'e.g. 14/20 or 78%';
+  const manualGradePlaceholder = locale === 'fr'
+    ? 'Saisissez exactement la note indiquée sur votre relevé'
+    : 'Enter the grade exactly as shown on your transcript';
+
+  const completedExamResultCount = useMemo(() => {
+    if (subjectGradeResults.length > 0) {
+      return subjectGradeResults.filter((result) => result.subject && result.grade).length;
+    }
+
+    if (rawGrade.includes(':')) {
+      return rawGrade
+        .split(';')
+        .filter((entry) => entry.includes(':') && entry.split(':').pop()?.trim())
+        .length;
+    }
+
+    return 0;
+  }, [rawGrade, subjectGradeResults]);
+
+  const minimumExamResults = effectiveGradeScale === 'waec'
+    ? 5
+    : effectiveGradeScale === 'gce'
+      ? 2
+      : 0;
+
+  const academicResultComplete = minimumExamResults > 0
+    ? completedExamResultCount >= minimumExamResults
+    : Boolean(rawGrade.trim());
+
+  const formProgressItems = [
+    {
+      key: 'name',
+      label: locale === 'fr' ? 'Nom complet' : 'Full name',
+      complete: Boolean(studentName.trim()),
+    },
+    {
+      key: 'country',
+      label: locale === 'fr' ? 'Pays du diplôme' : 'Qualification country',
+      complete: Boolean(selectedCountry),
+    },
+    {
+      key: 'target',
+      label: locale === 'fr' ? 'Niveau visé' : 'Target degree level',
+      complete: Boolean(targetLevel),
+    },
+    {
+      key: 'qualification',
+      label: locale === 'fr' ? 'Diplôme obtenu' : 'Qualification obtained',
+      complete: Boolean(selectedQualification),
+    },
+    {
+      key: 'grade',
+      label: locale === 'fr' ? 'Résultat académique' : 'Academic result',
+      complete: academicResultComplete,
+    },
+    {
+      key: 'field',
+      label: locale === 'fr' ? 'Domaine d’études' : 'Field of study',
+      complete: Boolean(fieldOfInterest),
+    },
+    {
+      key: 'desired',
+      label: locale === 'fr' ? 'Orientation souhaitée' : 'Desired study pathway',
+      complete: desiredFields.length > 0,
+    },
+  ];
+
+  const completedProgressItems = formProgressItems.filter((item) => item.complete).length;
+  const formProgress = Math.round((completedProgressItems / formProgressItems.length) * 100);
+  const missingProgressItems = formProgressItems.filter((item) => !item.complete);
+  const formReady = missingProgressItems.length === 0;
+
+  const academicGradeDisplay = useMemo(() => {
+    if ((effectiveGradeScale === 'waec' || effectiveGradeScale === 'gce') && rawGrade.includes(':')) {
+      const entries = rawGrade.split(';').map((entry) => entry.trim()).filter(Boolean);
+      const preview = entries.slice(0, 3).join(' · ');
+      return entries.length > 3 ? `${preview} · +${entries.length - 3}` : preview;
+    }
+
+    return rawGrade;
+  }, [effectiveGradeScale, rawGrade]);
 
   const matches = useMemo<MatchResult[]>(() => {
     if (!selectedCountry || !selectedQualification || !rawGrade.trim()) {
       return [];
     }
 
-    const normalizedGrade = normalizeGradeScore(rawGrade, selectedQualification.scale);
+    const normalizedGrade = normalizeGradeScore(rawGrade, effectiveGradeScale);
 
     const compatiblePool = universityPool
       .filter((uni) => {
@@ -1873,7 +2313,7 @@ export default function App() {
     }
 
     return selected.slice(0, 20);
-  }, [desiredFields, fieldOfInterest, locale, rawGrade, selectedCountry, selectedQualification, targetLevel, universityPool]);
+  }, [desiredFields, effectiveGradeScale, fieldOfInterest, locale, rawGrade, selectedCountry, selectedQualification, targetLevel, universityPool]);
 
   const verifiedOfficialLinkCount = useMemo(
     () =>
@@ -1908,6 +2348,7 @@ export default function App() {
         selectedCountry,
         targetLevel,
         selectedQualType,
+        selectedGradeScale: effectiveGradeScale,
         rawGrade,
         fieldOfInterest,
         desiredFields,
@@ -2001,6 +2442,9 @@ export default function App() {
 
     if (report.selectedQualType != null)
       setSelectedQualType(report.selectedQualType);
+
+    if (report.selectedGradeScale != null)
+      setSelectedGradeScale(report.selectedGradeScale);
 
     if (report.rawGrade != null)
       setRawGrade(report.rawGrade);
@@ -2139,6 +2583,7 @@ export default function App() {
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (!formReady) return;
     setReportGeneratedAt(
       new Date().toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-GB', {
         dateStyle: 'medium',
@@ -2261,6 +2706,36 @@ export default function App() {
                       ? 'Complétez votre profil pour générer vos recommandations personnalisées.'
                       : 'Complete your profile to generate your personalised recommendations.'}
                   </p>
+
+                  <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">{t.profileProgress}</div>
+                        <div className="mt-1 text-sm font-semibold text-[#071c2f]">
+                          {formReady
+                            ? t.readyToMatch
+                            : locale === 'fr'
+                              ? `${missingProgressItems.length} champ${missingProgressItems.length > 1 ? 's' : ''} obligatoire${missingProgressItems.length > 1 ? 's' : ''} restant${missingProgressItems.length > 1 ? 's' : ''}`
+                              : `${missingProgressItems.length} required field${missingProgressItems.length > 1 ? 's' : ''} remaining`}
+                        </div>
+                      </div>
+                      <div className="text-2xl font-black text-[#071c2f]">{formProgress}%</div>
+                    </div>
+
+                    <div className="mt-3 h-2.5 w-full max-w-sm overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={formProgress}>
+                      <div
+                        className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                        style={{ width: `${formProgress}%` }}
+                      />
+                    </div>
+
+                    {!formReady && missingProgressItems[0] && (
+                      <p className="mt-2 text-xs text-slate-500">
+                        {locale === 'fr' ? 'Prochaine étape : ' : 'Next required field: '}
+                        <span className="font-semibold text-slate-700">{missingProgressItems[0].label}</span>
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 <div className="space-y-4">
@@ -2280,7 +2755,7 @@ export default function App() {
                 <label className="mb-2 block text-sm font-semibold text-slate-700">{t.homeCountry}</label>
                 <select
                   value={selectedCountry}
-                  onChange={(event) => setSelectedCountry(event.target.value)}
+                  onChange={(event) => handleQualificationCountryChange(event.target.value)}
                   className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
                   required
                 >
@@ -2297,7 +2772,7 @@ export default function App() {
                 <label className="mb-2 block text-sm font-semibold text-slate-700">{t.targetLevel}</label>
                 <select
                   value={targetLevel}
-                  onChange={(event) => setTargetLevel(event.target.value as DegreeLevel)}
+                  onChange={(event) => handleTargetLevelChange(event.target.value as DegreeLevel)}
                   className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
                 >
                   <option value="undergraduate">{t.undergrad}</option>
@@ -2315,7 +2790,7 @@ export default function App() {
                   {availableQualTypes.length > 1 ? (
                     <select
                       value={selectedQualType}
-                      onChange={(event) => setSelectedQualType(event.target.value)}
+                      onChange={(event) => handleQualificationTypeChange(event.target.value)}
                       className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
                       required
                     >
@@ -2338,17 +2813,114 @@ export default function App() {
               )}
 
               {selectedCountry && selectedQualification && (
-                <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">{t.academicGrade}</label>
-                  <input
-                    type="text"
-                    value={rawGrade}
-                    onChange={(event) => setRawGrade(event.target.value)}
-                    placeholder={gradePlaceholder}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
-                    required
-                  />
-                  <p className="mt-2 text-xs text-slate-500">{locale === 'fr' ? 'Format de note adapté à' : 'Grade format adapted for'} {selectedQualification.name}.</p>
+                <div className="space-y-3">
+                  {gradeScaleOptions.length > 1 && (
+                    <div>
+                      <label className="mb-2 block text-sm font-semibold text-slate-700">{t.gradingScale}</label>
+                      <select
+                        value={effectiveGradeScale}
+                        onChange={(event) => handleGradeScaleChange(event.target.value as QualificationScale)}
+                        className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                      >
+                        {gradeScaleOptions.map((scale) => (
+                          <option key={scale} value={scale}>{getGradeScaleLabel(scale, locale)}</option>
+                        ))}
+                      </select>
+                      <p className="mt-2 text-xs text-slate-500">
+                        {locale === 'fr'
+                          ? 'Le pays du diplôme propose un barème par défaut, mais vous pouvez choisir le barème réellement utilisé par votre établissement.'
+                          : 'The qualification country provides a default scale, but you can choose the scale actually used by your institution.'}
+                      </p>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-slate-700">{t.academicGrade}</label>
+
+                    {(effectiveGradeScale === 'waec' || effectiveGradeScale === 'gce') && (
+                      <SubjectGradeEditor
+                        scale={effectiveGradeScale}
+                        results={subjectGradeResults}
+                        onChange={handleSubjectGradeResultsChange}
+                        locale={locale}
+                      />
+                    )}
+
+                    {effectiveGradeScale === 'kcse' && (
+                      <select
+                        value={rawGrade}
+                        onChange={(event) => setRawGrade(event.target.value)}
+                        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                      >
+                        <option value="">{locale === 'fr' ? 'Sélectionnez votre note KCSE' : 'Select your KCSE grade'}</option>
+                        {KCSE_GRADES.map((grade) => <option key={grade} value={grade}>{grade}</option>)}
+                      </select>
+                    )}
+
+                    {effectiveGradeScale === 'bac' && (
+                      <NumericGradeDropdown
+                        value={rawGrade}
+                        onChange={setRawGrade}
+                        maxWhole={20}
+                        suffix="/20"
+                        locale={locale}
+                      />
+                    )}
+
+                    {effectiveGradeScale === 'percent' && (
+                      <NumericGradeDropdown
+                        value={rawGrade}
+                        onChange={setRawGrade}
+                        maxWhole={100}
+                        suffix="%"
+                        locale={locale}
+                      />
+                    )}
+
+                    {effectiveGradeScale === 'gpa4' && (
+                      <NumericGradeDropdown
+                        value={rawGrade}
+                        onChange={setRawGrade}
+                        maxWhole={4}
+                        suffix="/4.00"
+                        locale={locale}
+                      />
+                    )}
+
+                    {effectiveGradeScale === 'gpa5' && (
+                      <NumericGradeDropdown
+                        value={rawGrade}
+                        onChange={setRawGrade}
+                        maxWhole={5}
+                        suffix="/5.00"
+                        locale={locale}
+                      />
+                    )}
+
+                    {effectiveGradeScale === 'other' && (
+                      <input
+                        type="text"
+                        value={rawGrade}
+                        onChange={(event) => setRawGrade(event.target.value)}
+                        placeholder={manualGradePlaceholder}
+                        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                      />
+                    )}
+
+                    <p className="mt-2 text-xs text-slate-500">
+                      {effectiveGradeScale === 'waec'
+                        ? locale === 'fr'
+                          ? 'Saisissez au moins 5 matières avec leurs notes. Vous pouvez ajouter jusqu’à 9 matières.'
+                          : 'Enter at least 5 subjects with their grades. You can add up to 9 subjects.'
+                        : effectiveGradeScale === 'gce'
+                          ? locale === 'fr'
+                            ? 'Saisissez au moins 2 matières Advanced Level avec leurs notes.'
+                            : 'Enter at least 2 Advanced Level subjects with their grades.'
+                          : locale === 'fr'
+                            ? `Format adapté à ${selectedQualification.name}.`
+                            : `Grade format adapted for ${selectedQualification.name}.`}
+                    </p>
+                  </div>
                 </div>
               )}
 
@@ -2522,7 +3094,7 @@ export default function App() {
 
                   <button
                     type="submit"
-                    disabled={desiredFields.length === 0}
+                    disabled={!formReady}
                     className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#071c2f] px-6 py-4 text-base font-bold text-white shadow-[0_18px_40px_rgba(7,28,47,0.20)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2641] focus:outline-none focus:ring-4 focus:ring-[#071c2f]/15 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
                   >
                     <span>{t.calculate}</span>
@@ -2689,7 +3261,7 @@ export default function App() {
                     {locale === 'fr' ? 'Note académique' : 'Academic grade'}
                   </div>
                   <div className="mt-1 font-black text-[#071c2f]">
-                    {rawGrade}
+                    {academicGradeDisplay}
                   </div>
                 </div>
               </div>
@@ -3225,7 +3797,7 @@ export default function App() {
                     </thead>
                     <tbody className="divide-y divide-slate-200 bg-white text-slate-700">
                       <tr>
-                        <td className="px-4 py-3 font-medium">Country of origin</td>
+                        <td className="px-4 py-3 font-medium">Qualification country</td>
                         <td className="px-4 py-3">{currentCountry?.name ?? 'Not selected'}</td>
                       </tr>
                       <tr>

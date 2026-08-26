@@ -1,0 +1,1295 @@
+name: Audit priority report URL gaps read-only
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-url-gaps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Supabase secret
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install \
+            "psycopg[binary]>=3.2,<4" \
+            "requests>=2.32,<3" \
+            "beautifulsoup4>=4.12,<5"
+
+      - name: Run exact 20-match URL-gap audit
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p scripts/data/priority-report-url-gap-audit
+
+          cat > /tmp/audit_url_gaps.py <<'PY'
+          from __future__ import annotations
+
+          import difflib
+          import html
+          import json
+          import os
+          import re
+          import time
+          import unicodedata
+          from collections import Counter, defaultdict
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from urllib.parse import parse_qs, unquote, urlparse
+
+          import psycopg
+          import requests
+          from bs4 import BeautifulSoup
+          from psycopg.rows import dict_row
+
+          # These are the 20 matches from the UniMatch Test001
+          # Undergraduate / Business Administration report previously reviewed.
+          # The audit remaps them against the CURRENT database state.
+          REPORT_MATCHES = [
+              {
+                  "rank": 1,
+                  "programme": "Business administration",
+                  "provider": "Varna University of Management - Varna",
+                  "country_code": "BG",
+              },
+              {
+                  "rank": 2,
+                  "programme": "bachelor gestion finance audit",
+                  "provider": None,
+                  "country_code": "FR",
+              },
+              {
+                  "rank": 3,
+                  "programme": "Business Administration with a Focus on Tourism & Hospitality Management",
+                  "provider": "Privatuniversität Schloss Seeburg GmbH",
+                  "country_code": "AT",
+              },
+              {
+                  "rank": 4,
+                  "programme": "PCEO Grado en Economía / Grado en Administración y Dirección de Empresas - Bachelor in Business Administration",
+                  "provider": None,
+                  "country_code": "ES",
+              },
+              {
+                  "rank": 5,
+                  "programme": "Business Administration",
+                  "provider": "Hochschule Koblenz",
+                  "country_code": "DE",
+              },
+              {
+                  "rank": 6,
+                  "programme": "Business Administration",
+                  "provider": "Luiss - Libera Università internazionale degli studi sociali Guido Carli di Roma",
+                  "country_code": "IT",
+              },
+              {
+                  "rank": 7,
+                  "programme": "Business Administration",
+                  "provider": "Česká zemědělská univerzita v Praze",
+                  "country_code": "CZ",
+              },
+              {
+                  "rank": 8,
+                  "programme": "International Business Administration",
+                  "provider": "Radboud Universiteit Nijmegen (RU) Faculteit der Managementwetenschappen",
+                  "country_code": "NL",
+              },
+              {
+                  "rank": 9,
+                  "programme": "Finance, International Investment and Accounting",
+                  "provider": "Uniwersytet Warszawski",
+                  "country_code": "PL",
+              },
+              {
+                  "rank": 10,
+                  "programme": "Marketing",
+                  "provider": "ACADEMIA DE STUDII ECONOMICE DIN BUCUREȘTI",
+                  "country_code": "RO",
+              },
+              {
+                  "rank": 11,
+                  "programme": "Gestão Comercial e de Marketing",
+                  "provider": "Instituto Superior de Administração e Línguas",
+                  "country_code": "PT",
+              },
+              {
+                  "rank": 12,
+                  "programme": "Internetski marketing",
+                  "provider": "Sveučilište Algebra Bernays",
+                  "country_code": "HR",
+              },
+              {
+                  "rank": 13,
+                  "programme": "Finance in English language",
+                  "provider": 'Varna Free University "Chernorizets Hrabar"',
+                  "country_code": "BG",
+              },
+              {
+                  "rank": 14,
+                  "programme": "Business management and marketing with teaching in English language",
+                  "provider": "University of Insurance and Finance",
+                  "country_code": "BG",
+              },
+              {
+                  "rank": 15,
+                  "programme": "bachelor Global Business",
+                  "provider": None,
+                  "country_code": "FR",
+              },
+              {
+                  "rank": 16,
+                  "programme": "Grado en Administración y Dirección de Empresas / Bachelor´s Degree in Business Administration and Management",
+                  "provider": None,
+                  "country_code": "ES",
+              },
+              {
+                  "rank": 17,
+                  "programme": "Business Administration B.A.",
+                  "provider": "Leibniz-Fachhochschule",
+                  "country_code": "DE",
+              },
+              {
+                  "rank": 18,
+                  "programme": "Business Administration Online",
+                  "provider": "MCI – Die Unternehmerische Hochschule",
+                  "country_code": "AT",
+              },
+              {
+                  "rank": 19,
+                  "programme": "Business Administration",
+                  "provider": "University of New York in Prague, s.r.o.",
+                  "country_code": "CZ",
+              },
+              {
+                  "rank": 20,
+                  "programme": "B International Business Administration",
+                  "provider": "VU - Vrije Universiteit Amsterdam",
+                  "country_code": "NL",
+              },
+          ]
+
+          COUNTRY_NAMES = {
+              "AT": "Austria",
+              "BG": "Bulgaria",
+              "CZ": "Czechia",
+              "DE": "Germany",
+              "ES": "Spain",
+              "FR": "France",
+              "HR": "Croatia",
+              "IT": "Italy",
+              "NL": "Netherlands",
+              "PL": "Poland",
+              "PT": "Portugal",
+              "RO": "Romania",
+          }
+
+          BLOCKED_HOSTS = {
+              "wikipedia.org",
+              "wikidata.org",
+              "facebook.com",
+              "instagram.com",
+              "linkedin.com",
+              "youtube.com",
+              "twitter.com",
+              "x.com",
+              "unirank.org",
+              "4icu.org",
+              "studyportals.com",
+              "mastersportal.com",
+              "bachelorsportal.com",
+              "phdportal.com",
+              "free-apply.com",
+              "researchgate.net",
+              "reddit.com",
+          }
+
+          GENERIC_TOKENS = {
+              "university", "universite", "universitat", "universita", "universidade",
+              "universiteit", "uniwersytet", "college", "school", "hochschule",
+              "faculty", "faculteit", "management", "business", "administration",
+              "institute", "institut", "instituto", "superior", "academy", "akademia",
+              "national", "state", "public", "private", "studies", "science", "sciences",
+              "of", "de", "der", "des", "du", "da", "di", "the", "and", "et", "in",
+              "for", "für", "im", "we", "w", "sro", "gmbh",
+          }
+
+          TIMEOUT = 16
+
+          def norm(value):
+              if not value:
+                  return ""
+              value = unicodedata.normalize("NFD", str(value))
+              value = "".join(
+                  c for c in value
+                  if unicodedata.category(c) != "Mn"
+              )
+              value = value.casefold().replace("&", " and ")
+              value = re.sub(r"[^a-z0-9]+", " ", value)
+              return re.sub(r"\s+", " ", value).strip()
+
+          def similarity(a, b):
+              return difflib.SequenceMatcher(
+                  None,
+                  norm(a),
+                  norm(b),
+              ).ratio()
+
+          def meaningful_tokens(value):
+              return [
+                  t for t in dict.fromkeys(norm(value).split())
+                  if len(t) >= 3 and t not in GENERIC_TOKENS
+              ]
+
+          def token_coverage(needle, haystack):
+              tokens = meaningful_tokens(needle)
+              if not tokens:
+                  return 0.0
+              h = norm(haystack)
+              return sum(t in h for t in tokens) / len(tokens)
+
+          def clean_url(value):
+              if not isinstance(value, str) or not value.strip():
+                  return None
+              value = value.strip()
+              try:
+                  parsed = urlparse(value)
+              except Exception:
+                  return None
+              if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+                  return None
+              host = parsed.hostname.lower().removeprefix("www.")
+              if any(
+                  host == blocked or host.endswith("." + blocked)
+                  for blocked in BLOCKED_HOSTS
+              ):
+                  return None
+              return value
+
+          def canonical_home(value):
+              value = clean_url(value)
+              if not value:
+                  return None
+              p = urlparse(value)
+              return f"https://{p.hostname.lower()}/"
+
+          def http_get(url, *, params=None, retries=2):
+              last = None
+              for attempt in range(retries):
+                  try:
+                      response = requests.get(
+                          url,
+                          params=params,
+                          timeout=TIMEOUT,
+                          allow_redirects=True,
+                          headers={
+                              "User-Agent":
+                                  "UniMatch-priority-url-gap-audit/1.0",
+                              "Accept":
+                                  "text/html,application/json;q=0.9,*/*;q=0.5",
+                          },
+                      )
+                      if response.status_code in {403, 429}:
+                          last = RuntimeError(
+                              f"HTTP {response.status_code}"
+                          )
+                          time.sleep(0.7 * (attempt + 1))
+                          continue
+                      response.raise_for_status()
+                      return response
+                  except Exception as exc:
+                      last = exc
+                      if attempt + 1 < retries:
+                          time.sleep(0.6 * (attempt + 1))
+              raise last or RuntimeError("request failed")
+
+          def discover_offering_fk(cur):
+              cur.execute("""
+                  select a.attname as fk_column
+                  from pg_constraint c
+                  join pg_class child
+                    on child.oid = c.conrelid
+                  join pg_class parent
+                    on parent.oid = c.confrelid
+                  join pg_attribute a
+                    on a.attrelid = child.oid
+                   and a.attnum = any(c.conkey)
+                  join pg_namespace n
+                    on n.oid = child.relnamespace
+                  where c.contype = 'f'
+                    and n.nspname = 'public'
+                    and child.relname = 'catalogue_offerings'
+                    and parent.relname = 'catalogue_programmes'
+                  limit 1
+              """)
+              row = cur.fetchone()
+              return row["fk_column"] if row else None
+
+          def load_current_catalogue():
+              countries = sorted({
+                  row["country_code"] for row in REPORT_MATCHES
+              })
+
+              with psycopg.connect(
+                  os.environ["SUPABASE_DB_URL"],
+                  autocommit=False,
+              ) as conn:
+                  with conn.cursor(row_factory=dict_row) as cur:
+                      cur.execute("BEGIN TRANSACTION READ ONLY")
+
+                      offering_fk = discover_offering_fk(cur)
+
+                      cur.execute("""
+                          select
+                            p.id::text as programme_id,
+                            p.name as programme_name,
+                            p.country_code,
+                            p.matching_level,
+                            p.source_url as programme_source_url,
+                            p.primary_provider_id::text as provider_id,
+                            pr.name as provider_name,
+                            pr.city as provider_city,
+                            pr.website as provider_website
+                          from public.catalogue_programmes p
+                          left join public.catalogue_providers pr
+                            on pr.id = p.primary_provider_id
+                          where p.country_code = any(%s)
+                            and p.name is not null
+                      """, (countries,))
+                      programmes = cur.fetchall()
+
+                      offering_urls = defaultdict(list)
+                      if offering_fk:
+                          # Dynamic identifier comes only from pg_constraint.
+                          sql = f"""
+                              select
+                                {offering_fk}::text as programme_id,
+                                source_url
+                              from public.catalogue_offerings
+                              where source_url is not null
+                                and btrim(source_url) <> ''
+                          """
+                          cur.execute(sql)
+                          for row in cur.fetchall():
+                              url = clean_url(row["source_url"])
+                              if (
+                                  url
+                                  and url not in offering_urls[
+                                      row["programme_id"]
+                                  ]
+                              ):
+                                  offering_urls[
+                                      row["programme_id"]
+                                  ].append(url)
+
+                  conn.rollback()
+
+              return programmes, offering_urls, offering_fk
+
+          def match_report_row(report, programmes):
+              candidates = [
+                  p for p in programmes
+                  if p["country_code"] == report["country_code"]
+              ]
+
+              scored = []
+              for candidate in candidates:
+                  psim = similarity(
+                      report["programme"],
+                      candidate["programme_name"],
+                  )
+                  pcov = token_coverage(
+                      report["programme"],
+                      candidate["programme_name"],
+                  )
+
+                  provider_sim = None
+                  if report.get("provider"):
+                      provider_sim = similarity(
+                          report["provider"],
+                          candidate.get("provider_name"),
+                      )
+                      score = (
+                          0.67 * max(psim, pcov)
+                          + 0.33 * provider_sim
+                      )
+                  else:
+                      score = max(psim, pcov)
+
+                  scored.append((
+                      score,
+                      psim,
+                      pcov,
+                      provider_sim,
+                      candidate,
+                  ))
+
+              scored.sort(
+                  key=lambda x: (
+                      x[0],
+                      x[1],
+                      x[2],
+                      x[3] or 0,
+                  ),
+                  reverse=True,
+              )
+
+              if not scored:
+                  return None
+
+              best = scored[0]
+              score, psim, pcov, provider_sim, candidate = best
+
+              # Conservative mapping gate.
+              if report.get("provider"):
+                  okay = (
+                      score >= 0.72
+                      and max(psim, pcov) >= 0.68
+                      and (provider_sim or 0) >= 0.68
+                  )
+              else:
+                  okay = (
+                      score >= 0.72
+                      and max(psim, pcov) >= 0.72
+                  )
+
+              if not okay:
+                  return {
+                      "mapped": False,
+                      "score": round(score, 4),
+                      "programme_similarity": round(psim, 4),
+                      "programme_token_coverage": round(pcov, 4),
+                      "provider_similarity":
+                          round(provider_sim, 4)
+                          if provider_sim is not None else None,
+                      "best_candidate": dict(candidate),
+                  }
+
+              return {
+                  "mapped": True,
+                  "score": round(score, 4),
+                  "programme_similarity": round(psim, 4),
+                  "programme_token_coverage": round(pcov, 4),
+                  "provider_similarity":
+                      round(provider_sim, 4)
+                      if provider_sim is not None else None,
+                  "row": dict(candidate),
+              }
+
+          def ror_candidate(provider_name, city, country_code):
+              if not provider_name:
+                  return [], None
+
+              affiliation = ", ".join(
+                  x for x in [
+                      provider_name,
+                      city,
+                      COUNTRY_NAMES.get(country_code, country_code),
+                  ]
+                  if x
+              )
+
+              try:
+                  response = http_get(
+                      "https://api.ror.org/v2/organizations",
+                      params={"affiliation": affiliation},
+                  )
+                  payload = response.json()
+              except Exception as exc:
+                  return [], f"{type(exc).__name__}: {exc}"
+
+              out = []
+              for item in (payload.get("items") or [])[:6]:
+                  org = item.get("organization") or {}
+                  if org.get("status") != "active":
+                      continue
+
+                  country_codes = set()
+                  for loc in org.get("locations") or []:
+                      details = loc.get("geonames_details") or {}
+                      code = details.get("country_code")
+                      if isinstance(code, str):
+                          country_codes.add(code.upper())
+
+                  if (
+                      country_codes
+                      and country_code.upper() not in country_codes
+                  ):
+                      continue
+
+                  names = [
+                      x.get("value")
+                      for x in (org.get("names") or [])
+                      if isinstance(x, dict)
+                      and isinstance(x.get("value"), str)
+                  ]
+                  best_sim = max(
+                      (
+                          similarity(provider_name, n)
+                          for n in names
+                      ),
+                      default=0.0,
+                  )
+
+                  for link in org.get("links") or []:
+                      if link.get("type") != "website":
+                          continue
+                      url = clean_url(link.get("value"))
+                      if not url:
+                          continue
+                      out.append({
+                          "source": "ROR",
+                          "url": url,
+                          "ror_id": org.get("id"),
+                          "name_similarity": round(best_sim, 4),
+                          "chosen": item.get("chosen") is True,
+                      })
+
+              return out[:3], None
+
+          def wikidata_candidates(provider_name):
+              if not provider_name:
+                  return [], None
+
+              try:
+                  search = http_get(
+                      "https://www.wikidata.org/w/api.php",
+                      params={
+                          "action": "wbsearchentities",
+                          "search": provider_name,
+                          "language": "en",
+                          "format": "json",
+                          "limit": 5,
+                          "type": "item",
+                      },
+                  ).json()
+              except Exception as exc:
+                  return [], f"{type(exc).__name__}: {exc}"
+
+              out = []
+              for hit in search.get("search") or []:
+                  label = hit.get("label") or ""
+                  initial_sim = similarity(
+                      provider_name,
+                      label,
+                  )
+                  if initial_sim < 0.70:
+                      continue
+
+                  qid = hit.get("id")
+                  if not qid:
+                      continue
+
+                  try:
+                      entity = http_get(
+                          f"https://www.wikidata.org/wiki/"
+                          f"Special:EntityData/{qid}.json"
+                      ).json()["entities"][qid]
+                  except Exception:
+                      continue
+
+                  best_sim = initial_sim
+                  for label_block in (
+                      entity.get("labels") or {}
+                  ).values():
+                      if (
+                          isinstance(label_block, dict)
+                          and label_block.get("value")
+                      ):
+                          best_sim = max(
+                              best_sim,
+                              similarity(
+                                  provider_name,
+                                  label_block["value"],
+                              ),
+                          )
+
+                  for claim in (
+                      (entity.get("claims") or {}).get("P856")
+                      or []
+                  ):
+                      try:
+                          url = claim[
+                              "mainsnak"
+                          ]["datavalue"]["value"]
+                      except Exception:
+                          continue
+                      url = clean_url(url)
+                      if url:
+                          out.append({
+                              "source": "Wikidata P856",
+                              "url": url,
+                              "qid": qid,
+                              "name_similarity":
+                                  round(best_sim, 4),
+                          })
+
+              return out[:3], None
+
+          def ddg_target(href):
+              if not href:
+                  return None
+
+              href = html.unescape(href)
+              if href.startswith("//"):
+                  href = "https:" + href
+
+              try:
+                  parsed = urlparse(href)
+              except Exception:
+                  return None
+
+              if (
+                  parsed.hostname
+                  and "duckduckgo.com" in parsed.hostname
+              ):
+                  q = parse_qs(parsed.query)
+                  if q.get("uddg"):
+                      return unquote(q["uddg"][0])
+
+              return href
+
+          def web_candidates(
+              provider_name,
+              city,
+              country_code,
+          ):
+              if not provider_name:
+                  return [], None
+
+              query = " ".join(
+                  x for x in [
+                      f'"{provider_name}"',
+                      city,
+                      COUNTRY_NAMES.get(country_code, country_code),
+                      "official",
+                  ]
+                  if x
+              )
+
+              try:
+                  response = http_get(
+                      "https://html.duckduckgo.com/html/",
+                      params={"q": query},
+                  )
+              except Exception as exc:
+                  return [], f"{type(exc).__name__}: {exc}"
+
+              soup = BeautifulSoup(
+                  response.text,
+                  "html.parser",
+              )
+
+              out = []
+              for result in soup.select(".result")[:8]:
+                  anchor = result.select_one("a.result__a")
+                  if not anchor:
+                      continue
+
+                  url = clean_url(
+                      ddg_target(anchor.get("href"))
+                  )
+                  if not url:
+                      continue
+
+                  snippet_el = result.select_one(
+                      ".result__snippet"
+                  )
+                  title = anchor.get_text(" ", strip=True)
+                  snippet = (
+                      snippet_el.get_text(" ", strip=True)
+                      if snippet_el else ""
+                  )
+
+                  title_sim = similarity(
+                      provider_name,
+                      title,
+                  )
+                  coverage = token_coverage(
+                      provider_name,
+                      title + " " + snippet,
+                  )
+
+                  if (
+                      title_sim >= 0.62
+                      or coverage >= 0.68
+                  ):
+                      out.append({
+                          "source": "Targeted web search",
+                          "url": url,
+                          "title": title[:300],
+                          "snippet": snippet[:600],
+                          "title_similarity":
+                              round(title_sim, 4),
+                          "search_token_coverage":
+                              round(coverage, 4),
+                      })
+
+              return out[:4], None
+
+          def probe_candidate(
+              provider_name,
+              city,
+              country_code,
+              candidate,
+          ):
+              try:
+                  response = http_get(candidate["url"])
+              except Exception as exc:
+                  return {
+                      "ok": False,
+                      "error":
+                          f"{type(exc).__name__}: {exc}",
+                  }
+
+              final_url = clean_url(response.url)
+              if not final_url:
+                  return {
+                      "ok": False,
+                      "error": "invalid_final_url",
+                  }
+
+              soup = BeautifulSoup(
+                  response.text[:900000],
+                  "html.parser",
+              )
+              title = (
+                  soup.title.get_text(" ", strip=True)
+                  if soup.title else ""
+              )
+              h1 = soup.find("h1")
+              h1_text = (
+                  h1.get_text(" ", strip=True)
+                  if h1 else ""
+              )
+
+              for tag in soup(
+                  ["script", "style", "noscript", "svg"]
+              ):
+                  tag.decompose()
+
+              visible = re.sub(
+                  r"\s+",
+                  " ",
+                  soup.get_text(" ", strip=True),
+              )[:140000]
+
+              corpus = title + " " + h1_text + " " + visible
+
+              exact = (
+                  norm(provider_name)
+                  and norm(provider_name) in norm(corpus)
+              )
+              coverage = token_coverage(
+                  provider_name,
+                  corpus,
+              )
+              city_present = bool(
+                  city
+                  and norm(city) in norm(corpus)
+              )
+              country_name = COUNTRY_NAMES.get(
+                  country_code,
+                  country_code,
+              )
+              country_present = bool(
+                  norm(country_name)
+                  and norm(country_name) in norm(corpus)
+              )
+
+              score = 0.0
+              if exact:
+                  score += 5.0
+              score += min(3.0, coverage * 3.0)
+              if city_present:
+                  score += 0.6
+              if country_present:
+                  score += 0.3
+
+              if candidate["source"] == "ROR":
+                  score += 2.0
+                  if candidate.get("chosen"):
+                      score += 0.8
+                  if (
+                      candidate.get("name_similarity", 0)
+                      >= 0.94
+                  ):
+                      score += 0.8
+              elif candidate["source"] == "Wikidata P856":
+                  score += 1.8
+                  if (
+                      candidate.get("name_similarity", 0)
+                      >= 0.94
+                  ):
+                      score += 0.8
+              else:
+                  score += 0.5
+                  if (
+                      candidate.get(
+                          "title_similarity",
+                          0,
+                      ) >= 0.88
+                  ):
+                      score += 0.7
+
+              return {
+                  "ok": True,
+                  "final_url": final_url,
+                  "homepage":
+                      canonical_home(final_url),
+                  "title": title[:400],
+                  "exact_provider_name": exact,
+                  "provider_token_coverage":
+                      round(coverage, 4),
+                  "city_present": city_present,
+                  "country_present": country_present,
+                  "score": round(score, 4),
+              }
+
+          def recover_provider_website(
+              provider_name,
+              city,
+              country_code,
+          ):
+              errors = []
+              candidates = []
+
+              ror, err = ror_candidate(
+                  provider_name,
+                  city,
+                  country_code,
+              )
+              if err:
+                  errors.append({
+                      "source": "ROR",
+                      "error": err,
+                  })
+              candidates.extend(ror)
+
+              wiki, err = wikidata_candidates(
+                  provider_name
+              )
+              if err:
+                  errors.append({
+                      "source": "Wikidata",
+                      "error": err,
+                  })
+              candidates.extend(wiki)
+
+              # Search engine only if registries did not give
+              # enough candidates.
+              if len(candidates) < 2:
+                  web, err = web_candidates(
+                      provider_name,
+                      city,
+                      country_code,
+                  )
+                  if err:
+                      errors.append({
+                          "source": "Web search",
+                          "error": err,
+                      })
+                  candidates.extend(web)
+
+              deduped = {}
+              for candidate in candidates:
+                  home = canonical_home(candidate["url"])
+                  key = home or candidate["url"]
+                  deduped.setdefault(key, candidate)
+
+              candidates = list(deduped.values())[:5]
+
+              for candidate in candidates:
+                  candidate["probe"] = probe_candidate(
+                      provider_name,
+                      city,
+                      country_code,
+                      candidate,
+                  )
+
+              live = [
+                  c for c in candidates
+                  if (c.get("probe") or {}).get("ok")
+              ]
+              live.sort(
+                  key=lambda c:
+                      (c.get("probe") or {}).get(
+                          "score",
+                          0,
+                      ),
+                  reverse=True,
+              )
+
+              if not live:
+                  return {
+                      "recovery_class":
+                          "RECOVERY_UNVERIFIED",
+                      "errors": errors,
+                      "candidates": candidates,
+                  }
+
+              best = live[0]
+              second_score = (
+                  live[1]["probe"]["score"]
+                  if len(live) > 1 else 0.0
+              )
+              margin = (
+                  best["probe"]["score"]
+                  - second_score
+              )
+
+              source_strong = (
+                  (
+                      best["source"] == "ROR"
+                      and best.get(
+                          "name_similarity",
+                          0,
+                      ) >= 0.90
+                  )
+                  or (
+                      best["source"]
+                      == "Wikidata P856"
+                      and best.get(
+                          "name_similarity",
+                          0,
+                      ) >= 0.94
+                  )
+              )
+
+              identity_strong = (
+                  best["probe"].get(
+                      "exact_provider_name"
+                  )
+                  or best["probe"].get(
+                      "provider_token_coverage",
+                      0,
+                  ) >= 0.90
+              )
+
+              if (
+                  best["probe"]["score"] >= 7.0
+                  and margin >= 0.7
+                  and source_strong
+                  and identity_strong
+              ):
+                  recovery_class = "RECOVERY_STRONG"
+              elif (
+                  best["probe"]["score"] >= 4.8
+                  and (
+                      best["probe"].get(
+                          "exact_provider_name"
+                      )
+                      or best["probe"].get(
+                          "provider_token_coverage",
+                          0,
+                      ) >= 0.68
+                  )
+              ):
+                  recovery_class = "RECOVERY_REVIEW"
+              else:
+                  recovery_class = "RECOVERY_UNVERIFIED"
+
+              return {
+                  "recovery_class": recovery_class,
+                  "proposed_provider_website":
+                      best["probe"].get("homepage"),
+                  "winner": best,
+                  "score_margin":
+                      round(margin, 4),
+                  "errors": errors,
+                  "candidates": candidates,
+              }
+
+          def main():
+              programmes, offering_urls, offering_fk = (
+                  load_current_catalogue()
+              )
+
+              audited = []
+              gaps = []
+              strong = []
+              review = []
+              france_rule = []
+
+              for report in REPORT_MATCHES:
+                  print(
+                      f"[{report['rank']:02d}/20] "
+                      f"{report['country_code']} | "
+                      f"{report['programme']}",
+                      flush=True,
+                  )
+
+                  mapped = match_report_row(
+                      report,
+                      programmes,
+                  )
+
+                  item = {
+                      "report": report,
+                      "mapping": mapped,
+                      "database_write": False,
+                  }
+
+                  if not mapped or not mapped.get("mapped"):
+                      item["url_state"] = (
+                          "REPORT_ROW_NOT_MAPPED"
+                      )
+                      gaps.append(item)
+                      audited.append(item)
+                      continue
+
+                  row = mapped["row"]
+                  offer_urls = offering_urls.get(
+                      row["programme_id"],
+                      [],
+                  )
+
+                  programme_url = (
+                      offer_urls[0]
+                      if offer_urls
+                      else clean_url(
+                          row.get(
+                              "programme_source_url"
+                          )
+                      )
+                  )
+                  provider_website = clean_url(
+                      row.get("provider_website")
+                  )
+                  effective_url = (
+                      programme_url
+                      or provider_website
+                  )
+
+                  item.update({
+                      "current_database": row,
+                      "offering_source_urls":
+                          offer_urls,
+                      "current_programme_url":
+                          programme_url,
+                      "current_provider_website":
+                          provider_website,
+                      "effective_frontend_url":
+                          effective_url,
+                  })
+
+                  if effective_url:
+                      item["url_state"] = (
+                          "CURRENT_URL_AVAILABLE"
+                      )
+                      audited.append(item)
+                      continue
+
+                  item["url_state"] = (
+                      "CURRENT_URL_MISSING"
+                  )
+
+                  if report["country_code"] == "FR":
+                      item["france_rule"] = (
+                          "SHOULD_BE_EXCLUDED_FROM_MATCH_RESULTS"
+                      )
+                      france_rule.append(item)
+
+                  provider_name = (
+                      row.get("provider_name")
+                      or report.get("provider")
+                  )
+
+                  if provider_name:
+                      recovery = recover_provider_website(
+                          provider_name,
+                          row.get("provider_city"),
+                          report["country_code"],
+                      )
+                  else:
+                      recovery = {
+                          "recovery_class":
+                              "RECOVERY_UNVERIFIED",
+                          "reason":
+                              "provider_name_missing_after_programme_mapping",
+                      }
+
+                  item["recovery"] = recovery
+                  gaps.append(item)
+
+                  if (
+                      recovery.get("recovery_class")
+                      == "RECOVERY_STRONG"
+                  ):
+                      strong.append(item)
+                  elif (
+                      recovery.get("recovery_class")
+                      == "RECOVERY_REVIEW"
+                  ):
+                      review.append(item)
+
+                  audited.append(item)
+
+              counts = Counter(
+                  item["url_state"]
+                  for item in audited
+              )
+
+              summary = {
+                  "checked_at":
+                      datetime.now(
+                          timezone.utc
+                      ).isoformat(),
+                  "report_matches_expected": 20,
+                  "report_matches_audited":
+                      len(audited),
+                  "currently_with_effective_url":
+                      counts.get(
+                          "CURRENT_URL_AVAILABLE",
+                          0,
+                      ),
+                  "currently_missing_effective_url":
+                      counts.get(
+                          "CURRENT_URL_MISSING",
+                          0,
+                      ),
+                  "report_rows_not_mapped":
+                      counts.get(
+                          "REPORT_ROW_NOT_MAPPED",
+                          0,
+                      ),
+                  "recovery_strong": len(strong),
+                  "recovery_review": len(review),
+                  "france_missing_should_be_excluded":
+                      len(france_rule),
+                  "database_transaction":
+                      "READ ONLY",
+                  "database_writes": 0,
+                  "openalex_requests": 0,
+                  "offering_programme_fk_column":
+                      offering_fk,
+                  "next_gate":
+                      "HUMAN_ARTIFACT_REVIEW_BEFORE_ANY_SAFE_WRITE",
+              }
+
+              out = Path(
+                  "scripts/data/"
+                  "priority-report-url-gap-audit"
+              )
+
+              files = {
+                  "summary.json": summary,
+                  "audit-results.json": {
+                      "summary": summary,
+                      "rows": audited,
+                  },
+                  "current-url-gaps.json":
+                      gaps,
+                  "recovery-strong-for-review.json":
+                      strong,
+                  "recovery-review.json":
+                      review,
+                  "france-rule-check.json":
+                      france_rule,
+              }
+
+              for name, payload in files.items():
+                  (out / name).write_text(
+                      json.dumps(
+                          payload,
+                          ensure_ascii=False,
+                          indent=2,
+                      )
+                      + "\n",
+                      encoding="utf-8",
+                  )
+
+              print(
+                  json.dumps(
+                      summary,
+                      ensure_ascii=False,
+                      indent=2,
+                  ),
+                  flush=True,
+              )
+
+          if __name__ == "__main__":
+              main()
+          PY
+
+          python -u /tmp/audit_url_gaps.py
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          REPORT="scripts/data/priority-report-url-gap-audit/summary.json"
+
+          if [ -f "$REPORT" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          r = json.loads(
+              Path(
+                  "scripts/data/"
+                  "priority-report-url-gap-audit/"
+                  "summary.json"
+              ).read_text(encoding="utf-8")
+          )
+
+          lines = [
+              "# Priority 20-match URL-gap audit",
+              "",
+              f"- Matches audited: **{r['report_matches_audited']} / 20**",
+              f"- Current effective URLs available: **{r['currently_with_effective_url']}**",
+              f"- Current effective URLs missing: **{r['currently_missing_effective_url']}**",
+              f"- Report rows not mapped: **{r['report_rows_not_mapped']}**",
+              f"- RECOVERY_STRONG: **{r['recovery_strong']}**",
+              f"- RECOVERY_REVIEW: **{r['recovery_review']}**",
+              f"- France missing URL rows that should be excluded: **{r['france_missing_should_be_excluded']}**",
+              f"- Database transaction: **{r['database_transaction']}**",
+              f"- Database writes: **{r['database_writes']}**",
+              f"- OpenAlex requests: **{r['openalex_requests']}**",
+              "",
+              "**No SAFE_WRITE occurs in this workflow.**",
+          ]
+
+          Path("url-gap-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+            cat url-gap-summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "# Priority URL-gap audit" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "No audit report generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload audit artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: priority-report-url-gap-audit-${{ github.run_id }}
+          path: scripts/data/priority-report-url-gap-audit/
+          if-no-files-found: warn
+          retention-days: 30

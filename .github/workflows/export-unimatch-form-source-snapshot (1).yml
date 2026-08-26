@@ -1,0 +1,57 @@
+name: Export UniMatch form source snapshot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout exact source snapshot
+        uses: actions/checkout@v4
+        with:
+          ref: 8c24613da95fefb042667ead0f2a7bd4ade1235f
+          fetch-depth: 1
+
+      - name: Collect frontend source
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p export
+          cp -R src export/src
+
+          for f in \
+            package.json \
+            package-lock.json \
+            vite.config.ts \
+            vite.config.js \
+            tsconfig.json \
+            tsconfig.app.json \
+            tailwind.config.ts \
+            tailwind.config.js \
+            postcss.config.js \
+            postcss.config.cjs
+          do
+            if [ -f "$f" ]; then
+              cp "$f" export/
+            fi
+          done
+
+          echo "Commit: $(git rev-parse HEAD)" > export/SNAPSHOT.txt
+          echo "" >> export/SNAPSHOT.txt
+          echo "Files:" >> export/SNAPSHOT.txt
+          find export -type f | sort >> export/SNAPSHOT.txt
+
+      - name: Upload frontend source snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: unimatch-form-source-8c24613
+          path: export/
+          if-no-files-found: error
+          retention-days: 30

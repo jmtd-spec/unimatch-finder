@@ -1,0 +1,224 @@
+name: SAFE WRITE provider website batch 23 self-contained
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run dry_run first; use write only after a clean dry-run"
+        required: true
+        default: dry_run
+        type: choice
+        options:
+          - dry_run
+          - write
+
+permissions:
+  contents: read
+
+jobs:
+  batch23:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Supabase secret
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install psycopg
+        run: pip install "psycopg[binary]>=3.2,<4"
+
+      - name: Run Batch 23
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p scripts/data/provider-web-safe-write-batch23
+
+          cat > /tmp/batch23.py <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import psycopg
+          from psycopg.rows import dict_row
+
+          ROW = {
+              "provider_id": "09c4c39e-18fa-5f5c-95fa-2afb200b82b7",
+              "provider_name": "Szkoła Wyższa Rzemiosł Artystycznych i Zarządzania we Wrocławiu",
+              "country_code": "PL",
+              "website": "https://swraiz.pl/",
+          }
+
+          mode = os.environ.get("MODE", "dry_run")
+          db_url = os.environ["SUPABASE_DB_URL"]
+
+          report = {
+              "batch": 23,
+              "mode": mode,
+              "expected_rows": 1,
+              "db_rows_found": 0,
+              "ready": 0,
+              "blockers": 0,
+              "written": 0,
+              "transaction_committed": False,
+              "website_only": True,
+              "address_changed": False,
+              "source_metadata_changed": False,
+              "network_requests": 0,
+              "started_at": datetime.now(timezone.utc).isoformat(),
+          }
+
+          with psycopg.connect(db_url, autocommit=False) as conn:
+              with conn.cursor(row_factory=dict_row) as cur:
+                  if mode == "dry_run":
+                      cur.execute("BEGIN TRANSACTION READ ONLY")
+                  else:
+                      cur.execute("BEGIN")
+
+                  cur.execute(
+                      """
+                      select id::text as provider_id, name as provider_name,
+                             country_code, website
+                      from public.catalogue_providers
+                      where id = %s::uuid
+                      """,
+                      (ROW["provider_id"],),
+                  )
+                  current = cur.fetchone()
+
+                  blocker = None
+                  if not current:
+                      blocker = "provider_id_not_found"
+                  else:
+                      report["db_rows_found"] = 1
+                      if current["provider_name"] != ROW["provider_name"]:
+                          blocker = "provider_name_mismatch"
+                      elif current["country_code"] != ROW["country_code"]:
+                          blocker = "country_code_mismatch"
+                      elif isinstance(current.get("website"), str) and current["website"].strip():
+                          blocker = "website_already_nonempty"
+
+                  if blocker:
+                      report["blockers"] = 1
+                      report["status"] = "BLOCKED_NO_WRITES"
+                      report["blocker"] = blocker
+                      report["current_website"] = current.get("website") if current else None
+                      conn.rollback()
+
+                  elif mode == "dry_run":
+                      report["ready"] = 1
+                      report["status"] = "DRY_RUN_READY_FOR_HUMAN_APPROVAL"
+                      conn.rollback()
+
+                  else:
+                      report["ready"] = 1
+                      cur.execute(
+                          """
+                          update public.catalogue_providers
+                          set website = %s
+                          where id = %s::uuid
+                            and name = %s
+                            and country_code = %s
+                            and (website is null or btrim(website) = '')
+                          """,
+                          (
+                              ROW["website"],
+                              ROW["provider_id"],
+                              ROW["provider_name"],
+                              ROW["country_code"],
+                          ),
+                      )
+
+                      if cur.rowcount != 1:
+                          conn.rollback()
+                          report["blockers"] = 1
+                          report["status"] = "WRITE_ROLLED_BACK_ROWCOUNT_MISMATCH"
+                      else:
+                          conn.commit()
+                          report["written"] = 1
+                          report["transaction_committed"] = True
+                          report["status"] = "SAFE_WRITE_BATCH23_COMMITTED_1_WEBSITE"
+
+          report["finished_at"] = datetime.now(timezone.utc).isoformat()
+
+          out = Path("scripts/data/provider-web-safe-write-batch23/report.json")
+          out.write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          print("=== SAFE WRITE BATCH 23 ===")
+          for key in (
+              "mode", "expected_rows", "db_rows_found", "ready",
+              "blockers", "written", "transaction_committed", "status"
+          ):
+              print(f"{key}: {report[key]}")
+          print("Only website can be written.")
+          print("Network requests during SAFE_WRITE: 0")
+
+          if report["blockers"]:
+              raise SystemExit(2)
+          PY
+
+          python /tmp/batch23.py
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          REPORT="scripts/data/provider-web-safe-write-batch23/report.json"
+          if [ -f "$REPORT" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path(
+              "scripts/data/provider-web-safe-write-batch23/report.json"
+          ).read_text(encoding="utf-8"))
+          lines = [
+              "# SAFE WRITE provider website — Batch 23",
+              "",
+              f"- Mode: **{r['mode']}**",
+              f"- Expected rows: **{r['expected_rows']}**",
+              f"- DB rows found: **{r['db_rows_found']}**",
+              f"- Ready: **{r['ready']}**",
+              f"- Blockers: **{r['blockers']}**",
+              f"- Written: **{r['written']}**",
+              f"- Transaction committed: **{r['transaction_committed']}**",
+              f"- Status: **{r['status']}**",
+              "",
+              "- Website only: **yes**",
+              "- Existing website overwrite: **never**",
+              "- Address/source_metadata changes: **no**",
+              "- Network requests: **0**",
+          ]
+          Path("batch23-summary.md").write_text(
+              "\n".join(lines) + "\n", encoding="utf-8"
+          )
+          PY
+            cat batch23-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-web-safe-write-batch23-${{ github.run_id }}
+          path: scripts/data/provider-web-safe-write-batch23/
+          if-no-files-found: warn
+          retention-days: 30

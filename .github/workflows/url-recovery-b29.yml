@@ -1,0 +1,209 @@
+name: URL Recovery B29
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry_run first, then write"
+        required: true
+        default: dry_run
+        type: choice
+        options:
+          - dry_run
+          - write
+
+permissions:
+  contents: read
+
+jobs:
+  b29:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install "psycopg[binary]>=3.2,<4"
+
+      - name: Run B29
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p scripts/data/url-b29
+          cat > /tmp/url_b29.py <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import psycopg
+          from psycopg.rows import dict_row
+
+          ROWS = [{'provider_id': 'a7d3aabc-e403-5cc0-a90e-145a28410a0d', 'provider_name': 'Sofia University "St. Kliment Ohridski"', 'country_code': 'BG', 'website': 'https://www.uni-sofia.bg/'}, {'provider_id': 'ad018fa2-201d-5165-af0a-d463245f4be1', 'provider_name': 'Plovdiv University "Paisii Hilendarski"', 'country_code': 'BG', 'website': 'https://uni-plovdiv.bg/'}, {'provider_id': '0a7b6815-28ec-56f1-bab5-b49eb8b883af', 'provider_name': 'Technical University - Sofia', 'country_code': 'BG', 'website': 'https://www.tu-sofia.bg/'}, {'provider_id': '53f6e818-7ca7-52bf-8c0e-01c96fb0437c', 'provider_name': 'Università degli studi di Bologna', 'country_code': 'IT', 'website': 'https://www.unibo.it/'}, {'provider_id': '93142bc9-fb1a-59e5-a749-68c569fc4896', 'provider_name': '"St. Cyril and St. Methodius" University of Veliko Tarnovo (AU)', 'country_code': 'BG', 'website': 'https://www.uni-vt.bg/'}, {'provider_id': '29fa9497-8687-57f7-811b-906c4d94b702', 'provider_name': 'Stichting Hogeschool Rotterdam', 'country_code': 'NL', 'website': 'https://www.rotterdamuas.com/'}, {'provider_id': '1056bc9e-650f-52f3-9135-2fad505926e2', 'provider_name': 'Technical University of Varna', 'country_code': 'BG', 'website': 'https://www.tu-varna.bg/'}, {'provider_id': '9d3c9e97-1f9c-5c9b-b364-43c01b9a18d0', 'provider_name': 'Konstantin Preslavsky University of Shumen', 'country_code': 'BG', 'website': 'https://www.shu.bg/'}, {'provider_id': 'd5060ad5-7cb7-5f5b-a5a9-c1f72b4ab6e5', 'provider_name': 'University of Ruse "Angel Kanchev"', 'country_code': 'BG', 'website': 'https://www.uni-ruse.bg/'}, {'provider_id': '23f82ad3-b0e0-51ee-995a-ea8bd500a1ca', 'provider_name': 'Università degli studi di Bari', 'country_code': 'IT', 'website': 'https://www.uniba.it/'}, {'provider_id': '775d0176-4667-56b4-bad6-8389559daa5a', 'provider_name': 'Trakia University - Stara Zagora', 'country_code': 'BG', 'website': 'https://trakia-uni.bg/'}, {'provider_id': '83f5cd36-27fa-5bc7-8717-7dd35c24422c', 'provider_name': 'Universität Salzburg', 'country_code': 'AT', 'website': 'https://www.plus.ac.at/'}, {'provider_id': '6f95b5c1-5323-5b4b-9b42-064fc945f593', 'provider_name': 'Burgas State University „Prof. Dr. Assen Zlatarov“', 'country_code': 'BG', 'website': 'https://www.uniburgas.bg/'}, {'provider_id': 'b1a2018c-c385-5abd-9561-52dfa9b13048', 'provider_name': 'UNIVERSITATEA "OVIDIUS" DIN CONSTANȚA', 'country_code': 'RO', 'website': 'https://www.univ-ovidius.ro/'}, {'provider_id': 'a6b61781-9b58-5738-b8b3-8549f08a2ceb', 'provider_name': 'Stichting Fontys', 'country_code': 'NL', 'website': 'https://www.fontys.nl/'}, {'provider_id': '162bdb7d-b734-532a-9d77-56011378ddc1', 'provider_name': 'National Academy of Music " Prof. Pantcho Vladigerov"', 'country_code': 'BG', 'website': 'https://nma.bg/'}, {'provider_id': 'd7b144a7-d27f-5dc4-848f-86c78ee6da39', 'provider_name': 'Radboud Universiteit Nijmegen (RU) Faculteit der Letteren', 'country_code': 'NL', 'website': 'https://www.ru.nl/over-ons/organisatie/faculteiten/letteren'}, {'provider_id': '9a1ebe45-188d-5fa1-9180-d3cd4c7ff06e', 'provider_name': 'Stichting Hanzehogeschool Groningen', 'country_code': 'NL', 'website': 'https://www.hanze.nl/'}, {'provider_id': '169b3a6a-d52f-5e08-826d-680c507ea78f', 'provider_name': 'Radboud Universiteit Nijmegen (RU) Faculteit der NWI', 'country_code': 'NL', 'website': 'https://www.ru.nl/over-ons/organisatie/faculteiten/fnwi'}, {'provider_id': 'a49e6ba3-a730-5c51-999e-900419a05376', 'provider_name': 'University of Economics - Varna', 'country_code': 'BG', 'website': 'https://www.ue-varna.bg/'}, {'provider_id': '680377b9-6c49-595e-adde-9d2f7b2b68d5', 'provider_name': 'Universität Linz', 'country_code': 'AT', 'website': 'https://www.jku.at/'}, {'provider_id': 'f96954e5-3605-5a57-86db-1b40489caec0', 'provider_name': "Università degli studi Gabriele D'Annunzio di Chieti e Pescara", 'country_code': 'IT', 'website': 'https://www.unich.it/'}, {'provider_id': '476cc0b9-9c02-5350-8c84-c76281dfbd16', 'provider_name': 'University of Mining and Geology "St. Ivan Rilski"', 'country_code': 'BG', 'website': 'https://mgu.bg/'}, {'provider_id': '6d9d2d0d-f136-56bb-b499-9b45bd5cb217', 'provider_name': 'FH OÖ Studienbetriebs GmbH', 'country_code': 'AT', 'website': 'https://www.fh-ooe.at/'}, {'provider_id': 'ca797d91-4eac-5db1-a0d0-4b2db59ad9d6', 'provider_name': 'Technical University - Gabrоvo (AU)', 'country_code': 'BG', 'website': 'https://www.tugab.bg/'}, {'provider_id': '6c7cd22b-ed6f-5add-9cb1-22064a2254a4', 'provider_name': 'Radboud Universiteit Nijmegen (RU) Faculteit der FTR', 'country_code': 'NL', 'website': 'https://www.ru.nl/over-ons/organisatie/faculteiten/fftr'}, {'provider_id': '079a346a-6ccd-5170-808a-25abd64c835b', 'provider_name': 'National Academy of Art', 'country_code': 'BG', 'website': 'https://nha.bg/'}, {'provider_id': '5bb1b00b-5f12-599c-bfb3-76bba9654cc0', 'provider_name': 'Dimitar A. Tsenov Academy of Economics', 'country_code': 'BG', 'website': 'https://www.uni-svishtov.bg/'}, {'provider_id': '27bdce27-57ab-51f3-af08-16664643944b', 'provider_name': 'Stichting Hogeschool Utrecht', 'country_code': 'NL', 'website': 'https://www.hu.nl/'}, {'provider_id': '2e6cd12f-d584-5e7b-9ab2-4d6de617516c', 'provider_name': 'Sveučilište u Zagrebu, Prirodoslovno-matematički fakultet', 'country_code': 'HR', 'website': 'https://www.pmf.unizg.hr/'}, {'provider_id': 'cd034e2e-3002-5e21-a817-27655803222c', 'provider_name': 'Fachhochschule Kärnten', 'country_code': 'AT', 'website': 'https://www.fh-kaernten.at/'}, {'provider_id': '6a1fa91f-35aa-57a2-9d29-b992112ac818', 'provider_name': 'UNIVERSITATEA "SPIRU HARET" DIN BUCUREȘTI', 'country_code': 'RO', 'website': 'https://www.spiruharet.ro/'}, {'provider_id': '7cd93094-ecb3-563c-b663-5f3410dc6e2d', 'provider_name': 'UNIVERSITATEA DE MEDICINĂ, FARMACIE, ȘTIINȚE ȘI TEHNOLOGIE „GEORGE EMIL', 'country_code': 'RO', 'website': 'https://umfst.ro/'}, {'provider_id': '7f05d764-2850-5c27-bfb6-53e38fb13741', 'provider_name': 'Hochschule für Angewandte Wissenschaften Campus Wien', 'country_code': 'AT', 'website': 'https://www.hcw.ac.at/'}, {'provider_id': '910de179-0015-598e-b7cd-bc3ac682b1c5', 'provider_name': 'UNIVERSITATEA "CONSTANTIN BRÂNCUȘI" DIN TÂRGU JIU', 'country_code': 'RO', 'website': 'https://www.utgjiu.ro/'}, {'provider_id': '6de08662-278b-5323-ab10-f38e895ea4ae', 'provider_name': 'UNIVERSITATEA PENTRU ȘTIINȚELE VIEȚII "ION IONESCU DE LA BRAD" DIN IAȘI', 'country_code': 'RO', 'website': 'https://iuls.ro/'}, {'provider_id': '0c8180c9-2693-57cd-b6fb-3e7cd623a277', 'provider_name': 'Università degli studi "Carlo Bo" di Urbino', 'country_code': 'IT', 'website': 'https://www.uniurb.it/'}, {'provider_id': '1d6db380-f414-58fa-89a3-c3335dd620ba', 'provider_name': 'Stichting Zuyd Hogeschool', 'country_code': 'NL', 'website': 'https://www.zuyd.nl/'}, {'provider_id': '27064043-845d-5334-ae03-ca8c6d3b44ad', 'provider_name': 'Radboud Universiteit Nijmegen (RU) Faculteit der Sociale Wetenschappen', 'country_code': 'NL', 'website': 'https://www.ru.nl/over-ons/organisatie/faculteiten/fsw'}, {'provider_id': 'a405f0f1-a7a1-54fb-b1d3-b2a2f60ba321', 'provider_name': 'Medical University "Prof. Dr. Paraskev Stoyanov" - Varna', 'country_code': 'BG', 'website': 'https://www.mu-varna.bg/'}, {'provider_id': '0c8e6042-e394-5f43-8898-92c322843f2e', 'provider_name': 'Università degli studi di Catanzaro - Magna Grecia', 'country_code': 'IT', 'website': 'https://web.unicz.it/'}, {'provider_id': '5180922b-e2a3-5710-bb84-ab3e62d52e6e', 'provider_name': 'Stichting Radboud Universiteit', 'country_code': 'NL', 'website': 'https://www.ru.nl/'}, {'provider_id': '9129cfd4-f90a-57d3-be64-ae02c8826c18', 'provider_name': 'Agricultural University - Plovdiv', 'country_code': 'BG', 'website': 'https://www.au-plovdiv.bg/'}, {'provider_id': '7703a8fd-1940-5ac1-83ff-8a2fc1ac52da', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku, Akademija za umjetnost i kulturu u Osijeku', 'country_code': 'HR', 'website': 'https://www.uaos.unios.hr/'}, {'provider_id': '27dbea9c-f91d-5e6f-8763-362950163efb', 'provider_name': 'Stichting Hogeschool Leiden', 'country_code': 'NL', 'website': 'https://www.hsleiden.nl/'}, {'provider_id': '25629a15-2d74-52b0-b96c-032de1fb99f1', 'provider_name': 'UNIVERSITATEA "SAPIENTIA" DIN CLUJ-NAPOCA ε)', 'country_code': 'RO', 'website': 'https://sapientia.ro/'}, {'provider_id': '4342fc78-ec8f-5fc1-b2ae-b791efe9c13d', 'provider_name': 'University of Architecture, Building and Geodesy (AU)', 'country_code': 'BG', 'website': 'https://uacg.bg/'}, {'provider_id': 'f1624a26-f3aa-50cb-9d03-682a40ce987d', 'provider_name': 'Driestar hogeschool', 'country_code': 'NL', 'website': 'https://www.driestar-hogeschool.nl/'}, {'provider_id': 'fe65cd88-ef80-51de-a13f-74c0c4cdb03a', 'provider_name': 'Università telematica Guglielmo Marconi di Roma', 'country_code': 'IT', 'website': 'https://www.unimarconi.it/'}, {'provider_id': '91a1caa9-196e-5e72-891f-46fb9af1b9ed', 'provider_name': 'Stichting Katholieke Universiteit Brabant', 'country_code': 'NL', 'website': 'https://www.tilburguniversity.edu/'}, {'provider_id': '3276b93c-0670-5824-8bef-c9c788050bd0', 'provider_name': 'Pleven Medical University', 'country_code': 'BG', 'website': 'https://www.mu-pleven.bg/'}, {'provider_id': '98a8c4be-cdfa-5952-aab3-c36191b0cffe', 'provider_name': '"Georgi Benkovski" Air Force Academy', 'country_code': 'BG', 'website': 'https://www.af-acad.bg/'}, {'provider_id': '41db68c6-884a-5de8-a120-8a7211df2cc4', 'provider_name': 'ACADEMIA FORȚELOR TERESTRE "NICOLAE BĂLCESCU" DIN SIBIU', 'country_code': 'RO', 'website': 'https://www.armyacademy.ro/'}, {'provider_id': '9f972067-e4ed-51d5-8de0-ae52cd1c93b1', 'provider_name': 'Sveučilište u Zagrebu, Fakultet kemijskog inženjerstva i tehnologije', 'country_code': 'HR', 'website': 'https://www.fkit.unizg.hr/'}, {'provider_id': '14467dbf-3146-5ae3-9816-07e4ae99c8d3', 'provider_name': 'Sveučilište u Zagrebu, Fakultet šumarstva i drvne tehnologije', 'country_code': 'HR', 'website': 'https://www.sumfak.unizg.hr/'}, {'provider_id': '28862376-a61d-5583-9526-826cb7c60c6f', 'provider_name': 'Veleučilište s pravom javnosti Baltazar Zaprešić', 'country_code': 'HR', 'website': 'https://www.bak.hr/'}, {'provider_id': '9be0cab8-cb46-5f64-8f5f-0683c0545523', 'provider_name': 'ACADEMIA TEHNICĂ MILITARĂ „FERDINAND I” DIN BUCUREȘTI', 'country_code': 'RO', 'website': 'https://mta.ro/'}, {'provider_id': '2b257fb3-1779-5e62-8bb3-d89268d0ea7f', 'provider_name': 'Poslovno veleučilište Zagreb', 'country_code': 'HR', 'website': 'https://pvzg.hr/'}, {'provider_id': '84edbfc7-c542-5def-96ad-83a70752842e', 'provider_name': 'Sveučilište u Rijeci, Fakultet dentalne medicine', 'country_code': 'HR', 'website': 'https://fdmri.uniri.hr/'}, {'provider_id': 'd4edbd75-048b-5203-acd1-020e74f19c08', 'provider_name': 'Sveučilište u Rijeci, Fakultet informatike i digitalnih tehnologija', 'country_code': 'HR', 'website': 'https://www.inf.uniri.hr/'}, {'provider_id': 'd180391a-67f9-5732-a532-2a0b6ebd3afb', 'provider_name': 'Sveučilište u Zagrebu, Geodetski fakultet', 'country_code': 'HR', 'website': 'https://www.geof.unizg.hr/'}, {'provider_id': '6f46b3fd-d3ec-50fc-93ab-a05e503bb422', 'provider_name': 'Università "Carlo Cattaneo" (LIUC)', 'country_code': 'IT', 'website': 'https://www.liuc.it/'}, {'provider_id': 'ae9969e9-3d57-5c6b-b0c2-a68315506e53', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku - Odjel za kemiju', 'country_code': 'HR', 'website': 'https://www.kemija.unios.hr/'}, {'provider_id': '75a7b183-f6c7-5248-a22b-45e617322ca1', 'provider_name': 'Sveučilište u Rijeci, Učiteljski fakultet u Rijeci', 'country_code': 'HR', 'website': 'https://ufri.uniri.hr/'}, {'provider_id': '6d417ca3-890f-564a-9b13-4428d8c538da', 'provider_name': 'Sveučilište u Zagrebu, Geotehnički fakultet', 'country_code': 'HR', 'website': 'https://www.gfv.unizg.hr/'}, {'provider_id': '4c6127f2-1c4e-5bc0-8665-9b3d976324d0', 'provider_name': 'Universiteit Maastricht', 'country_code': 'NL', 'website': 'https://www.maastrichtuniversity.nl/'}, {'provider_id': 'acf023cd-b648-5fac-84af-984a786fa6fa', 'provider_name': 'ART & DESIGN INSTITUT, s.r.o.', 'country_code': 'CZ', 'website': 'https://www.adi.cz/'}, {'provider_id': 'de036cba-c9d3-5d3c-bc55-e110a77764dd', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku - Odjel za fiziku', 'country_code': 'HR', 'website': 'https://www.fizika.unios.hr/'}, {'provider_id': '2caa8bfb-66f7-533a-b115-7ecc53fcdc79', 'provider_name': 'Sveučilište Josipa Jurja Strossmayera u Osijeku, Kineziološki fakultet Osijek', 'country_code': 'HR', 'website': 'https://www.kifos.hr/'}]
+
+          mode = os.environ.get("MODE", "dry_run")
+          if mode not in {"dry_run", "write"}:
+              raise SystemExit("Invalid MODE")
+
+          report = {
+              "batch": 29,
+              "mode": mode,
+              "expected_rows": len(ROWS),
+              "db_rows_found": 0,
+              "ready": 0,
+              "blockers": 0,
+              "written": 0,
+              "transaction_committed": False,
+              "website_only": True,
+              "network_requests": 0,
+              "rows": [],
+              "started_at": datetime.now(timezone.utc).isoformat(),
+          }
+
+          with psycopg.connect(os.environ["SUPABASE_DB_URL"], autocommit=False) as conn:
+              with conn.cursor(row_factory=dict_row) as cur:
+                  cur.execute("BEGIN TRANSACTION READ ONLY" if mode == "dry_run" else "BEGIN")
+                  ready = []
+                  blockers = []
+
+                  for wanted in ROWS:
+                      cur.execute(
+                          """
+                          select id::text as provider_id,
+                                 name as provider_name,
+                                 country_code,
+                                 website
+                          from public.catalogue_providers
+                          where id = %s::uuid
+                          """,
+                          (wanted["provider_id"],),
+                      )
+                      current = cur.fetchone()
+                      item = dict(wanted)
+
+                      if not current:
+                          item["status"] = "BLOCKED_ID_NOT_FOUND"
+                          blockers.append(item)
+                      else:
+                          report["db_rows_found"] += 1
+                          item["current_website"] = current.get("website")
+                          if current["provider_name"] != wanted["provider_name"]:
+                              item["status"] = "BLOCKED_NAME_MISMATCH"
+                              blockers.append(item)
+                          elif current["country_code"] != wanted["country_code"]:
+                              item["status"] = "BLOCKED_COUNTRY_MISMATCH"
+                              blockers.append(item)
+                          elif isinstance(current.get("website"), str) and current["website"].strip():
+                              item["status"] = "BLOCKED_WEBSITE_ALREADY_SET"
+                              blockers.append(item)
+                          else:
+                              item["status"] = "READY"
+                              ready.append(wanted)
+
+                      report["rows"].append(item)
+
+                  report["ready"] = len(ready)
+                  report["blockers"] = len(blockers)
+
+                  # All-or-nothing safety gate.
+                  if blockers or len(ready) != len(ROWS):
+                      conn.rollback()
+                      report["status"] = "BLOCKED_NO_WRITES"
+                  elif mode == "dry_run":
+                      conn.rollback()
+                      report["status"] = "DRY_RUN_READY"
+                  else:
+                      for wanted in ready:
+                          cur.execute(
+                              """
+                              update public.catalogue_providers
+                              set website = %s
+                              where id = %s::uuid
+                                and name = %s
+                                and country_code = %s
+                                and (website is null or btrim(website) = '')
+                              """,
+                              (
+                                  wanted["website"],
+                                  wanted["provider_id"],
+                                  wanted["provider_name"],
+                                  wanted["country_code"],
+                              ),
+                          )
+                          if cur.rowcount != 1:
+                              conn.rollback()
+                              report["blockers"] = 1
+                              report["status"] = "WRITE_ROLLED_BACK"
+                              break
+                          report["written"] += 1
+                      else:
+                          conn.commit()
+                          report["transaction_committed"] = True
+                          report["status"] = "COMMITTED_69"
+
+          report["finished_at"] = datetime.now(timezone.utc).isoformat()
+          out = Path("scripts/data/url-b29")
+          out.mkdir(parents=True, exist_ok=True)
+          (out / "report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+
+          if report["blockers"]:
+              raise SystemExit(2)
+
+          PY
+          python /tmp/url_b29.py
+
+
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          p = Path("scripts/data/url-b29/report.json")
+          if not p.exists():
+              raise SystemExit(0)
+          r = json.loads(p.read_text(encoding="utf-8"))
+          lines = [
+              "# URL Recovery B29",
+              "",
+              f"- Mode: **{r['mode']}**",
+              f"- Expected: **{r['expected_rows']}**",
+              f"- Found: **{r['db_rows_found']}**",
+              f"- Ready: **{r['ready']}**",
+              f"- Blockers: **{r['blockers']}**",
+              f"- Written: **{r['written']}**",
+              f"- Committed: **{r['transaction_committed']}**",
+              f"- Status: **{r['status']}**",
+              "",
+              "- Website only: **yes**",
+              "- Existing websites overwritten: **never**",
+              "- Network during write: **0**",
+              "- Transaction: **all-or-nothing**",
+          ]
+          Path("/tmp/summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+          cat /tmp/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+
+      - name: Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-b29-${{ github.run_id }}
+          path: scripts/data/url-b29/
+          if-no-files-found: warn
+          retention-days: 30

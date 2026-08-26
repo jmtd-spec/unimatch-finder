@@ -1,0 +1,866 @@
+name: URL Recovery Auto
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "audit first; write only from a frozen audit artifact"
+        required: true
+        default: audit
+        type: choice
+        options:
+          - audit
+          - write
+      source_run_id:
+        description: "WRITE only: run ID of the successful AUDIT to freeze/reuse"
+        required: false
+        default: ""
+        type: string
+      max_providers:
+        description: "AUDIT only: maximum missing providers to scan"
+        required: true
+        default: "7000"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      ROR_CLIENT_ID: ${{ secrets.ROR_CLIENT_ID }}
+      MODE: ${{ inputs.mode }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+      MAX_PROVIDERS: ${{ inputs.max_providers }}
+      AUTO_WORKERS: "6"
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL is missing"; exit 1; }
+          command -v psql >/dev/null 2>&1 || { echo "psql is unavailable; refusing to continue"; exit 1; }
+          command -v python >/dev/null 2>&1 || { echo "python is unavailable; refusing to continue"; exit 1; }
+          case "$MODE" in audit|write) ;; *) echo "Invalid mode: $MODE"; exit 1;; esac
+          if [[ "$MODE" == "audit" ]]; then
+            [[ "$MAX_PROVIDERS" =~ ^[0-9]+$ ]] || { echo "max_providers must be an integer"; exit 1; }
+            (( MAX_PROVIDERS >= 1 && MAX_PROVIDERS <= 20000 )) || { echo "max_providers must be between 1 and 20000"; exit 1; }
+          else
+            [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "write requires source_run_id from a successful audit run"; exit 1; }
+          fi
+
+      - name: Export missing providers and programme URL signals READ ONLY
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/url-auto
+
+          PGOPTIONS="-c default_transaction_read_only=on" \
+          psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 -c "COPY (
+            SELECT
+              p.id::text AS provider_id,
+              p.name AS provider_name,
+              COALESCE(p.country_code, '') AS country_code
+            FROM catalogue_providers p
+            WHERE NULLIF(BTRIM(COALESCE(p.website, '')), '') IS NULL
+            ORDER BY p.country_code NULLS LAST, p.name, p.id
+            LIMIT ${MAX_PROVIDERS}
+          ) TO STDOUT WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');" \
+          > /tmp/url-auto/providers.tsv
+
+          printf 'provider_id\turl\tsource_column\n' > /tmp/url-auto/programme_urls.tsv
+          printf 'provider_id\taffected_programmes\n' > /tmp/url-auto/programme_counts.tsv
+
+          HAS_PROVIDER_ID="$(psql "$SUPABASE_DB_URL" -X -At -v ON_ERROR_STOP=1 -c "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='catalogue_programmes' AND column_name='provider_id');")"
+
+          if [[ "$HAS_PROVIDER_ID" == "t" ]]; then
+            psql "$SUPABASE_DB_URL" -X -At -F $'\t' -v ON_ERROR_STOP=1 -c "
+              SELECT provider_id::text, count(*)::text
+              FROM catalogue_programmes
+              WHERE provider_id IS NOT NULL
+              GROUP BY provider_id
+              ORDER BY provider_id;
+            " >> /tmp/url-auto/programme_counts.tsv
+
+            for col in source_url application_url programme_url; do
+              HAS_COL="$(psql "$SUPABASE_DB_URL" -X -At -v ON_ERROR_STOP=1 -c "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='catalogue_programmes' AND column_name='${col}');")"
+              if [[ "$HAS_COL" == "t" ]]; then
+                psql "$SUPABASE_DB_URL" -X -At -F $'\t' -v ON_ERROR_STOP=1 -c "
+                  SELECT provider_id::text, ${col}, '${col}'
+                  FROM catalogue_programmes
+                  WHERE provider_id IS NOT NULL
+                    AND NULLIF(BTRIM(COALESCE(${col}, '')), '') IS NOT NULL;
+                " >> /tmp/url-auto/programme_urls.tsv
+              fi
+            done
+          else
+            echo "catalogue_programmes.provider_id not found: continuing with ROR-only signals"
+          fi
+
+          echo "PROVIDERS_EXPORTED=$(($(wc -l < /tmp/url-auto/providers.tsv)-1))"
+          echo "PROGRAMME_URL_SIGNALS=$(($(wc -l < /tmp/url-auto/programme_urls.tsv)-1))"
+
+      - name: Discover official websites
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/url-auto/discover.py <<'PY'
+          import csv
+          import hashlib
+          import html
+          import json
+          import os
+          import re
+          import socket
+          import ssl
+          import threading
+          import time
+          import unicodedata
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from collections import Counter, defaultdict
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+          from difflib import SequenceMatcher
+          from pathlib import Path
+
+          BASE = Path('/tmp/url-auto')
+          WORKERS = max(1, min(int(os.getenv('AUTO_WORKERS', '6')), 10))
+          ROR_CLIENT_ID = os.getenv('ROR_CLIENT_ID', '').strip()
+          USER_AGENT = 'UniMatch-URL-Recovery-Auto/1.0 (+https://github.com/jmtd-spec/unimatch-finder)'
+          socket.setdefaulttimeout(12)
+
+          BAD_HOST_FRAGMENTS = {
+              'wikipedia.org','wikidata.org','facebook.com','instagram.com','linkedin.com','youtube.com','youtu.be',
+              'x.com','twitter.com','tiktok.com','studyportals.com','mastersportal.com','bachelorsportal.com',
+              'phdportal.com','shortcoursesportal.com','educations.com','bachelorstudies.com','masterstudies.com',
+              'keystoneacademic.com','applyboard.com','hotcoursesabroad.com','universityguru.com','4icu.org',
+              'unirank.org','researchgate.net','academia.edu','google.com','bing.com','yahoo.com'
+          }
+          GENERIC_PATH_SEGMENTS = {
+              'en','fr','de','pt','pl','it','es','nl','home','homepage','index','study','studies','course','courses',
+              'program','programs','programme','programmes','education','admissions','admission','apply','application',
+              'international','students','student','academics','academic','degree','degrees','catalog','catalogue'
+          }
+          GENERIC_TOKENS = {
+              'university','universite','universitat','universita','universiteit','universidade','universidad','universytet',
+              'hochschule','college','academy','akademia','school','ecole','institut','institute','instituto','polytechnic',
+              'politecnico','politechnika','faculty','faculte','faculdade','fakultat','fakultaet','department','departement',
+              'centre','center','centro','superior','higher','education','sciences','science','applied','of','the','de','du',
+              'des','da','do','dos','das','di','del','della','der','die','fur','fuer','for','and','et','e','y','w','im','in'
+          }
+          SUBUNIT_WORDS = {
+              'faculty','faculte','faculdade','fakultat','fakultaet','school','ecole','department','departement',
+              'institut','institute','instituto','college','centre','center','centro','campus','division','unite','ufr'
+          }
+
+          tls = ssl.create_default_context()
+          lock = threading.Lock()
+          ror_calls = 0
+          probe_calls = 0
+          ror_rate_lock = threading.Lock()
+          ror_next_time = 0.0
+
+          def norm(s):
+              s = unicodedata.normalize('NFKD', s or '')
+              s = ''.join(ch for ch in s if not unicodedata.combining(ch))
+              s = s.lower().replace('&', ' and ')
+              s = re.sub(r'[^a-z0-9]+', ' ', s)
+              return ' '.join(s.split())
+
+          def tokens(s, salient=False):
+              out = [x for x in norm(s).split() if len(x) >= 2]
+              if salient:
+                  out = [x for x in out if x not in GENERIC_TOKENS and len(x) >= 3]
+              return out
+
+          def sim(a, b):
+              a, b = norm(a), norm(b)
+              if not a or not b:
+                  return 0.0
+              return SequenceMatcher(None, a, b).ratio()
+
+          def token_coverage(name, text):
+              need = set(tokens(name, salient=True))
+              have = set(tokens(text, salient=False))
+              if not need:
+                  return 0.0
+              return len(need & have) / len(need)
+
+          def is_subunit(name):
+              n = norm(name)
+              if ' - ' in (name or '') or ' – ' in (name or '') or ' — ' in (name or ''):
+                  parts = re.split(r'\s[-–—]\s', name, maxsplit=1)
+                  if len(parts) == 2 and set(tokens(parts[1])) & SUBUNIT_WORDS:
+                      return True
+              ts = set(tokens(n))
+              # Names with an explicit faculty/department are treated conservatively.
+              return bool(ts & {'faculty','faculte','faculdade','fakultat','fakultaet','department','departement','ufr'})
+
+          def host_of(url):
+              try:
+                  h = (urllib.parse.urlsplit(url).hostname or '').lower().strip('.')
+                  if h.startswith('www.'):
+                      h = h[4:]
+                  return h
+              except Exception:
+                  return ''
+
+          def bad_host(host):
+              return (not host) or any(host == x or host.endswith('.' + x) for x in BAD_HOST_FRAGMENTS)
+
+          def host_matches(host, domain):
+              host = (host or '').lower().strip('.')
+              domain = (domain or '').lower().strip('.').removeprefix('www.')
+              return bool(host and domain and (host == domain or host.endswith('.' + domain) or domain.endswith('.' + host)))
+
+          def clean_url(url):
+              try:
+                  p = urllib.parse.urlsplit((url or '').strip())
+                  if p.scheme not in ('http','https') or not p.hostname:
+                      return None
+                  host = p.hostname.lower().strip('.')
+                  if bad_host(host):
+                      return None
+                  path = re.sub(r'/+', '/', p.path or '/')
+                  return urllib.parse.urlunsplit((p.scheme, p.netloc, path, '', ''))
+              except Exception:
+                  return None
+
+          def root_url(url):
+              try:
+                  p = urllib.parse.urlsplit(url)
+                  return f'https://{p.hostname}/'
+              except Exception:
+                  return None
+
+          def http_json(url, retries=5):
+              global ror_calls, ror_next_time
+              headers = {'User-Agent': USER_AGENT, 'Accept': 'application/json'}
+              if ROR_CLIENT_ID:
+                  headers['Client-Id'] = ROR_CLIENT_ID
+              for attempt in range(retries):
+                  # Stay comfortably below ROR's documented 2,000 requests / 5 minutes ceiling.
+                  with ror_rate_lock:
+                      now = time.monotonic()
+                      wait = max(0.0, ror_next_time - now)
+                      ror_next_time = max(now, ror_next_time) + 0.18
+                  if wait:
+                      time.sleep(wait)
+                  try:
+                      req = urllib.request.Request(url, headers=headers)
+                      with urllib.request.urlopen(req, timeout=15, context=tls) as r:
+                          data = r.read(2_000_000)
+                      with lock:
+                          ror_calls += 1
+                      return json.loads(data.decode('utf-8', 'replace'))
+                  except urllib.error.HTTPError as e:
+                      if e.code == 429:
+                          wait = e.headers.get('Retry-After')
+                          try: wait = max(3.0, float(wait))
+                          except Exception: wait = 8.0 * (attempt + 1)
+                          time.sleep(min(wait, 60))
+                          continue
+                      if 500 <= e.code < 600:
+                          time.sleep(2.0 * (attempt + 1)); continue
+                      return None
+                  except Exception:
+                      time.sleep(1.5 * (attempt + 1))
+              return None
+
+          def probe(url):
+              global probe_calls
+              if not url:
+                  return {'ok': False}
+              headers = {'User-Agent': USER_AGENT, 'Accept': 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.2'}
+              req = urllib.request.Request(url, headers=headers)
+              try:
+                  with urllib.request.urlopen(req, timeout=12, context=tls) as r:
+                      ctype = r.headers.get('Content-Type','')
+                      final = r.geturl()
+                      raw = r.read(300_000)
+                  with lock:
+                      probe_calls += 1
+                  title = ''
+                  if 'html' in ctype.lower() or b'<html' in raw[:5000].lower():
+                      txt = raw.decode('utf-8', 'replace')
+                      m = re.search(r'<title[^>]*>(.*?)</title>', txt, flags=re.I|re.S)
+                      if m:
+                          title = html.unescape(re.sub(r'<[^>]+>', ' ', m.group(1)))
+                          title = ' '.join(title.split())[:500]
+                  return {'ok': True, 'final_url': final, 'title': title, 'host': host_of(final)}
+              except Exception as e:
+                  return {'ok': False, 'error': type(e).__name__}
+
+          def ror_names(org):
+              vals = []
+              for x in org.get('names') or []:
+                  if isinstance(x, dict) and x.get('value'):
+                      vals.append(x['value'])
+              return vals
+
+          def ror_country_codes(org):
+              out = set()
+              for loc in org.get('locations') or []:
+                  if not isinstance(loc, dict): continue
+                  gd = loc.get('geonames_details') or {}
+                  cc = (gd.get('country_code') or '').upper()
+                  if cc: out.add(cc)
+              return out
+
+          def ror_websites(org):
+              out = []
+              for x in org.get('links') or []:
+                  if isinstance(x, dict) and x.get('type') == 'website' and x.get('value'):
+                      u = clean_url(x['value'])
+                      if u: out.append(u)
+              return out
+
+          def ror_domains(org):
+              return [str(x).lower().strip('.').removeprefix('www.') for x in (org.get('domains') or []) if x]
+
+          def common_internal_candidate(urls, provider_name):
+              cleaned = [clean_url(u) for u in urls]
+              cleaned = [u for u in cleaned if u]
+              if not cleaned:
+                  return None, {}
+              hosts = Counter(host_of(u) for u in cleaned)
+              hosts = Counter({h:c for h,c in hosts.items() if not bad_host(h)})
+              if not hosts:
+                  return None, {}
+              top_host, count = hosts.most_common(1)[0]
+              on_host = [u for u in cleaned if host_of(u) == top_host]
+              candidate = f'https://{top_host}/'
+              detail = {'host': top_host, 'count': count, 'distinct_urls': len(set(on_host))}
+
+              if is_subunit(provider_name) and len(set(on_host)) >= 2:
+                  paths = [urllib.parse.urlsplit(u).path.strip('/').split('/') for u in on_host]
+                  paths = [p for p in paths if p and p[0]]
+                  if paths:
+                      prefix = []
+                      for tup in zip(*paths):
+                          if len(set(tup)) == 1:
+                              prefix.append(tup[0])
+                          else:
+                              break
+                      useful = [seg for seg in prefix[:2] if norm(seg) not in GENERIC_PATH_SEGMENTS and len(seg) >= 2]
+                      if useful:
+                          candidate = f'https://{top_host}/' + '/'.join(useful) + '/'
+                          detail['common_path'] = '/'.join(useful)
+              return candidate, detail
+
+          def discover_one(row, urls, affected_programmes):
+              pid = row['provider_id']
+              name = row['provider_name']
+              cc = (row.get('country_code') or '').upper()
+              subunit = is_subunit(name)
+              result = {
+                  'provider_id': pid,
+                  'provider_name': name,
+                  'country_code': cc,
+                  'affected_programmes': affected_programmes,
+                  'subunit': subunit,
+                  'classification': 'UNRESOLVED',
+                  'proposed_website': None,
+                  'evidence': {},
+                  'errors': []
+              }
+
+              # Internal programme URL signal.
+              internal_candidate, internal_detail = common_internal_candidate(urls, name)
+              internal_probe = None
+              internal_probe_strong = False
+              if internal_candidate and internal_detail.get('distinct_urls', 0) >= 2:
+                  internal_probe = probe(internal_candidate)
+                  title = internal_probe.get('title','') if internal_probe else ''
+                  title_sim = sim(name, title)
+                  cov = token_coverage(name, title)
+                  internal_detail.update({'candidate': internal_candidate, 'title': title, 'title_similarity': round(title_sim,4), 'token_coverage': round(cov,4), 'probe_ok': bool(internal_probe and internal_probe.get('ok'))})
+                  # Repeated DB URLs + homepage/path whose title clearly identifies the provider.
+                  internal_probe_strong = bool(internal_probe and internal_probe.get('ok') and (title_sim >= 0.78 or cov >= 0.72))
+                  if subunit:
+                      # Subunits require stronger evidence and an exact-looking subdomain/path.
+                      has_specific_locator = bool(internal_detail.get('common_path')) or top_level_specific_host(name, internal_detail.get('host',''))
+                      internal_probe_strong = internal_probe_strong and has_specific_locator and (title_sim >= 0.70 or cov >= 0.78)
+              result['evidence']['internal'] = internal_detail
+
+              # ROR affiliation match (designed for programmatic organization matching).
+              q = urllib.parse.urlencode({'affiliation': name})
+              data = http_json('https://api.ror.org/v2/organizations?' + q)
+              chosen_item = None
+              if data:
+                  for item in data.get('items') or []:
+                      if item.get('chosen') is True:
+                          chosen_item = item
+                          break
+              else:
+                  result['errors'].append('ROR_REQUEST_FAILED')
+
+              ror_strong = False
+              ror_candidate = None
+              internal_agree = False
+              ror_detail = {'chosen': bool(chosen_item)}
+              if chosen_item:
+                  org = chosen_item.get('organization') or {}
+                  names = ror_names(org)
+                  name_similarity = max([sim(name, x) for x in names] or [0.0])
+                  countries = ror_country_codes(org)
+                  country_exact = bool(cc and cc in countries)
+                  websites = ror_websites(org)
+                  domains = ror_domains(org)
+                  org_types = {str(x).lower() for x in (org.get('types') or [])}
+                  type_ok = (not org_types) or ('education' in org_types)
+                  ror_candidate = websites[0] if websites else (f'https://{domains[0]}/' if domains else None)
+                  ror_host = host_of(ror_candidate) if ror_candidate else ''
+                  internal_hosts = [host_of(u) for u in urls if clean_url(u)]
+                  internal_agree = any(host_matches(h, d) for h in internal_hosts for d in (domains + ([ror_host] if ror_host else [])))
+                  title_sim = 0.0
+                  title_cov = 0.0
+                  p = None
+                  if ror_candidate and country_exact and name_similarity >= 0.76:
+                      p = probe(ror_candidate)
+                      if p and p.get('ok'):
+                          title_sim = sim(name, p.get('title',''))
+                          title_cov = token_coverage(name, p.get('title',''))
+                  ror_detail.update({
+                      'ror_id': org.get('id'),
+                      'names': names[:8],
+                      'country_codes': sorted(countries),
+                      'country_exact': country_exact,
+                      'name_similarity': round(name_similarity,4),
+                      'website': ror_candidate,
+                      'domains': domains,
+                      'types': sorted(org_types),
+                      'education_type_ok': type_ok,
+                      'internal_domain_agreement': internal_agree,
+                      'title': (p or {}).get('title',''),
+                      'title_similarity': round(title_sim,4),
+                      'title_token_coverage': round(title_cov,4),
+                      'matching_type': chosen_item.get('matching_type'),
+                      'score': chosen_item.get('score')
+                  })
+                  if ror_candidate and not bad_host(ror_host) and country_exact and type_ok and not subunit and p and p.get('ok'):
+                      # Conservative auto gate: chosen ROR + exact country + education type + reachable official site.
+                      ror_strong = (
+                          name_similarity >= 0.96
+                          or (name_similarity >= 0.90 and (title_sim >= 0.60 or title_cov >= 0.60))
+                          or (name_similarity >= 0.86 and (title_sim >= 0.70 or title_cov >= 0.68))
+                          or (name_similarity >= 0.82 and internal_agree and (title_sim >= 0.52 or title_cov >= 0.52))
+                      )
+              result['evidence']['ror'] = ror_detail
+
+              # Internal URLs are automatic only when the hostname itself identifies the provider
+              # or independently agrees with the chosen ROR domain. This avoids application/aggregator portals.
+              internal_host_specific = top_level_specific_host(name, internal_detail.get('host',''))
+              internal_strong = internal_probe_strong and (internal_host_specific or internal_agree)
+              if subunit and internal_probe_strong and internal_agree:
+                  internal_strong = True
+
+              # Prefer exact internal faculty/subunit URLs when independently strong.
+              if internal_strong:
+                  result['classification'] = 'AUTO_READY'
+                  result['proposed_website'] = internal_candidate
+                  result['evidence']['decision'] = 'INTERNAL_REPEATED_URLS_PLUS_NAME_AND_DOMAIN_EVIDENCE'
+              elif ror_strong:
+                  result['classification'] = 'AUTO_READY'
+                  result['proposed_website'] = ror_candidate
+                  result['evidence']['decision'] = 'ROR_CHOSEN_COUNTRY_NAME_PROBE'
+              elif chosen_item or internal_candidate:
+                  result['classification'] = 'REVIEW'
+                  result['proposed_website'] = internal_candidate or ror_candidate
+                  result['evidence']['decision'] = 'INSUFFICIENT_FOR_AUTO_WRITE'
+              return result
+
+          def top_level_specific_host(name, host):
+              if not host:
+                  return False
+              hs = set(tokens(host.replace('.', ' '), salient=False))
+              salient = set(tokens(name, salient=True))
+              return bool(hs & salient)
+
+          def load_tsv(path):
+              with open(path, encoding='utf-8', newline='') as f:
+                  return list(csv.DictReader(f, delimiter='\t'))
+
+          providers = load_tsv(BASE/'providers.tsv')
+          provider_ids = {r['provider_id'] for r in providers}
+          urls_by_provider = defaultdict(list)
+          for r in load_tsv(BASE/'programme_urls.tsv'):
+              if r.get('provider_id') in provider_ids and r.get('url'):
+                  urls_by_provider[r['provider_id']].append(r['url'])
+          counts = {}
+          for r in load_tsv(BASE/'programme_counts.tsv'):
+              try: counts[r['provider_id']] = int(r['affected_programmes'])
+              except Exception: pass
+
+          print(f'AUTO_SCAN_START providers={len(providers)} workers={WORKERS}')
+          results = []
+          started = time.time()
+          with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+              futures = {
+                  pool.submit(discover_one, r, urls_by_provider.get(r['provider_id'], []), counts.get(r['provider_id'], 0)): r
+                  for r in providers
+              }
+              done = 0
+              for fut in as_completed(futures):
+                  r = futures[fut]
+                  try:
+                      results.append(fut.result())
+                  except Exception as e:
+                      results.append({
+                          'provider_id': r['provider_id'], 'provider_name': r['provider_name'], 'country_code': r.get('country_code',''),
+                          'affected_programmes': counts.get(r['provider_id'],0), 'subunit': is_subunit(r['provider_name']),
+                          'classification': 'UNRESOLVED', 'proposed_website': None,
+                          'evidence': {}, 'errors': ['UNHANDLED_' + type(e).__name__]
+                      })
+                  done += 1
+                  if done % 250 == 0 or done == len(providers):
+                      elapsed = int(time.time() - started)
+                      print(f'AUTO_PROGRESS {done}/{len(providers)} elapsed_s={elapsed}')
+
+          results.sort(key=lambda x: (-int(x.get('affected_programmes') or 0), x.get('country_code',''), x.get('provider_name','')))
+          auto = [x for x in results if x['classification'] == 'AUTO_READY' and x.get('proposed_website')]
+          review = [x for x in results if x['classification'] == 'REVIEW']
+          unresolved = [x for x in results if x['classification'] == 'UNRESOLVED']
+
+          # Final manifest has only fields allowed in the SAFE_WRITE stage.
+          manifest = []
+          seen = set()
+          provider_lookup = {x['provider_id']: x for x in providers}
+          for x in auto:
+              pid = x['provider_id']
+              if pid in seen: continue
+              u = clean_url(x['proposed_website'])
+              if not u: continue
+              p = provider_lookup[pid]
+              manifest.append({
+                  'provider_id': pid,
+                  'provider_name': p['provider_name'],
+                  'country_code': p.get('country_code',''),
+                  'website': u
+              })
+              seen.add(pid)
+
+          for fn, data in [('all-results.json',results),('auto-ready.json',auto),('review.json',review),('unresolved.json',unresolved),('manifest.json',manifest)]:
+              (BASE/fn).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
+
+          with open(BASE/'manifest.tsv','w',encoding='utf-8',newline='') as f:
+              w = csv.DictWriter(f, fieldnames=['provider_id','provider_name','country_code','website'], delimiter='\t', lineterminator='\n')
+              w.writeheader(); w.writerows(manifest)
+          digest = hashlib.sha256((BASE/'manifest.tsv').read_bytes()).hexdigest()
+          (BASE/'manifest.sha256').write_text(digest + '  manifest.tsv\n',encoding='utf-8')
+
+          summary = {
+              'scanned': len(providers),
+              'auto_ready': len(manifest),
+              'review': len(review),
+              'unresolved': len(unresolved),
+              'auto_ready_affected_programmes': sum(int(x.get('affected_programmes') or 0) for x in auto),
+              'ror_calls': ror_calls,
+              'probe_calls': probe_calls,
+              'manifest_sha256': digest,
+              'policy': 'AUTO_READY only; subunits require exact internal URL evidence; ambiguous cases remain REVIEW/UNRESOLVED',
+              'safe_write': 'UUID + exact name + exact country + website still blank; all-or-nothing transaction'
+          }
+          (BASE/'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf-8')
+          print('--- URL RECOVERY AUTO AUDIT ---')
+          for k,v in summary.items(): print(f'{k}={v}')
+          print(f'AUDIT_RUN_ID={os.getenv("GITHUB_RUN_ID", "") or "see GitHub run URL"}')
+          PY
+
+          python /tmp/url-auto/discover.py
+
+      - name: Validate frozen manifest locally
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv, hashlib, json, re
+          from pathlib import Path
+          p=Path('/tmp/url-auto')
+          rows=list(csv.DictReader(open(p/'manifest.tsv',encoding='utf-8'),delimiter='\t'))
+          ids=[]
+          for i,r in enumerate(rows,1):
+              assert set(r) == {'provider_id','provider_name','country_code','website'}, (i,set(r))
+              assert all(isinstance(r[k],str) for k in r), i
+              assert r['provider_id'] and r['provider_name'] and r['website'], (i,r)
+              assert re.fullmatch(r'[0-9a-fA-F-]{36}',r['provider_id']), (i,r['provider_id'])
+              assert r['website'].startswith(('https://','http://')), (i,r['website'])
+              ids.append(r['provider_id'])
+          assert len(ids) == len(set(ids)), 'duplicate provider_id'
+          digest=hashlib.sha256((p/'manifest.tsv').read_bytes()).hexdigest()
+          expected=(p/'manifest.sha256').read_text().split()[0]
+          assert digest == expected, (digest,expected)
+          summary=json.load(open(p/'summary.json',encoding='utf-8'))
+          assert summary['auto_ready'] == len(rows), (summary['auto_ready'],len(rows))
+          print(f'MANIFEST_OK_{len(rows)} sha256={digest}')
+          PY
+
+      - name: Execute SAFE_WRITE dry-run gate on frozen audit manifest
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          BEGIN;
+          CREATE TEMP TABLE auto_manifest (
+            provider_id uuid PRIMARY KEY,
+            provider_name text NOT NULL,
+            country_code text NOT NULL,
+            website text NOT NULL
+          ) ON COMMIT DROP;
+          \copy auto_manifest (provider_id, provider_name, country_code, website) FROM '/tmp/url-auto/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          SELECT p.id
+          FROM catalogue_providers p
+          JOIN auto_manifest m ON m.provider_id=p.id
+          FOR UPDATE OF p;
+
+          SELECT count(*) AS expected_count FROM auto_manifest \gset
+          \echo '--- AUTO SAFE_WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM auto_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN auto_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*)
+             FROM catalogue_providers p JOIN auto_manifest m ON m.provider_id=p.id
+             WHERE p.name=m.provider_name
+               AND COALESCE(p.country_code,'')=m.country_code
+               AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*)
+             FROM auto_manifest m
+             LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+             WHERE p.id IS NULL
+                OR p.name<>m.provider_name
+                OR COALESCE(p.country_code,'')<>m.country_code
+                OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          \echo '--- AUTO BLOCKER DETAIL (must be empty) ---'
+          SELECT m.provider_id, m.provider_name, m.country_code, p.name AS db_name,
+                 p.country_code AS db_country, p.website AS db_website,
+                 CASE
+                   WHEN p.id IS NULL THEN 'UUID_NOT_FOUND'
+                   WHEN p.name<>m.provider_name THEN 'NAME_MISMATCH'
+                   WHEN COALESCE(p.country_code,'')<>m.country_code THEN 'COUNTRY_MISMATCH'
+                   WHEN NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL THEN 'WEBSITE_ALREADY_PRESENT'
+                   ELSE 'UNKNOWN'
+                 END AS blocker
+          FROM auto_manifest m
+          LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+          WHERE p.id IS NULL
+             OR p.name<>m.provider_name
+             OR COALESCE(p.country_code,'')<>m.country_code
+             OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL
+          ORDER BY m.provider_name;
+
+          DO $$
+          DECLARE expected_count integer; ready_count integer;
+          BEGIN
+            SELECT count(*) INTO expected_count FROM auto_manifest;
+            SELECT count(*) INTO ready_count
+            FROM catalogue_providers p JOIN auto_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name
+              AND COALESCE(p.country_code,'')=m.country_code
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF ready_count <> expected_count THEN
+              RAISE EXCEPTION 'AUTO safety gate failed: expected %, ready %', expected_count, ready_count;
+            END IF;
+          END $$;
+          \echo DRY_RUN_OK_AUTO_:expected_count
+          ROLLBACK;
+          SQL
+
+      - name: Publish audit summary
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          s=json.load(open('/tmp/url-auto/summary.json',encoding='utf-8'))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
+              f.write('# URL Recovery Auto — AUDIT\n\n')
+              f.write(f"- Run ID to reuse for WRITE: **{os.environ.get('GITHUB_RUN_ID','')}**\n")
+              f.write(f"- Scanned: **{s['scanned']}**\n")
+              f.write(f"- AUTO_READY: **{s['auto_ready']}**\n")
+              f.write(f"- REVIEW: **{s['review']}**\n")
+              f.write(f"- UNRESOLVED: **{s['unresolved']}**\n")
+              f.write(f"- Programmes affected by AUTO_READY: **{s['auto_ready_affected_programmes']}**\n")
+              f.write(f"- Manifest SHA-256: `{s['manifest_sha256']}`\n\n")
+              f.write('No database write was performed. The SAFE_WRITE transaction was rolled back.\n')
+          PY
+
+      - name: Upload frozen audit artifact
+        if: ${{ inputs.mode == 'audit' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-recovery-auto-manifest
+          path: |
+            /tmp/url-auto/summary.json
+            /tmp/url-auto/manifest.json
+            /tmp/url-auto/manifest.tsv
+            /tmp/url-auto/manifest.sha256
+            /tmp/url-auto/auto-ready.json
+            /tmp/url-auto/review.json
+            /tmp/url-auto/unresolved.json
+            /tmp/url-auto/all-results.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Download exact frozen audit artifact
+        if: ${{ inputs.mode == 'write' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: url-recovery-auto-manifest
+          path: /tmp/url-auto
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.source_run_id }}
+
+      - name: Validate downloaded frozen manifest
+        if: ${{ inputs.mode == 'write' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv, hashlib, json, re
+          from pathlib import Path
+          p=Path('/tmp/url-auto')
+          required=['manifest.tsv','manifest.sha256','summary.json','auto-ready.json']
+          for f in required:
+              assert (p/f).is_file(), f'missing artifact file: {f}'
+          digest=hashlib.sha256((p/'manifest.tsv').read_bytes()).hexdigest()
+          expected=(p/'manifest.sha256').read_text().split()[0]
+          assert digest == expected, f'manifest SHA mismatch: {digest} != {expected}'
+          rows=list(csv.DictReader(open(p/'manifest.tsv',encoding='utf-8'),delimiter='\t'))
+          assert rows, 'refusing WRITE with empty manifest'
+          ids=[]
+          for i,r in enumerate(rows,1):
+              assert set(r) == {'provider_id','provider_name','country_code','website'}, (i,set(r))
+              assert re.fullmatch(r'[0-9a-fA-F-]{36}',r['provider_id']), (i,r['provider_id'])
+              assert r['provider_name'] and r['website'].startswith(('https://','http://')), (i,r)
+              ids.append(r['provider_id'])
+          assert len(ids)==len(set(ids)), 'duplicate provider_id'
+          summary=json.load(open(p/'summary.json',encoding='utf-8'))
+          assert int(summary['auto_ready']) == len(rows), (summary['auto_ready'],len(rows))
+          print(f'FROZEN_MANIFEST_OK_{len(rows)} sha256={digest}')
+          PY
+
+      - name: Execute SAFE_WRITE from frozen audit artifact
+        if: ${{ inputs.mode == 'write' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          BEGIN;
+          CREATE TEMP TABLE auto_manifest (
+            provider_id uuid PRIMARY KEY,
+            provider_name text NOT NULL,
+            country_code text NOT NULL,
+            website text NOT NULL
+          ) ON COMMIT DROP;
+          \copy auto_manifest (provider_id, provider_name, country_code, website) FROM '/tmp/url-auto/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          SELECT p.id
+          FROM catalogue_providers p
+          JOIN auto_manifest m ON m.provider_id=p.id
+          FOR UPDATE OF p;
+
+          SELECT count(*) AS expected_count FROM auto_manifest \gset
+          \echo '--- AUTO WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM auto_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN auto_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*)
+             FROM catalogue_providers p JOIN auto_manifest m ON m.provider_id=p.id
+             WHERE p.name=m.provider_name
+               AND COALESCE(p.country_code,'')=m.country_code
+               AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*)
+             FROM auto_manifest m
+             LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+             WHERE p.id IS NULL
+                OR p.name<>m.provider_name
+                OR COALESCE(p.country_code,'')<>m.country_code
+                OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          \echo '--- AUTO WRITE BLOCKER DETAIL (must be empty) ---'
+          SELECT m.provider_id, m.provider_name, m.country_code, p.name AS db_name,
+                 p.country_code AS db_country, p.website AS db_website,
+                 CASE
+                   WHEN p.id IS NULL THEN 'UUID_NOT_FOUND'
+                   WHEN p.name<>m.provider_name THEN 'NAME_MISMATCH'
+                   WHEN COALESCE(p.country_code,'')<>m.country_code THEN 'COUNTRY_MISMATCH'
+                   WHEN NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL THEN 'WEBSITE_ALREADY_PRESENT'
+                   ELSE 'UNKNOWN'
+                 END AS blocker
+          FROM auto_manifest m
+          LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+          WHERE p.id IS NULL
+             OR p.name<>m.provider_name
+             OR COALESCE(p.country_code,'')<>m.country_code
+             OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL
+          ORDER BY m.provider_name;
+
+          DO $$
+          DECLARE expected_count integer; ready_count integer;
+          BEGIN
+            SELECT count(*) INTO expected_count FROM auto_manifest;
+            SELECT count(*) INTO ready_count
+            FROM catalogue_providers p JOIN auto_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name
+              AND COALESCE(p.country_code,'')=m.country_code
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF expected_count = 0 OR ready_count <> expected_count THEN
+              RAISE EXCEPTION 'AUTO write gate failed: expected %, ready %', expected_count, ready_count;
+            END IF;
+          END $$;
+
+          UPDATE catalogue_providers p
+          SET website=m.website
+          FROM auto_manifest m
+          WHERE p.id=m.provider_id
+            AND p.name=m.provider_name
+            AND COALESCE(p.country_code,'')=m.country_code
+            AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+
+          DO $$
+          DECLARE expected_count integer; verified_count integer;
+          BEGIN
+            SELECT count(*) INTO expected_count FROM auto_manifest;
+            SELECT count(*) INTO verified_count
+            FROM catalogue_providers p JOIN auto_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name
+              AND COALESCE(p.country_code,'')=m.country_code
+              AND p.website=m.website;
+            IF verified_count <> expected_count THEN
+              RAISE EXCEPTION 'AUTO verification failed: % of %', verified_count, expected_count;
+            END IF;
+          END $$;
+
+          COMMIT;
+          \echo COMMITTED_AUTO_:expected_count
+          SQL
+
+      - name: Publish write summary
+        if: ${{ inputs.mode == 'write' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          s=json.load(open('/tmp/url-auto/summary.json',encoding='utf-8'))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
+              f.write('# URL Recovery Auto — WRITE\n\n')
+              f.write(f"- Frozen audit run: **{os.environ.get('SOURCE_RUN_ID','')}**\n")
+              f.write(f"- Committed websites: **{s['auto_ready']}**\n")
+              f.write(f"- Frozen manifest SHA-256: `{s['manifest_sha256']}`\n")
+          PY

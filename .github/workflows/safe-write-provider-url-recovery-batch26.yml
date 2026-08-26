@@ -1,0 +1,246 @@
+name: SAFE WRITE provider URL recovery batch 26
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run dry_run first; use write only after a clean dry-run"
+        required: true
+        default: dry_run
+        type: choice
+        options:
+          - dry_run
+          - write
+
+permissions:
+  contents: read
+
+jobs:
+  batch26:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install psycopg
+        run: pip install "psycopg[binary]>=3.2,<4"
+
+      - name: SAFE WRITE Batch 26
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p scripts/data/provider-url-recovery-batch26
+
+          cat > /tmp/provider_url_recovery_batch26.py <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import psycopg
+          from psycopg.rows import dict_row
+
+          ROWS = [
+              {
+                  "provider_id": "30cc2cd4-14c7-52bc-a809-add5971197da",
+                  "provider_name": "Universität Graz",
+                  "country_code": "AT",
+                  "website": "https://www.uni-graz.at/",
+              },
+              {
+                  "provider_id": "f90f793f-8c41-5d73-b34c-17bb67b953cf",
+                  "provider_name": "Sveučilište u Rijeci, Filozofski fakultet u Rijeci",
+                  "country_code": "HR",
+                  "website": "https://ffri.uniri.hr/",
+              },
+              {
+                  "provider_id": "5b3bfefd-f454-55a2-a03b-43d5dbfe0a36",
+                  "provider_name": "Sveučilište u Zagrebu, Veterinarski fakultet",
+                  "country_code": "HR",
+                  "website": "https://www.vef.unizg.hr/",
+              },
+          ]
+
+          mode = os.environ.get("MODE", "dry_run")
+          if mode not in {"dry_run", "write"}:
+              raise SystemExit("Invalid MODE")
+
+          report = {
+              "mode": mode,
+              "expected_rows": len(ROWS),
+              "db_rows_found": 0,
+              "ready": 0,
+              "blockers": 0,
+              "written": 0,
+              "transaction_committed": False,
+              "website_only": True,
+              "existing_websites_overwritten": 0,
+              "network_requests": 0,
+              "rows": [],
+              "started_at": datetime.now(timezone.utc).isoformat(),
+          }
+
+          with psycopg.connect(os.environ["SUPABASE_DB_URL"], autocommit=False) as conn:
+              with conn.cursor(row_factory=dict_row) as cur:
+                  cur.execute("BEGIN TRANSACTION READ ONLY" if mode == "dry_run" else "BEGIN")
+
+                  ready = []
+                  blockers = []
+
+                  for wanted in ROWS:
+                      cur.execute(
+                          """
+                          select id::text as provider_id,
+                                 name as provider_name,
+                                 country_code,
+                                 website
+                          from public.catalogue_providers
+                          where id = %s::uuid
+                          """,
+                          (wanted["provider_id"],),
+                      )
+                      current = cur.fetchone()
+
+                      item = {
+                          "provider_id": wanted["provider_id"],
+                          "provider_name": wanted["provider_name"],
+                          "country_code": wanted["country_code"],
+                          "proposed_website": wanted["website"],
+                      }
+
+                      if not current:
+                          item["status"] = "BLOCKED_PROVIDER_ID_NOT_FOUND"
+                          blockers.append(item)
+                      else:
+                          report["db_rows_found"] += 1
+                          item["current_website"] = current.get("website")
+
+                          if current["provider_name"] != wanted["provider_name"]:
+                              item["status"] = "BLOCKED_PROVIDER_NAME_MISMATCH"
+                              blockers.append(item)
+                          elif current["country_code"] != wanted["country_code"]:
+                              item["status"] = "BLOCKED_COUNTRY_MISMATCH"
+                              blockers.append(item)
+                          elif isinstance(current.get("website"), str) and current["website"].strip():
+                              item["status"] = "BLOCKED_WEBSITE_ALREADY_NONEMPTY"
+                              blockers.append(item)
+                          else:
+                              item["status"] = "READY"
+                              ready.append(wanted)
+
+                      report["rows"].append(item)
+
+                  report["ready"] = len(ready)
+                  report["blockers"] = len(blockers)
+
+                  if blockers or len(ready) != len(ROWS):
+                      conn.rollback()
+                      report["status"] = "BLOCKED_NO_WRITES"
+                  elif mode == "dry_run":
+                      conn.rollback()
+                      report["status"] = "DRY_RUN_READY_FOR_HUMAN_APPROVAL"
+                  else:
+                      for wanted in ready:
+                          cur.execute(
+                              """
+                              update public.catalogue_providers
+                              set website = %s
+                              where id = %s::uuid
+                                and name = %s
+                                and country_code = %s
+                                and (website is null or btrim(website) = '')
+                              """,
+                              (
+                                  wanted["website"],
+                                  wanted["provider_id"],
+                                  wanted["provider_name"],
+                                  wanted["country_code"],
+                              ),
+                          )
+                          if cur.rowcount != 1:
+                              conn.rollback()
+                              report["blockers"] = 1
+                              report["status"] = "WRITE_ROLLED_BACK_ROWCOUNT_MISMATCH"
+                              break
+                          report["written"] += 1
+                      else:
+                          conn.commit()
+                          report["transaction_committed"] = True
+                          report["status"] = "SAFE_WRITE_COMMITTED_3_WEBSITES"
+
+          report["finished_at"] = datetime.now(timezone.utc).isoformat()
+
+          out = Path("scripts/data/provider-url-recovery-batch26")
+          out.mkdir(parents=True, exist_ok=True)
+          (out / "report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+
+          if report["blockers"]:
+              raise SystemExit(2)
+
+          PY
+
+          python /tmp/provider_url_recovery_batch26.py
+
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          REPORT="scripts/data/provider-url-recovery-batch26/report.json"
+          if [ -f "$REPORT" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          r = json.loads(Path(
+              "scripts/data/provider-url-recovery-batch26/report.json"
+          ).read_text(encoding="utf-8"))
+
+          lines = [
+              "# SAFE WRITE provider URL recovery — Batch 26",
+              "",
+              f"- Mode: **{r['mode']}**",
+              f"- Expected rows: **{r['expected_rows']}**",
+              f"- DB rows found: **{r['db_rows_found']}**",
+              f"- Ready: **{r['ready']}**",
+              f"- Blockers: **{r['blockers']}**",
+              f"- Written: **{r['written']}**",
+              f"- Transaction committed: **{r['transaction_committed']}**",
+              f"- Status: **{r['status']}**",
+              "",
+              "- Website only: **yes**",
+              "- Existing website overwrite: **never**",
+              "- Network requests during SAFE_WRITE: **0**",
+          ]
+          Path("batch26-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+            cat batch26-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-url-recovery-batch26-${{ github.run_id }}
+          path: scripts/data/provider-url-recovery-batch26/
+          if-no-files-found: warn
+          retention-days: 30

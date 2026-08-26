@@ -1,0 +1,311 @@
+name: Phase 4 v2 chunked cross-source priority countries
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: ${{ matrix.country }} offset ${{ matrix.offset }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - country: "PT"
+            offset: 0
+            limit: 100
+          - country: "PT"
+            offset: 100
+            limit: 100
+          - country: "PT"
+            offset: 200
+            limit: 100
+          - country: "PT"
+            offset: 300
+            limit: 100
+          - country: "PT"
+            offset: 400
+            limit: 100
+          - country: "PT"
+            offset: 500
+            limit: 100
+          - country: "PT"
+            offset: 600
+            limit: 24
+          - country: "PL"
+            offset: 0
+            limit: 100
+          - country: "PL"
+            offset: 100
+            limit: 100
+          - country: "PL"
+            offset: 200
+            limit: 100
+          - country: "PL"
+            offset: 300
+            limit: 96
+          - country: "HR"
+            offset: 0
+            limit: 100
+          - country: "HR"
+            offset: 100
+            limit: 54
+          - country: "DE"
+            offset: 0
+            limit: 100
+          - country: "DE"
+            offset: 100
+            limit: 33
+          - country: "NL"
+            offset: 0
+            limit: 61
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install "psycopg[binary]>=3.2,<4" "requests>=2.32,<3" "beautifulsoup4>=4.12,<5"
+
+      - name: Run chunk
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          COUNTRY: ${{ matrix.country }}
+          OFFSET: ${{ matrix.offset }}
+          LIMIT: ${{ matrix.limit }}
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/worker.py <<'PY'
+
+          import concurrent.futures, difflib, json, os, re, time, unicodedata
+          from collections import Counter
+          from pathlib import Path
+          from urllib.parse import urlparse, parse_qs, unquote
+          import psycopg, requests
+          from bs4 import BeautifulSoup
+          from psycopg.rows import dict_row
+
+          COUNTRY=os.environ["COUNTRY"]; OFFSET=int(os.environ["OFFSET"]); LIMIT=int(os.environ["LIMIT"])
+          TIMEOUT=12; WORKERS=8
+          LANG={"PT":"pt","PL":"pl","HR":"hr","DE":"de","NL":"nl"}
+          CNAME={"PT":"Portugal","PL":"Poland","HR":"Croatia","DE":"Germany","NL":"Netherlands"}
+          BLOCKED=("wikipedia.org","wikidata.org","facebook.com","linkedin.com","instagram.com","youtube.com","studyportals.com","unirank.org","researchgate.net")
+          GENERIC={"university","universitat","universite","universita","universidade","college","school","hochschule","fachhochschule","akademia","academy","escola","instituto","institute","institut","superior","higher","applied","sciences","science","national","state","public","private","business","arts","art","music","design","hogeschool","polytechnic","faculty","department","szkola","szkoła","uczelnia","stichting","of","de","der","die","des","du","da","di","do","dos","the","and","et","i","im","in","zu","fur","für","w","u"}
+
+          def norm(v):
+              if not v:return ""
+              v=unicodedata.normalize("NFD",str(v))
+              v="".join(c for c in v if unicodedata.category(c)!="Mn")
+              v=re.sub(r"[^a-z0-9]+"," ",v.casefold().replace("&"," and "))
+              return re.sub(r"\s+"," ",v).strip()
+          def sim(a,b): return difflib.SequenceMatcher(None,norm(a),norm(b)).ratio()
+          def toks(n): return [t for t in dict.fromkeys(norm(n).split()) if len(t)>=3 and t not in GENERIC]
+          def cov(n,t):
+              ts=toks(n); h=norm(t)
+              return (sum(1 for x in ts if x in h)/len(ts)) if ts else 0
+          def clean_url(u):
+              try:
+                  p=urlparse(u)
+                  if not p.hostname or any(x in p.hostname.lower() for x in BLOCKED): return None
+                  return f"https://{p.hostname.lower()}/"
+              except: return None
+          def get(url,params=None):
+              r=requests.get(url,params=params,headers={"User-Agent":"UniMatch-phase4-v2/1.0"},timeout=TIMEOUT,allow_redirects=True)
+              r.raise_for_status(); return r
+
+          def load_rows():
+              with psycopg.connect(os.environ["SUPABASE_DB_URL"],autocommit=False) as conn:
+                  with conn.cursor(row_factory=dict_row) as cur:
+                      cur.execute("BEGIN TRANSACTION READ ONLY")
+                      cur.execute("select column_name from information_schema.columns where table_schema='public' and table_name='catalogue_providers'")
+                      cols={r["column_name"] for r in cur.fetchall()}
+                      city="city" if "city" in cols else "NULL::text AS city"
+                      cur.execute(f"""
+                          select id::text provider_id,name provider_name,country_code,{city}
+                          from public.catalogue_providers
+                          where country_code=%s and name is not null and btrim(name)<>''
+                            and (website is null or btrim(website)='')
+                          order by name,id offset %s limit %s
+                      """,(COUNTRY,OFFSET,LIMIT))
+                      rows=cur.fetchall()
+                  conn.rollback()
+              return rows
+
+          def wikidata(row):
+              try:
+                  s=get("https://www.wikidata.org/w/api.php",{
+                      "action":"wbsearchentities","search":row["provider_name"],"language":LANG[COUNTRY],
+                      "format":"json","limit":4,"type":"item"}).json()
+              except Exception:return []
+              out=[]
+              for h in s.get("search") or []:
+                  if sim(row["provider_name"],h.get("label",""))<0.86: continue
+                  q=h.get("id")
+                  try:
+                      e=get(f"https://www.wikidata.org/wiki/Special:EntityData/{q}.json").json()["entities"][q]
+                  except Exception: continue
+                  best=sim(row["provider_name"],h.get("label",""))
+                  for x in (e.get("labels") or {}).values():
+                      if isinstance(x,dict) and x.get("value"): best=max(best,sim(row["provider_name"],x["value"]))
+                  for cl in (e.get("claims") or {}).get("P856",[]):
+                      try:u=cl["mainsnak"]["datavalue"]["value"]
+                      except:continue
+                      u=clean_url(u)
+                      if u: out.append({"url":u,"source":"wikidata_P856","name_similarity":round(best,4)})
+              return out[:2]
+
+          def ddg_target(h):
+              if not h:return None
+              if h.startswith("//"):h="https:"+h
+              p=urlparse(h)
+              if "duckduckgo.com" in (p.hostname or ""):
+                  q=parse_qs(p.query)
+                  if q.get("uddg"): return unquote(q["uddg"][0])
+              return h
+
+          def web(row):
+              try:r=get("https://html.duckduckgo.com/html/",{"q":f'"{row["provider_name"]}" {CNAME[COUNTRY]} official'})
+              except Exception:return []
+              soup=BeautifulSoup(r.text,"html.parser"); out=[]
+              for res in soup.select(".result")[:5]:
+                  a=res.select_one("a.result__a")
+                  if not a:continue
+                  u=clean_url(ddg_target(a.get("href")))
+                  if not u:continue
+                  sn=res.select_one(".result__snippet")
+                  title=a.get_text(" ",strip=True); snippet=sn.get_text(" ",strip=True) if sn else ""
+                  s=sim(row["provider_name"],title); c=cov(row["provider_name"],title+" "+snippet)
+                  if s>=0.70 or c>=0.75: out.append({"url":u,"source":"web","title_similarity":round(s,4),"search_cov":round(c,4)})
+              return out[:2]
+
+          def probe(row,c):
+              try:
+                  r=get(c["url"])
+                  soup=BeautifulSoup(r.text[:700000],"html.parser")
+                  title=soup.title.get_text(" ",strip=True) if soup.title else ""
+                  text=title+" "+re.sub(r"\s+"," ",soup.get_text(" ",strip=True))[:120000]
+                  cv=cov(row["provider_name"],text); ex=norm(row["provider_name"]) in norm(text)
+                  score=(5 if ex else 0)+min(3,cv*3)
+                  if c["source"]=="wikidata_P856":
+                      score+=1.8+(0.8 if c.get("name_similarity",0)>=0.95 else 0)
+                  else:
+                      score+=0.5+(0.7 if c.get("title_similarity",0)>=0.90 else 0)
+                  return {"ok":True,"final_url":clean_url(r.url) or c["url"],"exact":ex,"coverage":round(cv,4),"score":round(score,4)}
+              except Exception as e:return {"ok":False,"error":f"{type(e).__name__}: {e}"}
+
+          def one(row):
+              cs=wikidata(row)
+              if len(cs)<2: cs+=web(row)
+              ded={}
+              for c in cs:
+                  ded.setdefault(c["url"],c)
+              cs=list(ded.values())[:2]
+              for c in cs:c["probe"]=probe(row,c)
+              live=[c for c in cs if c["probe"].get("ok")]
+              live.sort(key=lambda c:c["probe"].get("score",0),reverse=True)
+              out={"provider_id":row["provider_id"],"provider_name":row["provider_name"],"country_code":row["country_code"],"city":row.get("city"),"write_approved":False,"candidates":cs}
+              if not live:
+                  out["phase4_class"]="PHASE4_UNVERIFIED"; return out
+              b=live[0]; p=b["probe"]; margin=p["score"]-(live[1]["probe"]["score"] if len(live)>1 else 0)
+              strong_source=(b["source"]=="wikidata_P856" and b.get("name_similarity",0)>=0.94) or (b["source"]=="web" and b.get("title_similarity",0)>=0.90 and b.get("search_cov",0)>=0.80)
+              if p["score"]>=7 and margin>=0.7 and strong_source and (p["exact"] or p["coverage"]>=0.95):
+                  cls="PHASE4_STRONG"
+              elif p["score"]>=4.6 and (p["exact"] or p["coverage"]>=0.68):
+                  cls="PHASE4_REVIEW"
+              else: cls="PHASE4_REJECT"
+              out["phase4_class"]=cls; out["winner"]=b; out["score_margin"]=round(margin,4)
+              if cls in ("PHASE4_STRONG","PHASE4_REVIEW"):out["proposed_website"]=p["final_url"]
+              return out
+
+          rows=load_rows()
+          print(f"{COUNTRY} offset {OFFSET}: {len(rows)} rows",flush=True)
+          results=[]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
+              fs={pool.submit(one,r):r for r in rows}
+              for i,f in enumerate(concurrent.futures.as_completed(fs),1):
+                  r=fs[f]
+                  try:results.append(f.result())
+                  except Exception as e:results.append({"provider_id":r["provider_id"],"provider_name":r["provider_name"],"country_code":r["country_code"],"phase4_class":"PHASE4_UNVERIFIED","error":str(e),"write_approved":False})
+                  if i%20==0 or i==len(fs):print(f"{COUNTRY} {OFFSET}: {i}/{len(fs)}",flush=True)
+          results.sort(key=lambda x:(x["provider_name"],x["provider_id"]))
+          cc=Counter(x["phase4_class"] for x in results)
+          Path("phase4-chunk-output").mkdir(exist_ok=True)
+          Path(f"phase4-chunk-output/chunk-{COUNTRY}-{OFFSET:04d}.json").write_text(json.dumps({"country":COUNTRY,"offset":OFFSET,"rows_scanned":len(rows),"class_counts":dict(cc),"rows":results},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+
+          PY
+          python -u /tmp/worker.py
+
+      - name: Upload chunk
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase4-v2-chunk-${{ matrix.country }}-${{ matrix.offset }}
+          path: phase4-chunk-output/
+          if-no-files-found: warn
+          retention-days: 30
+
+  merge:
+    needs: audit
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: phase4-v2-chunk-*
+          path: downloaded-chunks
+
+      - name: Merge
+        shell: bash
+        run: |
+          cat > /tmp/merge.py <<'PY'
+
+          import json
+          from collections import Counter,defaultdict
+          from pathlib import Path
+          files=sorted(Path("downloaded-chunks").rglob("chunk-*.json"))
+          rows=[]
+          for f in files: rows.extend(json.loads(f.read_text(encoding="utf-8")).get("rows") or [])
+          rows.sort(key=lambda r:(r["country_code"],r["provider_name"],r["provider_id"]))
+          c=Counter(r["phase4_class"] for r in rows); pc=defaultdict(Counter)
+          for r in rows: pc[r["country_code"]][r["phase4_class"]]+=1
+          summary={"status":"SUCCESS","database_transaction":"READ ONLY","database_writes":0,"openalex_requests":0,"providers_scanned":len(rows),"phase4_strong":c.get("PHASE4_STRONG",0),"phase4_review":c.get("PHASE4_REVIEW",0),"phase4_reject":c.get("PHASE4_REJECT",0),"phase4_unverified":c.get("PHASE4_UNVERIFIED",0),"per_country":{k:dict(v) for k,v in pc.items()},"next_gate":"HUMAN_ARTIFACT_REVIEW_BEFORE_SAFE_WRITE"}
+          out=Path("scripts/data/provider-website-phase4-v2-chunked"); out.mkdir(parents=True,exist_ok=True)
+          sets={"strong":[r for r in rows if r["phase4_class"]=="PHASE4_STRONG"],"review":[r for r in rows if r["phase4_class"]=="PHASE4_REVIEW"],"reject":[r for r in rows if r["phase4_class"]=="PHASE4_REJECT"],"unverified":[r for r in rows if r["phase4_class"]=="PHASE4_UNVERIFIED"]}
+          (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n")
+          (out/"results.json").write_text(json.dumps({"summary":summary,"rows":rows},ensure_ascii=False,indent=2)+"\n")
+          for k,v in sets.items():(out/f"{k}.json").write_text(json.dumps(v,ensure_ascii=False,indent=2)+"\n")
+          print(json.dumps(summary,ensure_ascii=False,indent=2))
+
+          PY
+          python /tmp/merge.py
+
+      - name: Summary
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("scripts/data/provider-website-phase4-v2-chunked/summary.json").read_text())
+          with open("summary.md","w") as f:
+              f.write("# Phase 4 v2 chunked\n\n")
+              for k in ["providers_scanned","phase4_strong","phase4_review","phase4_reject","phase4_unverified","openalex_requests","database_writes"]:
+                  f.write(f"- {k}: **{r[k]}**\n")
+          PY
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: provider-website-phase4-v2-chunked-${{ github.run_id }}
+          path: scripts/data/provider-website-phase4-v2-chunked/
+          if-no-files-found: error
+          retention-days: 30

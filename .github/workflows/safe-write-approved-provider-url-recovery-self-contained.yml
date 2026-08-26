@@ -1,0 +1,282 @@
+name: SAFE WRITE approved provider URL recovery self-contained
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run dry_run first; use write only after a clean dry-run"
+        required: true
+        default: dry_run
+        type: choice
+        options:
+          - dry_run
+          - write
+
+permissions:
+  contents: read
+
+jobs:
+  safe-write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install psycopg
+        run: pip install "psycopg[binary]>=3.2,<4"
+
+      - name: SAFE WRITE approved 9 websites
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p scripts/data/provider-url-recovery-safe-write-self-contained
+
+          cat > /tmp/safe_write_approved9.py <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import psycopg
+          from psycopg.rows import dict_row
+
+          ROWS = [
+              {
+                  "provider_id": "77be0dc1-487f-543a-9b93-c2bf5c867aad",
+                  "provider_name": "Conservatorium van Amsterdam",
+                  "country_code": "NL",
+                  "website": "https://www.conservatoriumvanamsterdam.nl/",
+              },
+              {
+                  "provider_id": "321e0191-aa79-56c4-b371-59b09ae268dd",
+                  "provider_name": 'UNIVERSITATEA "BABEȘ-BOLYAI" DIN CLUJ-NAPOCA',
+                  "country_code": "RO",
+                  "website": "https://www.ubbcluj.ro/",
+              },
+              {
+                  "provider_id": "5b752407-bc98-52ef-ac98-dae426e46d48",
+                  "provider_name": "Ostravská univerzita",
+                  "country_code": "CZ",
+                  "website": "https://www.osu.cz/",
+              },
+              {
+                  "provider_id": "1d363ca5-307f-533d-a07a-695dc5dd80ca",
+                  "provider_name": "Sveučilište u Zagrebu, Filozofski fakultet",
+                  "country_code": "HR",
+                  "website": "https://www.ffzg.unizg.hr/",
+              },
+              {
+                  "provider_id": "d04e8709-c702-52f0-9fe0-60b5d098f4d6",
+                  "provider_name": "Università degli studi di L'Aquila",
+                  "country_code": "IT",
+                  "website": "https://www.univaq.it/",
+              },
+              {
+                  "provider_id": "96b32d9b-f15c-59dc-bf31-de6b3823756d",
+                  "provider_name": "Radboud Universiteit Nijmegen (RU) Radboud Docenten Academie",
+                  "country_code": "NL",
+                  "website": "https://www.ru.nl/over-ons/organisatie/faculteiten/radboud-docenten-academie",
+              },
+              {
+                  "provider_id": "cad1c67f-ee86-5b24-b043-9e7b48badf79",
+                  "provider_name": "Sveučilište u Zagrebu, Medicinski fakultet",
+                  "country_code": "HR",
+                  "website": "https://mef.unizg.hr/",
+              },
+              {
+                  "provider_id": "45c24884-dcba-5a5c-8b42-d306ada6b1ba",
+                  "provider_name": "Sveučilište u Zagrebu, Ekonomski fakultet",
+                  "country_code": "HR",
+                  "website": "https://www.efzg.unizg.hr/",
+              },
+              {
+                  "provider_id": "fa2df677-7e39-5883-8da6-ceb0f0ef3451",
+                  "provider_name": "CEU PU - Central European University Private University",
+                  "country_code": "AT",
+                  "website": "https://www.ceu.edu/",
+              },
+          ]
+
+          mode = os.environ.get("MODE", "dry_run")
+          if mode not in {"dry_run", "write"}:
+              raise SystemExit("Invalid MODE")
+
+          report = {
+              "mode": mode,
+              "expected_rows": len(ROWS),
+              "db_rows_found": 0,
+              "ready": 0,
+              "blockers": 0,
+              "written": 0,
+              "transaction_committed": False,
+              "website_only": True,
+              "existing_websites_overwritten": 0,
+              "network_requests": 0,
+              "rows": [],
+              "started_at": datetime.now(timezone.utc).isoformat(),
+          }
+
+          with psycopg.connect(os.environ["SUPABASE_DB_URL"], autocommit=False) as conn:
+              with conn.cursor(row_factory=dict_row) as cur:
+                  cur.execute("BEGIN TRANSACTION READ ONLY" if mode == "dry_run" else "BEGIN")
+
+                  ready = []
+                  blockers = []
+
+                  for wanted in ROWS:
+                      cur.execute(
+                          """
+                          select id::text as provider_id,
+                                 name as provider_name,
+                                 country_code,
+                                 website
+                          from public.catalogue_providers
+                          where id = %s::uuid
+                          """,
+                          (wanted["provider_id"],),
+                      )
+                      current = cur.fetchone()
+
+                      item = {
+                          "provider_id": wanted["provider_id"],
+                          "provider_name": wanted["provider_name"],
+                          "country_code": wanted["country_code"],
+                          "proposed_website": wanted["website"],
+                      }
+
+                      if not current:
+                          item["status"] = "BLOCKED_PROVIDER_ID_NOT_FOUND"
+                          blockers.append(item)
+                      else:
+                          report["db_rows_found"] += 1
+                          item["current_website"] = current.get("website")
+
+                          if current["provider_name"] != wanted["provider_name"]:
+                              item["status"] = "BLOCKED_PROVIDER_NAME_MISMATCH"
+                              blockers.append(item)
+                          elif current["country_code"] != wanted["country_code"]:
+                              item["status"] = "BLOCKED_COUNTRY_MISMATCH"
+                              blockers.append(item)
+                          elif isinstance(current.get("website"), str) and current["website"].strip():
+                              item["status"] = "BLOCKED_WEBSITE_ALREADY_NONEMPTY"
+                              blockers.append(item)
+                          else:
+                              item["status"] = "READY"
+                              ready.append(wanted)
+
+                      report["rows"].append(item)
+
+                  report["ready"] = len(ready)
+                  report["blockers"] = len(blockers)
+
+                  if blockers or len(ready) != len(ROWS):
+                      conn.rollback()
+                      report["status"] = "BLOCKED_NO_WRITES"
+                  elif mode == "dry_run":
+                      conn.rollback()
+                      report["status"] = "DRY_RUN_READY_FOR_HUMAN_APPROVAL"
+                  else:
+                      for wanted in ready:
+                          cur.execute(
+                              """
+                              update public.catalogue_providers
+                              set website = %s
+                              where id = %s::uuid
+                                and name = %s
+                                and country_code = %s
+                                and (website is null or btrim(website) = '')
+                              """,
+                              (
+                                  wanted["website"],
+                                  wanted["provider_id"],
+                                  wanted["provider_name"],
+                                  wanted["country_code"],
+                              ),
+                          )
+                          if cur.rowcount != 1:
+                              conn.rollback()
+                              report["blockers"] = 1
+                              report["status"] = "WRITE_ROLLED_BACK_ROWCOUNT_MISMATCH"
+                              break
+                          report["written"] += 1
+                      else:
+                          conn.commit()
+                          report["transaction_committed"] = True
+                          report["status"] = "SAFE_WRITE_COMMITTED_9_WEBSITES"
+
+          report["finished_at"] = datetime.now(timezone.utc).isoformat()
+
+          out = Path("scripts/data/provider-url-recovery-safe-write-self-contained")
+          out.mkdir(parents=True, exist_ok=True)
+          (out / "report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+
+          if report["blockers"]:
+              raise SystemExit(2)
+
+          PY
+
+          python /tmp/safe_write_approved9.py
+
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          REPORT="scripts/data/provider-url-recovery-safe-write-self-contained/report.json"
+          if [ -f "$REPORT" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          r = json.loads(Path(
+              "scripts/data/provider-url-recovery-safe-write-self-contained/report.json"
+          ).read_text(encoding="utf-8"))
+
+          lines = [
+              "# SAFE WRITE approved provider URL recovery — self-contained",
+              "",
+              f"- Mode: **{r['mode']}**",
+              f"- Expected rows: **{r['expected_rows']}**",
+              f"- DB rows found: **{r['db_rows_found']}**",
+              f"- Ready: **{r['ready']}**",
+              f"- Blockers: **{r['blockers']}**",
+              f"- Written: **{r['written']}**",
+              f"- Transaction committed: **{r['transaction_committed']}**",
+              f"- Status: **{r['status']}**",
+              "",
+              "- Website only: **yes**",
+              "- Existing website overwrite: **never**",
+              "- Network requests: **0**",
+              "- External manifest required: **no**",
+          ]
+          Path("safe-write-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+            cat safe-write-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-url-recovery-safe-write-self-contained-${{ github.run_id }}
+          path: scripts/data/provider-url-recovery-safe-write-self-contained/
+          if-no-files-found: warn
+          retention-days: 30

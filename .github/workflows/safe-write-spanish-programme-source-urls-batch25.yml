@@ -1,0 +1,260 @@
+name: SAFE WRITE Spanish programme source URLs batch 25
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run dry_run first; use write only after a clean dry-run"
+        required: true
+        default: dry_run
+        type: choice
+        options:
+          - dry_run
+          - write
+
+permissions:
+  contents: read
+
+jobs:
+  batch25:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install "psycopg[binary]>=3.2,<4"
+
+      - name: SAFE WRITE Batch 25
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p scripts/data/programme-source-url-safe-write-batch25
+
+          cat > /tmp/batch25.py <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import psycopg
+          from psycopg.rows import dict_row
+
+          ROWS = [
+              {
+                  "programme_id": "866d9910-b05e-5c42-b086-eb28cd98c7c8",
+                  "programme_name": "PCEO Grado en Economía / Grado en Administración y Dirección de Empresas - Bachelor in Business Administration",
+                  "country_code": "ES",
+                  "source_programme_id": "7001175",
+                  "source_url": "https://www.uspceu.com/oferta/grado/economia-administracion-direccion-empresas",
+              },
+              {
+                  "programme_id": "a7ab8b3e-ff76-53e3-8dde-b978e9e03f12",
+                  "programme_name": "Grado en Administración y Dirección de Empresas / Bachelor´s Degree in Business Administration and Management",
+                  "country_code": "ES",
+                  "source_programme_id": "2503418",
+                  "source_url": "https://universidadeuropea.com/grado-administracion-direccion-empresas-ade/madrid/",
+              },
+          ]
+
+          mode = os.environ.get("MODE", "dry_run")
+          if mode not in {"dry_run", "write"}:
+              raise SystemExit("Invalid MODE")
+
+          report = {
+              "batch": 25,
+              "mode": mode,
+              "expected_rows": len(ROWS),
+              "db_rows_found": 0,
+              "ready": 0,
+              "blockers": 0,
+              "written": 0,
+              "transaction_committed": False,
+              "field_written": "catalogue_programmes.source_url only",
+              "primary_provider_id_changed": False,
+              "matching_fields_changed": False,
+              "provider_rows_changed": False,
+              "offering_rows_changed": False,
+              "network_requests": 0,
+              "rows": [],
+              "started_at": datetime.now(timezone.utc).isoformat(),
+          }
+
+          with psycopg.connect(os.environ["SUPABASE_DB_URL"], autocommit=False) as conn:
+              with conn.cursor(row_factory=dict_row) as cur:
+                  if mode == "dry_run":
+                      cur.execute("BEGIN TRANSACTION READ ONLY")
+                  else:
+                      cur.execute("BEGIN")
+
+                  ready_rows = []
+                  blockers = []
+
+                  for wanted in ROWS:
+                      cur.execute(
+                          """
+                          select
+                              id::text as programme_id,
+                              name as programme_name,
+                              country_code,
+                              source_programme_id,
+                              source_url,
+                              primary_provider_id::text as primary_provider_id,
+                              matching_level,
+                              matching_field_text
+                          from public.catalogue_programmes
+                          where id = %s::uuid
+                          """,
+                          (wanted["programme_id"],),
+                      )
+                      current = cur.fetchone()
+
+                      item = {
+                          "programme_id": wanted["programme_id"],
+                          "programme_name": wanted["programme_name"],
+                          "country_code": wanted["country_code"],
+                          "source_programme_id": wanted["source_programme_id"],
+                          "proposed_source_url": wanted["source_url"],
+                      }
+
+                      if not current:
+                          item["status"] = "BLOCKED_PROGRAMME_ID_NOT_FOUND"
+                          blockers.append(item)
+                      else:
+                          report["db_rows_found"] += 1
+                          item["current_source_url"] = current.get("source_url")
+                          item["current_primary_provider_id"] = current.get("primary_provider_id")
+
+                          if current["programme_name"] != wanted["programme_name"]:
+                              item["status"] = "BLOCKED_PROGRAMME_NAME_MISMATCH"
+                              blockers.append(item)
+                          elif current["country_code"] != wanted["country_code"]:
+                              item["status"] = "BLOCKED_COUNTRY_MISMATCH"
+                              blockers.append(item)
+                          elif str(current["source_programme_id"]) != wanted["source_programme_id"]:
+                              item["status"] = "BLOCKED_SOURCE_PROGRAMME_ID_MISMATCH"
+                              blockers.append(item)
+                          elif isinstance(current.get("source_url"), str) and current["source_url"].strip():
+                              item["status"] = "BLOCKED_SOURCE_URL_ALREADY_NONEMPTY"
+                              blockers.append(item)
+                          else:
+                              item["status"] = "READY"
+                              ready_rows.append(wanted)
+
+                      report["rows"].append(item)
+
+                  report["ready"] = len(ready_rows)
+                  report["blockers"] = len(blockers)
+
+                  # All-or-nothing transaction.
+                  if blockers or len(ready_rows) != len(ROWS):
+                      conn.rollback()
+                      report["status"] = "BLOCKED_NO_WRITES"
+                  elif mode == "dry_run":
+                      conn.rollback()
+                      report["status"] = "DRY_RUN_READY_FOR_HUMAN_APPROVAL"
+                  else:
+                      for wanted in ready_rows:
+                          cur.execute(
+                              """
+                              update public.catalogue_programmes
+                              set source_url = %s
+                              where id = %s::uuid
+                                and name = %s
+                                and country_code = %s
+                                and source_programme_id::text = %s
+                                and (source_url is null or btrim(source_url) = '')
+                              """,
+                              (
+                                  wanted["source_url"],
+                                  wanted["programme_id"],
+                                  wanted["programme_name"],
+                                  wanted["country_code"],
+                                  wanted["source_programme_id"],
+                              ),
+                          )
+                          if cur.rowcount != 1:
+                              conn.rollback()
+                              report["blockers"] = 1
+                              report["status"] = "WRITE_ROLLED_BACK_ROWCOUNT_MISMATCH"
+                              break
+                          report["written"] += 1
+                      else:
+                          conn.commit()
+                          report["transaction_committed"] = True
+                          report["status"] = "SAFE_WRITE_BATCH25_COMMITTED_2_PROGRAMME_URLS"
+
+          report["finished_at"] = datetime.now(timezone.utc).isoformat()
+
+          out = Path("scripts/data/programme-source-url-safe-write-batch25/report.json")
+          out.write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+
+          if report["blockers"]:
+              raise SystemExit(2)
+          PY
+
+          python /tmp/batch25.py
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          REPORT="scripts/data/programme-source-url-safe-write-batch25/report.json"
+          if [ -f "$REPORT" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          r = json.loads(Path(
+              "scripts/data/programme-source-url-safe-write-batch25/report.json"
+          ).read_text(encoding="utf-8"))
+
+          lines = [
+              "# SAFE WRITE Spanish programme URLs — Batch 25",
+              "",
+              f"- Mode: **{r['mode']}**",
+              f"- Expected rows: **{r['expected_rows']}**",
+              f"- DB rows found: **{r['db_rows_found']}**",
+              f"- Ready: **{r['ready']}**",
+              f"- Blockers: **{r['blockers']}**",
+              f"- Written: **{r['written']}**",
+              f"- Transaction committed: **{r['transaction_committed']}**",
+              f"- Status: **{r['status']}**",
+              "",
+              "- Field written: **catalogue_programmes.source_url only**",
+              "- primary_provider_id changed: **no**",
+              "- Matching fields changed: **no**",
+              "- Provider rows changed: **no**",
+              "- Offering rows changed: **no**",
+              "- Existing source_url overwrite: **never**",
+              "- Network requests during SAFE_WRITE: **0**",
+          ]
+
+          Path("batch25-summary.md").write_text(
+              "\n".join(lines) + "\n",
+              encoding="utf-8",
+          )
+          PY
+            cat batch25-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: programme-source-url-safe-write-batch25-${{ github.run_id }}
+          path: scripts/data/programme-source-url-safe-write-batch25/
+          if-no-files-found: warn
+          retention-days: 30

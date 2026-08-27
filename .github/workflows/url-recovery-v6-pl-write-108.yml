@@ -1,0 +1,236 @@
+name: URL Recovery V6 PL Write 108
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run audit first, then write"
+        required: true
+        default: audit
+        type: choice
+        options:
+          - audit
+          - write
+
+permissions:
+  contents: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      MODE: ${{ inputs.mode }}
+      EXPECTED_COUNT: "108"
+      EXPECTED_SHA256: "940645496412a7415cb8d6ef2b2991db39d0787f013a94c88be33b890ca12848"
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL missing"; exit 1; }
+          command -v psql >/dev/null
+          case "$MODE" in audit|write) ;; *) echo "Invalid mode"; exit 1 ;; esac
+
+      - name: Restore frozen manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/v6pl108
+          cat > /tmp/v6pl108/manifest.b64 <<'B64'
+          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
+          B64
+          tr -d '\n\r ' < /tmp/v6pl108/manifest.b64 | base64 -d | gzip -d > /tmp/v6pl108/manifest.tsv
+          actual_sha="$(sha256sum /tmp/v6pl108/manifest.tsv | awk '{print $1}')"
+          test "$actual_sha" = "$EXPECTED_SHA256"
+          rows="$(( $(wc -l < /tmp/v6pl108/manifest.tsv) - 1 ))"
+          test "$rows" = "$EXPECTED_COUNT"
+          echo "FROZEN_V6_PL_MANIFEST_OK_$rows"
+          echo "SHA256=$actual_sha"
+
+      - name: SAFE_WRITE audit
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          CREATE TEMP TABLE v6_manifest (provider_id uuid PRIMARY KEY,provider_name text NOT NULL,country_code text NOT NULL,website text NOT NULL);
+          \copy v6_manifest (provider_id,provider_name,country_code,website) FROM '/tmp/v6pl108/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+          BEGIN TRANSACTION READ ONLY;
+
+          \echo '--- V6 PL 108 SAFE_WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v6_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN v6_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v6_manifest m ON m.provider_id=p.id WHERE p.name=m.provider_name AND p.country_code=m.country_code AND p.country_code='PL' AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*) FROM v6_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id WHERE p.id IS NULL OR p.name<>m.provider_name OR COALESCE(p.country_code,'')<>m.country_code OR m.country_code<>'PL' OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          \echo '--- PROGRAMMES AFFECTED ---'
+          WITH linked AS (
+            SELECT cp.id AS programme_id FROM catalogue_programmes cp JOIN v6_manifest m ON cp.primary_provider_id=m.provider_id
+            UNION
+            SELECT co.programme_id FROM catalogue_offerings co JOIN v6_manifest m ON co.provider_id=m.provider_id
+          )
+          SELECT count(DISTINCT programme_id) AS programmes_affected FROM linked;
+
+          \echo '--- BLOCKER DETAIL (must be empty) ---'
+          SELECT m.provider_id,m.provider_name,m.country_code,p.name AS db_name,p.country_code AS db_country,p.website AS db_website
+          FROM v6_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+          WHERE p.id IS NULL OR p.name<>m.provider_name OR COALESCE(p.country_code,'')<>m.country_code OR m.country_code<>'PL' OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL
+          ORDER BY m.provider_name;
+
+          DO $$
+          DECLARE e integer; r integer;
+          BEGIN
+            SELECT count(*) INTO e FROM v6_manifest;
+            SELECT count(*) INTO r FROM catalogue_providers p JOIN v6_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name AND p.country_code=m.country_code AND p.country_code='PL'
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF e<>108 OR r<>e THEN RAISE EXCEPTION 'V6 PL gate failed: expected %, ready %',e,r; END IF;
+          END $$;
+
+          \echo DRY_RUN_OK_V6_PL_108
+          ROLLBACK;
+          SQL
+
+      - name: SAFE_WRITE commit
+        if: ${{ inputs.mode == 'write' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          BEGIN;
+          CREATE TEMP TABLE v6_manifest (provider_id uuid PRIMARY KEY,provider_name text NOT NULL,country_code text NOT NULL,website text NOT NULL) ON COMMIT DROP;
+          \copy v6_manifest (provider_id,provider_name,country_code,website) FROM '/tmp/v6pl108/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          SELECT p.id FROM catalogue_providers p JOIN v6_manifest m ON m.provider_id=p.id FOR UPDATE OF p;
+
+          \echo '--- V6 PL 108 WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v6_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN v6_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v6_manifest m ON m.provider_id=p.id WHERE p.name=m.provider_name AND p.country_code=m.country_code AND p.country_code='PL' AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*) FROM v6_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id WHERE p.id IS NULL OR p.name<>m.provider_name OR COALESCE(p.country_code,'')<>m.country_code OR m.country_code<>'PL' OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          DO $$
+          DECLARE e integer; r integer;
+          BEGIN
+            SELECT count(*) INTO e FROM v6_manifest;
+            SELECT count(*) INTO r FROM catalogue_providers p JOIN v6_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name AND p.country_code=m.country_code AND p.country_code='PL'
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF e<>108 OR r<>e THEN RAISE EXCEPTION 'V6 PL write gate failed: expected %, ready %',e,r; END IF;
+          END $$;
+
+          UPDATE catalogue_providers p
+          SET website=m.website
+          FROM v6_manifest m
+          WHERE p.id=m.provider_id
+            AND p.name=m.provider_name
+            AND p.country_code=m.country_code
+            AND p.country_code='PL'
+            AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+
+          DO $$
+          DECLARE remaining integer;
+          BEGIN
+            SELECT count(*) INTO remaining
+            FROM catalogue_providers p JOIN v6_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name AND p.country_code=m.country_code AND p.country_code='PL'
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF remaining<>0 THEN RAISE EXCEPTION 'V6 PL verification failed: % rows still blank',remaining; END IF;
+          END $$;
+
+          COMMIT;
+          \echo COMMITTED_V6_PL_108
+          SQL
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          {
+            echo "# URL Recovery V6 PL — 108 exact RAD-on"
+            echo
+            echo "- Mode: **$MODE**"
+            echo "- Frozen providers: **108**"
+            echo "- Evidence: **exact current institution name in official RAD-on registry**"
+            echo "- Excluded before freeze: **1 false near-match + 1 malformed registry URL**"
+            echo "- Manifest SHA-256: \`$EXPECTED_SHA256\`"
+          } >> "$GITHUB_STEP_SUMMARY"

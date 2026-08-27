@@ -1,0 +1,397 @@
+name: URL Recovery V7 Non-FR-PT Exact
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL missing"; exit 1; }
+          command -v psql >/dev/null
+          command -v python >/dev/null
+          mkdir -p /tmp/v7
+
+      - name: Export remaining providers and known evidence READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \copy (SELECT p.id AS provider_id,p.name AS provider_name,p.country_code,COALESCE(p.source_provider_id,'') AS source_provider_id FROM catalogue_providers p WHERE p.country_code NOT IN ('FR','PT') AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL ORDER BY p.country_code,p.name,p.id) TO '/tmp/v7/missing.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+          \copy (SELECT p.id AS provider_id,p.name AS provider_name,p.country_code,COALESCE(p.source_provider_id,'') AS source_provider_id,p.website FROM catalogue_providers p WHERE p.country_code NOT IN ('FR','PT') AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL ORDER BY p.country_code,p.name,p.id) TO '/tmp/v7/known.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+          SQL
+
+          echo "missing=$(( $(wc -l < /tmp/v7/missing.tsv) - 1 ))"
+          echo "known=$(( $(wc -l < /tmp/v7/known.tsv) - 1 ))"
+
+      - name: Exact registry sweep
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/v7/recover.py <<'PY'
+          import csv,json,re,time,unicodedata,urllib.parse,urllib.request
+          from collections import Counter,defaultdict
+          from concurrent.futures import ThreadPoolExecutor,as_completed
+          from pathlib import Path
+
+          OUT=Path('/tmp/v7')
+          UA='Mozilla/5.0 (compatible; UniMatch-URL-Recovery/7.0; +https://unimatch-finder-zeta.vercel.app)'
+          ROR='https://api.ror.org/v2/organizations'
+          BLOCKED=('wikipedia.org','wikidata.org','facebook.com','instagram.com','linkedin.com',
+                   'youtube.com','youtu.be','twitter.com','x.com','google.com','studyportals.com',
+                   'mastersportal.com','bachelorsportal.com','unirank.org','4icu.org')
+
+          # Explicit branch/subunit markers. Standalone "Institute/Institut" is intentionally NOT included.
+          SUBUNIT_RE=re.compile(
+              r'\b(faculty|facult[eé]|faculdade|fakult[aä]t|fakulta|wydzia[lł]|'
+              r'department|departement|dipartimento|departamento|katedra|'
+              r'campus|branch|filia|filiala|succursale|odjel|odsjek)\b', re.I
+          )
+          COMPOSITE_RE=re.compile(
+              r'(?:;|\||\s/\s)|(?:^|\s)\d+\)|,\s*(?:University|Universit|Universität|'
+              r'Università|Universidade|Uniwersytet|Akademia|Academy|Hochschule|'
+              r'Institut|Institute|College|School)', re.I
+          )
+
+          def norm(s):
+              s=unicodedata.normalize('NFKD',str(s or '')).encode('ascii','ignore').decode().lower()
+              return re.sub(r'[^a-z0-9]+',' ',s).strip()
+
+          def host(u):
+              h=(urllib.parse.urlsplit(u or '').hostname or '').lower().strip('.')
+              return h[4:] if h.startswith('www.') else h
+
+          def valid_url(u):
+              if not isinstance(u,str):return False
+              u=u.strip()
+              if not u.startswith(('http://','https://')):return False
+              h=host(u)
+              return bool(h) and not any(h==b or h.endswith('.'+b) for b in BLOCKED)
+
+          def canonical(u):
+              try:
+                  p=urllib.parse.urlsplit(u.strip())
+                  if not p.hostname:return u.strip()
+                  return urllib.parse.urlunsplit((p.scheme or 'https',p.netloc,p.path or '/','',''))
+              except:return u.strip()
+
+          def load(path):
+              with open(path,encoding='utf-8',newline='') as f:
+                  return list(csv.DictReader(f,delimiter='\t'))
+
+          missing=load(OUT/'missing.tsv')
+          known=load(OUT/'known.tsv')
+
+          known_source=defaultdict(set)
+          for r in known:
+              sid=r.get('source_provider_id','').strip()
+              u=r.get('website','').strip()
+              if sid and valid_url(u):
+                  known_source[(r['country_code'],sid)].add(canonical(u))
+
+          def country_codes(item):
+              out=set()
+              for loc in item.get('locations') or []:
+                  gd=(loc or {}).get('geonames_details') or {}
+                  cc=(gd.get('country_code') or '').upper()
+                  if cc:out.add(cc)
+              return out
+
+          def exact_names(item,pname):
+              pn=norm(pname)
+              hits=[]
+              for n in item.get('names') or []:
+                  v=(n or {}).get('value') or ''
+                  if norm(v)==pn:
+                      hits.append({
+                          'value':v,
+                          'types':(n or {}).get('types') or [],
+                          'lang':(n or {}).get('lang')
+                      })
+              return hits
+
+          def websites(item):
+              vals=[]
+              for link in item.get('links') or []:
+                  if isinstance(link,dict) and link.get('type')=='website':
+                      u=(link.get('value') or '').strip()
+                      if valid_url(u):vals.append(canonical(u))
+              # v2 domains can safely provide a homepage fallback when no website link is present.
+              if not vals:
+                  for d in item.get('domains') or []:
+                      d=(d or '').strip().lower()
+                      if d and '.' in d and not any(d==b or d.endswith('.'+b) for b in BLOCKED):
+                          vals.append('https://'+d+'/')
+              # one host only
+              by={}
+              for u in vals:
+                  by.setdefault(host(u),u)
+              return list(by.values())
+
+          def ror_exact(p):
+              name=p['provider_name']
+              cc=p['country_code'].upper()
+              # exact phrase search; ROR advises quotes for exact strings.
+              q='"'+name.replace('"','\\"')+'"'
+              url=ROR+'?'+urllib.parse.urlencode({'query':q})
+              req=urllib.request.Request(url,headers={'User-Agent':UA,'Accept':'application/json'})
+              with urllib.request.urlopen(req,timeout=25) as r:
+                  data=json.load(r)
+
+              candidates=[]
+              for item in data.get('items') or []:
+                  if cc not in country_codes(item):continue
+                  hits=exact_names(item,name)
+                  if not hits:continue
+                  sites=websites(item)
+                  if len(sites)!=1:continue
+                  candidates.append({
+                      'ror_id':item.get('id'),
+                      'website':sites[0],
+                      'matched_names':hits,
+                      'status':((item.get('status') or 'active')),
+                      'types':item.get('types') or [],
+                  })
+
+              # Deduplicate exact same ROR id/host.
+              uniq={}
+              for c in candidates:
+                  key=(c['ror_id'],host(c['website']))
+                  uniq[key]=c
+              return list(uniq.values())
+
+          def one(p):
+              name=p['provider_name']
+              cc=p['country_code']
+              sid=p.get('source_provider_id','').strip()
+              subunit=bool(SUBUNIT_RE.search(name))
+              composite=bool(COMPOSITE_RE.search(name)) or len(name)>180
+
+              out={
+                  **p,
+                  'classification':'REVIEW',
+                  'reason':'NO_UNIQUE_EXACT_EVIDENCE',
+                  'proposed_website':'',
+                  'subunit_flag':subunit,
+                  'composite_flag':composite,
+                  'evidence':[],
+              }
+
+              # Existing exact source ID in our own catalogue is strongest and does not need internet.
+              if sid:
+                  sites=known_source.get((cc,sid),set())
+                  if len(sites)==1:
+                      u=next(iter(sites))
+                      out.update({
+                          'classification':'AUTO_READY',
+                          'reason':'LOCAL_EXACT_SOURCE_PROVIDER_ID',
+                          'proposed_website':u,
+                          'evidence':[{'source':'LOCAL_SOURCE_ID','website':u}]
+                      })
+                      return out
+                  elif len(sites)>1:
+                      out['reason']='LOCAL_SOURCE_ID_CONFLICT'
+                      return out
+
+              # Do not assign parent organization homepages to obvious branches/subunits/composite rows.
+              if subunit:
+                  out['reason']='SUBUNIT_REQUIRES_EXACT_SUBUNIT_URL'
+                  return out
+              if composite:
+                  out['reason']='COMPOSITE_PROVIDER_NAME'
+                  return out
+
+              try:
+                  cand=ror_exact(p)
+              except Exception as e:
+                  out['reason']='ROR_FETCH_'+type(e).__name__
+                  return out
+
+              out['evidence']=cand
+              if len(cand)==1:
+                  c=cand[0]
+                  out.update({
+                      'classification':'AUTO_READY',
+                      'reason':'ROR_EXACT_NAME_COUNTRY_UNIQUE',
+                      'proposed_website':c['website'],
+                      'ror_id':c['ror_id'],
+                  })
+              elif len(cand)>1:
+                  hosts={host(c['website']) for c in cand}
+                  if len(hosts)==1:
+                      c=cand[0]
+                      out.update({
+                          'classification':'AUTO_READY',
+                          'reason':'ROR_EXACT_MULTI_RECORD_SAME_DOMAIN',
+                          'proposed_website':c['website'],
+                          'ror_ids':[x['ror_id'] for x in cand],
+                      })
+                  else:
+                      out['reason']='ROR_EXACT_AMBIGUOUS'
+              return out
+
+          results=[]
+          with ThreadPoolExecutor(max_workers=8) as ex:
+              futs={ex.submit(one,p):p for p in missing}
+              done=0
+              for fut in as_completed(futs):
+                  p=futs[fut]
+                  try:results.append(fut.result())
+                  except Exception as e:
+                      results.append({**p,'classification':'REVIEW','reason':'WORKER_'+type(e).__name__,'proposed_website':''})
+                  done+=1
+                  if done%50==0:print(f'processed={done}/{len(missing)}',flush=True)
+
+          results.sort(key=lambda x:(x['country_code'],x['provider_name'],x['provider_id']))
+          auto=[x for x in results if x.get('classification')=='AUTO_READY']
+          review=[x for x in results if x.get('classification')!='AUTO_READY']
+
+          # No duplicate providers. Detect suspicious mass reuse of one host before even making a manifest.
+          assert len({x['provider_id'] for x in auto})==len(auto)
+          hc=Counter(host(x['proposed_website']) for x in auto)
+          suspicious_hosts={h:n for h,n in hc.items() if n>5}
+          if suspicious_hosts:
+              # Do not auto-write mass-shared domains; demote them for review.
+              demote_hosts=set(suspicious_hosts)
+              new_auto=[];new_review=list(review)
+              for x in auto:
+                  if host(x['proposed_website']) in demote_hosts:
+                      x=dict(x)
+                      x['classification']='REVIEW'
+                      x['reason']='MASS_SHARED_DOMAIN_REVIEW'
+                      new_review.append(x)
+                  else:new_auto.append(x)
+              auto=new_auto;review=new_review
+              results=sorted(auto+review,key=lambda x:(x['country_code'],x['provider_name'],x['provider_id']))
+              hc=Counter(host(x['proposed_website']) for x in auto)
+
+          with open(OUT/'manifest.tsv','w',encoding='utf-8',newline='') as f:
+              w=csv.writer(f,delimiter='\t',lineterminator='\n')
+              w.writerow(['provider_id','provider_name','country_code','website'])
+              for x in auto:
+                  w.writerow([x['provider_id'],x['provider_name'],x['country_code'],x['proposed_website']])
+
+          for fn,data in [('all-results.json',results),('auto-ready.json',auto),('review.json',review)]:
+              json.dump(data,open(OUT/fn,'w',encoding='utf-8'),ensure_ascii=False,indent=2)
+
+          summary={
+              'version':7,
+              'scope':'NON_FR_PT_EXACT',
+              'scanned':len(results),
+              'auto_ready':len(auto),
+              'review':len(review),
+              'by_country_scanned':dict(Counter(x['country_code'] for x in results)),
+              'by_country_auto':dict(Counter(x['country_code'] for x in auto)),
+              'auto_sources':dict(Counter(x['reason'] for x in auto)),
+              'review_reasons':dict(Counter(x['reason'] for x in review)),
+              'distinct_auto_domains':len(hc),
+              'max_auto_per_domain':max(hc.values()) if hc else 0,
+          }
+          json.dump(summary,open(OUT/'summary.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+
+          print('--- V7 NON-FR/PT EXACT SWEEP ---')
+          for k,v in summary.items():print(f'{k}={v}')
+          PY
+
+          python /tmp/v7/recover.py
+
+      - name: SAFE_WRITE gate READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+          rows="$(( $(wc -l < /tmp/v7/manifest.tsv) - 1 ))"
+          echo "manifest_rows=$rows"
+
+          if [[ "$rows" -eq 0 ]]; then
+            echo "No AUTO_READY rows; safe stop."
+            exit 0
+          fi
+
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          CREATE TEMP TABLE v7_manifest (provider_id uuid PRIMARY KEY,provider_name text NOT NULL,country_code text NOT NULL,website text NOT NULL);
+          \copy v7_manifest (provider_id,provider_name,country_code,website) FROM '/tmp/v7/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+          BEGIN TRANSACTION READ ONLY;
+
+          \echo '--- V7 NON-FR/PT SAFE_WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v7_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN v7_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v7_manifest m ON m.provider_id=p.id WHERE p.name=m.provider_name AND p.country_code=m.country_code AND p.country_code NOT IN ('FR','PT') AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*) FROM v7_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id WHERE p.id IS NULL OR p.name<>m.provider_name OR COALESCE(p.country_code,'')<>m.country_code OR m.country_code IN ('FR','PT') OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          \echo '--- PROGRAMMES AFFECTED ---'
+          WITH linked AS (
+            SELECT cp.id AS programme_id FROM catalogue_programmes cp JOIN v7_manifest m ON cp.primary_provider_id=m.provider_id
+            UNION
+            SELECT co.programme_id FROM catalogue_offerings co JOIN v7_manifest m ON co.provider_id=m.provider_id
+          )
+          SELECT count(DISTINCT programme_id) AS programmes_affected FROM linked;
+
+          \echo '--- BLOCKER DETAIL (must be empty) ---'
+          SELECT m.provider_id,m.provider_name,m.country_code,p.name AS db_name,p.country_code AS db_country,p.website AS db_website
+          FROM v7_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+          WHERE p.id IS NULL OR p.name<>m.provider_name OR COALESCE(p.country_code,'')<>m.country_code OR m.country_code IN ('FR','PT') OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL
+          ORDER BY m.country_code,m.provider_name;
+
+          DO $$
+          DECLARE e integer; r integer;
+          BEGIN
+            SELECT count(*) INTO e FROM v7_manifest;
+            SELECT count(*) INTO r FROM catalogue_providers p JOIN v7_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name AND p.country_code=m.country_code AND p.country_code NOT IN ('FR','PT')
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF r<>e THEN RAISE EXCEPTION 'V7 gate failed: expected %, ready %',e,r; END IF;
+          END $$;
+
+          \echo V7_NON_FR_PT_DRY_RUN_OK
+          ROLLBACK;
+          SQL
+
+      - name: Upload audit artifact
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-recovery-v7-non-fr-pt-exact
+          path: |
+            /tmp/v7/summary.json
+            /tmp/v7/manifest.tsv
+            /tmp/v7/auto-ready.json
+            /tmp/v7/review.json
+            /tmp/v7/all-results.json
+          retention-days: 30
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,os
+          p='/tmp/v7/summary.json'
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
+              f.write('# URL Recovery V7 — Non-FR/PT Exact Sweep\n\n')
+              if not os.path.exists(p):
+                  f.write('Audit did not reach summary generation.\n')
+              else:
+                  s=json.load(open(p,encoding='utf-8'))
+                  f.write(f"- Scanned: **{s['scanned']}**\n")
+                  f.write(f"- AUTO_READY: **{s['auto_ready']}**\n")
+                  f.write(f"- REVIEW: **{s['review']}**\n")
+                  f.write(f"- AUTO by country: `{s['by_country_auto']}`\n")
+                  f.write(f"- AUTO sources: `{s['auto_sources']}`\n")
+                  f.write(f"- Distinct AUTO domains: **{s['distinct_auto_domains']}**\n")
+                  f.write(f"- Max AUTO providers sharing one domain: **{s['max_auto_per_domain']}**\n")
+                  f.write(f"- Review reasons: `{s['review_reasons']}`\n\n")
+                  f.write('**READ ONLY — no database write was performed.**\n')
+          PY

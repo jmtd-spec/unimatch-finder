@@ -1,0 +1,808 @@
+name: URL Recovery Auto V3
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "audit first; write only from a frozen V3 audit artifact"
+        required: true
+        default: audit
+        type: choice
+        options:
+          - audit
+          - write
+      v2_run_id:
+        description: "AUDIT only: V2 audit run ID to re-filter (no new ROR/Wikidata sweep)"
+        required: false
+        default: "33020660946"
+        type: string
+      source_run_id:
+        description: "WRITE only: successful V3 AUDIT run ID"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      MODE: ${{ inputs.mode }}
+      V2_RUN_ID: ${{ inputs.v2_run_id }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+      V3_WORKERS: "10"
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL is missing"; exit 1; }
+          command -v psql >/dev/null 2>&1 || { echo "psql is unavailable"; exit 1; }
+          command -v python >/dev/null 2>&1 || { echo "python is unavailable"; exit 1; }
+          case "$MODE" in audit|write) ;; *) echo "Invalid mode: $MODE"; exit 1;; esac
+          if [[ "$MODE" == "audit" ]]; then
+            [[ "$V2_RUN_ID" =~ ^[0-9]+$ ]] || { echo "audit requires the V2 run ID"; exit 1; }
+          else
+            [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "write requires source_run_id from a successful V3 audit"; exit 1; }
+          fi
+          mkdir -p /tmp/url-v3/v2 /tmp/url-v3/out
+
+      - name: Download frozen V2 audit artifact
+        if: ${{ inputs.mode == 'audit' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: url-recovery-auto-manifest
+          path: /tmp/url-v3/v2
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.v2_run_id }}
+
+      - name: Validate V2 artifact
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          p=Path('/tmp/url-v3/v2')
+          for fn in ['summary.json','manifest.tsv','manifest.sha256','auto-ready.json','all-results.json']:
+              assert (p/fn).is_file(), f'missing V2 artifact file: {fn}'
+          s=json.load(open(p/'summary.json',encoding='utf-8'))
+          assert int(s.get('version',0)) == 2, s.get('version')
+          digest=hashlib.sha256((p/'manifest.tsv').read_bytes()).hexdigest()
+          expected=(p/'manifest.sha256').read_text().split()[0]
+          assert digest == expected, f'V2 SHA mismatch: {digest} != {expected}'
+          print(f"V2_ARTIFACT_OK scanned={s.get('scanned')} auto_ready={s.get('auto_ready')} sha256={digest}")
+          PY
+
+      - name: Export current provider/programme evidence READ ONLY
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          PGOPTIONS="-c default_transaction_read_only=on" \
+          psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 -c "COPY (
+            SELECT p.id::text AS provider_id,
+                   p.name AS provider_name,
+                   COALESCE(p.country_code,'') AS country_code
+            FROM catalogue_providers p
+            WHERE NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL
+            ORDER BY p.id
+          ) TO STDOUT WITH (FORMAT csv, DELIMITER E'\\t', HEADER true, ENCODING 'UTF8');" \
+          > /tmp/url-v3/current_missing.tsv
+
+          PGOPTIONS="-c default_transaction_read_only=on" \
+          psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 -c "COPY (
+            WITH links AS (
+              SELECT cp.primary_provider_id AS provider_id,
+                     cp.id AS programme_id,
+                     'PRIMARY'::text AS relation_type,
+                     cp.source_url
+              FROM catalogue_programmes cp
+              WHERE cp.primary_provider_id IS NOT NULL
+
+              UNION ALL
+
+              SELECT co.provider_id,
+                     co.programme_id,
+                     'OFFERING'::text AS relation_type,
+                     cp.source_url
+              FROM catalogue_offerings co
+              JOIN catalogue_programmes cp ON cp.id = co.programme_id
+              WHERE co.provider_id IS NOT NULL
+            )
+            SELECT l.provider_id::text,
+                   l.programme_id::text,
+                   l.relation_type,
+                   COALESCE(l.source_url,'') AS source_url
+            FROM links l
+            JOIN catalogue_providers p ON p.id=l.provider_id
+            WHERE NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL
+            ORDER BY l.provider_id, l.programme_id, l.relation_type
+          ) TO STDOUT WITH (FORMAT csv, DELIMITER E'\\t', HEADER true, ENCODING 'UTF8');" \
+          > /tmp/url-v3/programme_links.tsv
+
+          echo "CURRENT_MISSING=$(($(wc -l < /tmp/url-v3/current_missing.tsv)-1))"
+          echo "PROGRAMME_LINK_ROWS=$(($(wc -l < /tmp/url-v3/programme_links.tsv)-1))"
+
+      - name: Re-filter V2 and recover from programme URLs
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/url-v3/filter_v3.py <<'PY'
+          import csv
+          import hashlib
+          import html
+          import json
+          import os
+          import re
+          import socket
+          import ssl
+          import threading
+          import time
+          import unicodedata
+          import urllib.parse
+          import urllib.request
+          from collections import Counter, defaultdict
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+          from difflib import SequenceMatcher
+          from pathlib import Path
+
+          ROOT=Path('/tmp/url-v3')
+          V2=ROOT/'v2'
+          OUT=ROOT/'out'
+          WORKERS=max(1,min(int(os.getenv('V3_WORKERS','10')),16))
+          USER_AGENT='UniMatch-URL-Recovery-Auto-V3/3.0 (+https://github.com/jmtd-spec/unimatch-finder)'
+          socket.setdefaulttimeout(15)
+          TLS=ssl.create_default_context()
+
+          BAD_HOST_FRAGMENTS={
+              'wikipedia.org','wikidata.org','facebook.com','instagram.com','linkedin.com','youtube.com','youtu.be',
+              'x.com','twitter.com','tiktok.com','studyportals.com','mastersportal.com','bachelorsportal.com',
+              'phdportal.com','shortcoursesportal.com','educations.com','bachelorstudies.com','masterstudies.com',
+              'keystoneacademic.com','applyboard.com','hotcoursesabroad.com','universityguru.com','4icu.org','unirank.org',
+              'researchgate.net','academia.edu','google.com','bing.com','yahoo.com'
+          }
+          SUSPICIOUS_TITLE_WORDS={
+              'casino','slot','slots','poker','betting','sportsbook','gambling','jackpot','togel','gacor','jp','gamers',
+              'domain for sale','buy this domain','parked domain','sedo','godaddy','namecheap parking','404 not found'
+          }
+          GENERIC_TOKENS={
+              'university','universite','universitat','universita','universiteit','universidade','universidad','universytet',
+              'hochschule','college','academy','akademia','school','ecole','lycee','institut','institute','instituto',
+              'polytechnic','politecnico','politechnika','faculty','faculte','faculdade','fakultat','fakultaet','department',
+              'departement','centre','center','centro','superior','higher','education','sciences','science','applied','of','the',
+              'de','du','des','da','do','dos','das','di','del','della','der','die','fur','fuer','for','and','et','e','y','w','im','in'
+          }
+          SUBUNIT_WORDS={'faculty','faculte','faculdade','fakultat','fakultaet','department','departement','ufr','campus','site'}
+          GENERIC_PATH_SEGMENTS={'en','fr','de','pt','pl','it','es','nl','home','homepage','index','study','studies','course','courses','program','programs','programme','programmes','education','admissions','admission','apply','application','international','students','student','academics','academic','degree','degrees','catalog','catalogue'}
+
+          probe_cache={}
+          probe_lock=threading.Lock()
+
+          def norm(s):
+              s=unicodedata.normalize('NFKD',s or '')
+              s=''.join(ch for ch in s if not unicodedata.combining(ch))
+              s=s.lower().replace('&',' and ')
+              s=re.sub(r'[^a-z0-9]+',' ',s)
+              return ' '.join(s.split())
+
+          def sim(a,b):
+              a,b=norm(a),norm(b)
+              if not a or not b: return 0.0
+              return SequenceMatcher(None,a,b).ratio()
+
+          def toks(s,salient=False):
+              xs=[x for x in norm(s).split() if len(x)>=2]
+              if salient: xs=[x for x in xs if x not in GENERIC_TOKENS and len(x)>=3]
+              return xs
+
+          def coverage(name,text):
+              need=set(toks(name,True)); have=set(toks(text,False))
+              if not need: return 0.0
+              return len(need & have)/len(need)
+
+          def is_subunit(name):
+              return bool(set(toks(name,False)) & SUBUNIT_WORDS)
+
+          def multipart_state(name):
+              parts=[norm(x) for x in re.split(r'\s*[,;|]\s*|\s+/\s+',name or '') if norm(x)]
+              if len(parts)<=1: return 'single'
+              return 'repeated' if len(set(parts))==1 else 'distinct'
+
+          def canonical_name(name):
+              if multipart_state(name)=='repeated':
+                  return next(x.strip() for x in re.split(r'\s*[,;|]\s*|\s+/\s+',name) if x.strip())
+              return name
+
+          def host_of(url):
+              try:
+                  h=(urllib.parse.urlsplit(url or '').hostname or '').lower().strip('.')
+                  return h[4:] if h.startswith('www.') else h
+              except Exception: return ''
+
+          def bad_host(h):
+              return (not h) or any(h==x or h.endswith('.'+x) for x in BAD_HOST_FRAGMENTS)
+
+          def host_matches(a,b):
+              a=(a or '').lower().strip('.').removeprefix('www.')
+              b=(b or '').lower().strip('.').removeprefix('www.')
+              return bool(a and b and (a==b or a.endswith('.'+b) or b.endswith('.'+a)))
+
+          def clean_url(url):
+              try:
+                  p=urllib.parse.urlsplit((url or '').strip())
+                  if p.scheme not in ('http','https') or not p.hostname: return None
+                  if bad_host(host_of(url)): return None
+                  path=re.sub(r'/+','/',p.path or '/')
+                  return urllib.parse.urlunsplit((p.scheme,p.netloc,path,'',''))
+              except Exception: return None
+
+          def suspicious_title(title):
+              t=norm(title)
+              return any(norm(x) in t for x in SUSPICIOUS_TITLE_WORDS)
+
+          def title_metrics(name,title):
+              return sim(name,title), coverage(name,title)
+
+          def host_specific(name,host):
+              hs=set(toks((host or '').replace('.',' '),False))
+              sal=set(toks(name,True))
+              return bool(hs & sal)
+
+          def probe(url):
+              u=clean_url(url)
+              if not u: return {'ok':False,'reason':'BAD_URL'}
+              with probe_lock:
+                  if u in probe_cache: return dict(probe_cache[u])
+              req=urllib.request.Request(u,headers={'User-Agent':USER_AGENT,'Accept':'text/html,application/xhtml+xml;q=0.9,*/*;q=0.2'})
+              try:
+                  with urllib.request.urlopen(req,timeout=15,context=TLS) as r:
+                      final=r.geturl(); ctype=r.headers.get('Content-Type',''); raw=r.read(250000)
+                  title=''
+                  if 'html' in ctype.lower() or b'<html' in raw[:5000].lower():
+                      text=raw.decode('utf-8','replace')
+                      m=re.search(r'<title[^>]*>(.*?)</title>',text,re.I|re.S)
+                      if m:
+                          title=html.unescape(re.sub(r'<[^>]+>',' ',m.group(1)))
+                          title=' '.join(title.split())[:500]
+                  out={'ok':True,'final_url':clean_url(final) or u,'title':title,'host':host_of(final)}
+              except Exception as e:
+                  out={'ok':False,'reason':type(e).__name__}
+              with probe_lock: probe_cache[u]=dict(out)
+              return out
+
+          def read_tsv(path):
+              with open(path,encoding='utf-8',newline='') as f: return list(csv.DictReader(f,delimiter='\t'))
+
+          current_rows=read_tsv(ROOT/'current_missing.tsv')
+          current={r['provider_id']:r for r in current_rows}
+          links=read_tsv(ROOT/'programme_links.tsv')
+          by_provider=defaultdict(list)
+          for r in links:
+              if r['provider_id'] in current: by_provider[r['provider_id']].append(r)
+
+          all_v2=json.load(open(V2/'all-results.json',encoding='utf-8'))
+          v2_summary=json.load(open(V2/'summary.json',encoding='utf-8'))
+          v2_by_id={x['provider_id']:x for x in all_v2}
+
+          def programme_evidence(pid,name):
+              rows=by_provider.get(pid,[])
+              all_programmes={r['programme_id'] for r in rows}
+              primary_programmes={r['programme_id'] for r in rows if r['relation_type']=='PRIMARY'}
+              offering_programmes={r['programme_id'] for r in rows if r['relation_type']=='OFFERING'}
+
+              def url_stats(rel):
+                  vals=[]
+                  for r in rows:
+                      if r['relation_type']!=rel: continue
+                      u=clean_url(r.get('source_url'))
+                      if u: vals.append((r['programme_id'],u,host_of(u)))
+                  host_programmes=defaultdict(set); host_urls=defaultdict(list)
+                  for pg,u,h in vals:
+                      if h and not bad_host(h):
+                          host_programmes[h].add(pg); host_urls[h].append((pg,u))
+                  ranked=sorted(host_programmes.items(),key=lambda kv:(len(kv[1]),kv[0]),reverse=True)
+                  if not ranked:
+                      return {'valid_url_programmes':0,'top_host':'','top_count':0,'dominance':0.0,'urls':[],'host_programmes':{}}
+                  top_host,pgs=ranked[0]
+                  total_url_programmes=len({pg for pg,_,_ in vals})
+                  return {
+                      'valid_url_programmes':total_url_programmes,
+                      'top_host':top_host,
+                      'top_count':len(pgs),
+                      'dominance':round(len(pgs)/max(1,total_url_programmes),4),
+                      'urls':[u for pg,u in host_urls[top_host]],
+                      'host_programmes':{h:len(v) for h,v in host_programmes.items()}
+                  }
+
+              return {
+                  'affected_programmes':len(all_programmes),
+                  'primary_programmes':len(primary_programmes),
+                  'offering_programmes':len(offering_programmes),
+                  'primary':url_stats('PRIMARY'),
+                  'offering':url_stats('OFFERING')
+              }
+
+          def external_hosts(v2):
+              ev=v2.get('evidence') or {}; out=[]
+              r=ev.get('ror') or {}
+              if r.get('website'): out.append(host_of(r['website']))
+              w=ev.get('wikidata') or {}; b=w.get('best') or {}
+              for k in ('website','final_url'):
+                  if b.get(k): out.append(host_of(b[k]))
+              return [h for h in out if h]
+
+          def internal_candidate(pid,name,pe,v2):
+              ps=pe['primary']; top=ps.get('top_host','')
+              if not top or ps.get('top_count',0)<2 or ps.get('dominance',0)<0.65:
+                  return None, {'safe':False,'reason':'INSUFFICIENT_REPEATED_PRIMARY_URLS'}
+              urls=ps.get('urls') or []
+              ext=external_hosts(v2)
+              ext_agree=any(host_matches(top,h) for h in ext)
+              specific_host=host_specific(name,top)
+
+              candidate=f'https://{top}/'
+              specific_path=''
+              if is_subunit(name):
+                  paths=[]
+                  for u in urls:
+                      parts=[x for x in urllib.parse.urlsplit(u).path.strip('/').split('/') if x]
+                      if parts: paths.append(parts)
+                  prefix=[]
+                  if paths:
+                      for xs in zip(*paths):
+                          if len(set(xs))==1: prefix.append(xs[0])
+                          else: break
+                  useful=[seg for seg in prefix[:2] if norm(seg) not in GENERIC_PATH_SEGMENTS and len(seg)>=2]
+                  if useful:
+                      specific_path='/'.join(useful)
+                      candidate=f'https://{top}/{specific_path}/'
+
+              rep=urls[0] if urls else candidate
+              p1=probe(candidate); p2=probe(rep) if rep!=candidate else p1
+              titles=[p.get('title','') for p in (p1,p2) if p.get('ok') and p.get('title')]
+              best_sim=max([sim(name,t) for t in titles] or [0.0])
+              best_cov=max([coverage(name,t) for t in titles] or [0.0])
+              bad_title=any(suspicious_title(t) for t in titles)
+              final=clean_url((p1 if p1.get('ok') else p2).get('final_url')) if (p1.get('ok') or p2.get('ok')) else None
+              if final and not host_matches(top,host_of(final)):
+                  return None, {'safe':False,'reason':'INTERNAL_CROSS_DOMAIN_REDIRECT','top_host':top,'final_host':host_of(final)}
+
+              sub=is_subunit(name)
+              if sub:
+                  locator=bool(specific_path) or specific_host
+                  safe=bool(locator and not bad_title and ps['top_count']>=2 and ps['dominance']>=0.70 and (best_cov>=0.78 or best_sim>=0.72))
+              else:
+                  identity_signal=(specific_host or ext_agree or best_cov>=0.80)
+                  title_signal=(best_cov>=0.65 or best_sim>=0.60 or (ext_agree and (best_cov>=0.35 or best_sim>=0.40)))
+                  safe=bool(identity_signal and title_signal and not bad_title)
+              detail={
+                  'safe':safe,'top_host':top,'top_count':ps['top_count'],'dominance':ps['dominance'],
+                  'external_domain_agreement':ext_agree,'host_specific':specific_host,'specific_path':specific_path,
+                  'title_similarity':round(best_sim,4),'title_token_coverage':round(best_cov,4),'candidate':candidate,
+                  'titles':titles[:2]
+              }
+              return (candidate if safe else None), detail
+
+          def external_filter(v2,pe):
+              ev=v2.get('evidence') or {}
+              src=ev.get('auto_source')
+              if v2.get('classification')!='AUTO_READY' or src not in ('ROR','WIKIDATA'):
+                  return None, None, {'safe':False,'reason':'NOT_V2_EXTERNAL_AUTO'}
+              name=canonical_name(v2['provider_name'])
+              if multipart_state(v2['provider_name'])=='distinct':
+                  return None,None,{'safe':False,'reason':'DISTINCT_MULTIPART_PROVIDER_NAME'}
+
+              primary=pe['primary']; offering=pe['offering']
+
+              if src=='ROR':
+                  d=ev.get('ror') or {}; u=clean_url(v2.get('proposed_website') or d.get('website'))
+                  if not u or bad_host(host_of(u)):
+                      return None,None,{'safe':False,'reason':'ROR_BAD_URL'}
+                  if not (d.get('chosen') and d.get('country_exact') and d.get('education_type_ok') and str(d.get('status','')).lower()=='active'):
+                      return None,None,{'safe':False,'reason':'ROR_BASELINE_FAILED'}
+                  rnames=d.get('names') or []
+                  exact=any(norm(name)==norm(x) for x in rnames if x)
+                  ns=max([sim(name,x) for x in rnames if x] or [float(d.get('name_similarity') or 0)])
+                  title=d.get('title','') or ''
+                  ts,tc=title_metrics(name,title)
+                  if suspicious_title(title):
+                      return None,None,{'safe':False,'reason':'ROR_SUSPICIOUS_TITLE'}
+                  h=host_of(u)
+                  domains=[str(x).lower().strip('.').removeprefix('www.') for x in (d.get('domains') or []) if x]
+                  domain_consistent=(not domains) or any(host_matches(h,x) for x in domains)
+                  p_agree=sum(1 for pg,u0,h0 in [(r['programme_id'],clean_url(r.get('source_url')),host_of(r.get('source_url'))) for r in by_provider.get(v2['provider_id'],[]) if r['relation_type']=='PRIMARY'] if u0 and host_matches(h,h0))
+                  o_agree=sum(1 for pg,u0,h0 in [(r['programme_id'],clean_url(r.get('source_url')),host_of(r.get('source_url'))) for r in by_provider.get(v2['provider_id'],[]) if r['relation_type']=='OFFERING'] if u0 and host_matches(h,h0))
+                  internal_strong=p_agree>=2
+                  if is_subunit(name):
+                      return None,None,{'safe':False,'reason':'ROR_SUBUNIT_REQUIRES_EXACT_INTERNAL_OR_WIKIDATA','exact_name':exact,'name_similarity':round(ns,4),'primary_domain_agreement_rows':p_agree}
+                  web_identity=host_specific(name,h) or tc>=0.75 or ts>=0.70 or internal_strong
+                  name_ok=exact or (ns>=0.78 and web_identity) or (ns>=0.70 and host_specific(name,h) and (tc>=0.50 or ts>=0.50)) or (internal_strong and ns>=0.55)
+                  safe=bool(name_ok and domain_consistent)
+                  detail={'safe':safe,'reason':'ROR_V3_SAFE' if safe else 'ROR_V3_FILTERED','exact_name':exact,'name_similarity':round(ns,4),'title_similarity':round(ts,4),'title_token_coverage':round(tc,4),'host_specific':host_specific(name,h),'domain_consistent':domain_consistent,'primary_domain_agreement_rows':p_agree,'offering_domain_agreement_rows':o_agree}
+                  return (u if safe else None), ('ROR' if safe else None), detail
+
+              d=ev.get('wikidata') or {}; b=d.get('best') or {}
+              u=clean_url(v2.get('proposed_website') or b.get('final_url') or b.get('website'))
+              if not u or bad_host(host_of(u)):
+                  return None,None,{'safe':False,'reason':'WIKIDATA_BAD_URL'}
+              eligible=[x for x in (d.get('candidates') or []) if x.get('country_exact') and x.get('website') and (x.get('exact_name') or float(x.get('name_similarity') or 0)>=0.96)]
+              if len(eligible)!=1:
+                  return None,None,{'safe':False,'reason':'WIKIDATA_NON_UNIQUE_ENTITY','eligible_candidates':len(eligible)}
+              if not b.get('exact_name') or not b.get('country_exact'):
+                  return None,None,{'safe':False,'reason':'WIKIDATA_NOT_EXACT_NAME_COUNTRY'}
+              original=clean_url(b.get('website')); final=clean_url(b.get('final_url'))
+              if not original or not final or not host_matches(host_of(original),host_of(final)):
+                  return None,None,{'safe':False,'reason':'WIKIDATA_CROSS_DOMAIN_REDIRECT','original_host':host_of(original),'final_host':host_of(final)}
+              title=b.get('title','') or ''
+              ts=float(b.get('title_similarity') or sim(name,title))
+              tc=float(b.get('title_token_coverage') or coverage(name,title))
+              if suspicious_title(title):
+                  return None,None,{'safe':False,'reason':'WIKIDATA_SUSPICIOUS_TITLE'}
+              h=host_of(final)
+              primary_agree_programmes={r['programme_id'] for r in by_provider.get(v2['provider_id'],[]) if r['relation_type']=='PRIMARY' and clean_url(r.get('source_url')) and host_matches(h,host_of(r.get('source_url')))}
+              internal_strong=len(primary_agree_programmes)>=2
+              title_ok=(tc>=0.75 or ts>=0.70 or (internal_strong and (tc>=0.40 or ts>=0.40)))
+              safe=bool(title_ok)
+              detail={'safe':safe,'reason':'WIKIDATA_V3_SAFE' if safe else 'WIKIDATA_TITLE_TOO_WEAK','eligible_candidates':1,'title_similarity':round(ts,4),'title_token_coverage':round(tc,4),'primary_domain_agreement_programmes':len(primary_agree_programmes),'same_domain_redirect':True}
+              return (final if safe else None), ('WIKIDATA' if safe else None), detail
+
+          rows=[]
+          for pid,db in current.items():
+              v2=v2_by_id.get(pid)
+              if not v2: continue
+              pe=programme_evidence(pid,db['provider_name'])
+              rows.append((v2,pe))
+
+          print(f'V3_FILTER_START current_v2_missing={len(rows)} workers={WORKERS}')
+
+          def assess(pair):
+              v2,pe=pair
+              pid=v2['provider_id']; name=v2['provider_name']
+              ext_url,ext_src,ext_detail=external_filter(v2,pe)
+              int_url,int_detail=internal_candidate(pid,name,pe,v2)
+              sub=is_subunit(name)
+
+              chosen=None; src=None; decision=None
+              if sub and int_url:
+                  chosen=int_url; src='INTERNAL'; decision='V3_SUBUNIT_REPEATED_PRIMARY_PROGRAMME_URLS'
+              elif ext_url:
+                  chosen=ext_url; src=ext_src; decision=f'V3_FILTERED_{ext_src}'
+              elif int_url:
+                  chosen=int_url; src='INTERNAL'; decision='V3_REPEATED_PRIMARY_PROGRAMME_URLS'
+
+              has_signal=bool(v2.get('proposed_website') or pe['primary'].get('valid_url_programmes') or pe['offering'].get('valid_url_programmes'))
+              classification='AUTO_READY' if chosen else ('REVIEW' if has_signal else 'UNRESOLVED')
+              return {
+                  'provider_id':pid,
+                  'provider_name':name,
+                  'country_code':v2.get('country_code',''),
+                  'affected_programmes':pe['affected_programmes'],
+                  'primary_programmes':pe['primary_programmes'],
+                  'offering_programmes':pe['offering_programmes'],
+                  'classification':classification,
+                  'proposed_website':chosen,
+                  'auto_source':src,
+                  'decision':decision or ext_detail.get('reason') or int_detail.get('reason'),
+                  'programme_evidence':pe,
+                  'external_filter':ext_detail,
+                  'internal_filter':int_detail,
+                  'v2_classification':v2.get('classification'),
+                  'v2_source':(v2.get('evidence') or {}).get('auto_source'),
+                  'v2_proposed_website':v2.get('proposed_website')
+              }
+
+          results=[]
+          with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+              futs=[pool.submit(assess,p) for p in rows]
+              for i,f in enumerate(as_completed(futs),1):
+                  results.append(f.result())
+                  if i%500==0 or i==len(futs): print(f'V3_FILTER_PROGRESS {i}/{len(futs)}')
+
+          results.sort(key=lambda x:(-x['affected_programmes'],x['country_code'],x['provider_name']))
+          auto=[x for x in results if x['classification']=='AUTO_READY' and x.get('proposed_website')]
+          review=[x for x in results if x['classification']=='REVIEW']
+          unresolved=[x for x in results if x['classification']=='UNRESOLVED']
+
+          manifest=[]; seen=set()
+          for x in auto:
+              if x['provider_id'] in seen: continue
+              u=clean_url(x['proposed_website'])
+              if not u: continue
+              manifest.append({'provider_id':x['provider_id'],'provider_name':x['provider_name'],'country_code':x['country_code'],'website':u})
+              seen.add(x['provider_id'])
+
+          for fn,data in [('all-results-v3.json',results),('auto-ready-v3.json',auto),('review-v3.json',review),('unresolved-v3.json',unresolved),('manifest.json',manifest)]:
+              (OUT/fn).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
+
+          with open(OUT/'manifest.tsv','w',encoding='utf-8',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=['provider_id','provider_name','country_code','website'],delimiter='\t',lineterminator='\n')
+              w.writeheader(); w.writerows(manifest)
+          digest=hashlib.sha256((OUT/'manifest.tsv').read_bytes()).hexdigest()
+          (OUT/'manifest.sha256').write_text(digest+'  manifest.tsv\n',encoding='utf-8')
+
+          src_counts=Counter(x.get('auto_source') or 'UNKNOWN' for x in auto)
+          decisions=Counter(x.get('decision') or 'UNKNOWN' for x in results if x['classification']!='AUTO_READY')
+          summary={
+              'version':3,
+              'v2_run_id':os.getenv('V2_RUN_ID',''),
+              'v2_scanned':v2_summary.get('scanned'),
+              'current_v2_providers_still_missing':len(rows),
+              'providers_with_programmes':sum(1 for x in results if x['affected_programmes']>0),
+              'auto_ready':len(manifest),
+              'auto_ready_with_programmes':sum(1 for x in auto if x['affected_programmes']>0),
+              'auto_ready_affected_programmes':sum(x['affected_programmes'] for x in auto),
+              'auto_source_counts':dict(sorted(src_counts.items())),
+              'review':len(review),
+              'unresolved':len(unresolved),
+              'filtered_or_review_reason_counts':dict(decisions.most_common(20)),
+              'manifest_sha256':digest,
+              'policy':'V2 candidates re-filtered for unique identity, same-domain redirects, strong title/name evidence; programme links use catalogue_programmes.primary_provider_id and catalogue_offerings; INTERNAL auto requires repeated PRIMARY source_url evidence',
+              'safe_write':'UUID + exact name + exact country + website still blank; all-or-nothing transaction'
+          }
+          (OUT/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
+          print('--- URL RECOVERY AUTO V3 AUDIT ---')
+          for k,v in summary.items(): print(f'{k}={v}')
+          PY
+
+          V2_RUN_ID="$V2_RUN_ID" python /tmp/url-v3/filter_v3.py
+
+      - name: Validate V3 frozen manifest locally
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv,hashlib,json,re
+          from pathlib import Path
+          p=Path('/tmp/url-v3/out')
+          rows=list(csv.DictReader(open(p/'manifest.tsv',encoding='utf-8'),delimiter='\t'))
+          assert rows, 'V3 produced an empty manifest'
+          ids=[]
+          for i,r in enumerate(rows,1):
+              assert set(r)=={'provider_id','provider_name','country_code','website'},(i,set(r))
+              assert re.fullmatch(r'[0-9a-fA-F-]{36}',r['provider_id']),r['provider_id']
+              assert r['provider_name'] and r['website'].startswith(('https://','http://')),(i,r)
+              ids.append(r['provider_id'])
+          assert len(ids)==len(set(ids)),'duplicate provider_id'
+          digest=hashlib.sha256((p/'manifest.tsv').read_bytes()).hexdigest()
+          expected=(p/'manifest.sha256').read_text().split()[0]
+          assert digest==expected,(digest,expected)
+          s=json.load(open(p/'summary.json',encoding='utf-8'))
+          assert int(s['version'])==3
+          assert int(s['auto_ready'])==len(rows)
+          print(f'V3_MANIFEST_OK_{len(rows)} sha256={digest}')
+          PY
+
+      - name: Execute V3 SAFE_WRITE dry-run gate
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          BEGIN;
+          CREATE TEMP TABLE v3_manifest (
+            provider_id uuid PRIMARY KEY,
+            provider_name text NOT NULL,
+            country_code text NOT NULL,
+            website text NOT NULL
+          ) ON COMMIT DROP;
+          \copy v3_manifest (provider_id,provider_name,country_code,website) FROM '/tmp/url-v3/out/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          SELECT p.id FROM catalogue_providers p JOIN v3_manifest m ON m.provider_id=p.id FOR UPDATE OF p;
+          SELECT count(*) AS expected_count FROM v3_manifest \gset
+
+          \echo '--- V3 SAFE_WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v3_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN v3_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v3_manifest m ON m.provider_id=p.id
+             WHERE p.name=m.provider_name AND COALESCE(p.country_code,'')=m.country_code
+               AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*) FROM v3_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+             WHERE p.id IS NULL OR p.name<>m.provider_name OR COALESCE(p.country_code,'')<>m.country_code
+                OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          \echo '--- V3 BLOCKER DETAIL (must be empty) ---'
+          SELECT m.provider_id,m.provider_name,m.country_code,p.name AS db_name,p.country_code AS db_country,p.website AS db_website,
+                 CASE WHEN p.id IS NULL THEN 'UUID_NOT_FOUND'
+                      WHEN p.name<>m.provider_name THEN 'NAME_MISMATCH'
+                      WHEN COALESCE(p.country_code,'')<>m.country_code THEN 'COUNTRY_MISMATCH'
+                      WHEN NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL THEN 'WEBSITE_ALREADY_PRESENT'
+                      ELSE 'UNKNOWN' END AS blocker
+          FROM v3_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+          WHERE p.id IS NULL OR p.name<>m.provider_name OR COALESCE(p.country_code,'')<>m.country_code
+             OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL
+          ORDER BY m.provider_name;
+
+          DO $$
+          DECLARE e integer; r integer;
+          BEGIN
+            SELECT count(*) INTO e FROM v3_manifest;
+            SELECT count(*) INTO r FROM catalogue_providers p JOIN v3_manifest m ON m.provider_id=p.id
+             WHERE p.name=m.provider_name AND COALESCE(p.country_code,'')=m.country_code
+               AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF r<>e THEN RAISE EXCEPTION 'V3 safety gate failed: expected %, ready %',e,r; END IF;
+          END $$;
+          \echo DRY_RUN_OK_V3_:expected_count
+          ROLLBACK;
+          SQL
+
+      - name: Publish V3 audit summary
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os
+          s=json.load(open('/tmp/url-v3/out/summary.json',encoding='utf-8'))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
+              f.write('# URL Recovery Auto V3 — AUDIT\n\n')
+              f.write(f"- Run ID to reuse for WRITE: **{os.environ.get('GITHUB_RUN_ID','')}**\n")
+              f.write(f"- V2 source run: **{s.get('v2_run_id','')}**\n")
+              f.write(f"- V2 providers still missing now: **{s['current_v2_providers_still_missing']}**\n")
+              f.write(f"- Providers with linked programmes: **{s['providers_with_programmes']}**\n")
+              f.write(f"- AUTO_READY V3: **{s['auto_ready']}**\n")
+              f.write(f"- AUTO_READY with programmes: **{s['auto_ready_with_programmes']}**\n")
+              f.write(f"- Programmes affected by AUTO_READY: **{s['auto_ready_affected_programmes']}**\n")
+              f.write(f"- AUTO sources: **{s['auto_source_counts']}**\n")
+              f.write(f"- REVIEW: **{s['review']}**\n")
+              f.write(f"- UNRESOLVED: **{s['unresolved']}**\n")
+              f.write(f"- Manifest SHA-256: `{s['manifest_sha256']}`\n\n")
+              f.write('No database write was performed. The SAFE_WRITE transaction was rolled back.\n')
+          PY
+
+      - name: Upload frozen V3 audit artifact
+        if: ${{ inputs.mode == 'audit' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-recovery-auto-v3-manifest
+          path: |
+            /tmp/url-v3/out/summary.json
+            /tmp/url-v3/out/manifest.json
+            /tmp/url-v3/out/manifest.tsv
+            /tmp/url-v3/out/manifest.sha256
+            /tmp/url-v3/out/auto-ready-v3.json
+            /tmp/url-v3/out/review-v3.json
+            /tmp/url-v3/out/unresolved-v3.json
+            /tmp/url-v3/out/all-results-v3.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Download exact frozen V3 audit artifact
+        if: ${{ inputs.mode == 'write' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: url-recovery-auto-v3-manifest
+          path: /tmp/url-v3/out
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.source_run_id }}
+
+      - name: Validate downloaded V3 manifest
+        if: ${{ inputs.mode == 'write' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv,hashlib,json,re
+          from pathlib import Path
+          p=Path('/tmp/url-v3/out')
+          for fn in ['summary.json','manifest.tsv','manifest.sha256','auto-ready-v3.json']:
+              assert (p/fn).is_file(),f'missing V3 artifact file: {fn}'
+          s=json.load(open(p/'summary.json',encoding='utf-8'))
+          assert int(s.get('version',0))==3,'refusing non-V3 artifact'
+          digest=hashlib.sha256((p/'manifest.tsv').read_bytes()).hexdigest()
+          expected=(p/'manifest.sha256').read_text().split()[0]
+          assert digest==expected,f'V3 SHA mismatch: {digest} != {expected}'
+          rows=list(csv.DictReader(open(p/'manifest.tsv',encoding='utf-8'),delimiter='\t'))
+          assert rows,'refusing WRITE with empty manifest'
+          ids=[]
+          for i,r in enumerate(rows,1):
+              assert re.fullmatch(r'[0-9a-fA-F-]{36}',r['provider_id']),r['provider_id']
+              assert r['provider_name'] and r['website'].startswith(('https://','http://')),(i,r)
+              ids.append(r['provider_id'])
+          assert len(ids)==len(set(ids)),'duplicate provider_id'
+          assert int(s['auto_ready'])==len(rows),(s['auto_ready'],len(rows))
+          print(f'FROZEN_V3_MANIFEST_OK_{len(rows)} sha256={digest}')
+          PY
+
+      - name: Execute SAFE_WRITE from frozen V3 artifact
+        if: ${{ inputs.mode == 'write' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          BEGIN;
+          CREATE TEMP TABLE v3_manifest (
+            provider_id uuid PRIMARY KEY,
+            provider_name text NOT NULL,
+            country_code text NOT NULL,
+            website text NOT NULL
+          ) ON COMMIT DROP;
+          \copy v3_manifest (provider_id,provider_name,country_code,website) FROM '/tmp/url-v3/out/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          SELECT p.id FROM catalogue_providers p JOIN v3_manifest m ON m.provider_id=p.id FOR UPDATE OF p;
+          SELECT count(*) AS expected_count FROM v3_manifest \gset
+
+          \echo '--- V3 WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v3_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN v3_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v3_manifest m ON m.provider_id=p.id
+             WHERE p.name=m.provider_name AND COALESCE(p.country_code,'')=m.country_code
+               AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*) FROM v3_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+             WHERE p.id IS NULL OR p.name<>m.provider_name OR COALESCE(p.country_code,'')<>m.country_code
+                OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          \echo '--- V3 WRITE BLOCKER DETAIL (must be empty) ---'
+          SELECT m.provider_id,m.provider_name,m.country_code,p.name AS db_name,p.country_code AS db_country,p.website AS db_website,
+                 CASE WHEN p.id IS NULL THEN 'UUID_NOT_FOUND'
+                      WHEN p.name<>m.provider_name THEN 'NAME_MISMATCH'
+                      WHEN COALESCE(p.country_code,'')<>m.country_code THEN 'COUNTRY_MISMATCH'
+                      WHEN NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL THEN 'WEBSITE_ALREADY_PRESENT'
+                      ELSE 'UNKNOWN' END AS blocker
+          FROM v3_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+          WHERE p.id IS NULL OR p.name<>m.provider_name OR COALESCE(p.country_code,'')<>m.country_code
+             OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL
+          ORDER BY m.provider_name;
+
+          DO $$
+          DECLARE e integer; r integer;
+          BEGIN
+            SELECT count(*) INTO e FROM v3_manifest;
+            SELECT count(*) INTO r FROM catalogue_providers p JOIN v3_manifest m ON m.provider_id=p.id
+             WHERE p.name=m.provider_name AND COALESCE(p.country_code,'')=m.country_code
+               AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF r<>e THEN RAISE EXCEPTION 'V3 write gate failed: expected %, ready %',e,r; END IF;
+          END $$;
+
+          UPDATE catalogue_providers p
+          SET website=m.website
+          FROM v3_manifest m
+          WHERE p.id=m.provider_id
+            AND p.name=m.provider_name
+            AND COALESCE(p.country_code,'')=m.country_code
+            AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+
+          DO $$
+          DECLARE remaining integer;
+          BEGIN
+            SELECT count(*) INTO remaining
+            FROM catalogue_providers p JOIN v3_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name AND COALESCE(p.country_code,'')=m.country_code
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF remaining <> 0 THEN RAISE EXCEPTION 'V3 update verification failed: % rows still blank', remaining; END IF;
+          END $$;
+
+          COMMIT;
+          \echo COMMITTED_V3_:expected_count
+          SQL
+
+      - name: Publish V3 write summary
+        if: ${{ inputs.mode == 'write' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os
+          s=json.load(open('/tmp/url-v3/out/summary.json',encoding='utf-8'))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
+              f.write('# URL Recovery Auto V3 — WRITE\n\n')
+              f.write(f"- Frozen V3 audit run: **{os.environ.get('SOURCE_RUN_ID','')}**\n")
+              f.write(f"- Websites committed: **{s['auto_ready']}**\n")
+              f.write(f"- Programmes affected: **{s['auto_ready_affected_programmes']}**\n")
+              f.write(f"- Sources: **{s['auto_source_counts']}**\n")
+              f.write(f"- Manifest SHA-256: `{s['manifest_sha256']}`\n")
+          PY

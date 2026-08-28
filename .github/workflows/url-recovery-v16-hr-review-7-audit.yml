@@ -1,0 +1,214 @@
+name: URL Recovery V16 HR Review 7 Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      EXPECTED_COUNT: "7"
+      EXPECTED_GAP_LINKS: "42"
+      EXPECTED_AUTO_COUNT: "6"
+      EXPECTED_AUTO_GAPS: "27"
+      EXPECTED_SHA256: "7e7a2e246a0e17c8d1c89e3233f52360ba878a91338ccc0de9e394ce562b4d4e"
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL missing"; exit 1; }
+          command -v psql >/dev/null
+          command -v python >/dev/null
+          mkdir -p /tmp/v16
+
+      - name: Restore frozen review manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/v16/manifest.b64 <<'B64'
+          H4sIAED8kGoC/42UzW7jNhDHz8pT8LhFy0TfkrundOtig6IbwE6y6F6MITm0GVuUQZFy7XfYh+iL7GnzXh05G9eO26IHQRL4Mb//
+          zH9m7dreKHQzo6L1y7eFBiPZBuvddiZbhdEc1rOVscsukmCVUeBxtkHRGY8RDoesxEihNJ1p7UWm8yzOC8Exr0a8SIqMi7iSfFSB
+          SGQpYkzSaNpj+PrZrMzTnx5ZYJ9g7lCEH9hvYWe+fl4CgyUobMwjRO8nURJHC+/X3Y9XV5vN5rIJO7gM1uzmlwt3Fb1z7eRmyvAP
+          kJ4Z23njgycU9j27t6ZHR6Rb1upvURjI4eotWxnaaufR9f3d7Wwyvv7594sUoYYKc55BqnmRJshHuk54pmRS13WWIZTRA66O6a9X
+          cxQO2E/oLGy7gbc8wRXPC//N6lC2Tr0lTG2kgdXLdWyf5iNEWSQ6gwR4VuWKEFFzUcmco4zzUsd1XaT1a8TAfnXm6Qv20jT7hBYn
+          gP08LP8PHSX0gHe8+hoRVA0y1ZqrGCiLsqw4lHXO86oUaa50ESdwZoHpekX3Mc5+gWVYefRsZ8G2FIW1rGldYAJ3bO2gt8jarhX7
+          tUFMdhBD23AwRufP5XRBoPWDE87FnNpkT8I0SMLYnomr0kKUUAqeJoL8LYb8x1XFJRYKJLVBJorX+e9C77BBaxaUN926BqR57Jb0
+          63Fh21U7/2b09CClH+Keq6CHUF+5/KDjYXpzNz4jjuNcFJL6MCuk5MUolhziDHgSZ1rpTFM7nBETLKinL/TywAxdOQ/uuRjT8bv7
+          yf2UvQlUBcob2Mfw3b5JTz3V8Q5lcOHZ97cviC/HB0g2zA5vtMGO+cWpKpo0jJSDN2DZ+zEVbU5ldVsia6ihuoVZn1RFZKLUUPER
+          0ugpSsh4XWjkUiLWKESRlcm/TZ0jxymyV+f7faU6HxSVhR3p3Ms87Z1dH/YC/3HSyNZq45qOpXFaMu/A0oZBnXZtwz4dorWsP02/
+          b5nFDYHtPfiW0Q6FykgavergzM3fEVBFk/HDzfjj7G5y/YFccHP74eIvyGnD198FAAA=
+          B64
+          tr -d '\n\r ' < /tmp/v16/manifest.b64 | base64 -d | gzip -d > /tmp/v16/manifest.tsv
+          actual_sha="$(sha256sum /tmp/v16/manifest.tsv | awk '{print $1}')"
+          test "$actual_sha" = "$EXPECTED_SHA256"
+          rows="$(( $(wc -l < /tmp/v16/manifest.tsv) - 1 ))"
+          test "$rows" = "$EXPECTED_COUNT"
+          echo "FROZEN_V16_MANIFEST_OK_$rows"
+
+      - name: Check current DB state READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL' | tee /tmp/v16/db-audit.txt
+          \set ON_ERROR_STOP on
+
+          CREATE TEMP TABLE v16_manifest (
+            provider_id uuid PRIMARY KEY,
+            provider_name text NOT NULL,
+            country_code text NOT NULL,
+            gap_links integer NOT NULL,
+            candidate_website text NOT NULL,
+            evidence text NOT NULL,
+            decision text NOT NULL
+          );
+
+          \copy v16_manifest (provider_id,provider_name,country_code,gap_links,candidate_website,evidence,decision) FROM '/tmp/v16/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          BEGIN TRANSACTION READ ONLY;
+
+          \echo '--- V16 CURRENT STATE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v16_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN v16_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v16_manifest m ON m.provider_id=p.id
+              WHERE p.name=m.provider_name
+                AND p.country_code='HR'
+                AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS still_blank,
+            (SELECT sum(gap_links) FROM v16_manifest) AS frozen_gap_links;
+
+          \echo '--- V16 7 PROVIDERS ---'
+          SELECT m.decision,m.gap_links,m.provider_name,m.candidate_website,p.website AS db_website
+          FROM v16_manifest m
+          LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+          ORDER BY CASE WHEN m.decision='AUTO_READY' THEN 0 ELSE 1 END,m.gap_links DESC;
+
+          DO $$
+          DECLARE e integer; f integer; b integer; g integer; a integer; ag integer;
+          BEGIN
+            SELECT count(*),sum(gap_links),
+                   count(*) FILTER (WHERE decision='AUTO_READY'),
+                   sum(gap_links) FILTER (WHERE decision='AUTO_READY')
+            INTO e,g,a,ag
+            FROM v16_manifest;
+
+            SELECT count(*) INTO f
+            FROM catalogue_providers p JOIN v16_manifest m ON m.provider_id=p.id;
+
+            SELECT count(*) INTO b
+            FROM catalogue_providers p JOIN v16_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name
+              AND p.country_code='HR'
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+
+            IF e<>7 OR g<>42 OR a<>6 OR ag<>27 OR f<>7 OR b<>7 THEN
+              RAISE EXCEPTION 'V16 state changed: manifest %, gaps %, auto %, auto_gaps %, found %, blank %',e,g,a,ag,f,b;
+            END IF;
+          END $$;
+
+          \echo V16_DB_STATE_OK_READ_ONLY
+          ROLLBACK;
+          SQL
+
+      - name: Validate candidate websites READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv,urllib.request,urllib.error,ssl,json
+          rows=list(csv.DictReader(open('/tmp/v16/manifest.tsv',encoding='utf-8'),delimiter='\t'))
+          ua='UniversityMatch URL Recovery V16 (https://www.universitymatch.eu)'
+          results=[]
+          for r in rows:
+              u=r['candidate_website']
+              status='UNKNOWN'; final=u; reachable=False
+              try:
+                  req=urllib.request.Request(u,headers={'User-Agent':ua,'Accept':'text/html,*/*'})
+                  with urllib.request.urlopen(req,timeout=15,context=ssl.create_default_context()) as resp:
+                      code=getattr(resp,'status',200)
+                      final=resp.geturl()
+                      status=f'HTTP_{code}'
+                      reachable=(200 <= code < 400)
+              except urllib.error.HTTPError as e:
+                  status=f'HTTP_{e.code}'
+                  reachable=e.code in (401,403)
+              except Exception as e:
+                  status=type(e).__name__
+              r.update({'http_status':status,'reachable':str(reachable),'final_url':final})
+              results.append(r)
+
+          fields=list(results[0].keys())
+          with open('/tmp/v16/results.tsv','w',encoding='utf-8',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=fields,delimiter='\t')
+              w.writeheader(); w.writerows(results)
+
+          auto=[r for r in results if r['decision']=='AUTO_READY']
+          review=[r for r in results if r['decision']!='AUTO_READY']
+
+          with open('/tmp/v16/auto-ready.tsv','w',encoding='utf-8',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=fields,delimiter='\t')
+              w.writeheader(); w.writerows(auto)
+          with open('/tmp/v16/review.tsv','w',encoding='utf-8',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=fields,delimiter='\t')
+              w.writeheader(); w.writerows(review)
+
+          summary={
+            'reviewed_providers':len(results),
+            'reviewed_gap_links':sum(int(r['gap_links']) for r in results),
+            'auto_ready_providers':len(auto),
+            'auto_ready_gap_links':sum(int(r['gap_links']) for r in auto),
+            'transition_review_providers':len(review),
+            'transition_review_gap_links':sum(int(r['gap_links']) for r in review),
+            'auto_reachable_now':sum(r['reachable']=='True' for r in auto)
+          }
+          json.dump(summary,open('/tmp/v16/summary.json','w'),indent=2)
+          print(json.dumps(summary,indent=2))
+          print('V16_AUDIT_COMPLETE_READ_ONLY')
+          PY
+
+      - name: Show V16 results
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== AUTO_READY 6 / 27 GAP-LINKS ==="
+          column -ts $'\t' /tmp/v16/auto-ready.tsv || cat /tmp/v16/auto-ready.tsv
+          echo
+          echo "=== REVIEW_TRANSITION 1 / 15 GAP-LINKS ==="
+          column -ts $'\t' /tmp/v16/review.tsv || cat /tmp/v16/review.tsv
+
+      - name: Upload V16 audit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-recovery-v16-hr-review-7-audit
+          path: |
+            /tmp/v16/manifest.tsv
+            /tmp/v16/results.tsv
+            /tmp/v16/auto-ready.tsv
+            /tmp/v16/review.tsv
+            /tmp/v16/summary.json
+            /tmp/v16/db-audit.txt
+          retention-days: 30
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          {
+            echo "# URL Recovery V16 — HR Review 7"
+            echo
+            echo "**READ ONLY — no database write was performed.**"
+            echo
+            echo "- Reviewed providers: **7 / 42 gap-links**"
+            echo "- Frozen AUTO_READY: **6 / 27 gap-links**"
+            echo "- Transition case kept in REVIEW: **1 / 15 gap-links**"
+            echo "- Transition case: Zagreb Faculty of Health Studies — new 2026 institution, no dedicated faculty website confirmed."
+            echo "- Manifest SHA-256: \`$EXPECTED_SHA256\`"
+            echo
+            echo "Download **url-recovery-v16-hr-review-7-audit** and send it back to ChatGPT."
+          } >> "$GITHUB_STEP_SUMMARY"

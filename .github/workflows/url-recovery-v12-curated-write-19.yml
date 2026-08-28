@@ -1,0 +1,234 @@
+name: URL Recovery V12 Curated Write 19
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Audit first, then write"
+        required: true
+        default: audit
+        type: choice
+        options:
+          - audit
+          - write
+
+permissions:
+  contents: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      MODE: ${{ inputs.mode }}
+      EXPECTED_COUNT: "19"
+      EXPECTED_GAP_LINKS: "180"
+      EXPECTED_SHA256: "420559ae6947ce215400d327d44040c851448851dd76c87ac3643058c425ecd0"
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL missing"; exit 1; }
+          command -v psql >/dev/null
+          case "$MODE" in audit|write) ;; *) echo "Invalid mode"; exit 1 ;; esac
+
+      - name: Restore frozen curated manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/v12w
+          cat > /tmp/v12w/manifest.b64 <<'B64'
+          H4sIABnokGoC/6VVy27cNhRdS1/BDzBtSiJFsruB48STh114nCyyMS4f8tAzIxoSNalnmX2Adld01X5LXSCf1TsziaMYCQK0iwEo
+          SsN77rnnHN52cR2c766Cy24/r1tY+czGoU3d3ZWNzmfvvOlD8ttPrjtYrXx/9S6keRzS1dAtc+Ft4QpmqK4kp0IUNVVcGOrAibLS
+          unKNyGYp2HkK7TWZwS8httnZy2ye0m3/09FRv9s5bJdHWSlzzgsB0llqlW2oqIuKGltXlJWyxkKMG1ONjjuODrrUH5DTeO17O49x
+          SdYxdsR58mJo++S/qmX3n++LiRycFq6uNZVaIXamS6pUqSirRdGURVOYpshmaz/cfwjL8M9fyZOBzG6XIQ0H5CkshmXyifilX6Qu
+          Jj9vw8IfkB4fbqDr0xpIIKaLbkuca298dnrxAGVoQ58O591RVuhcSlkrKRoKwjAqyhqoch5XsoLKMel1UWQTC86vgt83eDn3kHxH
+          fEueQNuPu4TkDmG+2HVZ1Lk1yjLLHeVK1XgkcKrwJOoNr3VljBWcZW9dB2uE7NtI1tjRl5bHoDfrYQ8ZueO+8cYbCgxnJBopKdiK
+          Ue+8soJJjpgfcfc89uEWyPOhuwEyQ5b6fgV3vgNk9bwPN34xpnUDOMQ2wbIdyMq7YAMuAtl8AhofkRn7PbIyd06VtVWCWqYAkWlN
+          ATROtakaJg1vpPXZ67Ppm5OL2fRycnkyIWeTj39Mz88mL+/fkycnZHJxiQt8cXmx2/r4+5QcT89OXk0uz59dTJ5Oj+/fZxfno/KQ
+          7GEXd+UZlIXmqOCGVZKKggMFLxxVUtfMFkUpoMlmENpEjmEVlsuhJ9MWR4mHoBFgSV63Ye07NN0diQ059bBM82x6Oe7WfvrnYeyu
+          sSrLtRTGKl9RJ6uSCqUqqkvOsKoqG1c1kmv9HSkTSkYv2kCiu/HLB6J9G+ao6cGFG/i2gFVeW0CRgaWFMo4KbTRVniPljHPeFMyz
+          wv3YSOiS+9/8OrR78xwQ6OaYPIs0dB4nf+0xjjbhezZSObcamRdAKwZ6O3iUZC0slUyhVkUNUrNRdrx5PTYNKnvrF5UbxVVdoj+Y
+          qbe9aAw0nCj11vmK2VopV2ajuHnx89vxOYvbze4gkVfAfCHwjFo7Q3HqDTUVMsOYkHVdYEAq8b8cctuFFe5hsLSerDAN8IcJhFSF
+          tond/unbNuG5Rj2yskTrSoep4ExFFRPYJpRKWVdVslI/HhmaFCv5dhPuP2DlTQtt7BOmnt8gPFgjsNhHs9v89th4zlmDVCDDAgeI
+          cIqCqrqqaSWsVOheBbz6Lzy9gBSXW1wIJ17HfhnXKO7mM/SB3P8Ki7gexrjczcI0h194KnPPG8fFVgRbVQvZcAo7dxWcSdeopsZo
+          fnDs338SF8jMBqTEk2ewvQvauELJ+UcO7q8PQ9oWQEmZoi4YqtaoXeJTVXCsghHGLM6Ig8xOuzWkfhHJ4nNTkfRjSg7Iq31G9osv
+          PT5i3EKa70MyZ6xmTONdDRqvbqGkw/vbNLRRUGNAem5LO7LKpEsnX6kcb1G/13mRV9Z47rihJdd4FmYN3i+44qaWVjhbOjG23QNX
+          PqT9VXY6rGCrh+AX4xrDev6pwr/v4FB2qggAAA==
+          B64
+          tr -d '\n\r ' < /tmp/v12w/manifest.b64 | base64 -d | gzip -d > /tmp/v12w/manifest.tsv
+          actual_sha="$(sha256sum /tmp/v12w/manifest.tsv | awk '{print $1}')"
+          test "$actual_sha" = "$EXPECTED_SHA256"
+          rows="$(( $(wc -l < /tmp/v12w/manifest.tsv) - 1 ))"
+          test "$rows" = "$EXPECTED_COUNT"
+          echo "FROZEN_V12_CURATED_MANIFEST_OK_$rows"
+          echo "SHA256=$actual_sha"
+
+      - name: SAFE_WRITE audit
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          CREATE TEMP TABLE v12_manifest (
+            provider_id uuid PRIMARY KEY,
+            provider_name text NOT NULL,
+            country_code text NOT NULL,
+            website text NOT NULL,
+            programmes_without_url integer NOT NULL
+          );
+          \copy v12_manifest (provider_id,provider_name,country_code,website,programmes_without_url) FROM '/tmp/v12w/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          BEGIN TRANSACTION READ ONLY;
+
+          \echo '--- V12 CURATED 19 SAFE_WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v12_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN v12_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v12_manifest m ON m.provider_id=p.id
+              WHERE p.name=m.provider_name
+                AND p.country_code=m.country_code
+                AND p.country_code<>'FR'
+                AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*) FROM v12_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+              WHERE p.id IS NULL
+                 OR p.name<>m.provider_name
+                 OR COALESCE(p.country_code,'')<>m.country_code
+                 OR m.country_code='FR'
+                 OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          \echo '--- TRUE GAP LINKS TARGETED ---'
+          SELECT sum(programmes_without_url) AS expected_gap_links FROM v12_manifest;
+
+          \echo '--- BLOCKER DETAIL (must be empty) ---'
+          SELECT m.provider_id,m.provider_name,m.country_code,
+                 p.name AS db_name,p.country_code AS db_country,p.website AS db_website
+          FROM v12_manifest m
+          LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+          WHERE p.id IS NULL
+             OR p.name<>m.provider_name
+             OR COALESCE(p.country_code,'')<>m.country_code
+             OR m.country_code='FR'
+             OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL
+          ORDER BY m.country_code,m.provider_name;
+
+          DO $$
+          DECLARE e integer; r integer; g integer;
+          BEGIN
+            SELECT count(*),sum(programmes_without_url) INTO e,g FROM v12_manifest;
+            SELECT count(*) INTO r
+            FROM catalogue_providers p
+            JOIN v12_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name
+              AND p.country_code=m.country_code
+              AND p.country_code<>'FR'
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF e<>19 OR g<>180 OR r<>e THEN
+              RAISE EXCEPTION 'V12 curated gate failed: expected %, gap %, ready %',e,g,r;
+            END IF;
+          END $$;
+
+          \echo DRY_RUN_OK_V12_CURATED_19_GAP_180
+          ROLLBACK;
+          SQL
+
+      - name: SAFE_WRITE commit
+        if: ${{ inputs.mode == 'write' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          BEGIN;
+
+          CREATE TEMP TABLE v12_manifest (
+            provider_id uuid PRIMARY KEY,
+            provider_name text NOT NULL,
+            country_code text NOT NULL,
+            website text NOT NULL,
+            programmes_without_url integer NOT NULL
+          ) ON COMMIT DROP;
+
+          \copy v12_manifest (provider_id,provider_name,country_code,website,programmes_without_url) FROM '/tmp/v12w/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          SELECT p.id
+          FROM catalogue_providers p
+          JOIN v12_manifest m ON m.provider_id=p.id
+          FOR UPDATE OF p;
+
+          \echo '--- V12 CURATED 19 WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v12_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN v12_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v12_manifest m ON m.provider_id=p.id
+              WHERE p.name=m.provider_name
+                AND p.country_code=m.country_code
+                AND p.country_code<>'FR'
+                AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*) FROM v12_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+              WHERE p.id IS NULL
+                 OR p.name<>m.provider_name
+                 OR COALESCE(p.country_code,'')<>m.country_code
+                 OR m.country_code='FR'
+                 OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          DO $$
+          DECLARE e integer; r integer; g integer;
+          BEGIN
+            SELECT count(*),sum(programmes_without_url) INTO e,g FROM v12_manifest;
+            SELECT count(*) INTO r
+            FROM catalogue_providers p
+            JOIN v12_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name
+              AND p.country_code=m.country_code
+              AND p.country_code<>'FR'
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF e<>19 OR g<>180 OR r<>e THEN
+              RAISE EXCEPTION 'V12 curated write gate failed: expected %, gap %, ready %',e,g,r;
+            END IF;
+          END $$;
+
+          UPDATE catalogue_providers p
+          SET website=m.website
+          FROM v12_manifest m
+          WHERE p.id=m.provider_id
+            AND p.name=m.provider_name
+            AND p.country_code=m.country_code
+            AND p.country_code<>'FR'
+            AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+
+          DO $$
+          DECLARE remaining integer;
+          BEGIN
+            SELECT count(*) INTO remaining
+            FROM catalogue_providers p
+            JOIN v12_manifest m ON m.provider_id=p.id
+            WHERE NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF remaining<>0 THEN
+              RAISE EXCEPTION 'V12 curated verification failed: % rows still blank',remaining;
+            END IF;
+          END $$;
+
+          COMMIT;
+          \echo COMMITTED_V12_CURATED_19_GAP_180
+          SQL
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          {
+            echo "# URL Recovery V12 — Curated 19"
+            echo
+            echo "- Mode: **$MODE**"
+            echo "- Frozen providers: **19**"
+            echo "- True-gap programme links targeted: **180**"
+            echo "- Countries: `{'NL': 7, 'HR': 9, 'RO': 1, 'IT': 2}`"
+            echo "- Excluded from V12 AUTO: **1 ambiguous multi-provider composite**"
+            echo "- One Osijek faculty upgraded to its exact faculty URL from the V12 evidence"
+            echo "- Manifest SHA-256: \`$EXPECTED_SHA256\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,228 @@
+name: URL Recovery V11 Source Map
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL missing"; exit 1; }
+          command -v psql >/dev/null
+          mkdir -p /tmp/v11
+
+      - name: Map remaining non-FR PT sources READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL' | tee /tmp/v11/source-map.txt
+          \set ON_ERROR_STOP on
+          BEGIN TRANSACTION READ ONLY;
+
+          \echo '=== V11 REMAINING NON-FR/PT TOTALS ==='
+          SELECT
+            p.country_code,
+            count(*) AS missing_providers,
+            count(*) FILTER (WHERE NULLIF(BTRIM(COALESCE(p.source_provider_id,'')), '') IS NOT NULL) AS with_source_provider_id
+          FROM catalogue_providers p
+          WHERE p.country_code NOT IN ('FR','PT')
+            AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL
+          GROUP BY p.country_code
+          ORDER BY missing_providers DESC, p.country_code;
+
+          \echo ''
+          \echo '=== SOURCE_URL HOSTS BY COUNTRY ==='
+          WITH missing AS (
+            SELECT id,country_code
+            FROM catalogue_providers
+            WHERE country_code NOT IN ('FR','PT')
+              AND NULLIF(BTRIM(COALESCE(website,'')), '') IS NULL
+          ),
+          linked AS (
+            SELECT m.country_code,m.id AS provider_id,cp.id AS programme_id,cp.source_url
+            FROM missing m
+            JOIN catalogue_programmes cp ON cp.primary_provider_id=m.id
+            UNION
+            SELECT m.country_code,m.id AS provider_id,co.programme_id,cp.source_url
+            FROM missing m
+            JOIN catalogue_offerings co ON co.provider_id=m.id
+            JOIN catalogue_programmes cp ON cp.id=co.programme_id
+          ),
+          h AS (
+            SELECT
+              country_code,
+              provider_id,
+              programme_id,
+              lower(regexp_replace(split_part(regexp_replace(source_url,'^https?://','','i'), '/', 1), '^www\.', '', 'i')) AS host
+            FROM linked
+            WHERE source_url ~* '^https?://'
+          )
+          SELECT
+            country_code,
+            host,
+            count(DISTINCT provider_id) AS providers,
+            count(DISTINCT programme_id) AS programmes
+          FROM h
+          WHERE NULLIF(host,'') IS NOT NULL
+          GROUP BY country_code,host
+          ORDER BY country_code,providers DESC,programmes DESC,host;
+
+          \echo ''
+          \echo '=== TOP SOURCE_URL PREFIXES BY COUNTRY ==='
+          WITH missing AS (
+            SELECT id,country_code
+            FROM catalogue_providers
+            WHERE country_code NOT IN ('FR','PT')
+              AND NULLIF(BTRIM(COALESCE(website,'')), '') IS NULL
+          ),
+          linked AS (
+            SELECT m.country_code,m.id AS provider_id,cp.source_url
+            FROM missing m
+            JOIN catalogue_programmes cp ON cp.primary_provider_id=m.id
+            UNION ALL
+            SELECT m.country_code,m.id AS provider_id,cp.source_url
+            FROM missing m
+            JOIN catalogue_offerings co ON co.provider_id=m.id
+            JOIN catalogue_programmes cp ON cp.id=co.programme_id
+          ),
+          x AS (
+            SELECT
+              country_code,
+              provider_id,
+              regexp_replace(source_url, '([?#].*)$', '') AS clean_url
+            FROM linked
+            WHERE source_url ~* '^https?://'
+          ),
+          pfx AS (
+            SELECT
+              country_code,
+              provider_id,
+              regexp_replace(clean_url, '^((https?://[^/]+(?:/[^/]+){0,3})).*$', '\1', 'i') AS prefix
+            FROM x
+          )
+          SELECT country_code,prefix,count(DISTINCT provider_id) AS providers
+          FROM pfx
+          GROUP BY country_code,prefix
+          HAVING count(DISTINCT provider_id) >= 2
+          ORDER BY country_code,providers DESC,prefix
+          LIMIT 250;
+
+          \echo ''
+          \echo '=== SAMPLE PROVIDERS WITH SOURCE_URLS ==='
+          WITH missing AS (
+            SELECT id,name,country_code,source_provider_id
+            FROM catalogue_providers
+            WHERE country_code NOT IN ('FR','PT')
+              AND NULLIF(BTRIM(COALESCE(website,'')), '') IS NULL
+          ),
+          linked AS (
+            SELECT m.id,m.name,m.country_code,m.source_provider_id,cp.source_url,
+                   row_number() OVER (
+                     PARTITION BY m.country_code
+                     ORDER BY m.name,m.id
+                   ) AS rn
+            FROM missing m
+            LEFT JOIN catalogue_programmes cp ON cp.primary_provider_id=m.id
+          )
+          SELECT country_code,id AS provider_id,name,source_provider_id,source_url
+          FROM linked
+          WHERE rn <= 20
+          ORDER BY country_code,rn;
+
+          \echo ''
+          \echo '=== SOURCE IDENTITY TOP-LEVEL KEYS ==='
+          WITH missing AS (
+            SELECT id,country_code
+            FROM catalogue_providers
+            WHERE country_code NOT IN ('FR','PT')
+              AND NULLIF(BTRIM(COALESCE(website,'')), '') IS NULL
+          ),
+          linked AS (
+            SELECT m.country_code,m.id AS provider_id,cp.source_identity
+            FROM missing m
+            JOIN catalogue_programmes cp ON cp.primary_provider_id=m.id
+            WHERE cp.source_identity IS NOT NULL
+          ),
+          keys AS (
+            SELECT
+              l.country_code,
+              l.provider_id,
+              k.key
+            FROM linked l
+            CROSS JOIN LATERAL jsonb_object_keys(
+              CASE WHEN jsonb_typeof(l.source_identity)='object'
+                   THEN l.source_identity
+                   ELSE '{}'::jsonb END
+            ) AS k(key)
+          )
+          SELECT country_code,key,count(DISTINCT provider_id) AS providers
+          FROM keys
+          GROUP BY country_code,key
+          ORDER BY country_code,providers DESC,key;
+
+          \echo ''
+          \echo '=== SOURCE METADATA TOP-LEVEL KEYS ==='
+          WITH missing AS (
+            SELECT id,country_code
+            FROM catalogue_providers
+            WHERE country_code NOT IN ('FR','PT')
+              AND NULLIF(BTRIM(COALESCE(website,'')), '') IS NULL
+          ),
+          linked AS (
+            SELECT m.country_code,m.id AS provider_id,cp.source_metadata
+            FROM missing m
+            JOIN catalogue_programmes cp ON cp.primary_provider_id=m.id
+            WHERE cp.source_metadata IS NOT NULL
+          ),
+          keys AS (
+            SELECT
+              l.country_code,
+              l.provider_id,
+              k.key
+            FROM linked l
+            CROSS JOIN LATERAL jsonb_object_keys(
+              CASE WHEN jsonb_typeof(l.source_metadata)='object'
+                   THEN l.source_metadata
+                   ELSE '{}'::jsonb END
+            ) AS k(key)
+          )
+          SELECT country_code,key,count(DISTINCT provider_id) AS providers
+          FROM keys
+          GROUP BY country_code,key
+          ORDER BY country_code,providers DESC,key;
+
+          \echo ''
+          \echo 'V11_SOURCE_MAP_READ_ONLY_OK'
+          ROLLBACK;
+          SQL
+
+      - name: Upload source map
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-recovery-v11-source-map
+          path: /tmp/v11/source-map.txt
+          retention-days: 30
+
+      - name: Summary
+        shell: bash
+        run: |
+          {
+            echo "# URL Recovery V11 — Source Map"
+            echo
+            echo "READ ONLY. No database write was performed."
+            echo
+            echo "Download the artifact **url-recovery-v11-source-map** and send it back to ChatGPT."
+            echo
+            echo "The probe maps source_url hosts, URL prefixes, source_provider_id coverage, and source JSON keys for all remaining non-FR/PT providers."
+          } >> "$GITHUB_STEP_SUMMARY"

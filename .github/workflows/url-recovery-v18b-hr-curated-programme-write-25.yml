@@ -1,0 +1,197 @@
+name: URL Recovery V18B HR Curated Programme Write 25
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      EXPECTED_COUNT: "25"
+      EXPECTED_SHA256: "b8090b8a98a037c814ac2b80b734f709ce1362fd52dcf107024711c8800bc101"
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL missing"; exit 1; }
+          command -v psql >/dev/null
+          mkdir -p /tmp/v18bw
+
+      - name: Restore exact audited manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/v18bw/manifest.b64 <<'B64'
+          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
+          ajeK9L+BYiLY9c83j+O6GPnyXzTgGJXzEgAA
+          B64
+          tr -d '\n\r ' < /tmp/v18bw/manifest.b64 | base64 -d | gzip -d > /tmp/v18bw/manifest.tsv
+          actual_sha="$(sha256sum /tmp/v18bw/manifest.tsv | awk '{print $1}')"
+          test "$actual_sha" = "$EXPECTED_SHA256"
+          rows="$(( $(wc -l < /tmp/v18bw/manifest.tsv) - 1 ))"
+          test "$rows" = "$EXPECTED_COUNT"
+          echo "EXACT_V18B_AUDITED_MANIFEST_OK_$rows"
+          echo "SHA256=$actual_sha"
+
+      - name: SAFE_WRITE programme source URLs
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          BEGIN;
+
+          CREATE TEMP TABLE v18b_manifest (
+            programme_id uuid PRIMARY KEY,
+            programme_name text NOT NULL,
+            source_url text NOT NULL,
+            evidence text NOT NULL
+          ) ON COMMIT DROP;
+
+          \copy v18b_manifest (programme_id,programme_name,source_url,evidence) FROM '/tmp/v18bw/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          SELECT p.id
+          FROM catalogue_programmes p
+          JOIN v18b_manifest m ON m.programme_id=p.id
+          FOR UPDATE OF p;
+
+          \echo '--- V18B WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v18b_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_programmes p JOIN v18b_manifest m ON m.programme_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_programmes p JOIN v18b_manifest m ON m.programme_id=p.id
+               WHERE p.name=m.programme_name
+                 AND p.country_code='HR'
+                 AND NOT (COALESCE(p.source_url,'') ~* '^https?://')) AS ready,
+            (SELECT count(*) FROM v18b_manifest m LEFT JOIN catalogue_programmes p ON p.id=m.programme_id
+               WHERE p.id IS NULL
+                  OR p.name<>m.programme_name
+                  OR COALESCE(p.country_code,'')<>'HR'
+                  OR COALESCE(p.source_url,'') ~* '^https?://') AS blockers;
+
+          DO $$
+          DECLARE e integer; f integer; r integer; tg integer;
+          BEGIN
+            SELECT count(*) INTO e FROM v18b_manifest;
+
+            SELECT count(*) INTO f
+            FROM catalogue_programmes p
+            JOIN v18b_manifest m ON m.programme_id=p.id;
+
+            SELECT count(*) INTO r
+            FROM catalogue_programmes p
+            JOIN v18b_manifest m ON m.programme_id=p.id
+            WHERE p.name=m.programme_name
+              AND p.country_code='HR'
+              AND NOT (COALESCE(p.source_url,'') ~* '^https?://');
+
+            WITH rel AS (
+              SELECT cp.id AS programme_id,cp.primary_provider_id AS provider_id
+              FROM catalogue_programmes cp
+              UNION
+              SELECT co.programme_id,co.provider_id
+              FROM catalogue_offerings co
+            ),
+            covered AS (
+              SELECT cp.id AS programme_id,
+                     ((COALESCE(cp.source_url,'') ~* '^https?://')
+                      OR bool_or(NULLIF(BTRIM(COALESCE(pr.website,'')), '') IS NOT NULL)) AS is_covered
+              FROM catalogue_programmes cp
+              LEFT JOIN rel rr ON rr.programme_id=cp.id
+              LEFT JOIN catalogue_providers pr ON pr.id=rr.provider_id
+              GROUP BY cp.id,cp.source_url
+            )
+            SELECT count(*) INTO tg
+            FROM v18b_manifest m
+            JOIN covered c ON c.programme_id=m.programme_id
+            WHERE NOT c.is_covered;
+
+            IF e<>25 OR f<>25 OR r<>25 OR tg<>25 THEN
+              RAISE EXCEPTION 'V18B write gate failed: expected %, found %, ready %, current_true_gaps %',e,f,r,tg;
+            END IF;
+          END $$;
+
+          UPDATE catalogue_programmes p
+          SET source_url=m.source_url
+          FROM v18b_manifest m
+          WHERE p.id=m.programme_id
+            AND p.name=m.programme_name
+            AND p.country_code='HR'
+            AND NOT (COALESCE(p.source_url,'') ~* '^https?://');
+
+          DO $$
+          DECLARE updated integer; covered_now integer;
+          BEGIN
+            SELECT count(*) INTO updated
+            FROM catalogue_programmes p
+            JOIN v18b_manifest m ON m.programme_id=p.id
+            WHERE p.source_url=m.source_url;
+
+            SELECT count(*) INTO covered_now
+            FROM catalogue_programmes p
+            JOIN v18b_manifest m ON m.programme_id=p.id
+            WHERE COALESCE(p.source_url,'') ~* '^https?://';
+
+            IF updated<>25 OR covered_now<>25 THEN
+              RAISE EXCEPTION 'V18B verification failed: exact_urls %, covered_now %',updated,covered_now;
+            END IF;
+          END $$;
+
+          COMMIT;
+          \echo COMMITTED_V18B_CURATED_PROGRAMME_SOURCE_URLS_25
+          SQL
+
+      - name: Upload frozen manifest
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-recovery-v18b-programme-write-manifest
+          path: /tmp/v18bw/manifest.tsv
+          retention-days: 30
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          {
+            echo "# URL Recovery V18B — HR Programme Write 25"
+            echo
+            echo "- Exact audited manifest: **25 programmes**"
+            echo "- Field written: **catalogue_programmes.source_url only**"
+            echo "- Provider websites untouched"
+            echo "- Manifest SHA-256: \`$EXPECTED_SHA256\`"
+            echo "- Expected reduction in true gaps: **25**"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,403 @@
+name: URL Recovery V15 HR Official Registry Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL missing"; exit 1; }
+          command -v psql >/dev/null
+          command -v python >/dev/null
+          mkdir -p /tmp/v15
+
+      - name: Export current Croatian true-gap providers READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          BEGIN TRANSACTION READ ONLY;
+
+          \copy (WITH rel AS (SELECT cp.id AS programme_id,cp.source_url,p.id AS provider_id,p.name AS provider_name,p.country_code,p.website FROM catalogue_programmes cp JOIN catalogue_providers p ON p.id=cp.primary_provider_id UNION ALL SELECT cp.id AS programme_id,cp.source_url,p.id AS provider_id,p.name AS provider_name,p.country_code,p.website FROM catalogue_offerings co JOIN catalogue_programmes cp ON cp.id=co.programme_id JOIN catalogue_providers p ON p.id=co.provider_id), programme_status AS (SELECT programme_id,bool_or((COALESCE(source_url,'') ~* '^https?://') OR NULLIF(BTRIM(COALESCE(website,'')), '') IS NOT NULL) AS covered FROM rel GROUP BY programme_id), gaps AS (SELECT programme_id FROM programme_status WHERE NOT covered), targets AS (SELECT r.provider_id,r.provider_name,r.country_code,count(DISTINCT r.programme_id)::int AS true_gap_programmes FROM rel r JOIN gaps g ON g.programme_id=r.programme_id WHERE r.country_code='HR' AND NULLIF(BTRIM(COALESCE(r.website,'')), '') IS NULL GROUP BY r.provider_id,r.provider_name,r.country_code) SELECT provider_id,provider_name,country_code,true_gap_programmes FROM targets ORDER BY true_gap_programmes DESC,provider_name) TO '/tmp/v15/hr-gap.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          ROLLBACK;
+          SQL
+
+          python - <<'PY'
+          import csv,sys
+          rows=list(csv.DictReader(open('/tmp/v15/hr-gap.tsv',encoding='utf-8'),delimiter='\t'))
+          total=sum(int(r['true_gap_programmes']) for r in rows)
+          singles=[r for r in rows if not r['provider_name'].lstrip().startswith('1)')]
+          composites=[r for r in rows if r['provider_name'].lstrip().startswith('1)')]
+          print(f'CURRENT_HR_TARGETS={len(rows)}')
+          print(f'CURRENT_HR_PROVIDER_GAP_LINKS={total}')
+          print(f'NON_COMPOSITE_PROVIDERS={len(singles)}')
+          print(f'NON_COMPOSITE_GAP_LINKS={sum(int(r["true_gap_programmes"]) for r in singles)}')
+          print(f'COMPOSITE_PROVIDERS={len(composites)}')
+          print(f'COMPOSITE_GAP_LINKS={sum(int(r["true_gap_programmes"]) for r in composites)}')
+
+          # Guard the exact current post-V14 state.
+          if len(rows) != 79 or total != 239:
+              print('V15 STATE GUARD FAILED: expected 79 HR providers / 239 provider-gap links.', file=sys.stderr)
+              sys.exit(2)
+          PY
+
+      - name: Download official Croatian Higher Education Register
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, urllib.request, urllib.parse, sys
+
+          ua='UniversityMatch URL Recovery V15 (https://www.universitymatch.eu)'
+          slug='ustanove-iz-sustava-visokog-obrazovanja'
+          api='https://data.gov.hr/ckan/api/3/action/package_show?id='+urllib.parse.quote(slug)
+
+          req=urllib.request.Request(api,headers={'User-Agent':ua})
+          with urllib.request.urlopen(req,timeout=30) as r:
+              payload=json.load(r)
+
+          if not payload.get('success'):
+              raise SystemExit('CKAN package_show failed')
+
+          resources=payload['result'].get('resources',[])
+          csvs=[x for x in resources if str(x.get('format','')).lower() in ('csv','text/csv')]
+          if not csvs:
+              raise SystemExit('No CSV resource found in official registry dataset')
+
+          # Prefer the resource named for the HEI registry, then newest available CSV.
+          csvs.sort(key=lambda x: (('ustanove' in str(x.get('name','')).lower()), str(x.get('last_modified') or x.get('created') or '')), reverse=True)
+          res=csvs[0]
+          url=res.get('url')
+          if not url:
+              raise SystemExit('Official CSV resource has no URL')
+
+          print('OFFICIAL_RESOURCE_NAME=',res.get('name'))
+          print('OFFICIAL_RESOURCE_URL=',url)
+          print('OFFICIAL_RESOURCE_LAST_MODIFIED=',res.get('last_modified'))
+
+          req=urllib.request.Request(url,headers={'User-Agent':ua})
+          with urllib.request.urlopen(req,timeout=60) as r:
+              data=r.read()
+          open('/tmp/v15/hr-official-registry.csv','wb').write(data)
+
+          meta={
+            'dataset_title': payload['result'].get('title'),
+            'dataset_url': 'https://data.gov.hr/ckan/dataset/'+slug,
+            'resource_name': res.get('name'),
+            'resource_url': url,
+            'resource_last_modified': res.get('last_modified'),
+            'resource_id': res.get('id'),
+          }
+          json.dump(meta,open('/tmp/v15/registry-meta.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+          print('OFFICIAL_REGISTRY_BYTES=',len(data))
+          PY
+
+      - name: Match HR providers against official registry READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cat > /tmp/v15/match.py <<'PY'
+          import csv, re, unicodedata, urllib.parse, urllib.request, urllib.error, json, ssl
+          from difflib import SequenceMatcher
+          from pathlib import Path
+
+          ROOT=Path('/tmp/v15')
+          UA='UniversityMatch URL Recovery V15 (https://www.universitymatch.eu)'
+
+          def norm(s):
+              s=(s or '').strip().casefold()
+              s=unicodedata.normalize('NFKD',s)
+              s=''.join(c for c in s if not unicodedata.combining(c))
+              s=s.replace('đ','d')
+              s=re.sub(r'["“”„\'’`]', ' ', s)
+              s=re.sub(r'[^a-z0-9]+',' ',s)
+              return ' '.join(s.split())
+
+          def cityless(s):
+              n=norm(s)
+              endings=[
+                  ' zagreb',' u zagrebu',' rijeka',' u rijeci',' split',' u splitu',
+                  ' osijek',' u osijeku',' varazdin',' u varazdinu',' pula',' u puli',
+                  ' krizevci',' u krizevcima',' dakovo',' u dakovu',' opatija',' u opatiji'
+              ]
+              for e in endings:
+                  if n.endswith(e):
+                      n=n[:-len(e)].strip()
+              return n
+
+          def provider_parts(name):
+              raw=name.strip()
+              if raw.startswith('1)'):
+                  return None,None,None
+              n=norm(raw)
+              parents=[
+                  ('sveuciliste u zagrebu','Zagreb'),
+                  ('sveuciliste u splitu','Split'),
+                  ('sveuciliste u rijeci','Rijeka'),
+                  ('sveuciliste u zadru','Zadar'),
+                  ('sveuciliste josipa jurja strossmayera u osijeku','Osijek'),
+              ]
+              for p,city in parents:
+                  if n.startswith(p):
+                      rem=n[len(p):].strip()
+                      return p,city,rem
+              return '',None,n
+
+          def score(a,b):
+              aa=cityless(a); bb=cityless(b)
+              if not aa or not bb: return 0.0
+              exact=100.0 if aa==bb else 0.0
+              seq=100.0*SequenceMatcher(None,aa,bb).ratio()
+              sa=set(aa.split()); sb=set(bb.split())
+              jac=100.0*len(sa&sb)/max(1,len(sa|sb))
+              contain=96.0 if (aa in bb or bb in aa) and min(len(aa),len(bb))>=12 else 0.0
+              return max(exact,seq,0.60*seq+0.40*jac,contain)
+
+          # Read target providers.
+          targets=list(csv.DictReader(open(ROOT/'hr-gap.tsv',encoding='utf-8'),delimiter='\t'))
+
+          # Read official CSV robustly.
+          raw=(ROOT/'hr-official-registry.csv').read_bytes()
+          text=None
+          for enc in ('utf-8-sig','utf-8','cp1250','latin1'):
+              try:
+                  text=raw.decode(enc); break
+              except UnicodeDecodeError: pass
+          if text is None: raise SystemExit('Cannot decode official registry CSV')
+
+          sample=text[:8192]
+          try:
+              dialect=csv.Sniffer().sniff(sample,delimiters=',;\t|')
+          except Exception:
+              dialect=csv.excel
+              dialect.delimiter=';'
+
+          reg=list(csv.DictReader(text.splitlines(),dialect=dialect))
+          if not reg: raise SystemExit('Official registry CSV is empty')
+
+          # Flexible column lookup.
+          cols={norm(k):k for k in reg[0].keys() if k}
+          def col(*names):
+              for x in names:
+                  nx=norm(x)
+                  if nx in cols: return cols[nx]
+              return None
+
+          C_NAME=col('NazivUstanove','naziv ustanove','naziv')
+          C_URL=col('URL','web','web stranica','website')
+          C_CITY=col('Mjesto','grad','city')
+          C_PARENT=col('NadredjenaUstanova','nadredena ustanova','parent')
+          if not C_NAME or not C_URL:
+              raise SystemExit(f'Required official columns not found. Columns={list(reg[0].keys())}')
+
+          def validate_url(url):
+              u=(url or '').strip()
+              if not u: return False,'','NO_URL'
+              if not re.match(r'^https?://',u,re.I):
+                  u='https://'+u.lstrip('/')
+              try:
+                  p=urllib.parse.urlsplit(u)
+                  if not p.hostname: return False,u,'NO_HOST'
+                  req=urllib.request.Request(u,headers={'User-Agent':UA,'Accept':'text/html,*/*'})
+                  ctx=ssl.create_default_context()
+                  with urllib.request.urlopen(req,timeout=12,context=ctx) as r:
+                      code=getattr(r,'status',200)
+                      final=r.geturl()
+                      if 200 <= code < 400:
+                          return True,final,f'HTTP_{code}'
+                      return False,final,f'HTTP_{code}'
+              except urllib.error.HTTPError as e:
+                  # 401/403 may be an anti-bot response from a real institution site.
+                  if e.code in (401,403):
+                      return True,u,f'HTTP_{e.code}_REACHABLE'
+                  return False,u,f'HTTP_{e.code}'
+              except Exception as e:
+                  return False,u,type(e).__name__
+
+          auto=[]
+          review=[]
+          skipped=[]
+
+          for t in targets:
+              pname=t['provider_name']
+              parent,expected_city,base=provider_parts(pname)
+              if base is None:
+                  skipped.append({**t,'reason':'COMPOSITE_PROVIDER'})
+                  continue
+
+              ranked=[]
+              for r in reg:
+                  official=(r.get(C_NAME) or '').strip()
+                  if not official: continue
+                  s=score(base,official)
+                  city=(r.get(C_CITY) or '').strip() if C_CITY else ''
+                  op=(r.get(C_PARENT) or '').strip() if C_PARENT else ''
+
+                  city_ok=True
+                  if expected_city and city:
+                      city_ok=norm(expected_city) in norm(city) or norm(city) in norm(expected_city)
+
+                  parent_ok=True
+                  if parent and op:
+                      parent_ok=parent in norm(op) or norm(op) in parent
+
+                  # Strong penalties for conflicting official location/parent.
+                  adj=s
+                  if not city_ok: adj-=18
+                  if not parent_ok: adj-=8
+                  ranked.append((adj,s,city_ok,parent_ok,r))
+
+              ranked.sort(key=lambda x:x[0],reverse=True)
+              if not ranked:
+                  review.append({**t,'reason':'NO_OFFICIAL_MATCH'})
+                  continue
+
+              adj,s,city_ok,parent_ok,best=ranked[0]
+              second=ranked[1][0] if len(ranked)>1 else 0
+              official=(best.get(C_NAME) or '').strip()
+              website=(best.get(C_URL) or '').strip()
+              city=(best.get(C_CITY) or '').strip() if C_CITY else ''
+              op=(best.get(C_PARENT) or '').strip() if C_PARENT else ''
+              margin=adj-second
+
+              valid,final_url,url_status=validate_url(website)
+              item={
+                  **t,
+                  'official_name':official,
+                  'official_city':city,
+                  'official_parent':op,
+                  'official_url':website,
+                  'resolved_url':final_url,
+                  'name_score':f'{s:.1f}',
+                  'adjusted_score':f'{adj:.1f}',
+                  'margin':f'{margin:.1f}',
+                  'city_ok':str(bool(city_ok)),
+                  'parent_ok':str(bool(parent_ok)),
+                  'url_status':url_status,
+              }
+
+              # AUTO is deliberately strict:
+              # - very strong official name match,
+              # - no city conflict,
+              # - no parent conflict where registry provides parent,
+              # - valid/reachable URL,
+              # - clear separation from second-best record.
+              if adj >= 92 and city_ok and parent_ok and valid and margin >= 4:
+                  auto.append(item)
+              else:
+                  reasons=[]
+                  if adj < 92: reasons.append('MATCH_BELOW_92')
+                  if not city_ok: reasons.append('CITY_CONFLICT')
+                  if not parent_ok: reasons.append('PARENT_CONFLICT')
+                  if not valid: reasons.append('URL_NOT_VALIDATED')
+                  if margin < 4: reasons.append('AMBIGUOUS_TOP_MATCH')
+                  item['reason']=';'.join(reasons) or 'REVIEW'
+                  review.append(item)
+
+          fields_auto=[
+              'provider_id','provider_name','country_code','true_gap_programmes',
+              'official_name','official_city','official_parent','official_url','resolved_url',
+              'name_score','adjusted_score','margin','city_ok','parent_ok','url_status'
+          ]
+          with open(ROOT/'auto-ready.tsv','w',encoding='utf-8',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=fields_auto,delimiter='\t',extrasaction='ignore')
+              w.writeheader(); w.writerows(auto)
+
+          fields_review=fields_auto+['reason']
+          with open(ROOT/'review.tsv','w',encoding='utf-8',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=fields_review,delimiter='\t',extrasaction='ignore')
+              w.writeheader(); w.writerows(review)
+
+          with open(ROOT/'composite-skipped.tsv','w',encoding='utf-8',newline='') as f:
+              fields=['provider_id','provider_name','country_code','true_gap_programmes','reason']
+              w=csv.DictWriter(f,fieldnames=fields,delimiter='\t',extrasaction='ignore')
+              w.writeheader(); w.writerows(skipped)
+
+          summary={
+              'current_hr_providers':len(targets),
+              'current_hr_provider_gap_links':sum(int(x['true_gap_programmes']) for x in targets),
+              'auto_ready_providers':len(auto),
+              'auto_ready_gap_links':sum(int(x['true_gap_programmes']) for x in auto),
+              'review_non_composite_providers':len(review),
+              'review_non_composite_gap_links':sum(int(x['true_gap_programmes']) for x in review),
+              'composite_skipped_providers':len(skipped),
+              'composite_skipped_gap_links':sum(int(x['true_gap_programmes']) for x in skipped),
+          }
+          json.dump(summary,open(ROOT/'summary.json','w',encoding='utf-8'),indent=2)
+          md = (
+              '# URL Recovery V15 — Croatia Official Registry Audit\n\n'
+              '**READ ONLY — no database write was performed.**\n\n'
+              'Source: Croatian Ministry Higher Education Institutions Register via data.gov.hr.\n\n'
+              f"- Current HR providers causing gap: **{summary['current_hr_providers']}**\n"
+              f"- Current HR provider-gap links: **{summary['current_hr_provider_gap_links']}**\n"
+              f"- AUTO_READY providers: **{summary['auto_ready_providers']}**\n"
+              f"- AUTO_READY gap-links: **{summary['auto_ready_gap_links']}**\n"
+              f"- Non-composite review providers: **{summary['review_non_composite_providers']}**\n"
+              f"- Composite providers skipped safely: **{summary['composite_skipped_providers']}**\n"
+              f"- Composite gap-links skipped safely: **{summary['composite_skipped_gap_links']}**\n\n"
+              'Download **url-recovery-v15-hr-official-registry-audit** and send it back to ChatGPT.\n'
+          )
+          (ROOT/'summary.md').write_text(md,encoding='utf-8')
+
+          print(json.dumps(summary,indent=2))
+          print('V15_HR_OFFICIAL_REGISTRY_AUDIT_OK')
+          PY
+
+          python /tmp/v15/match.py | tee /tmp/v15/run.txt
+
+      - name: Show AUTO_READY candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== V15 AUTO_READY — OFFICIAL CROATIAN REGISTER ==="
+          column -ts $'\t' /tmp/v15/auto-ready.tsv || cat /tmp/v15/auto-ready.tsv
+          echo
+          echo "=== V15 REVIEW — NON COMPOSITE ==="
+          column -ts $'\t' /tmp/v15/review.tsv || cat /tmp/v15/review.tsv
+
+      - name: Upload V15 audit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-recovery-v15-hr-official-registry-audit
+          path: |
+            /tmp/v15/hr-gap.tsv
+            /tmp/v15/hr-official-registry.csv
+            /tmp/v15/registry-meta.json
+            /tmp/v15/auto-ready.tsv
+            /tmp/v15/review.tsv
+            /tmp/v15/composite-skipped.tsv
+            /tmp/v15/summary.json
+            /tmp/v15/summary.md
+            /tmp/v15/run.txt
+          retention-days: 30
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f /tmp/v15/summary.md ]; then
+            cat /tmp/v15/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "# URL Recovery V15 — Croatia Official Registry Audit"
+              echo
+              echo "**READ ONLY — audit did not reach the summary stage.**"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi

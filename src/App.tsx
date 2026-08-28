@@ -109,9 +109,9 @@ const translations = {
     brand: 'DIGITAL ACADEMY INTELLIGENCE',
     subBrand: 'Personalised university discovery & matching platform',
     platform: 'University Matching Platform',
-    heroTitle: 'Discover your 20 best university matches.',
+    heroTitle: 'Discover up to 20 university matches for your profile.',
     heroCopy:
-      'Your personalised university matches are built from your academic profile, interests, preferences, budget, and study goals — helping you find universities that fit you.',
+      'Your personalised university matches are built from your academic profile, qualification, academic results, target degree level, and selected fields of study.',
     fullName: 'Full Name',
     homeCountry: 'Country where your qualification was obtained',
     countryPlaceholder: 'Select the country of your qualification',
@@ -129,7 +129,7 @@ const translations = {
     fieldPlaceholder: 'e.g. Computer Science, Mechanical Engineering',
     calculate: 'Find My University Matches',
     results: 'Match results',
-    resultsTitle: 'Your 20 European university matches',
+    resultsTitle: 'Your European university matches',
     unlock: 'Unlock Full Details & PDF Report (€99)',
     pdf: 'Download PDF Report',
     easy: 'Easy match',
@@ -140,24 +140,24 @@ const translations = {
     tuition: 'Tuition',
     intake: 'Intake',
     embassy: 'Local embassy',
-    docs: 'Required docs',
-    application: 'Application',
-    viewApp: 'View application page',
+    docs: 'Typical documents',
+    application: 'Programme / Institution link',
+    viewApp: 'View programme or institution page',
     completeForm: 'Complete the form to generate your university matches.',
     noVerifiedMatches: 'No verified university matches are available for this profile yet. Please check back as the live catalogue expands.',
     lockedUniversity: 'Locked University',
     europe: 'Europe',
     lockedPremium: 'Locked premium details',
-    lockedPremiumCopy: 'Verified tuition information and official programme/application links',
+    lockedPremiumCopy: 'Tuition information when available and links to programme or institution pages',
     languageToggleLabel: 'Language',
   },
   fr: {
     brand: 'DIGITAL ACADEMY INTELLIGENCE',
     subBrand: 'Plateforme personnalisée de découverte universitaire',
     platform: 'Plateforme de matching universitaire',
-    heroTitle: 'Découvrez vos 20 meilleures universités.',
+    heroTitle: 'Découvrez jusqu’à 20 universités correspondant à votre profil.',
     heroCopy:
-      'Vos meilleurs matches universitaires sont construits à partir de votre profil académique, de vos intérêts, de vos préférences, de votre budget et de vos objectifs d’études.',
+      'Vos recommandations universitaires sont construites à partir de votre profil académique, de votre diplôme, de vos résultats, du niveau visé et des domaines d’études sélectionnés.',
     fullName: 'Nom complet',
     homeCountry: 'Pays où votre diplôme a été obtenu',
     countryPlaceholder: 'Sélectionnez le pays de votre diplôme',
@@ -175,7 +175,7 @@ const translations = {
     fieldPlaceholder: 'ex. Informatique, Génie mécanique',
     calculate: 'Trouver mes universités',
     results: 'Résultats',
-    resultsTitle: 'Vos 20 universités européennes correspondantes',
+    resultsTitle: 'Vos correspondances universitaires européennes',
     unlock: 'Débloquer les détails complets & rapport PDF (€99)',
     pdf: 'Télécharger le rapport PDF',
     easy: 'Très probable',
@@ -186,15 +186,15 @@ const translations = {
     tuition: 'Frais de scolarité',
     intake: 'Date de rentrée',
     embassy: 'Ambassade locale',
-    docs: 'Documents requis',
-    application: 'Candidature',
-    viewApp: 'Voir la page de candidature',
+    docs: 'Documents indicatifs',
+    application: 'Lien programme / établissement',
+    viewApp: 'Voir la page du programme ou de l’établissement',
     completeForm: 'Remplissez le formulaire pour générer vos matches universitaires.',
     noVerifiedMatches: 'Aucune correspondance universitaire vérifiée n’est encore disponible pour ce profil. Revenez bientôt pendant que le catalogue s’enrichit.',
     lockedUniversity: 'Université verrouillée',
     europe: 'Europe',
     lockedPremium: 'Détails premium verrouillés',
-    lockedPremiumCopy: 'Frais, dates d’admission, adresse de l’ambassade, documents & lien de candidature',
+    lockedPremiumCopy: 'Informations sur les frais lorsqu’elles sont disponibles et liens vers le programme ou l’établissement',
     languageToggleLabel: 'Langue',
   },
 } as const;
@@ -1959,16 +1959,12 @@ export default function App() {
           return false;
         }
 
-        // France-specific catalogue quality rule:
-        // A French recommendation is eligible only when UniMatch can
-        // resolve a usable official programme/application URL or an
-        // official provider website. This prevents French catalogue
-        // rows without a verified destination from reaching a paid
-        // report. Other countries are intentionally unchanged.
-        if (
-          (uni.country === 'France' || uni.country === 'FR') &&
-          !getResolvedOfficialUrl(uni)
-        ) {
+        // Global catalogue quality rule:
+        // A recommendation is eligible only when UniMatch can resolve
+        // a usable official programme/application URL or an official
+        // provider website. This prevents any catalogue row without a
+        // verified destination from reaching the Top 20 or a paid report.
+        if (!getResolvedOfficialUrl(uni)) {
           return false;
         }
 
@@ -2680,8 +2676,8 @@ export default function App() {
 
               <section id="how-it-works" className="grid gap-4 md:grid-cols-3">
                 {[
-                  { title: locale === 'fr' ? '1. PARTAGEZ VOTRE PROFIL' : '1. SHARE YOUR PROFILE', description: locale === 'fr' ? 'Parlez-nous de votre parcours, de vos notes, de vos centres d’intérêt et de vos objectifs d’études.' : 'Tell us about your background, grades, interests, and study goals.' },
-                  { title: locale === 'fr' ? '2. COMPAREZ VOTRE PROFIL' : '2. COMPARE YOUR FIT', description: locale === 'fr' ? 'Nous évaluons votre profil académique, vos préférences, votre budget et votre niveau de préparation.' : 'We assess your academic profile, preferences, affordability, and readiness.' },
+                  { title: locale === 'fr' ? '1. PARTAGEZ VOTRE PROFIL' : '1. SHARE YOUR PROFILE', description: locale === 'fr' ? 'Indiquez votre parcours, votre diplôme, vos notes, le niveau visé et les domaines d’études souhaités.' : 'Tell us about your background, qualification, grades, target degree level, and desired fields of study.' },
+                  { title: locale === 'fr' ? '2. COMPAREZ VOTRE PROFIL' : '2. COMPARE YOUR FIT', description: locale === 'fr' ? 'Nous comparons votre profil aux programmes du catalogue selon le niveau, le domaine et les critères académiques disponibles.' : 'We compare your profile with catalogue programmes using degree level, field of study, and available academic criteria.' },
                   { title: locale === 'fr' ? '3. DÉCOUVREZ VOS UNIVERSITÉS' : '3. DISCOVER YOUR MATCHES', description: locale === 'fr' ? 'Consultez vos recommandations universitaires personnalisées et les prochaines étapes.' : 'Review your personalised university recommendations and next steps.' },
                 ].map((step) => (
                   <div key={step.title} className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-[0_14px_30px_rgba(7,28,47,0.06)]">
@@ -3131,12 +3127,14 @@ export default function App() {
 
                     <div className="space-y-3.5 py-5 text-sm text-slate-700">
                       {[
-                        locale === 'fr' ? '20 recommandations universitaires personnalisées' : '20 personalised university recommendations',
-                        locale === 'fr'
-                          ? 'Pertinence académique et niveau de recommandation'
-                          : 'Academic fit and recommendation level',
-                        locale === 'fr' ? 'Frais vérifiés et informations officielles du programme' : 'Verified tuition and official programme information',
-                        locale === 'fr' ? 'Liens officiels de candidature' : 'Official application links',
+                        locale === 'fr' ? 'Jusqu’à 20 recommandations universitaires personnalisées' : 'Up to 20 personalised university recommendations',
+                        locale === 'fr' ? 'Score de correspondance pour chaque recommandation' : 'Match score for each recommendation',
+                        locale === 'fr' ? 'Type de correspondance : exacte, apparentée ou élargie' : 'Match type: exact, related or broader',
+                        locale === 'fr' ? 'Niveau de compatibilité académique' : 'Academic fit level',
+                        locale === 'fr' ? 'Programme, établissement, ville et pays' : 'Programme, institution, city and country',
+                        locale === 'fr' ? 'Informations sur les frais de scolarité lorsqu’elles sont disponibles' : 'Tuition information when available',
+                        locale === 'fr' ? 'Lien vers la page du programme ou le site de l’établissement' : 'Link to the programme page or institution website',
+                        locale === 'fr' ? 'Résumé personnalisé de votre profil académique' : 'Personalised academic profile summary',
                         locale === 'fr' ? 'Rapport PDF téléchargeable' : 'Downloadable PDF report',
                       ].map((benefit) => (
                         <div key={benefit} className="flex items-start gap-3">
@@ -3311,8 +3309,8 @@ export default function App() {
 
                   <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
                     {locale === 'fr'
-                      ? 'Les scores et niveaux de correspondance sont déjà visibles. Débloquez les noms des universités, les frais, les dates de rentrée, les documents requis et les liens officiels de candidature.'
-                      : 'Your match scores and fit levels are already visible. Unlock university names, tuition, intake dates, required documents and official application links.'}
+                      ? 'Les scores et niveaux de correspondance sont déjà visibles. Débloquez les noms des programmes et établissements, leur localisation, les informations sur les frais lorsqu’elles sont disponibles, les liens vers les pages du programme ou de l’établissement et le rapport PDF.'
+                      : 'Your match scores and fit levels are already visible. Unlock programme and institution names, locations, tuition information when available, links to programme or institution pages, and the PDF report.'}
                   </p>
 
                   <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-slate-700">
@@ -3321,10 +3319,10 @@ export default function App() {
                     </span>
                     <span>
                       ✓ {verifiedOfficialLinkCount} {locale === 'fr'
-                        ? 'liens université/candidature disponibles'
-                        : 'official university/application links available'}
+                        ? 'liens vers le programme ou l’établissement disponibles'
+                        : 'programme or institution links available'}
                     </span>
-                    <span>✓ {locale === 'fr' ? 'Détails d’admission' : 'Admission details'}</span>
+                    <span>✓ {locale === 'fr' ? 'Détails du programme' : 'Programme details'}</span>
                     <span>✓ {locale === 'fr' ? 'Rapport PDF' : 'PDF report'}</span>
                   </div>
 
@@ -3332,7 +3330,7 @@ export default function App() {
                     {locale === 'fr' ? (
                       <>
                         Votre rapport contient <strong>{matches.length} correspondances universitaires</strong>.
-                        {' '}<strong>{verifiedOfficialLinkCount}</strong> disposent actuellement d’un lien université/candidature exploitable.
+                        {' '}<strong>{verifiedOfficialLinkCount}</strong> disposent actuellement d’un lien vers la page du programme ou le site de l’établissement.
                         {unverifiedOfficialLinkCount > 0 && (
                           <>
                             {' '}Pour <strong>{unverifiedOfficialLinkCount}</strong> résultat{unverifiedOfficialLinkCount > 1 ? 's' : ''},
@@ -3343,7 +3341,7 @@ export default function App() {
                     ) : (
                       <>
                         Your report contains <strong>{matches.length} university matches</strong>.
-                        {' '}<strong>{verifiedOfficialLinkCount}</strong> currently include a usable official university/application link.
+                        {' '}<strong>{verifiedOfficialLinkCount}</strong> currently include a link to the programme page or institution website.
                         {unverifiedOfficialLinkCount > 0 && (
                           <>
                             {' '}For <strong>{unverifiedOfficialLinkCount}</strong> match{unverifiedOfficialLinkCount > 1 ? 'es' : ''},
@@ -3412,8 +3410,8 @@ export default function App() {
 
                         <p className="mt-1 text-sm font-medium leading-6 text-slate-700">
                           {locale === 'fr'
-                            ? `Je comprends que mon rapport contient ${matches.length} correspondances, dont ${verifiedOfficialLinkCount} avec un lien université/candidature actuellement disponible, et j’accepte de poursuivre le paiement de 99 €.`
-                            : `I understand that my report contains ${matches.length} matches, including ${verifiedOfficialLinkCount} with an official university/application link currently available, and I agree to continue with the €99 payment.`}
+                            ? `Je comprends que mon rapport contient ${matches.length} correspondances, dont ${verifiedOfficialLinkCount} avec un lien vers la page du programme ou le site de l’établissement actuellement disponible, et j’accepte de poursuivre le paiement de 99 €.`
+                            : `I understand that my report contains ${matches.length} matches, including ${verifiedOfficialLinkCount} with a programme page or institution website link currently available, and I agree to continue with the €99 payment.`}
                         </p>
                       </div>
                     </div>
@@ -3612,15 +3610,15 @@ export default function App() {
                                 <td className="border border-slate-300 px-3 py-2 font-semibold text-[#071c2f]">
                                   {getTuitionValue(match.tuition) == null
                                     ? locale === 'fr'
-                                      ? '3 000–20 000 €/an · Estimation étudiants hors UE'
-                                      : '€3,000–€20,000/year · Estimated non-EU range'
+                                      ? 'Non publié'
+                                      : 'Not published'
                                     : match.tuition}
                                 </td>
                               </tr>
 
                               <tr>
                                 <td className="border border-slate-300 px-3 py-2 font-medium text-slate-600">
-                                  {locale === 'fr' ? 'Documents requis' : 'Required Documents'}
+                                  {locale === 'fr' ? 'Documents indicatifs' : 'Typical documents'}
                                 </td>
                                 <td className="border border-slate-300 px-3 py-2 break-words text-[#071c2f]">
                                   {match.documents.length > 0
@@ -3642,7 +3640,7 @@ export default function App() {
 
                               <tr>
                                 <td className="border border-slate-300 px-3 py-2 font-medium text-slate-600">
-                                  {locale === 'fr' ? 'Candidature / Site web' : 'Application link / Website'}
+                                  {locale === 'fr' ? 'Lien programme / établissement' : 'Programme / institution link'}
                                 </td>
                                 <td className="border border-slate-300 px-3 py-2 break-words text-[#071c2f]">
                                   {(() => {
@@ -3658,11 +3656,11 @@ export default function App() {
                                       >
                                         {resolvedOfficialUrl.kind === 'programme'
                                           ? locale === 'fr'
-                                            ? 'Voir la page officielle du programme'
-                                            : 'View official programme page'
+                                            ? 'Voir la page du programme'
+                                            : 'View programme page'
                                           : locale === 'fr'
-                                            ? 'Voir le site officiel de l’université'
-                                            : 'View official university website'}
+                                            ? 'Voir le site de l’établissement'
+                                            : 'View institution website'}
                                         <ExternalLink className="h-4 w-4 shrink-0" />
                                       </a>
                                     ) : (
@@ -3930,13 +3928,13 @@ export default function App() {
                         {match.requiredGrade != null && (
                           <div>
                             <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                              Admission outlook
+                              Academic positioning
                             </div>
                             <div className="mt-1 font-bold text-slate-800">
                               {match.tier === 'Safety'
-                                ? 'Strong'
+                                ? 'Strong fit'
                                 : match.tier === 'Match'
-                                  ? 'Competitive'
+                                  ? 'Good fit'
                                   : 'Ambitious'}
                             </div>
                           </div>
@@ -3955,7 +3953,7 @@ export default function App() {
 
                       <div className="space-y-3 rounded-xl bg-slate-50 p-4">
                         <div>
-                          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Application link</div>
+                          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Programme / institution link</div>
                           {(() => {
                             const resolvedOfficialUrl =
                               getResolvedOfficialUrl(match);
@@ -3976,8 +3974,8 @@ export default function App() {
                                     ? 'Lien officiel pas encore vérifié'
                                     : 'Official link not yet verified'
                                   : locale === 'fr'
-                                    ? 'Lien de candidature non publié'
-                                    : 'Application link not published'}
+                                    ? 'Lien programme / établissement non publié'
+                                    : 'Programme / institution link not published'}
                               </div>
                             );
                           })()}

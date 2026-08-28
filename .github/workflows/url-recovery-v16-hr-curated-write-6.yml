@@ -1,0 +1,216 @@
+name: URL Recovery V16 HR Curated Write 6
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Audit frozen manifest first, then write"
+        required: true
+        default: audit
+        type: choice
+        options:
+          - audit
+          - write
+
+permissions:
+  contents: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      MODE: ${{ inputs.mode }}
+      EXPECTED_COUNT: "6"
+      EXPECTED_GAPS: "27"
+      EXPECTED_SHA256: "0af58f0de53efd85b4331f9760fce8bbcc88ad9185770807f086783c01139651"
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL missing"; exit 1; }
+          command -v psql >/dev/null
+          mkdir -p /tmp/v16w
+          case "$MODE" in audit|write) ;; *) echo "Invalid mode"; exit 1 ;; esac
+
+      - name: Restore frozen manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/v16w/manifest.b64 <<'B64'
+          H4sIAN78kGoC/2WSwY7bIBCGz/ZTcGylkoAxttNbW7WqVPWy0fbQSzTA4BDbOMLG0eYd9iH6InvavNc6iSqtkhMwIL7//2f2oZ+c
+          wbBxJtn/33voMNF99GN42ujeYHJANbgRkxr2m9b5ZkiFzQXLpaKYlysquRRUsVLTVQmK60Ix5FmynjC+PrvWnf6NSCL5C3VAFT+R
+          3/HoXp8bINCAwc7tIPn5kGzHcT98Xi4Ph8Oii0dYRO+O9WIblglnaYZQQYk5FZBZKjOOdGUrToXRvKoqIRCK5A+275Ff2hpVAPIV
+          g4en4RairuULoUi15FYAByrK3MwAtFSVOqeoWV5YVlUyq24BkfwK7vSCk3bdnYepjs3lb5mCqUBn1lLDYBavi5JCUeU0LwuV5cZK
+          xuEurvW+dWMklPyAJrYjjuTowffD6EhPuj5EovBI9gEmj6QfenW5e69ifoTnFIfxokOkZSZVAYWiGVdz29TZIytLqlEa0Aa1UPLW
+          4xCngB16tyXO2z50oN1uaObjiFvft31907/pPCsXYJYyliup5+kQUmsqV0xTYAIoZ8IaK6wGcwecWWBOL/MyAnFkcHUMV9vr798e
+          Hx7X5EOc/Xo3gd/Fj3exD3RAHUO8Npanb5F4i3flAgAA
+          B64
+          tr -d '\n\r ' < /tmp/v16w/manifest.b64 | base64 -d | gzip -d > /tmp/v16w/manifest.tsv
+          actual_sha="$(sha256sum /tmp/v16w/manifest.tsv | awk '{print $1}')"
+          test "$actual_sha" = "$EXPECTED_SHA256"
+          rows="$(( $(wc -l < /tmp/v16w/manifest.tsv) - 1 ))"
+          test "$rows" = "$EXPECTED_COUNT"
+          echo "FROZEN_V16_WRITE_MANIFEST_OK_$rows"
+
+      - name: SAFE_WRITE audit
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+
+          CREATE TEMP TABLE v16_manifest (
+            provider_id uuid PRIMARY KEY,
+            provider_name text NOT NULL,
+            country_code text NOT NULL,
+            website text NOT NULL,
+            gap_links integer NOT NULL
+          );
+
+          \copy v16_manifest (provider_id,provider_name,country_code,website,gap_links) FROM '/tmp/v16w/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          BEGIN TRANSACTION READ ONLY;
+
+          \echo '--- V16 CURATED 6 SAFE_WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v16_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN v16_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v16_manifest m ON m.provider_id=p.id
+              WHERE p.name=m.provider_name
+                AND p.country_code='HR'
+                AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*) FROM v16_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+              WHERE p.id IS NULL
+                 OR p.name<>m.provider_name
+                 OR COALESCE(p.country_code,'')<>'HR'
+                 OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          SELECT provider_name,website,gap_links
+          FROM v16_manifest
+          ORDER BY gap_links DESC,provider_name;
+
+          DO $$
+          DECLARE e integer; r integer; g integer;
+          BEGIN
+            SELECT count(*),sum(gap_links) INTO e,g FROM v16_manifest;
+            SELECT count(*) INTO r
+            FROM catalogue_providers p
+            JOIN v16_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name
+              AND p.country_code='HR'
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+
+            IF e<>6 OR g<>27 OR r<>6 THEN
+              RAISE EXCEPTION 'V16 gate failed: expected %, gaps %, ready %',e,g,r;
+            END IF;
+          END $$;
+
+          \echo DRY_RUN_OK_V16_CURATED_6_GAP_LINKS_27
+          ROLLBACK;
+          SQL
+
+      - name: SAFE_WRITE commit
+        if: ${{ inputs.mode == 'write' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          BEGIN;
+
+          CREATE TEMP TABLE v16_manifest (
+            provider_id uuid PRIMARY KEY,
+            provider_name text NOT NULL,
+            country_code text NOT NULL,
+            website text NOT NULL,
+            gap_links integer NOT NULL
+          ) ON COMMIT DROP;
+
+          \copy v16_manifest (provider_id,provider_name,country_code,website,gap_links) FROM '/tmp/v16w/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          SELECT p.id
+          FROM catalogue_providers p
+          JOIN v16_manifest m ON m.provider_id=p.id
+          FOR UPDATE OF p;
+
+          \echo '--- V16 CURATED 6 WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v16_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN v16_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v16_manifest m ON m.provider_id=p.id
+              WHERE p.name=m.provider_name
+                AND p.country_code='HR'
+                AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*) FROM v16_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+              WHERE p.id IS NULL
+                 OR p.name<>m.provider_name
+                 OR COALESCE(p.country_code,'')<>'HR'
+                 OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          DO $$
+          DECLARE e integer; r integer; g integer;
+          BEGIN
+            SELECT count(*),sum(gap_links) INTO e,g FROM v16_manifest;
+            SELECT count(*) INTO r
+            FROM catalogue_providers p
+            JOIN v16_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name
+              AND p.country_code='HR'
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+
+            IF e<>6 OR g<>27 OR r<>6 THEN
+              RAISE EXCEPTION 'V16 write gate failed: expected %, gaps %, ready %',e,g,r;
+            END IF;
+          END $$;
+
+          UPDATE catalogue_providers p
+          SET website=m.website
+          FROM v16_manifest m
+          WHERE p.id=m.provider_id
+            AND p.name=m.provider_name
+            AND p.country_code='HR'
+            AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+
+          DO $$
+          DECLARE remaining integer;
+          BEGIN
+            SELECT count(*) INTO remaining
+            FROM catalogue_providers p
+            JOIN v16_manifest m ON m.provider_id=p.id
+            WHERE NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+
+            IF remaining<>0 THEN
+              RAISE EXCEPTION 'V16 verification failed: % rows still blank',remaining;
+            END IF;
+          END $$;
+
+          COMMIT;
+          \echo COMMITTED_V16_CURATED_6_GAP_LINKS_27
+          SQL
+
+      - name: Upload frozen manifest
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-recovery-v16-curated-write-manifest
+          path: /tmp/v16w/manifest.tsv
+          retention-days: 30
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          {
+            echo "# URL Recovery V16 — HR Curated 6"
+            echo
+            echo "- Mode: **$MODE**"
+            echo "- Frozen providers: **6**"
+            echo "- Gap-links targeted: **27**"
+            echo "- Transition case excluded: **15 gap-links**"
+            echo "- Manifest SHA-256: \`$EXPECTED_SHA256\`"
+          } >> "$GITHUB_STEP_SUMMARY"

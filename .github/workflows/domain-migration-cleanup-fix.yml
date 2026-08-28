@@ -1,0 +1,150 @@
+name: Domain Migration Cleanup Fix
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Audit first, then apply"
+        required: true
+        default: audit
+        type: choice
+        options:
+          - audit
+          - write
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ inputs.mode }}" in audit|write) ;; *) echo "Invalid mode"; exit 1 ;; esac
+
+      - name: Replace legacy User-Agent domains
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          OLD='https://unimatch-finder-zeta.vercel.app'
+          NEW='https://www.universitymatch.eu'
+
+          files=(
+            ".github/workflows/url-recovery-auto-v5-pt-registry-fix.yml"
+            ".github/workflows/url-recovery-auto-v5-pt-registry.yml"
+            ".github/workflows/url-recovery-auto-v5b-pt-open-data.yml"
+            ".github/workflows/url-recovery-v10-non-fr-pt-wikidata-parent.yml"
+            ".github/workflows/url-recovery-v6-pl-radon.yml"
+            ".github/workflows/url-recovery-v7-non-fr-pt-exact.yml"
+            ".github/workflows/url-recovery-v8-pl-branch-pages.yml"
+            ".github/workflows/url-recovery-v9-non-fr-local-evidence.yml"
+          )
+
+          for f in "${files[@]}"; do
+            test -f "$f" || { echo "Expected file missing: $f"; exit 1; }
+          done
+
+          before="$(grep -lF "$OLD" "${files[@]}" | wc -l | tr -d ' ')"
+          echo "files_with_old_domain_before=$before"
+          test "$before" = "8"
+
+          python - <<'PY'
+          from pathlib import Path
+
+          OLD="https://unimatch-finder-zeta.vercel.app"
+          NEW="https://www.universitymatch.eu"
+
+          files=[
+            ".github/workflows/url-recovery-auto-v5-pt-registry-fix.yml",
+            ".github/workflows/url-recovery-auto-v5-pt-registry.yml",
+            ".github/workflows/url-recovery-auto-v5b-pt-open-data.yml",
+            ".github/workflows/url-recovery-v10-non-fr-pt-wikidata-parent.yml",
+            ".github/workflows/url-recovery-v6-pl-radon.yml",
+            ".github/workflows/url-recovery-v7-non-fr-pt-exact.yml",
+            ".github/workflows/url-recovery-v8-pl-branch-pages.yml",
+            ".github/workflows/url-recovery-v9-non-fr-local-evidence.yml",
+          ]
+
+          changed=0
+          for fn in files:
+              p=Path(fn)
+              s=p.read_text(encoding="utf-8")
+              n=s.count(OLD)
+              if n != 1:
+                  raise SystemExit(f"{fn}: expected exactly 1 old-domain occurrence, found {n}")
+              p.write_text(s.replace(OLD,NEW),encoding="utf-8")
+              changed += 1
+
+          print(f"changed_files={changed}")
+          PY
+
+          after="$( { grep -lF "$OLD" "${files[@]}" || true; } | wc -l | tr -d ' ')"
+          echo "files_with_old_domain_after=$after"
+          test "$after" = "0"
+
+          new_hits="$( { grep -lF "$NEW" "${files[@]}" || true; } | wc -l | tr -d ' ')"
+          echo "files_with_new_domain_after=$new_hits"
+          test "$new_hits" = "8"
+
+          echo
+          echo "--- TARGETED DIFF ---"
+          git diff -- "${files[@]}"
+
+          if [[ "${{ inputs.mode }}" == "audit" ]]; then
+            echo "DOMAIN_CLEANUP_DRY_RUN_OK"
+            git restore -- "${files[@]}"
+          fi
+
+      - name: Commit cleanup
+        if: ${{ inputs.mode == 'write' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git diff --quiet && {
+            echo "No changes to commit."
+            exit 0
+          }
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add \
+            .github/workflows/url-recovery-auto-v5-pt-registry-fix.yml \
+            .github/workflows/url-recovery-auto-v5-pt-registry.yml \
+            .github/workflows/url-recovery-auto-v5b-pt-open-data.yml \
+            .github/workflows/url-recovery-v10-non-fr-pt-wikidata-parent.yml \
+            .github/workflows/url-recovery-v6-pl-radon.yml \
+            .github/workflows/url-recovery-v7-non-fr-pt-exact.yml \
+            .github/workflows/url-recovery-v8-pl-branch-pages.yml \
+            .github/workflows/url-recovery-v9-non-fr-local-evidence.yml
+
+          git commit -m "chore: update UniMatch canonical domain"
+          git push origin HEAD:main
+
+          echo "DOMAIN_CLEANUP_COMMITTED"
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          {
+            echo "# Domain Migration Cleanup"
+            echo
+            echo "- Mode: **${{ inputs.mode }}**"
+            echo "- Canonical domain: **https://www.universitymatch.eu**"
+            echo "- Scope: **8 legacy URL-recovery workflow User-Agent references only**"
+            echo "- Frontend/application code was not modified."
+            echo "- domain-migration-audit.yml was deliberately left unchanged."
+          } >> "$GITHUB_STEP_SUMMARY"

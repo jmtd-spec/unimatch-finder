@@ -1,0 +1,428 @@
+name: Security Audit Read Only
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare audit directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit
+          git ls-files > audit/tracked-files.txt
+
+      - name: Safe secret exposure scan
+        shell: python
+        run: |
+          import hashlib
+          import pathlib
+          import re
+
+          root = pathlib.Path(".")
+          out = pathlib.Path("audit/secret-scan.md")
+
+          patterns = [
+              ("Stripe secret key", re.compile(r"\bsk_(?:live|test)_[A-Za-z0-9]{12,}\b")),
+              ("Supabase service role env assignment", re.compile(r"SUPABASE_SERVICE_ROLE_KEY\s*[:=]\s*['\"]?[^'\"\s]+", re.I)),
+              ("Database URL with credentials", re.compile(r"\bpostgres(?:ql)?://[^/\s:@]+:[^@\s/]+@", re.I)),
+              ("Anthropic API key", re.compile(r"\bsk-ant-[A-Za-z0-9_-]{12,}\b")),
+              ("OpenAI-style API key", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")),
+              ("Private key header", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
+          ]
+
+          skip_dirs = {".git", "node_modules", "dist", "build", ".next", ".vercel"}
+          hits = []
+          tracked_env = []
+
+          for p in root.rglob("*"):
+              if not p.is_file():
+                  continue
+              if any(part in skip_dirs for part in p.parts):
+                  continue
+              rel = p.as_posix()
+              if p.name.startswith(".env"):
+                  tracked_env.append(rel)
+              try:
+                  if p.stat().st_size > 2_000_000:
+                      continue
+                  text = p.read_text(encoding="utf-8", errors="ignore")
+              except Exception:
+                  continue
+
+              for lineno, line in enumerate(text.splitlines(), 1):
+                  for label, rx in patterns:
+                      m = rx.search(line)
+                      if m:
+                          # Never write the secret itself. Only a short hash of the match.
+                          digest = hashlib.sha256(m.group(0).encode()).hexdigest()[:10]
+                          hits.append((rel, lineno, label, digest))
+
+          with out.open("w", encoding="utf-8") as f:
+              f.write("# Safe secret exposure scan\n\n")
+              f.write("This report intentionally does NOT print matched secret values.\n\n")
+              f.write(f"- Potential secret-pattern hits: **{len(hits)}**\n")
+              f.write(f"- Tracked .env-like files: **{len(tracked_env)}**\n\n")
+              if tracked_env:
+                  f.write("## Tracked .env-like files\n")
+                  for rel in sorted(set(tracked_env)):
+                      f.write(f"- `{rel}`\n")
+                  f.write("\n")
+              if hits:
+                  f.write("## Potential secret-pattern hits\n")
+                  for rel, line, label, digest in hits:
+                      f.write(f"- `{rel}:{line}` — {label} — fingerprint `{digest}`\n")
+              else:
+                  f.write("No obvious hard-coded secret patterns were detected.\n")
+
+      - name: Static security scan
+        shell: python
+        run: |
+          import pathlib
+          import re
+
+          root = pathlib.Path(".")
+          out = pathlib.Path("audit/static-security.md")
+          skip_dirs = {".git", "node_modules", "dist", "build", ".next", ".vercel"}
+
+          checks = {
+              "dangerouslySetInnerHTML": re.compile(r"dangerouslySetInnerHTML"),
+              "innerHTML assignment": re.compile(r"\.innerHTML\s*="),
+              "eval": re.compile(r"\beval\s*\("),
+              "new Function": re.compile(r"\bnew\s+Function\s*\("),
+              "document.write": re.compile(r"document\.write\s*\("),
+              "service_role reference": re.compile(r"SERVICE_ROLE|service_role", re.I),
+              "client-side premium gate": re.compile(r"canViewPremium|isUnlocked"),
+              "sessionStorage use": re.compile(r"sessionStorage"),
+          }
+
+          results = {k: [] for k in checks}
+          for p in root.rglob("*"):
+              if not p.is_file():
+                  continue
+              if any(part in skip_dirs for part in p.parts):
+                  continue
+              if p.suffix.lower() not in {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".json", ".sql"}:
+                  continue
+              try:
+                  text = p.read_text(encoding="utf-8", errors="ignore")
+              except Exception:
+                  continue
+              for lineno, line in enumerate(text.splitlines(), 1):
+                  for label, rx in checks.items():
+                      if rx.search(line):
+                          results[label].append(f"{p.as_posix()}:{lineno}")
+
+          with out.open("w", encoding="utf-8") as f:
+              f.write("# Static security scan\n\n")
+              for label, matches in results.items():
+                  f.write(f"## {label}\n")
+                  f.write(f"Count: **{len(matches)}**\n\n")
+                  for m in matches[:100]:
+                      f.write(f"- `{m}`\n")
+                  if len(matches) > 100:
+                      f.write(f"- ... {len(matches)-100} more\n")
+                  f.write("\n")
+
+      - name: Inspect Stripe verification function source
+        shell: python
+        run: |
+          import pathlib
+          import re
+
+          candidates = []
+          for p in pathlib.Path(".").rglob("*"):
+              if not p.is_file():
+                  continue
+              if "verify-stripe-session" in p.as_posix().lower():
+                  candidates.append(p)
+
+          out = pathlib.Path("audit/stripe-verifier-static.md")
+          with out.open("w", encoding="utf-8") as f:
+              f.write("# Stripe verifier static review\n\n")
+              if not candidates:
+                  f.write("No repository file whose path contains `verify-stripe-session` was found.\n")
+              for p in candidates:
+                  text = p.read_text(encoding="utf-8", errors="ignore")
+                  low = text.lower()
+                  checks = {
+                      "Uses Stripe secret server-side": bool(re.search(r"STRIPE_SECRET|stripe_secret", text, re.I)),
+                      "Retrieves a Checkout Session": "checkout.sessions" in low or "sessions.retrieve" in low,
+                      "Checks paid/payment status": "payment_status" in low or "paid" in low,
+                      "Checks client_reference_id": "client_reference_id" in low,
+                      "Checks expected amount": "amount_total" in low or "unit_amount" in low,
+                      "Checks currency": "currency" in low,
+                      "Checks expected product/price": "price_" in text or "product_" in text or "line_items" in low,
+                  }
+                  f.write(f"## `{p.as_posix()}`\n\n")
+                  for label, ok in checks.items():
+                      f.write(f"- {'✅' if ok else '⚠️'} {label}\n")
+                  f.write("\nThis is a heuristic source scan, not proof of correctness.\n\n")
+
+      - name: Check Vercel security header configuration
+        shell: python
+        run: |
+          import json
+          import pathlib
+
+          out = pathlib.Path("audit/vercel-security-headers.md")
+          expected = {
+              "content-security-policy",
+              "x-content-type-options",
+              "referrer-policy",
+              "permissions-policy",
+          }
+          with out.open("w", encoding="utf-8") as f:
+              f.write("# Vercel security headers\n\n")
+              p = pathlib.Path("vercel.json")
+              if not p.exists():
+                  f.write("No `vercel.json` found in the repository. Custom response-header configuration could not be confirmed from source.\n")
+              else:
+                  try:
+                      data = json.loads(p.read_text(encoding="utf-8"))
+                  except Exception as e:
+                      f.write(f"`vercel.json` could not be parsed: {type(e).__name__}\n")
+                  else:
+                      keys = set()
+                      for block in data.get("headers", []) or []:
+                          for h in block.get("headers", []) or []:
+                              key = str(h.get("key", "")).lower()
+                              if key:
+                                  keys.add(key)
+                      f.write("Headers configured in `vercel.json`:\n")
+                      for k in sorted(keys):
+                          f.write(f"- `{k}`\n")
+                      f.write("\nExpected hardening headers not confirmed in this file:\n")
+                      for k in sorted(expected - keys):
+                          f.write(f"- `{k}`\n")
+                      if "x-frame-options" not in keys and "content-security-policy" not in keys:
+                          f.write("- `x-frame-options` or CSP `frame-ancestors`\n")
+
+      - name: npm dependency audit
+        shell: bash
+        run: |
+          set +e
+          if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
+            npm audit --json > audit/npm-audit.json 2>audit/npm-audit-stderr.txt
+            code=$?
+            echo "$code" > audit/npm-audit-exit-code.txt
+          else
+            echo '{"status":"not_run","reason":"No npm lockfile found"}' > audit/npm-audit.json
+            echo "0" > audit/npm-audit-exit-code.txt
+          fi
+          exit 0
+
+      - name: Summarize npm audit
+        shell: python
+        run: |
+          import json
+          import pathlib
+
+          p = pathlib.Path("audit/npm-audit.json")
+          out = pathlib.Path("audit/npm-audit-summary.md")
+          try:
+              data = json.loads(p.read_text(encoding="utf-8"))
+          except Exception:
+              data = {}
+
+          meta = data.get("metadata", {}).get("vulnerabilities", {})
+          with out.open("w", encoding="utf-8") as f:
+              f.write("# npm audit summary\n\n")
+              if meta:
+                  for level in ["critical", "high", "moderate", "low", "info", "total"]:
+                      if level in meta:
+                          f.write(f"- {level}: **{meta[level]}**\n")
+              else:
+                  f.write("No standard npm vulnerability summary was available. See `npm-audit.json` and stderr.\n")
+
+      - name: Supabase database RLS and privilege audit
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_DB_URL:-}" ]; then
+            echo "SUPABASE_DB_URL secret is not configured; database checks were skipped." > audit/db-audit-skipped.txt
+            exit 0
+          fi
+
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          BEGIN READ ONLY;
+
+          \copy (
+            SELECT
+              n.nspname AS schema_name,
+              c.relname AS table_name,
+              c.relrowsecurity AS rls_enabled,
+              c.relforcerowsecurity AS force_rls
+            FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'public'
+              AND c.relkind IN ('r','p')
+            ORDER BY c.relname
+          ) TO 'audit/db-rls.csv' CSV HEADER
+
+          \copy (
+            SELECT
+              schemaname,
+              tablename,
+              policyname,
+              permissive,
+              roles,
+              cmd,
+              qual,
+              with_check
+            FROM pg_policies
+            WHERE schemaname = 'public'
+            ORDER BY tablename, policyname
+          ) TO 'audit/db-policies.csv' CSV HEADER
+
+          \copy (
+            SELECT
+              grantee,
+              table_name,
+              privilege_type
+            FROM information_schema.role_table_grants
+            WHERE table_schema = 'public'
+              AND grantee IN ('anon','authenticated')
+            ORDER BY table_name, grantee, privilege_type
+          ) TO 'audit/db-table-grants.csv' CSV HEADER
+
+          \copy (
+            SELECT
+              grantee,
+              table_name,
+              column_name,
+              privilege_type
+            FROM information_schema.column_privileges
+            WHERE table_schema = 'public'
+              AND grantee IN ('anon','authenticated')
+              AND table_name = 'profiles'
+            ORDER BY grantee, column_name, privilege_type
+          ) TO 'audit/db-profiles-column-grants.csv' CSV HEADER
+
+          \copy (
+            SELECT
+              n.nspname AS schema_name,
+              p.proname AS function_name,
+              p.prosecdef AS security_definer,
+              pg_get_userbyid(p.proowner) AS owner,
+              pg_get_function_identity_arguments(p.oid) AS arguments,
+              COALESCE(array_to_string(p.proconfig, '; '), '') AS function_config
+            FROM pg_proc p
+            JOIN pg_namespace n ON n.oid = p.pronamespace
+            WHERE n.nspname = 'public'
+            ORDER BY p.proname
+          ) TO 'audit/db-functions.csv' CSV HEADER
+
+          COMMIT;
+          SQL
+
+      - name: Build database risk summary
+        shell: python
+        run: |
+          import csv
+          import pathlib
+
+          out = pathlib.Path("audit/db-risk-summary.md")
+          rls_file = pathlib.Path("audit/db-rls.csv")
+          grants_file = pathlib.Path("audit/db-table-grants.csv")
+          col_file = pathlib.Path("audit/db-profiles-column-grants.csv")
+          policies_file = pathlib.Path("audit/db-policies.csv")
+
+          with out.open("w", encoding="utf-8") as f:
+              f.write("# Supabase DB risk summary\n\n")
+              if not rls_file.exists():
+                  f.write("Database audit was not available.\n")
+                  raise SystemExit
+
+              rls = list(csv.DictReader(rls_file.open(encoding="utf-8")))
+              grants = list(csv.DictReader(grants_file.open(encoding="utf-8"))) if grants_file.exists() else []
+              cols = list(csv.DictReader(col_file.open(encoding="utf-8"))) if col_file.exists() else []
+              policies = list(csv.DictReader(policies_file.open(encoding="utf-8"))) if policies_file.exists() else []
+
+              important = {"profiles", "catalogue_programmes", "catalogue_providers", "catalogue_offerings"}
+              f.write("## RLS\n")
+              for row in rls:
+                  if row["table_name"] in important:
+                      enabled = row["rls_enabled"].lower() in {"t","true"}
+                      f.write(f"- {'✅' if enabled else '❌'} `{row['table_name']}` RLS enabled: `{row['rls_enabled']}`\n")
+
+              bad_catalogue = [
+                  g for g in grants
+                  if g["table_name"] in {"catalogue_programmes","catalogue_providers","catalogue_offerings"}
+                  and g["grantee"] in {"anon","authenticated"}
+                  and g["privilege_type"] in {"INSERT","UPDATE","DELETE","TRUNCATE","REFERENCES","TRIGGER"}
+              ]
+              f.write("\n## Catalogue write grants to browser roles\n")
+              if bad_catalogue:
+                  for g in bad_catalogue:
+                      f.write(f"- ❌ `{g['grantee']}` has `{g['privilege_type']}` on `{g['table_name']}`\n")
+              else:
+                  f.write("- ✅ No obvious catalogue write grants to `anon`/`authenticated` found.\n")
+
+              role_updates = [
+                  c for c in cols
+                  if c["column_name"] == "role" and c["privilege_type"] == "UPDATE"
+              ]
+              table_profile_update = [
+                  g for g in grants
+                  if g["table_name"] == "profiles" and g["privilege_type"] == "UPDATE"
+              ]
+              f.write("\n## Admin role escalation review\n")
+              if role_updates:
+                  for c in role_updates:
+                      f.write(f"- ❌ `{c['grantee']}` has direct UPDATE privilege on `profiles.role`.\n")
+              elif table_profile_update:
+                  for g in table_profile_update:
+                      f.write(f"- ⚠️ `{g['grantee']}` has table UPDATE on `profiles`; review UPDATE policies/column protection carefully.\n")
+              else:
+                  f.write("- ✅ No obvious browser-role UPDATE grant on `profiles` found.\n")
+
+              f.write("\n## Policies found\n")
+              f.write(f"- Total public-schema RLS policies: **{len(policies)}**\n")
+
+      - name: Create top-level report
+        shell: python
+        run: |
+          import pathlib
+
+          files = {
+              "Secrets": "secret-scan.md",
+              "Static code": "static-security.md",
+              "Stripe verifier": "stripe-verifier-static.md",
+              "Vercel headers": "vercel-security-headers.md",
+              "npm dependencies": "npm-audit-summary.md",
+              "Supabase DB": "db-risk-summary.md",
+          }
+
+          out = pathlib.Path("audit/README.md")
+          with out.open("w", encoding="utf-8") as f:
+              f.write("# UniMatch Security Audit — READ ONLY\n\n")
+              f.write("This workflow does not modify the repository or database. The DB step runs inside `BEGIN READ ONLY`.\n\n")
+              for title, name in files.items():
+                  p = pathlib.Path("audit") / name
+                  f.write(f"## {title}\n")
+                  if p.exists():
+                      f.write(p.read_text(encoding="utf-8", errors="ignore"))
+                  else:
+                      f.write("Not available.\n")
+                  f.write("\n\n---\n\n")
+
+      - name: Upload security audit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-audit-readonly
+          path: audit/
+          if-no-files-found: error
+          retention-days: 7

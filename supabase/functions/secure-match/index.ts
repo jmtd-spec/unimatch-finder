@@ -1,0 +1,628 @@
+import Stripe from 'npm:stripe@^22';
+import { createClient } from 'npm:@supabase/supabase-js@^2.112.3';
+import { getDesiredFieldOptions } from './fieldPathways.ts';
+import {
+  mapCatalogueProgram,
+  type CatalogueProgramRow,
+} from './catalogueMapper.ts';
+import {
+  computeMatches,
+  getOfficialUniversityDisplayName,
+  getResolvedOfficialUrl,
+  normalizeUniversityLookupKey,
+  type DegreeLevel,
+  type LanguageRequirement,
+  type Locale,
+  type MatchResult,
+  type QualificationScale,
+  type UniversityRecord,
+} from './matchingCore.ts';
+
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
+const PAYWALL_SIGNING_SECRET = Deno.env.get('PAYWALL_SIGNING_SECRET') ?? '';
+
+const EXPECTED_STRIPE_PRICE_ID = 'price_1U575DI8xZcYEZAo3SoVKkBd';
+const EXPECTED_AMOUNT_TOTAL = 9900;
+const EXPECTED_CURRENCY = 'eur';
+
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  throw new Error('Supabase server credentials are not configured.');
+}
+
+if (!STRIPE_SECRET_KEY) {
+  throw new Error('STRIPE_SECRET_KEY is not configured.');
+}
+
+if (!PAYWALL_SIGNING_SECRET || PAYWALL_SIGNING_SECRET.length < 32) {
+  throw new Error('PAYWALL_SIGNING_SECRET must contain at least 32 characters.');
+}
+
+const supabaseAdmin = createClient(
+  SUPABASE_URL,
+  SUPABASE_SERVICE_ROLE_KEY,
+  {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  },
+);
+
+const stripe = new Stripe(STRIPE_SECRET_KEY);
+
+const allowedOrigins = new Set([
+  'https://www.universitymatch.eu',
+  'https://universitymatch.eu',
+  'https://unimatch-finder-zeta.vercel.app',
+  'https://unimatch-finder-jmtd-specs-projects.vercel.app',
+  'https://unimatch-finder-git-main-jmtd-specs-projects.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:3000',
+]);
+
+const corsHeadersFor = (req: Request) => {
+  const origin = req.headers.get('origin');
+  const allowOrigin = origin && allowedOrigins.has(origin)
+    ? origin
+    : 'https://www.universitymatch.eu';
+
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store',
+  };
+};
+
+const jsonResponse = (
+  req: Request,
+  status: number,
+  body: Record<string, unknown>,
+) => new Response(JSON.stringify(body), {
+  status,
+  headers: corsHeadersFor(req),
+});
+
+const isAllowedOrigin = (req: Request) => {
+  const origin = req.headers.get('origin');
+  return !origin || allowedOrigins.has(origin);
+};
+
+const TARGET_LEVELS = new Set<DegreeLevel>(['undergraduate', 'postgraduate']);
+const GRADE_SCALES = new Set<QualificationScale>([
+  'waec', 'gce', 'bac', 'kcse', 'percent', 'gpa4', 'gpa5', 'other',
+]);
+const LANGUAGES = new Set<LanguageRequirement>([
+  'English', 'French', 'English/French', 'Other', 'Any', 'Unknown',
+]);
+const LOCALES = new Set<Locale>(['en', 'fr']);
+
+type SecureMatchProfile = {
+  studentName: string;
+  selectedCountry: string;
+  targetLevel: DegreeLevel;
+  selectedQualType: string;
+  gradeScale: QualificationScale;
+  rawGrade: string;
+  fieldOfInterest: string;
+  desiredFields: string[];
+  studentLanguage: LanguageRequirement;
+  locale: Locale;
+};
+
+const asShortString = (
+  value: unknown,
+  maxLength: number,
+  field: string,
+  required = true,
+) => {
+  if (typeof value !== 'string') {
+    if (!required && value == null) return '';
+    throw new Error(`Invalid ${field}`);
+  }
+
+  const trimmed = value.trim();
+
+  if (required && !trimmed) {
+    throw new Error(`Missing ${field}`);
+  }
+
+  if (trimmed.length > maxLength) {
+    throw new Error(`${field} is too long`);
+  }
+
+  return trimmed;
+};
+
+const canonicalizeProfile = (value: unknown): SecureMatchProfile => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Invalid profile');
+  }
+
+  const input = value as Record<string, unknown>;
+  const targetLevel = asShortString(input.targetLevel, 32, 'targetLevel') as DegreeLevel;
+  const gradeScale = asShortString(input.gradeScale, 32, 'gradeScale') as QualificationScale;
+  const studentLanguage = asShortString(input.studentLanguage, 32, 'studentLanguage') as LanguageRequirement;
+  const locale = asShortString(input.locale, 8, 'locale') as Locale;
+
+  if (!TARGET_LEVELS.has(targetLevel)) throw new Error('Invalid targetLevel');
+  if (!GRADE_SCALES.has(gradeScale)) throw new Error('Invalid gradeScale');
+  if (!LANGUAGES.has(studentLanguage)) throw new Error('Invalid studentLanguage');
+  if (!LOCALES.has(locale)) throw new Error('Invalid locale');
+
+  if (!Array.isArray(input.desiredFields)) {
+    throw new Error('Invalid desiredFields');
+  }
+
+  const desiredFields = input.desiredFields
+    .map((field) => asShortString(field, 120, 'desiredField'))
+    .filter(Boolean);
+
+  if (desiredFields.length < 1 || desiredFields.length > 3) {
+    throw new Error('desiredFields must contain between 1 and 3 items');
+  }
+
+  return {
+    studentName: asShortString(input.studentName, 120, 'studentName'),
+    selectedCountry: asShortString(input.selectedCountry, 40, 'selectedCountry'),
+    targetLevel,
+    selectedQualType: asShortString(input.selectedQualType, 80, 'selectedQualType'),
+    gradeScale,
+    rawGrade: asShortString(input.rawGrade, 1500, 'rawGrade'),
+    fieldOfInterest: asShortString(input.fieldOfInterest, 120, 'fieldOfInterest'),
+    desiredFields,
+    studentLanguage,
+    locale,
+  };
+};
+
+const encoder = new TextEncoder();
+
+const importSigningKey = () => crypto.subtle.importKey(
+  'raw',
+  encoder.encode(PAYWALL_SIGNING_SECRET),
+  { name: 'HMAC', hash: 'SHA-256' },
+  false,
+  ['sign', 'verify'],
+);
+
+const base64UrlEncode = (bytes: Uint8Array) => {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary)
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
+};
+
+const base64UrlDecode = (value: string) => {
+  const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = normalized + '='.repeat((4 - (normalized.length % 4 || 4)) % 4);
+  const binary = atob(padded);
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+};
+
+const canonicalProfileJson = (profile: SecureMatchProfile) => JSON.stringify({
+  studentName: profile.studentName,
+  selectedCountry: profile.selectedCountry,
+  targetLevel: profile.targetLevel,
+  selectedQualType: profile.selectedQualType,
+  gradeScale: profile.gradeScale,
+  rawGrade: profile.rawGrade,
+  fieldOfInterest: profile.fieldOfInterest,
+  desiredFields: profile.desiredFields,
+  studentLanguage: profile.studentLanguage,
+  locale: profile.locale,
+});
+
+const createCheckoutRef = async (profile: SecureMatchProfile) => {
+  const nonce = crypto.randomUUID();
+  const payload = `${nonce}\n${canonicalProfileJson(profile)}`;
+  const key = await importSigningKey();
+  const signature = new Uint8Array(
+    await crypto.subtle.sign('HMAC', key, encoder.encode(payload)),
+  );
+
+  return `${nonce}.${base64UrlEncode(signature)}`;
+};
+
+const verifyCheckoutRef = async (
+  checkoutRef: string,
+  profile: SecureMatchProfile,
+) => {
+  const match = checkoutRef.match(
+    /^([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\.([A-Za-z0-9_-]{43})$/i,
+  );
+
+  if (!match) return false;
+
+  const [, nonce, signatureText] = match;
+  const payload = `${nonce}\n${canonicalProfileJson(profile)}`;
+  const key = await importSigningKey();
+
+  try {
+    return await crypto.subtle.verify(
+      'HMAC',
+      key,
+      base64UrlDecode(signatureText),
+      encoder.encode(payload),
+    );
+  } catch {
+    return false;
+  }
+};
+
+const desiredFieldAliases: Record<string, string[]> = {
+  'data science': [
+    'data science',
+    'applied data science',
+    'data analytics',
+    'data engineering',
+    'statistics and data science',
+  ],
+  'artificial intelligence': [
+    'artificial intelligence',
+    'ai engineering',
+    'machine intelligence',
+    'intelligent systems',
+  ],
+  cybersecurity: [
+    'cybersecurity',
+    'cyber security',
+    'information security',
+    'network security',
+    'security engineering',
+  ],
+  'software engineering': [
+    'software engineering',
+    'software development',
+    'software systems engineering',
+  ],
+  'computer science': [
+    'computer science',
+    'computing science',
+    'computer and information science',
+  ],
+  'business administration': [
+    'business administration',
+    'business management',
+    'management and business administration',
+  ],
+  finance: [
+    'finance',
+    'banking and finance',
+    'financial management',
+    'accounting and finance',
+  ],
+  accounting: [
+    'accounting',
+    'accountancy',
+    'accounting and finance',
+  ],
+  'public health': [
+    'public health',
+    'global public health',
+    'community health',
+    'population health',
+  ],
+  'international relations': [
+    'international relations',
+    'international affairs',
+    'global affairs',
+  ],
+};
+
+const normalizeDesiredFieldText = (value: string) => value
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+const buildAcademicOrFilter = (
+  desiredFields: string[],
+  fieldOfInterest: string,
+) => {
+  const pathwayFields = getDesiredFieldOptions(fieldOfInterest)
+    .map((option) => option.value);
+
+  const searchFields = [
+    ...desiredFields,
+    fieldOfInterest,
+    ...pathwayFields,
+  ];
+
+  const phrases = searchFields.flatMap((field) => {
+    const normalized = normalizeDesiredFieldText(field);
+    if (!normalized) return [];
+    return [normalized, ...(desiredFieldAliases[normalized] ?? [])];
+  });
+
+  const uniquePhrases = [...new Set(phrases)].slice(0, 40);
+  if (!uniquePhrases.length) return null;
+
+  return uniquePhrases
+    .flatMap((phrase) => [
+      `name.ilike.%${phrase}%`,
+      `matching_field_text.ilike.%${phrase}%`,
+    ])
+    .join(',');
+};
+
+const fetchUniversityPool = async (
+  profile: SecureMatchProfile,
+): Promise<UniversityRecord[]> => {
+  const academicFilter = buildAcademicOrFilter(
+    profile.desiredFields,
+    profile.fieldOfInterest,
+  );
+
+  let query = supabaseAdmin
+    .from('catalogue_programmes')
+    .select(`
+      id,
+      name,
+      country_code,
+      matching_level,
+      matching_field_text,
+      field_of_study,
+      study_language,
+      source_url,
+      primary_provider_id,
+      country:catalogue_countries!catalogue_programmes_country_code_fkey(
+        name
+      ),
+      provider:catalogue_providers!catalogue_programmes_primary_provider_id_fkey(
+        name,
+        city,
+        website
+      ),
+      offerings:catalogue_offerings(
+        location,
+        study_language,
+        tuition_numeric,
+        tuition_raw,
+        tuition_currency,
+        application_deadline,
+        source_url
+      )
+    `)
+    .eq('matching_level', profile.targetLevel)
+    .not('name', 'is', null);
+
+  if (academicFilter) {
+    query = query.or(academicFilter);
+  }
+
+  const { data, error } = await query.limit(1000);
+
+  if (error) {
+    console.error('[secure-match] catalogue query failed', error.message);
+    throw new Error('Unable to generate university matches');
+  }
+
+  const mappedPrograms: UniversityRecord[] = [];
+  const seenProgrammeKeys = new Set<string>();
+
+  for (const row of (data ?? []) as CatalogueProgramRow[]) {
+    const mapped = mapCatalogueProgram(row);
+    if (!mapped) continue;
+
+    const programmeKey = [
+      row.primary_provider_id ?? normalizeUniversityLookupKey(
+        row.provider?.name ?? '',
+      ),
+      normalizeUniversityLookupKey(mapped.name),
+      mapped.countryCode,
+      mapped.degreeLevel,
+    ].join('|');
+
+    if (seenProgrammeKeys.has(programmeKey)) continue;
+    seenProgrammeKeys.add(programmeKey);
+
+    mappedPrograms.push({
+      id: mappedPrograms.length + 1,
+      name: mapped.name,
+      universityName: getOfficialUniversityDisplayName(row.provider?.name),
+      country: mapped.country,
+      city: mapped.city,
+      degreeLevel: mapped.degreeLevel,
+      languageRequirement: mapped.languageRequirement,
+      fieldArea: mapped.fieldArea,
+      requiredGrade: mapped.requiredGrade,
+      tuition: mapped.tuition,
+      deadline: mapped.deadline,
+      documents: mapped.documents,
+      embassy: mapped.embassy,
+      applicationLink: mapped.applicationLink,
+      universityWebsite: mapped.universityWebsite,
+    });
+  }
+
+  return mappedPrograms;
+};
+
+const generateMatches = async (profile: SecureMatchProfile) => {
+  const universityPool = await fetchUniversityPool(profile);
+  return computeMatches({
+    universityPool,
+    targetLevel: profile.targetLevel,
+    desiredFields: profile.desiredFields,
+    fieldOfInterest: profile.fieldOfInterest,
+    rawGrade: profile.rawGrade,
+    effectiveGradeScale: profile.gradeScale,
+    studentLanguage: profile.studentLanguage,
+    locale: profile.locale,
+  });
+};
+
+const redactMatch = (match: MatchResult): MatchResult => ({
+  id: match.id,
+  name: '',
+  country: match.country,
+  city: '',
+  degreeLevel: match.degreeLevel,
+  languageRequirement: 'Unknown',
+  fieldArea: '',
+  requiredGrade: null,
+  tuition: 'Not published',
+  deadline: '',
+  documents: [],
+  embassy: '',
+  applicationLink: null,
+  universityWebsite: null,
+  score: match.score,
+  gradeComponent: match.gradeComponent,
+  languageComponent: match.languageComponent,
+  fieldComponent: match.fieldComponent,
+  scoreGap: match.scoreGap,
+  tier: match.tier,
+  recommendationType: match.recommendationType,
+  rationale: '',
+});
+
+const getAdminStatus = async (req: Request) => {
+  const authHeader = req.headers.get('authorization') ?? '';
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (!token) return false;
+
+  const { data: userData, error: userError } = await supabaseAdmin.auth.getUser(token);
+  if (userError || !userData.user) return false;
+
+  const { data: profile, error: profileError } = await supabaseAdmin
+    .from('profiles')
+    .select('role')
+    .eq('id', userData.user.id)
+    .maybeSingle();
+
+  return !profileError && profile?.role === 'admin';
+};
+
+const verifyStripePayment = async (
+  sessionId: string,
+  checkoutRef: string,
+) => {
+  const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+  if (
+    session.payment_status !== 'paid' ||
+    session.status !== 'complete' ||
+    session.amount_total !== EXPECTED_AMOUNT_TOTAL ||
+    session.currency !== EXPECTED_CURRENCY ||
+    session.client_reference_id !== checkoutRef
+  ) {
+    return false;
+  }
+
+  const lineItems = await stripe.checkout.sessions.listLineItems(
+    sessionId,
+    { limit: 10 },
+  );
+
+  return lineItems.data.length === 1 &&
+    lineItems.data[0]?.price?.id === EXPECTED_STRIPE_PRICE_ID &&
+    lineItems.data[0]?.quantity === 1;
+};
+
+Deno.serve(async (req) => {
+  const corsHeaders = corsHeadersFor(req);
+
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
+  }
+
+  if (!isAllowedOrigin(req)) {
+    return jsonResponse(req, 403, { error: 'Origin not allowed' });
+  }
+
+  if (req.method !== 'POST') {
+    return jsonResponse(req, 405, { error: 'Method not allowed' });
+  }
+
+  try {
+    const body = await req.json();
+    const mode = body?.mode;
+    const profile = canonicalizeProfile(body?.profile);
+
+    if (mode !== 'preview' && mode !== 'full') {
+      return jsonResponse(req, 400, { error: 'Invalid mode' });
+    }
+
+    const isAdmin = await getAdminStatus(req);
+
+    if (mode === 'preview') {
+      const matches = await generateMatches(profile);
+      const verifiedOfficialLinkCount = matches.filter((match) =>
+        Boolean(getResolvedOfficialUrl(match))
+      ).length;
+
+      if (isAdmin) {
+        return jsonResponse(req, 200, {
+          ok: true,
+          access: 'admin',
+          matches,
+          totalMatches: matches.length,
+          verifiedOfficialLinkCount,
+        });
+      }
+
+      const checkoutRef = await createCheckoutRef(profile);
+
+      return jsonResponse(req, 200, {
+        ok: true,
+        access: 'preview',
+        matches: matches.map(redactMatch),
+        totalMatches: matches.length,
+        verifiedOfficialLinkCount,
+        checkout_ref: checkoutRef,
+      });
+    }
+
+    if (isAdmin) {
+      const matches = await generateMatches(profile);
+      return jsonResponse(req, 200, {
+        ok: true,
+        paid: false,
+        access: 'admin',
+        matches,
+        totalMatches: matches.length,
+        verifiedOfficialLinkCount: matches.filter((match) =>
+          Boolean(getResolvedOfficialUrl(match))
+        ).length,
+      });
+    }
+
+    const checkoutRef = asShortString(body?.checkout_ref, 160, 'checkout_ref');
+    const sessionId = asShortString(body?.session_id, 200, 'session_id');
+
+    if (!(await verifyCheckoutRef(checkoutRef, profile))) {
+      return jsonResponse(req, 403, { error: 'Report signature is invalid' });
+    }
+
+    const paid = await verifyStripePayment(sessionId, checkoutRef);
+    if (!paid) {
+      return jsonResponse(req, 402, { error: 'Payment could not be verified' });
+    }
+
+    const matches = await generateMatches(profile);
+
+    return jsonResponse(req, 200, {
+      ok: true,
+      paid: true,
+      access: 'paid',
+      matches,
+      totalMatches: matches.length,
+      verifiedOfficialLinkCount: matches.filter((match) =>
+        Boolean(getResolvedOfficialUrl(match))
+      ).length,
+    });
+  } catch (error) {
+    console.error('[secure-match] request failed', error);
+    return jsonResponse(req, 400, { error: 'Unable to process match request' });
+  }
+});

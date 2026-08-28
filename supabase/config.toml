@@ -1,3 +1,6 @@
 
 [functions.verify-stripe-session]
 verify_jwt = false
+
+[functions.secure-match]
+verify_jwt = false

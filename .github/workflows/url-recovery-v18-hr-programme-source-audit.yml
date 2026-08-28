@@ -1,0 +1,509 @@
+name: URL Recovery V18 HR Programme Source Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      EXPECTED_PROVIDERS: "34"
+      EXPECTED_TRUE_GAPS: "39"
+      EXPECTED_SHA256: "51855d6e6996608c1e407e2eeb6a7a3e8289e5a01b8e87f64ada2fb22401e0ce"
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL missing"; exit 1; }
+          command -v psql >/dev/null
+          command -v python >/dev/null
+          mkdir -p /tmp/v18
+
+      - name: Restore frozen remaining-composite manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/v18/manifest.b64 <<'B64'
+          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
+          B64
+          tr -d '\n\r ' < /tmp/v18/manifest.b64 | base64 -d | gzip -d > /tmp/v18/manifest.tsv
+          actual_sha="$(sha256sum /tmp/v18/manifest.tsv | awk '{print $1}')"
+          test "$actual_sha" = "$EXPECTED_SHA256"
+          rows="$(( $(wc -l < /tmp/v18/manifest.tsv) - 1 ))"
+          test "$rows" = "$EXPECTED_PROVIDERS"
+          echo "FROZEN_V18_MANIFEST_OK_$rows"
+          echo "SHA256=$actual_sha"
+
+      - name: Export current HR programme gaps and sibling source evidence READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL' | tee /tmp/v18/db-audit.txt
+          \set ON_ERROR_STOP on
+
+          CREATE TEMP TABLE v18_manifest (
+            provider_id uuid PRIMARY KEY,
+            provider_name text NOT NULL,
+            country_code text NOT NULL,
+            old_gap_links integer NOT NULL
+          );
+
+          \copy v18_manifest (provider_id,provider_name,country_code,old_gap_links) FROM '/tmp/v18/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          BEGIN TRANSACTION READ ONLY;
+
+          CREATE TEMP TABLE v18_rel AS
+          SELECT cp.id AS programme_id,cp.source_url,cp.primary_provider_id AS provider_id
+          FROM catalogue_programmes cp
+          UNION
+          SELECT cp.id AS programme_id,cp.source_url,co.provider_id
+          FROM catalogue_offerings co
+          JOIN catalogue_programmes cp ON cp.id=co.programme_id;
+
+          CREATE TEMP TABLE v18_status AS
+          SELECT r.programme_id,
+                 bool_or((COALESCE(r.source_url,'') ~* '^https?://')
+                   OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS covered
+          FROM v18_rel r
+          LEFT JOIN catalogue_providers p ON p.id=r.provider_id
+          GROUP BY r.programme_id;
+
+          \echo '--- V18 CURRENT STATE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v18_manifest) AS frozen_providers,
+            (SELECT count(*) FROM catalogue_providers p JOIN v18_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v18_manifest m ON m.provider_id=p.id
+              WHERE p.name=m.provider_name
+                AND p.country_code='HR'
+                AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS still_blank,
+            (SELECT count(DISTINCT r.programme_id)
+             FROM v18_rel r
+             JOIN v18_manifest m ON m.provider_id=r.provider_id
+             JOIN v18_status s ON s.programme_id=r.programme_id
+             WHERE NOT s.covered) AS current_true_gap_programmes;
+
+          \copy (SELECT DISTINCT r.programme_id::text AS programme_id,m.provider_id::text AS provider_id,m.provider_name,to_jsonb(cp)::text AS programme_json FROM v18_rel r JOIN v18_manifest m ON m.provider_id=r.provider_id JOIN v18_status s ON s.programme_id=r.programme_id JOIN catalogue_programmes cp ON cp.id=r.programme_id WHERE NOT s.covered ORDER BY m.provider_name,r.programme_id::text) TO '/tmp/v18/gap-programmes.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          \copy (SELECT m.provider_id::text AS provider_id,m.provider_name,r.programme_id::text AS sibling_programme_id,r.source_url FROM v18_manifest m JOIN v18_rel r ON r.provider_id=m.provider_id WHERE COALESCE(r.source_url,'') ~* '^https?://' ORDER BY m.provider_name,r.source_url) TO '/tmp/v18/sibling-source-urls.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          DO $$
+          DECLARE fp integer; found integer; blank integer; gaps integer;
+          BEGIN
+            SELECT count(*) INTO fp FROM v18_manifest;
+            SELECT count(*) INTO found
+            FROM catalogue_providers p JOIN v18_manifest m ON m.provider_id=p.id;
+            SELECT count(*) INTO blank
+            FROM catalogue_providers p JOIN v18_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name
+              AND p.country_code='HR'
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            SELECT count(DISTINCT r.programme_id) INTO gaps
+            FROM v18_rel r
+            JOIN v18_manifest m ON m.provider_id=r.provider_id
+            JOIN v18_status s ON s.programme_id=r.programme_id
+            WHERE NOT s.covered;
+
+            IF fp<>34 OR found<>34 OR blank<>34 OR gaps<>39 THEN
+              RAISE EXCEPTION 'V18 state changed: frozen %, found %, blank %, current gaps %',fp,found,blank,gaps;
+            END IF;
+          END $$;
+
+          \echo V18_DB_STATE_OK_34_PROVIDERS_39_TRUE_GAPS_READ_ONLY
+          ROLLBACK;
+          SQL
+
+      - name: Build programme search inputs and sibling-domain evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/v18/prepare.py <<'PY'
+          import csv,json,re,urllib.parse,collections
+
+          def norm_text(x):
+              return ' '.join(str(x or '').replace('\n',' ').split())
+
+          preferred=[
+              'name','title','programme_name','program_name','programme_title','program_title',
+              'study_programme_name','study_program_name','study_name','naziv','naziv_programa',
+              'display_name','qualification_name'
+          ]
+
+          def choose_title(obj):
+              lower={str(k).lower():k for k in obj}
+              for key in preferred:
+                  if key in lower:
+                      v=obj.get(lower[key])
+                      if isinstance(v,str) and len(v.strip())>=3 and not v.startswith(('http://','https://')):
+                          return lower[key],norm_text(v)
+
+              # Fallback: longest human-looking string field, excluding obvious metadata.
+              bad=('url','id','uuid','country','code','created','updated','description','provider')
+              cand=[]
+              for k,v in obj.items():
+                  if not isinstance(v,str): continue
+                  s=norm_text(v)
+                  kl=str(k).lower()
+                  if any(b in kl for b in bad): continue
+                  if s.startswith(('http://','https://')): continue
+                  if 4 <= len(s) <= 240:
+                      cand.append((len(s),str(k),s))
+              if cand:
+                  cand.sort(reverse=True)
+                  _,k,s=cand[0]
+                  return k,s
+              return '', ''
+
+          gaps=list(csv.DictReader(open('/tmp/v18/gap-programmes.tsv',encoding='utf-8'),delimiter='\t'))
+          siblings=list(csv.DictReader(open('/tmp/v18/sibling-source-urls.tsv',encoding='utf-8'),delimiter='\t'))
+
+          domains=collections.defaultdict(collections.Counter)
+          for r in siblings:
+              try:
+                  host=(urllib.parse.urlsplit(r['source_url']).hostname or '').lower()
+                  if host.startswith('www.'): host=host[4:]
+                  if host: domains[r['provider_id']][host]+=1
+              except Exception:
+                  pass
+
+          fields=['programme_id','provider_id','provider_name','title_key','programme_title','search_component','sibling_domains']
+          out=[]
+          for r in gaps:
+              obj=json.loads(r['programme_json'])
+              key,title=choose_title(obj)
+
+              parts=[re.sub(r'^\s*\d+\)\s*','',p.strip()) for p in r['provider_name'].split('|') if p.strip()]
+              # Use a concise institution component in search; prefer a Croatian component.
+              comp=''
+              for p in parts:
+                  if 'Sveučilište' in p or 'Veleučilište' in p or 'sveučilište' in p:
+                      comp=p
+                      break
+              if not comp and parts: comp=parts[0]
+              comp=comp[:120]
+
+              d=';'.join(x for x,_ in domains[r['provider_id']].most_common(5))
+              out.append({
+                  'programme_id':r['programme_id'],
+                  'provider_id':r['provider_id'],
+                  'provider_name':r['provider_name'],
+                  'title_key':key,
+                  'programme_title':title,
+                  'search_component':comp,
+                  'sibling_domains':d
+              })
+
+          with open('/tmp/v18/search-input.tsv','w',encoding='utf-8',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=fields,delimiter='\t')
+              w.writeheader(); w.writerows(out)
+
+          missing=[r for r in out if not r['programme_title']]
+          print('SEARCH_INPUT_PROGRAMMES=',len(out))
+          print('PROGRAMMES_WITH_TITLE=',len(out)-len(missing))
+          print('PROGRAMMES_WITHOUT_TITLE=',len(missing))
+          print('PROGRAMMES_WITH_SIBLING_DOMAINS=',sum(bool(r['sibling_domains']) for r in out))
+          if missing:
+              print('WARNING: title extraction failed for',len(missing),'programme(s)')
+          PY
+          python /tmp/v18/prepare.py | tee /tmp/v18/prepare.txt
+
+      - name: Search programme/source URL candidates READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/v18/search.py <<'PY'
+          import csv,re,time,html,urllib.parse,urllib.request,urllib.error,ssl,json
+          from difflib import SequenceMatcher
+
+          UA='Mozilla/5.0 (compatible; UniversityMatch-V18/1.0; +https://www.universitymatch.eu)'
+          inputs=list(csv.DictReader(open('/tmp/v18/search-input.tsv',encoding='utf-8'),delimiter='\t'))
+
+          def words(s):
+              s=(s or '').casefold()
+              s=re.sub(r'[^a-z0-9à-ž]+',' ',s)
+              stop={'the','and','of','in','for','a','an','i','u','na','za','sa','s','studij','study','program','programme'}
+              return [x for x in s.split() if len(x)>2 and x not in stop]
+
+          def similarity(a,b):
+              wa=set(words(a)); wb=set(words(b))
+              if not wa or not wb: return 0.0
+              jac=len(wa&wb)/len(wa|wb)
+              seq=SequenceMatcher(None,' '.join(words(a)),' '.join(words(b))).ratio()
+              coverage=len(wa&wb)/len(wa)
+              return max(jac,seq,coverage)
+
+          def get(url,timeout=12,max_bytes=350000):
+              req=urllib.request.Request(url,headers={'User-Agent':UA,'Accept':'text/html,application/xhtml+xml,*/*'})
+              with urllib.request.urlopen(req,timeout=timeout,context=ssl.create_default_context()) as r:
+                  data=r.read(max_bytes)
+                  enc=r.headers.get_content_charset() or 'utf-8'
+                  try: txt=data.decode(enc,'replace')
+                  except Exception: txt=data.decode('utf-8','replace')
+                  return r.geturl(),getattr(r,'status',200),txt
+
+          def ddg(query):
+              url='https://html.duckduckgo.com/html/?q='+urllib.parse.quote_plus(query)
+              try:
+                  _,_,txt=get(url,15,500000)
+              except Exception:
+                  return []
+              out=[]
+              # DDG HTML result anchors.
+              for m in re.finditer(r'<a[^>]+class="[^"]*result__a[^"]*"[^>]+href="([^"]+)"[^>]*>(.*?)</a>',txt,re.I|re.S):
+                  href=html.unescape(m.group(1))
+                  title=re.sub('<[^>]+>',' ',m.group(2))
+                  title=html.unescape(' '.join(title.split()))
+                  if href.startswith('//'): href='https:'+href
+                  p=urllib.parse.urlsplit(href)
+                  if 'duckduckgo.com' in (p.hostname or ''):
+                      q=urllib.parse.parse_qs(p.query)
+                      if q.get('uddg'): href=q['uddg'][0]
+                  if href.startswith(('http://','https://')):
+                      out.append((href,title,'duckduckgo'))
+                  if len(out)>=6: break
+              return out
+
+          def bing(query):
+              url='https://www.bing.com/search?q='+urllib.parse.quote_plus(query)
+              try:
+                  _,_,txt=get(url,15,600000)
+              except Exception:
+                  return []
+              out=[]
+              for m in re.finditer(r'<li class="b_algo".*?<h2><a href="([^"]+)"[^>]*>(.*?)</a>',txt,re.I|re.S):
+                  href=html.unescape(m.group(1))
+                  title=re.sub('<[^>]+>',' ',m.group(2))
+                  title=html.unescape(' '.join(title.split()))
+                  if href.startswith(('http://','https://')):
+                      out.append((href,title,'bing'))
+                  if len(out)>=6: break
+              return out
+
+          def page_title(txt):
+              m=re.search(r'<title[^>]*>(.*?)</title>',txt,re.I|re.S)
+              if not m: return ''
+              return html.unescape(re.sub('<[^>]+>',' ',' '.join(m.group(1).split())))
+
+          results=[]
+          engine_ok={'duckduckgo':0,'bing':0}
+          for idx,r in enumerate(inputs,1):
+              title=r['programme_title'].strip()
+              if not title:
+                  results.append({**r,'rank':'','candidate_url':'','candidate_domain':'','result_title':'',
+                                  'page_title':'','engine':'','http_status':'','title_similarity':'0',
+                                  'same_as_sibling_domain':'False','classification':'NO_TITLE'})
+                  continue
+
+              sibling=[x for x in r['sibling_domains'].split(';') if x]
+              base_query=f'"{title}" {r["search_component"]}'.strip()
+              queries=[]
+              if sibling:
+                  queries.append(base_query+' site:'+sibling[0])
+              queries.append(base_query)
+
+              found=[]
+              seen=set()
+              for q in queries:
+                  candidates=ddg(q)
+                  if candidates: engine_ok['duckduckgo']+=1
+                  if not candidates:
+                      candidates=bing(q)
+                      if candidates: engine_ok['bing']+=1
+                  for u,rt,en in candidates:
+                      try:
+                          host=(urllib.parse.urlsplit(u).hostname or '').lower()
+                          if host.startswith('www.'): host=host[4:]
+                      except Exception:
+                          continue
+                      key=u.split('#')[0]
+                      if key in seen: continue
+                      seen.add(key)
+                      found.append((u,rt,en,host))
+                  if len(found)>=6: break
+                  time.sleep(0.25)
+
+              ranked=[]
+              for u,rt,en,host in found[:6]:
+                  final=u; status=''; pt=''; sim=similarity(title,rt)
+                  try:
+                      final,code,txt=get(u,10,250000)
+                      status=f'HTTP_{code}'
+                      pt=page_title(txt)
+                      sim=max(sim,similarity(title,pt))
+                      fh=(urllib.parse.urlsplit(final).hostname or '').lower()
+                      if fh.startswith('www.'): fh=fh[4:]
+                      if fh: host=fh
+                  except urllib.error.HTTPError as e:
+                      status=f'HTTP_{e.code}'
+                  except Exception as e:
+                      status=type(e).__name__
+
+                  same=any(host==d or host.endswith('.'+d) or d.endswith('.'+host) for d in sibling)
+                  score=sim + (0.18 if same else 0)
+                  ranked.append((score,sim,same,u,final,host,rt,pt,en,status))
+
+              ranked.sort(reverse=True,key=lambda x:x[0])
+              for rank,x in enumerate(ranked[:3],1):
+                  score,sim,same,u,final,host,rt,pt,en,status=x
+                  if same and sim>=0.60:
+                      cls='STRONG_SIBLING_DOMAIN'
+                  elif sim>=0.85:
+                      cls='STRONG_TITLE_MATCH'
+                  elif sim>=0.62:
+                      cls='REVIEW_CANDIDATE'
+                  else:
+                      cls='WEAK_OR_NONE'
+                  results.append({
+                      **r,
+                      'rank':rank,
+                      'candidate_url':final or u,
+                      'candidate_domain':host,
+                      'result_title':rt,
+                      'page_title':pt,
+                      'engine':en,
+                      'http_status':status,
+                      'title_similarity':f'{sim:.3f}',
+                      'same_as_sibling_domain':str(bool(same)),
+                      'classification':cls
+                  })
+
+              if not ranked:
+                  results.append({**r,'rank':'','candidate_url':'','candidate_domain':'','result_title':'',
+                                  'page_title':'','engine':'','http_status':'','title_similarity':'0',
+                                  'same_as_sibling_domain':'False','classification':'NO_SEARCH_RESULT'})
+
+              print(f'[{idx}/{len(inputs)}] {title[:70]} -> {results[-1]["classification"]}')
+              time.sleep(0.30)
+
+          fields=[
+              'programme_id','provider_id','provider_name','title_key','programme_title','search_component','sibling_domains',
+              'rank','candidate_url','candidate_domain','result_title','page_title','engine','http_status',
+              'title_similarity','same_as_sibling_domain','classification'
+          ]
+          with open('/tmp/v18/search-candidates.tsv','w',encoding='utf-8',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=fields,delimiter='\t',extrasaction='ignore')
+              w.writeheader(); w.writerows(results)
+
+          # One best result per programme.
+          best={}
+          order={'STRONG_SIBLING_DOMAIN':5,'STRONG_TITLE_MATCH':4,'REVIEW_CANDIDATE':3,'WEAK_OR_NONE':2,'NO_SEARCH_RESULT':1,'NO_TITLE':0}
+          for r in results:
+              pid=r['programme_id']
+              k=(order.get(r['classification'],0), float(r['title_similarity'] or 0), -int(r['rank'] or 99))
+              if pid not in best or k>best[pid][0]:
+                  best[pid]=(k,r)
+
+          best_rows=[x[1] for x in best.values()]
+          best_rows.sort(key=lambda r:(-order.get(r['classification'],0),-float(r['title_similarity'] or 0),r['programme_title']))
+
+          with open('/tmp/v18/best-candidates.tsv','w',encoding='utf-8',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=fields,delimiter='\t',extrasaction='ignore')
+              w.writeheader(); w.writerows(best_rows)
+
+          counts={}
+          for r in best_rows:
+              counts[r['classification']]=counts.get(r['classification'],0)+1
+
+          summary={
+              'target_programmes':len(inputs),
+              'best_candidate_rows':len(best_rows),
+              'classification_counts':counts,
+              'strong_candidates':sum(counts.get(x,0) for x in ('STRONG_SIBLING_DOMAIN','STRONG_TITLE_MATCH')),
+              'review_candidates':counts.get('REVIEW_CANDIDATE',0),
+              'search_engine_success_queries':engine_ok,
+              'database_write_performed':False
+          }
+          json.dump(summary,open('/tmp/v18/summary.json','w'),indent=2,ensure_ascii=False)
+          print(json.dumps(summary,indent=2,ensure_ascii=False))
+          print('V18_PROGRAMME_SOURCE_SEARCH_COMPLETE_READ_ONLY')
+          PY
+
+          python /tmp/v18/search.py | tee /tmp/v18/search-run.txt
+
+      - name: Show best candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== V18 BEST PROGRAMME SOURCE CANDIDATES ==="
+          column -ts $'\t' /tmp/v18/best-candidates.tsv || cat /tmp/v18/best-candidates.tsv
+
+      - name: Upload V18 audit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-recovery-v18-hr-programme-source-audit
+          path: |
+            /tmp/v18/manifest.tsv
+            /tmp/v18/gap-programmes.tsv
+            /tmp/v18/sibling-source-urls.tsv
+            /tmp/v18/search-input.tsv
+            /tmp/v18/search-candidates.tsv
+            /tmp/v18/best-candidates.tsv
+            /tmp/v18/summary.json
+            /tmp/v18/db-audit.txt
+            /tmp/v18/prepare.txt
+            /tmp/v18/search-run.txt
+          retention-days: 30
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          {
+            echo "# URL Recovery V18 — HR Programme Source Audit"
+            echo
+            echo "**READ ONLY — no database write was performed.**"
+            echo
+            echo "- Frozen remaining composite providers: **34**"
+            echo "- Expected current true-gap programmes: **39**"
+            echo "- Strategy: recover programme/source URLs, not ambiguous provider websites."
+            echo "- Evidence: existing sibling source domains + public web search + title similarity."
+            echo "- Zagreb Health Studies transition case is outside this 39-programme composite batch."
+            echo "- Manifest SHA-256: \`$EXPECTED_SHA256\`"
+            echo
+            if [ -f /tmp/v18/summary.json ]; then
+              echo '```json'
+              cat /tmp/v18/summary.json
+              echo '```'
+            fi
+            echo
+            echo "Download **url-recovery-v18-hr-programme-source-audit** and send the ZIP back to ChatGPT for curation."
+          } >> "$GITHUB_STEP_SUMMARY"

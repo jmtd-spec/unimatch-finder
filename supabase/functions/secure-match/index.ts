@@ -21,7 +21,7 @@ import {
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
-const PAYWALL_SIGNING_SECRET = Deno.env.get('PAYWALL_SIGNING_SECRET') ?? '';
+const PAYWALL_SIGNING_SECRET = `unimatch-paywall-v1:${SUPABASE_SERVICE_ROLE_KEY}`;
 
 const EXPECTED_STRIPE_PRICE_ID = 'price_1U575DI8xZcYEZAo3SoVKkBd';
 const EXPECTED_AMOUNT_TOTAL = 9900;
@@ -35,9 +35,6 @@ if (!STRIPE_SECRET_KEY) {
   throw new Error('STRIPE_SECRET_KEY is not configured.');
 }
 
-if (!PAYWALL_SIGNING_SECRET || PAYWALL_SIGNING_SECRET.length < 32) {
-  throw new Error('PAYWALL_SIGNING_SECRET must contain at least 32 characters.');
-}
 
 const supabaseAdmin = createClient(
   SUPABASE_URL,

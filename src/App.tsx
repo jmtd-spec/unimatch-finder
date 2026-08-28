@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Download, ExternalLink, Globe, Lock, MapPin } from 'lucide-react';
-import { getSupabaseErrorMessage, hasSupabaseConfig, supabase } from './lib/supabaseClient';
-import { mapCatalogueProgram } from './catalogueMapper';
-import { fetchCatalogueMatchPool } from './catalogueMatchQuery';
+import { supabase } from './lib/supabaseClient';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
 import Contact from './pages/Contact';
@@ -79,6 +77,7 @@ type StoredPaidReport = {
   selectedQualType?: string;
   rawGrade?: string;
   selectedGradeScale?: QualificationScale;
+  studentLanguage?: LanguageRequirement;
   fieldOfInterest?: string;
   desiredFields?: string[];
   locale?: Locale;
@@ -832,30 +831,6 @@ const isVerifiedOfficialUniversityLink = (link: string | null) => {
 };
 
 
-
-const getOfficialUniversityDisplayName = (
-  universityName: string | null | undefined,
-) => {
-  if (!universityName) return undefined;
-
-  const trimmed = universityName.trim();
-
-  // Official Bulgarian university naming.
-  // Remove the erroneous source suffix "(AU)" for this institution only.
-  if (
-    trimmed ===
-      '"St. Cyril and St. Methodius" University of Veliko Tarnovo (AU)' ||
-    trimmed ===
-      'St. Cyril and St. Methodius University of Veliko Tarnovo (AU)' ||
-    trimmed ===
-      'St. Cyril and St. Methodius University of Veliko Turnovo (AU)'
-  ) {
-    return 'St. Cyril and St. Methodius University of Veliko Tarnovo';
-  }
-
-  return trimmed;
-};
-
 const normalizeUniversityLookupKey = (value: string) =>
   value
     .normalize('NFD')
@@ -1520,7 +1495,12 @@ export default function App() {
   const [paymentReturnPending, setPaymentReturnPending] = useState(false);
   const [reportGeneratedAt, setReportGeneratedAt] = useState('');
   const [paymentDisclosureAccepted, setPaymentDisclosureAccepted] = useState(false);
-  const [universityPool, setUniversityPool] = useState<UniversityRecord[]>(getLocalFallbackPool());
+  const [secureMatches, setSecureMatches] = useState<MatchResult[] | null>(null);
+  const [secureCheckoutRef, setSecureCheckoutRef] = useState('');
+  const [secureVerifiedOfficialLinkCount, setSecureVerifiedOfficialLinkCount] = useState<number | null>(null);
+  const [matchLoading, setMatchLoading] = useState(false);
+  const [matchError, setMatchError] = useState('');
+  const [universityPool] = useState<UniversityRecord[]>(getLocalFallbackPool());
 
   const t = translations[locale];
 
@@ -1755,113 +1735,9 @@ export default function App() {
     }
   }, []);
 
-  useEffect(() => {
-    let isMounted = true;
+  // Catalogue details are intentionally NOT loaded in the browser.
+  // The secure-match Edge Function performs catalogue retrieval and ranking server-side.
 
-    const loadUniversityData = async () => {
-      // No academic field selected yet: there is no useful catalogue
-      // pool to request. The existing matching engine also returns no
-      // results until Desired Fields are selected.
-      if (desiredFields.length === 0) {
-        setUniversityPool(getLocalFallbackPool());
-        return;
-      }
-
-      if (!hasSupabaseConfig || !supabase) {
-        setUniversityPool(getLocalFallbackPool());
-        return;
-      }
-
-      try {
-        const catalogueRows = await fetchCatalogueMatchPool({
-          targetLevel,
-          desiredFields,
-          fieldOfInterest,
-          limit: 1000,
-        });
-
-        if (!isMounted) return;
-
-        const mappedPrograms: UniversityRecord[] = [];
-        const seenProgrammeKeys = new Set<string>();
-
-        for (const row of catalogueRows) {
-          const mapped = mapCatalogueProgram(row);
-
-          if (!mapped) {
-            continue;
-          }
-
-          // Imports can contain the same programme more than once from
-          // different source snapshots. Avoid showing duplicate cards while
-          // preserving genuinely distinct programmes at the same provider.
-          const programmeKey = [
-            row.primary_provider_id ?? normalizeUniversityLookupKey(
-              row.provider?.name ?? '',
-            ),
-            normalizeUniversityLookupKey(mapped.name),
-            mapped.countryCode,
-            mapped.degreeLevel,
-          ].join('|');
-
-          if (seenProgrammeKeys.has(programmeKey)) {
-            continue;
-          }
-
-          seenProgrammeKeys.add(programmeKey);
-
-          mappedPrograms.push({
-            id: mappedPrograms.length + 1,
-            name: mapped.name,
-            universityName: getOfficialUniversityDisplayName(
-              row.provider?.name,
-            ),
-            country: mapped.country,
-            city: mapped.city,
-            degreeLevel: mapped.degreeLevel,
-            languageRequirement: mapped.languageRequirement,
-            fieldArea: mapped.fieldArea,
-            requiredGrade: mapped.requiredGrade,
-            tuition: mapped.tuition,
-            deadline: mapped.deadline,
-            documents: mapped.documents,
-            embassy: mapped.embassy,
-            applicationLink: mapped.applicationLink,
-            universityWebsite: mapped.universityWebsite,
-          });
-        }
-
-        if (mappedPrograms.length > 0) {
-          setUniversityPool(mappedPrograms);
-        } else {
-          setUniversityPool(getLocalFallbackPool());
-        }
-      } catch (error) {
-        if (!isMounted) return;
-
-        const message = getSupabaseErrorMessage(error);
-
-        console.warn(
-          '[Supabase] Catalogue matching pool unavailable.',
-          {
-            message,
-            table:
-              'catalogue_programmes + catalogue_providers + catalogue_offerings',
-          },
-        );
-
-        // Preserve local development fallback when live data is
-        // genuinely unavailable. This does not affect the live path.
-        setUniversityPool(getLocalFallbackPool());
-      }
-    };
-
-    void loadUniversityData();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [desiredFields, fieldOfInterest, targetLevel]);
 
   const manualGradePlaceholder = locale === 'fr'
     ? 'Saisissez exactement la note indiquée sur votre relevé'
@@ -1945,7 +1821,7 @@ export default function App() {
     return rawGrade;
   }, [effectiveGradeScale, rawGrade]);
 
-  const matches = useMemo<MatchResult[]>(() => {
+  const localMatches = useMemo<MatchResult[]>(() => {
     if (!selectedCountry || !selectedQualification || !rawGrade.trim()) {
       return [];
     }
@@ -2311,13 +2187,21 @@ export default function App() {
     return selected.slice(0, 20);
   }, [desiredFields, effectiveGradeScale, fieldOfInterest, locale, rawGrade, selectedCountry, selectedQualification, targetLevel, universityPool]);
 
-  const verifiedOfficialLinkCount = useMemo(
+  // Submitted reports always use the server-generated result set. The local
+  // calculation remains only as an inert development fallback and never
+  // receives live catalogue rows in production.
+  const matches = secureMatches ?? localMatches;
+
+  const locallyResolvedOfficialLinkCount = useMemo(
     () =>
       matches.filter((match) =>
         Boolean(getResolvedOfficialUrl(match))
       ).length,
     [matches],
   );
+
+  const verifiedOfficialLinkCount =
+    secureVerifiedOfficialLinkCount ?? locallyResolvedOfficialLinkCount;
 
   const unverifiedOfficialLinkCount =
     Math.max(matches.length - verifiedOfficialLinkCount, 0);
@@ -2328,13 +2212,20 @@ export default function App() {
   }, [matches.length, verifiedOfficialLinkCount]);
 
   const handleUnlock = () => {
-    if (matches.length === 0 || !paymentDisclosureAccepted) {
+    if (
+      matches.length === 0 ||
+      !paymentDisclosureAccepted ||
+      !secureCheckoutRef ||
+      !selectedQualification
+    ) {
       return;
     }
     setIsUnlocked(false);
     setPaymentReturnPending(false);
 
-    const reportRef = crypto.randomUUID();
+    // The checkout reference is signed by secure-match and binds this exact
+    // candidate profile to the Stripe payment. Never generate it client-side.
+    const reportRef = secureCheckoutRef;
 
     sessionStorage.setItem(
       'unimatch_pending_report',
@@ -2345,6 +2236,7 @@ export default function App() {
         targetLevel,
         selectedQualType,
         selectedGradeScale: effectiveGradeScale,
+        studentLanguage: selectedQualification.language,
         rawGrade,
         fieldOfInterest,
         desiredFields,
@@ -2478,26 +2370,68 @@ export default function App() {
         return;
       }
 
-      const { data, error } =
-        await supabase.functions.invoke(
-          'verify-stripe-session',
-          {
-            body: {
-              session_id: sessionId,
-              client_reference_id: report.reportRef,
+      if (
+        !report.studentName ||
+        !report.selectedCountry ||
+        !report.targetLevel ||
+        !report.selectedQualType ||
+        !report.selectedGradeScale ||
+        !report.studentLanguage ||
+        !report.rawGrade ||
+        !report.fieldOfInterest ||
+        !Array.isArray(report.desiredFields) ||
+        report.desiredFields.length === 0 ||
+        !report.locale
+      ) {
+        console.warn('[Payment] Stored report criteria are incomplete.');
+        return;
+      }
+
+      const { data, error } = await supabase.functions.invoke(
+        'secure-match',
+        {
+          body: {
+            mode: 'full',
+            checkout_ref: report.reportRef,
+            session_id: sessionId,
+            profile: {
+              studentName: report.studentName,
+              selectedCountry: report.selectedCountry,
+              targetLevel: report.targetLevel,
+              selectedQualType: report.selectedQualType,
+              gradeScale: report.selectedGradeScale,
+              rawGrade: report.rawGrade,
+              fieldOfInterest: report.fieldOfInterest,
+              desiredFields: report.desiredFields,
+              studentLanguage: report.studentLanguage,
+              locale: report.locale,
             },
           },
-        );
+        },
+      );
 
       if (!active) return;
 
-      if (error || data?.paid !== true) {
+      if (
+        error ||
+        data?.paid !== true ||
+        data?.access !== 'paid' ||
+        !Array.isArray(data?.matches)
+      ) {
         console.warn(
-          '[Payment] Stripe payment could not be verified.',
+          '[Payment] Secure paid report could not be verified.',
           error ?? data,
         );
         return;
       }
+
+      setSecureMatches(data.matches as MatchResult[]);
+      setSecureCheckoutRef(report.reportRef);
+      setSecureVerifiedOfficialLinkCount(
+        typeof data?.verifiedOfficialLinkCount === 'number'
+          ? data.verifiedOfficialLinkCount
+          : data.matches.length,
+      );
 
       // Premium access is granted only after fresh server-side Stripe
       // verification. Persist only the checkout identifiers + report
@@ -2577,16 +2511,78 @@ export default function App() {
     return `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(baseUrl)}`;
   }, []);
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!formReady) return;
-    setReportGeneratedAt(
-      new Date().toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-GB', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }),
-    );
-    setSubmitted(true);
+
+    if (!formReady || !selectedQualification || !supabase || matchLoading) {
+      return;
+    }
+
+    setMatchLoading(true);
+    setMatchError('');
+    setIsUnlocked(false);
+    setSecureMatches(null);
+    setSecureCheckoutRef('');
+    setSecureVerifiedOfficialLinkCount(null);
+
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        'secure-match',
+        {
+          body: {
+            mode: 'preview',
+            profile: {
+              studentName,
+              selectedCountry,
+              targetLevel,
+              selectedQualType,
+              gradeScale: effectiveGradeScale,
+              rawGrade,
+              fieldOfInterest,
+              desiredFields,
+              studentLanguage: selectedQualification.language,
+              locale,
+            },
+          },
+        },
+      );
+
+      if (
+        error ||
+        data?.ok !== true ||
+        !Array.isArray(data?.matches) ||
+        (data?.access !== 'admin' &&
+          typeof data?.checkout_ref !== 'string')
+      ) {
+        throw error ?? new Error('Invalid secure-match response');
+      }
+
+      setSecureMatches(data.matches as MatchResult[]);
+      setSecureCheckoutRef(
+        typeof data.checkout_ref === 'string' ? data.checkout_ref : '',
+      );
+      setSecureVerifiedOfficialLinkCount(
+        typeof data?.verifiedOfficialLinkCount === 'number'
+          ? data.verifiedOfficialLinkCount
+          : data.matches.length,
+      );
+      setReportGeneratedAt(
+        new Date().toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-GB', {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }),
+      );
+      setSubmitted(true);
+    } catch (error) {
+      console.warn('[secure-match] Preview generation failed.', error);
+      setMatchError(
+        locale === 'fr'
+          ? 'Impossible de générer les recommandations pour le moment. Veuillez réessayer.'
+          : 'Unable to generate recommendations right now. Please try again.',
+      );
+    } finally {
+      setMatchLoading(false);
+    }
   };
 
   if (route === ROUTES.privacy) {
@@ -3090,12 +3086,18 @@ export default function App() {
 
                   <button
                     type="submit"
-                    disabled={!formReady}
+                    disabled={!formReady || matchLoading}
                     className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#071c2f] px-6 py-4 text-base font-bold text-white shadow-[0_18px_40px_rgba(7,28,47,0.20)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2641] focus:outline-none focus:ring-4 focus:ring-[#071c2f]/15 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
                   >
-                    <span>{t.calculate}</span>
+                    <span>{matchLoading ? (locale === 'fr' ? 'Analyse sécurisée…' : 'Secure analysis…') : t.calculate}</span>
                     <ArrowRight className="h-5 w-5" />
                   </button>
+
+                  {matchError && (
+                    <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                      {matchError}
+                    </div>
+                  )}
                 </div>
               </form>
 

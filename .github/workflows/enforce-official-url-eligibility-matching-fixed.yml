@@ -1,0 +1,180 @@
+name: Enforce Official URL Eligibility in Matching
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Audit first, then write"
+        required: true
+        default: audit
+        type: choice
+        options:
+          - audit
+          - write
+
+permissions:
+  contents: write
+
+jobs:
+  enforce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ inputs.mode }}" in audit|write) ;; *) echo "Invalid mode"; exit 1 ;; esac
+          test -f src/App.tsx
+          test -f package.json
+          git status --short
+
+      - name: Apply exact minimal patch
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("src/App.tsx")
+          text = p.read_text(encoding="utf-8")
+
+          pattern = re.compile(
+              r"""(?ms)^        // France-specific catalogue quality rule:\n"""
+              r"""        // A French recommendation is eligible only when UniMatch can\n"""
+              r"""        // resolve a usable official programme/application URL or an\n"""
+              r"""        // official provider website\. This prevents French catalogue\n"""
+              r"""        // rows without a verified destination from reaching a paid\n"""
+              r"""        // report\. Other countries are intentionally unchanged\.\n"""
+              r"""        if \(\n"""
+              r"""          \(uni\.country === 'France' \|\| uni\.country === 'FR'\) &&\n"""
+              r"""          !getResolvedOfficialUrl\(uni\)\n"""
+              r"""        \) \{\n"""
+              r"""          return false;\n"""
+              r"""        \}\n"""
+          )
+
+          replacement = (
+              "        // Global catalogue quality rule:\n"
+              "        // A recommendation is eligible only when UniMatch can resolve\n"
+              "        // a usable official programme/application URL or an official\n"
+              "        // provider website. This prevents any catalogue row without a\n"
+              "        // verified destination from reaching the Top 20 or a paid report.\n"
+              "        if (!getResolvedOfficialUrl(uni)) {\n"
+              "          return false;\n"
+              "        }\n"
+          )
+
+          updated, count = pattern.subn(replacement, text, count=1)
+
+          if count != 1:
+              raise SystemExit(
+                  f"PATCH BLOCKER: expected exactly 1 France-only eligibility block, found {count}"
+              )
+
+          if "if (!getResolvedOfficialUrl(uni))" not in updated:
+              raise SystemExit("PATCH BLOCKER: global eligibility guard missing after patch")
+
+          if "(uni.country === 'France' || uni.country === 'FR')" in updated:
+              raise SystemExit("PATCH BLOCKER: old France-only condition still present")
+
+          p.write_text(updated, encoding="utf-8")
+          print("MATCHING_URL_ELIGIBILITY_PATCH_APPLIED_LOCALLY")
+          PY
+
+      - name: Verify patch scope
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          changed="$(git diff --name-only)"
+          echo "Changed files:"
+          echo "$changed"
+
+          test "$changed" = "src/App.tsx" || {
+            echo "BLOCKER: patch changed files other than src/App.tsx"
+            exit 1
+          }
+
+          echo
+          echo "=== EXACT DIFF ==="
+          git diff -- src/App.tsx
+
+          echo
+          echo "=== GLOBAL GUARD ==="
+          grep -n -A8 -B5 "Global catalogue quality rule" src/App.tsx
+
+      - name: Build production bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+
+      - name: Audit result
+        if: ${{ inputs.mode == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "DRY_RUN_OK_GLOBAL_OFFICIAL_URL_ELIGIBILITY"
+          echo "No repository write was performed."
+
+      - name: Commit and push
+        if: ${{ inputs.mode == 'write' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git fetch origin main
+          current_head="$(git rev-parse HEAD)"
+          remote_head="$(git rev-parse origin/main)"
+
+          if [ "$current_head" != "$remote_head" ]; then
+            echo "BLOCKER: origin/main changed since checkout."
+            echo "Current workflow commit: $current_head"
+            echo "Latest origin/main:      $remote_head"
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add src/App.tsx
+          git commit -m "Require official URL for all university matches"
+          git push origin HEAD:main
+
+          echo "COMMITTED_GLOBAL_OFFICIAL_URL_ELIGIBILITY"
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          {
+            echo "# Matching URL Eligibility"
+            echo
+            echo "- Mode: **${{ inputs.mode }}**"
+            echo "- Patch scope: **src/App.tsx only**"
+            echo "- New rule: every recommendation must satisfy **getResolvedOfficialUrl(uni)**"
+            echo "- Accepted link sources:"
+            echo "  - valid programme/application URL"
+            echo "  - valid canonical provider website"
+            echo "  - existing manually verified programme/university fallback"
+            echo "- Scoring weights: **unchanged**"
+            echo "- Exact/related/broader ordering: **unchanged**"
+            echo "- Country caps: **unchanged**"
+            echo "- Top 20 selection logic: **unchanged**"
+            echo
+            if [ "${{ inputs.mode }}" = "audit" ]; then
+              echo "**READ ONLY:** no repository write was performed."
+            else
+              echo "**WRITE:** patch is committed only after the production build succeeds."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

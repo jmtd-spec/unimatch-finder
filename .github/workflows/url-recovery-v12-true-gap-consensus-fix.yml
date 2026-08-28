@@ -1,0 +1,626 @@
+name: URL Recovery V12 True Gap Consensus Fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL missing"; exit 1; }
+          command -v psql >/dev/null
+          command -v python >/dev/null
+          mkdir -p /tmp/v12
+
+      - name: Export only providers causing a real student-link gap READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+
+          \copy (WITH missing AS (SELECT id,name,country_code FROM catalogue_providers WHERE country_code<>'FR' AND NULLIF(BTRIM(COALESCE(website,'')), '') IS NULL), linked AS (SELECT m.id AS provider_id,m.name,m.country_code,cp.id AS programme_id,cp.source_url FROM missing m JOIN catalogue_programmes cp ON cp.primary_provider_id=m.id UNION ALL SELECT m.id AS provider_id,m.name,m.country_code,cp.id AS programme_id,cp.source_url FROM missing m JOIN catalogue_offerings co ON co.provider_id=m.id JOIN catalogue_programmes cp ON cp.id=co.programme_id), pp AS (SELECT provider_id,name,country_code,count(DISTINCT programme_id) AS linked_programmes,count(DISTINCT programme_id) FILTER (WHERE COALESCE(source_url,'') ~* '^https?://') AS programmes_with_url,count(DISTINCT programme_id) FILTER (WHERE NOT (COALESCE(source_url,'') ~* '^https?://')) AS programmes_without_url FROM linked GROUP BY provider_id,name,country_code) SELECT provider_id,name AS provider_name,country_code,linked_programmes,programmes_with_url,programmes_without_url FROM pp WHERE programmes_without_url>0 ORDER BY programmes_without_url DESC,linked_programmes DESC,country_code,name) TO '/tmp/v12/providers.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+
+          \copy (WITH missing AS (SELECT id FROM catalogue_providers WHERE country_code<>'FR' AND NULLIF(BTRIM(COALESCE(website,'')), '') IS NULL), linked AS (SELECT m.id AS provider_id,cp.id AS programme_id,cp.source_url FROM missing m JOIN catalogue_programmes cp ON cp.primary_provider_id=m.id UNION ALL SELECT m.id AS provider_id,cp.id AS programme_id,cp.source_url FROM missing m JOIN catalogue_offerings co ON co.provider_id=m.id JOIN catalogue_programmes cp ON cp.id=co.programme_id) SELECT DISTINCT provider_id,programme_id,source_url FROM linked WHERE COALESCE(source_url,'') ~* '^https?://') TO '/tmp/v12/partial_urls.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+          SQL
+
+          echo "true_gap_providers=$(( $(wc -l < /tmp/v12/providers.tsv) - 1 ))"
+
+      - name: Cross-registry consensus recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/v12/recover.py <<'PY'
+          import csv,json,re,time,unicodedata,urllib.parse,urllib.request,ssl,threading
+          from collections import defaultdict,Counter
+          from concurrent.futures import ThreadPoolExecutor,as_completed
+          from difflib import SequenceMatcher
+          from pathlib import Path
+
+          OUT=Path('/tmp/v12')
+          UA='Mozilla/5.0 (compatible; UniMatch-URL-Recovery/12.0; +https://www.universitymatch.eu)'
+          ROR='https://api.ror.org/v2/organizations'
+          OA='https://api.openalex.org/institutions'
+          WD='https://www.wikidata.org/w/api.php'
+          WD_ENTITY='https://www.wikidata.org/wiki/Special:EntityData/{}.json'
+          sslctx=ssl.create_default_context()
+          lock=threading.Lock()
+          cache={}
+
+          COUNTRY_QID={
+            'NL':'Q55','HR':'Q224','IT':'Q38','RO':'Q218','BG':'Q219',
+            'HU':'Q28','AT':'Q40','CZ':'Q213','DE':'Q183','PL':'Q36','PT':'Q45'
+          }
+          LANG={
+            'NL':'nl','HR':'hr','IT':'it','RO':'ro','BG':'bg',
+            'HU':'hu','AT':'de','CZ':'cs','DE':'de','PL':'pl','PT':'pt'
+          }
+
+          BLOCKED=(
+            'facebook.com','instagram.com','linkedin.com','youtube.com','youtu.be',
+            'twitter.com','x.com','wikipedia.org','wikidata.org','google.com',
+            'studyportals.com','mastersportal.com','bachelorsportal.com',
+            'unirank.org','4icu.org','researchgate.net'
+          )
+          BAD_TITLE=re.compile(
+            r'\b(casino|slots?|betting|sportsbook|domain for sale|buy this domain|'
+            r'parked domain|adult|porn|viagra|online gambling)\b',re.I
+          )
+
+          LEGAL=set("""
+          stichting stichtingen foundation fondazione fondacija
+          universitatea universitate universitet universitetet university universita universität
+          hogeschool school college academy akademia academia akademija egyetem foiskola főiskola
+          vysoká vysoka skola škola sro a.s as sr l srl spa gmbh mbh ltd
+          din di de della del da do u voor van het der den and of the
+          """.split())
+
+          def norm(s):
+              s=unicodedata.normalize('NFKD',str(s or '')).encode('ascii','ignore').decode().lower()
+              return re.sub(r'[^a-z0-9]+',' ',s).strip()
+
+          def tokens(s, drop_legal=False):
+              ts=[x for x in norm(s).split() if len(x)>1]
+              if drop_legal:
+                  ts=[x for x in ts if x not in LEGAL]
+              return ts
+
+          def similarity(a,b):
+              na,nb=norm(a),norm(b)
+              if not na or not nb:return 0.0
+              sa,sb=set(tokens(a,True)),set(tokens(b,True))
+              seq=SequenceMatcher(None,na,nb).ratio()
+              if not sa or not sb:return seq
+              jac=len(sa&sb)/len(sa|sb)
+              cov=len(sa&sb)/max(1,min(len(sa),len(sb)))
+              return max(seq,0.55*cov+0.45*jac)
+
+          def host(u):
+              h=(urllib.parse.urlsplit(u or '').hostname or '').lower().strip('.')
+              return h[4:] if h.startswith('www.') else h
+
+          def root_domain(u):
+              h=host(u)
+              # keep institutional second-level domains such as ac.at intact as hostname;
+              # consensus compares host/subdomain relationships, not a guessed public suffix.
+              return h
+
+          def related_host(a,b):
+              return a==b or a.endswith('.'+b) or b.endswith('.'+a)
+
+          def valid_url(u):
+              if not isinstance(u,str):return False
+              u=u.strip()
+              if not u.startswith(('http://','https://')):return False
+              p=urllib.parse.urlsplit(u)
+              if not p.hostname or p.username:return False
+              h=host(u)
+              return bool(h) and not any(h==x or h.endswith('.'+x) for x in BLOCKED)
+
+          def site_root(u):
+              h=host(u)
+              return 'https://'+h+'/' if h else ''
+
+          def fetch_json(url,timeout=25,retries=2):
+              last=None
+              for i in range(retries+1):
+                  try:
+                      req=urllib.request.Request(url,headers={'User-Agent':UA,'Accept':'application/json'})
+                      with urllib.request.urlopen(req,timeout=timeout,context=sslctx) as r:
+                          return json.load(r)
+                  except Exception as e:
+                      last=e
+                      time.sleep(.35*(i+1))
+              raise last
+
+          def aliases(name,cc):
+              out=[name]
+              n=name.strip()
+
+              # Legal entity wrappers in the Netherlands.
+              if cc=='NL' and re.match(r'^\s*Stichting\b',n,re.I):
+                  out.append(re.sub(r'^\s*Stichting\s+','',n,flags=re.I))
+
+              # Croatian provider names often encode "parent university, faculty".
+              if cc=='HR':
+                  parts=[x.strip() for x in re.split(r'\s*,\s*|\s+-\s+',n) if x.strip()]
+                  if len(parts)>=2:
+                      out.append(parts[0])
+                      out.append(parts[-1])
+                  m=re.match(r'^(Sveučilište\s+[^,]+)',n,re.I)
+                  if m:out.append(m.group(1))
+
+              # Strip bracketed legacy notes.
+              out.append(re.sub(r'\s*[\(\[].*?[\)\]]\s*',' ',n))
+              out.append(re.sub(r'\s+-\s+(?:già|formerly|ranije|nekada).*$', '', n, flags=re.I))
+
+              # unique, nontrivial
+              seen=set();res=[]
+              for x in out:
+                  x=' '.join(x.split())
+                  nx=norm(x)
+                  if len(nx)<4 or nx in seen:continue
+                  seen.add(nx);res.append(x)
+              return res[:5]
+
+          # ---------------- ROR ----------------
+          def ror_search(alias,cc):
+              url=ROR+'?'+urllib.parse.urlencode({'query':alias})
+              data=fetch_json(url)
+              out=[]
+              for item in data.get('items') or []:
+                  ccs=set()
+                  for loc in item.get('locations') or []:
+                      gd=(loc or {}).get('geonames_details') or {}
+                      c=(gd.get('country_code') or '').upper()
+                      if c:ccs.add(c)
+                  if cc not in ccs:continue
+                  names=[(x or {}).get('value','') for x in item.get('names') or []]
+                  names=[x for x in names if x]
+                  score=max([similarity(alias,x) for x in names] or [0])
+                  sites=[]
+                  for link in item.get('links') or []:
+                      if isinstance(link,dict) and link.get('type')=='website':
+                          u=(link.get('value') or '').strip()
+                          if valid_url(u):sites.append(u)
+                  if not sites:
+                      for d in item.get('domains') or []:
+                          d=(d or '').strip().lower()
+                          if d and '.' in d:sites.append('https://'+d+'/')
+                  hs={host(u):site_root(u) for u in sites if valid_url(u)}
+                  if len(hs)==1:
+                      u=next(iter(hs.values()))
+                      out.append({'source':'ROR','name':names[0] if names else '',
+                                  'score':round(score,4),'url':u,'id':item.get('id')})
+              return out
+
+          # ---------------- OpenAlex ----------------
+          def oa_search(alias,cc):
+              # Basic OpenAlex queries work without a key; failures simply remove this corroborator.
+              params={'search':alias,'filter':f'country_code:{cc.lower()}','per_page':10}
+              url=OA+'?'+urllib.parse.urlencode(params)
+              try:data=fetch_json(url,retries=1)
+              except:return []
+              out=[]
+              for item in data.get('results') or []:
+                  if (item.get('country_code') or '').upper()!=cc:continue
+                  names=[item.get('display_name') or '']+(item.get('display_name_alternatives') or [])
+                  score=max([similarity(alias,x) for x in names if x] or [0])
+                  u=(item.get('homepage_url') or '').strip()
+                  if valid_url(u):
+                      out.append({'source':'OPENALEX','name':item.get('display_name') or '',
+                                  'score':round(score,4),'url':site_root(u),
+                                  'id':item.get('id'),'ror':item.get('ror')})
+              return out
+
+          # ---------------- Wikidata ----------------
+          def wd_entity(qid):
+              with lock:
+                  if qid in cache:return cache[qid]
+              try:
+                  data=fetch_json(WD_ENTITY.format(qid),retries=1)
+                  ent=(data.get('entities') or {}).get(qid)
+              except:ent=None
+              with lock:cache[qid]=ent
+              return ent
+
+          def claim_qids(ent,prop):
+              vals=[]
+              for c in (ent.get('claims') or {}).get(prop) or []:
+                  try:
+                      v=c['mainsnak']['datavalue']['value']
+                      if isinstance(v,dict) and v.get('id'):vals.append(v['id'])
+                  except:pass
+              return list(dict.fromkeys(vals))
+
+          def wd_names(ent):
+              vals=[]
+              for d in (ent.get('labels') or {}).values():
+                  if isinstance(d,dict) and d.get('value'):vals.append(d['value'])
+              for arr in (ent.get('aliases') or {}).values():
+                  for d in arr if isinstance(arr,list) else []:
+                      if isinstance(d,dict) and d.get('value'):vals.append(d['value'])
+              return vals
+
+          def wd_sites(ent):
+              vals=[]
+              for c in (ent.get('claims') or {}).get('P856') or []:
+                  try:
+                      u=c['mainsnak']['datavalue']['value']
+                      if valid_url(u):vals.append(site_root(u))
+                  except:pass
+              return list(dict.fromkeys(vals))
+
+          def wd_search(alias,cc):
+              lang=LANG.get(cc,'en')
+              ids=[]
+              for lg in (lang,'en'):
+                  params={'action':'wbsearchentities','search':alias,'language':lg,
+                          'uselang':lg,'type':'item','limit':10,'format':'json'}
+                  try:data=fetch_json(WD+'?'+urllib.parse.urlencode(params),retries=1)
+                  except:continue
+                  for r in data.get('search') or []:
+                      q=r.get('id')
+                      if q and q not in ids:ids.append(q)
+
+              out=[]
+              cq=COUNTRY_QID.get(cc)
+              for q in ids[:15]:
+                  ent=wd_entity(q)
+                  if not ent:continue
+                  country_ok=(not cq) or cq in claim_qids(ent,'P17')
+                  if not country_ok:continue
+                  names=wd_names(ent)
+                  score=max([similarity(alias,x) for x in names] or [0])
+                  sites=wd_sites(ent)
+                  if len(sites)==1:
+                      out.append({'source':'WIKIDATA','name':names[0] if names else '',
+                                  'score':round(score,4),'url':sites[0],'id':q,
+                                  'kind':'direct'})
+
+                  # Explicit parent fallback (part of / parent organization), mainly useful for faculties.
+                  parents=claim_qids(ent,'P361')+claim_qids(ent,'P749')
+                  for pq in list(dict.fromkeys(parents))[:5]:
+                      pe=wd_entity(pq)
+                      if not pe:continue
+                      if cq and cq not in claim_qids(pe,'P17'):continue
+                      ps=wd_sites(pe)
+                      if len(ps)==1:
+                          pn=wd_names(pe)
+                          out.append({'source':'WIKIDATA_PARENT',
+                                      'name':pn[0] if pn else '',
+                                      'score':round(score,4),'url':ps[0],
+                                      'id':q,'parent_id':pq,'kind':'parent'})
+              return out
+
+          # ---------------- Site validation ----------------
+          def validate_site(u):
+              try:
+                  req=urllib.request.Request(u,headers={'User-Agent':UA,'Accept':'text/html,*/*;q=0.7'})
+                  with urllib.request.urlopen(req,timeout=16,context=sslctx) as r:
+                      raw=r.read(700_000); final=r.geturl(); ctype=r.headers.get('content-type','')
+                  if ctype and 'html' not in ctype.lower():return None,'NON_HTML',''
+                  fh=host(final)
+                  if not fh or any(fh==x or fh.endswith('.'+x) for x in BLOCKED):
+                      return None,'BLOCKED_REDIRECT',''
+                  html=raw.decode('utf-8','replace')
+                  m=re.search(r'<title[^>]*>(.*?)</title>',html,re.I|re.S)
+                  title=re.sub(r'<[^>]+>',' ',m.group(1) if m else '')
+                  title=' '.join(title.split())
+                  if BAD_TITLE.search(title):return None,'SUSPICIOUS_TITLE',title
+                  return site_root(final),'OK',title
+              except Exception as e:
+                  return None,'FETCH_'+type(e).__name__,''
+
+          # ---------------- Input ----------------
+          with open(OUT/'providers.tsv',encoding='utf-8',newline='') as f:
+              providers=list(csv.DictReader(f,delimiter='\t'))
+
+          partial=defaultdict(lambda:defaultdict(set))
+          try:
+              with open(OUT/'partial_urls.tsv',encoding='utf-8',newline='') as f:
+                  for r in csv.DictReader(f,delimiter='\t'):
+                      u=(r.get('source_url') or '').strip()
+                      if valid_url(u):
+                          partial[r['provider_id']][host(u)].add(r['programme_id'])
+          except FileNotFoundError:
+              pass
+
+          def one(p):
+              name=p['provider_name'];cc=p['country_code'];pid=p['provider_id']
+              result={**p,'classification':'REVIEW','reason':'NO_STRONG_CONSENSUS',
+                      'proposed_website':'','aliases':aliases(name,cc),'evidence':[]}
+
+              all_ev=[]
+
+              # Existing partial programme URLs are first-party evidence for the same provider.
+              ph=partial.get(pid,{})
+              for h,progs in ph.items():
+                  all_ev.append({'source':'PARTIAL_PROGRAMME_URL','name':name,'score':1.0,
+                                 'url':'https://'+h+'/','programmes':len(progs)})
+
+              for a in result['aliases']:
+                  try:all_ev.extend(ror_search(a,cc))
+                  except:pass
+                  try:all_ev.extend(oa_search(a,cc))
+                  except:pass
+                  try:all_ev.extend(wd_search(a,cc))
+                  except:pass
+
+              # Remove low-similarity registry hits.
+              ev=[]
+              for x in all_ev:
+                  if x['source']=='PARTIAL_PROGRAMME_URL' or x.get('score',0)>=0.68:
+                      ev.append(x)
+
+              # Deduplicate evidence tuples.
+              uniq={}
+              for x in ev:
+                  k=(x['source'],host(x['url']),x.get('id'),x.get('parent_id'))
+                  old=uniq.get(k)
+                  if old is None or x.get('score',0)>old.get('score',0):uniq[k]=x
+              ev=list(uniq.values())
+              result['evidence']=sorted(ev,key=lambda x:(host(x['url']),x['source'], -x.get('score',0)))
+
+              if not ev:
+                  result['reason']='NO_REGISTRY_CANDIDATE'
+                  return result
+
+              # Cluster related hosts: faculty subdomain and parent domain count as same family.
+              hosts=list(dict.fromkeys(host(x['url']) for x in ev))
+              groups=[]
+              for h in hosts:
+                  placed=False
+                  for g in groups:
+                      if any(related_host(h,z) for z in g):
+                          g.add(h);placed=True;break
+                  if not placed:groups.append({h})
+
+              scored=[]
+              for g in groups:
+                  gev=[x for x in ev if host(x['url']) in g]
+                  sources={x['source'] for x in gev}
+                  best=max(x.get('score',0) for x in gev)
+                  # ROR and OpenAlex often share lineage; count that family once.
+                  families=set()
+                  for s in sources:
+                      if s in ('ROR','OPENALEX'):families.add('ROR_OA')
+                      elif s=='WIKIDATA_PARENT':families.add('WIKIDATA')
+                      else:families.add(s)
+                  has_partial='PARTIAL_PROGRAMME_URL' in sources
+                  has_wd=bool({'WIKIDATA','WIKIDATA_PARENT'} & sources)
+                  has_roa=bool({'ROR','OPENALEX'} & sources)
+                  strength=(3 if has_partial else 0)+(2 if has_wd else 0)+(2 if has_roa else 0)+best
+                  scored.append((strength,best,g,gev,families))
+
+              scored.sort(key=lambda z:(z[0],z[1]),reverse=True)
+              top=scored[0]
+              second=scored[1][0] if len(scored)>1 else 0
+              strength,best,g,gev,families=top
+
+              # Strict promotion rules:
+              # A) partial first-party programme host + at least one registry family agrees
+              # B) Wikidata + ROR/OpenAlex agree, with high name similarity
+              # C) Croatian explicit parent fallback: parent result + ROR/OA parent-domain agreement
+              sources={x['source'] for x in gev}
+              has_partial='PARTIAL_PROGRAMME_URL' in sources
+              has_wd=bool({'WIKIDATA','WIKIDATA_PARENT'} & sources)
+              has_roa=bool({'ROR','OPENALEX'} & sources)
+
+              qualifies=False
+              qreason=''
+              if has_partial and (has_wd or has_roa) and best>=0.72:
+                  qualifies=True;qreason='PARTIAL_URL_PLUS_REGISTRY_CONSENSUS'
+              elif has_wd and has_roa and best>=0.82 and strength-second>=0.35:
+                  qualifies=True;qreason='ROR_OA_WIKIDATA_DOMAIN_CONSENSUS'
+
+              # For HR faculty-like names, allow parent consensus only if provider explicitly names a university parent.
+              if not qualifies and cc=='HR' and re.search(r'\bSveučilište\b',name,re.I):
+                  if 'WIKIDATA_PARENT' in sources and has_roa and best>=0.78 and strength-second>=0.35:
+                      qualifies=True;qreason='HR_EXPLICIT_PARENT_DOMAIN_CONSENSUS'
+
+              if not qualifies:
+                  result['reason']='CONSENSUS_NOT_STRONG_ENOUGH'
+                  result['top_group']={'hosts':sorted(g),'sources':sorted(sources),
+                                       'best_score':round(best,4),'strength':round(strength,4),
+                                       'second_strength':round(second,4)}
+                  return result
+
+              # Choose the most specific host inside the winning family:
+              # prefer partial programme host, then direct Wikidata, then ROR/OA.
+              pref={'PARTIAL_PROGRAMME_URL':0,'WIKIDATA':1,'ROR':2,'OPENALEX':3,'WIKIDATA_PARENT':4}
+              chosen=sorted(gev,key=lambda x:(pref.get(x['source'],9),-x.get('score',0),len(host(x['url']))))[0]
+              candidate=chosen['url']
+
+              final,why,title=validate_site(candidate)
+              if not final:
+                  result['reason']='HOMEPAGE_VALIDATION_'+why
+                  result['candidate_before_validation']=candidate
+                  return result
+
+              result.update({
+                  'classification':'AUTO_READY',
+                  'reason':qreason,
+                  'proposed_website':final,
+                  'validated_title':title[:300],
+                  'winning_sources':sorted(sources),
+                  'best_name_score':round(best,4),
+              })
+              return result
+
+          results=[]
+          with ThreadPoolExecutor(max_workers=5) as ex:
+              futs={ex.submit(one,p):p for p in providers}
+              done=0
+              for fut in as_completed(futs):
+                  p=futs[fut]
+                  try:results.append(fut.result())
+                  except Exception as e:
+                      results.append({**p,'classification':'REVIEW','reason':'WORKER_'+type(e).__name__,
+                                      'proposed_website':''})
+                  done+=1
+                  if done%20==0:print(f'processed={done}/{len(providers)}',flush=True)
+
+          results.sort(key=lambda x:(-int(x.get('programmes_without_url',0)),x['country_code'],x['provider_name']))
+          auto=[x for x in results if x.get('classification')=='AUTO_READY']
+          review=[x for x in results if x.get('classification')!='AUTO_READY']
+
+          # Exact page reuse by many unrelated providers is suspicious.
+          hc=Counter(host(x['proposed_website']) for x in auto)
+          # Shared parent domains are expected for Croatian faculties, but record concentration.
+          for fn,data in [('all-results.json',results),('auto-ready.json',auto),('review.json',review)]:
+              json.dump(data,open(OUT/fn,'w',encoding='utf-8'),ensure_ascii=False,indent=2)
+
+          with open(OUT/'manifest.tsv','w',encoding='utf-8',newline='') as f:
+              w=csv.writer(f,delimiter='\t',lineterminator='\n')
+              w.writerow(['provider_id','provider_name','country_code','website','programmes_without_url'])
+              for x in auto:
+                  w.writerow([x['provider_id'],x['provider_name'],x['country_code'],
+                              x['proposed_website'],x['programmes_without_url']])
+
+          recovered_gap=sum(int(x['programmes_without_url']) for x in auto)
+          total_gap=sum(int(x['programmes_without_url']) for x in results)
+          summary={
+              'version':12,
+              'scope':'TRUE_GAP_CONSENSUS',
+              'true_gap_providers_scanned':len(results),
+              'true_gap_programme_links':total_gap,
+              'auto_ready_providers':len(auto),
+              'programme_gap_links_recovered_if_written':recovered_gap,
+              'programme_gap_recovery_pct':round(100*recovered_gap/max(1,total_gap),2),
+              'review_providers':len(review),
+              'auto_by_country':dict(Counter(x['country_code'] for x in auto)),
+              'auto_reasons':dict(Counter(x['reason'] for x in auto)),
+              'review_reasons':dict(Counter(x['reason'] for x in review)),
+              'distinct_auto_domains':len(hc),
+              'top_shared_domains':hc.most_common(20),
+          }
+          json.dump(summary,open(OUT/'summary.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+
+          print('--- V12 TRUE GAP CONSENSUS ---')
+          for k,v in summary.items():print(f'{k}={v}')
+          PY
+
+          python /tmp/v12/recover.py
+
+      - name: SAFE_WRITE gate READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+          rows="$(( $(wc -l < /tmp/v12/manifest.tsv) - 1 ))"
+          echo "manifest_rows=$rows"
+
+          if [[ "$rows" -eq 0 ]]; then
+            echo "No AUTO_READY rows; safe stop."
+            exit 0
+          fi
+
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          CREATE TEMP TABLE v12_manifest (
+            provider_id uuid PRIMARY KEY,
+            provider_name text NOT NULL,
+            country_code text NOT NULL,
+            website text NOT NULL,
+            programmes_without_url integer NOT NULL
+          );
+          \copy v12_manifest (provider_id,provider_name,country_code,website,programmes_without_url) FROM '/tmp/v12/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+          BEGIN TRANSACTION READ ONLY;
+
+          \echo '--- V12 TRUE GAP SAFE_WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v12_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN v12_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v12_manifest m ON m.provider_id=p.id
+              WHERE p.name=m.provider_name
+                AND p.country_code=m.country_code
+                AND p.country_code<>'FR'
+                AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*) FROM v12_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+              WHERE p.id IS NULL
+                 OR p.name<>m.provider_name
+                 OR COALESCE(p.country_code,'')<>m.country_code
+                 OR m.country_code='FR'
+                 OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          \echo '--- TRUE GAP PROGRAMME LINKS TARGETED ---'
+          SELECT sum(programmes_without_url) AS programme_gap_links_targeted FROM v12_manifest;
+
+          \echo '--- BLOCKER DETAIL (must be empty) ---'
+          SELECT m.provider_id,m.provider_name,m.country_code,p.name AS db_name,p.website AS db_website
+          FROM v12_manifest m
+          LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+          WHERE p.id IS NULL
+             OR p.name<>m.provider_name
+             OR COALESCE(p.country_code,'')<>m.country_code
+             OR m.country_code='FR'
+             OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL
+          ORDER BY m.country_code,m.provider_name;
+
+          DO $$
+          DECLARE e integer; r integer;
+          BEGIN
+            SELECT count(*) INTO e FROM v12_manifest;
+            SELECT count(*) INTO r
+            FROM catalogue_providers p
+            JOIN v12_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name
+              AND p.country_code=m.country_code
+              AND p.country_code<>'FR'
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF r<>e THEN RAISE EXCEPTION 'V12 gate failed: expected %, ready %',e,r; END IF;
+          END $$;
+
+          \echo V12_TRUE_GAP_DRY_RUN_OK
+          ROLLBACK;
+          SQL
+
+      - name: Upload audit artifact
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-recovery-v12-true-gap-consensus
+          path: |
+            /tmp/v12/summary.json
+            /tmp/v12/manifest.tsv
+            /tmp/v12/auto-ready.json
+            /tmp/v12/review.json
+            /tmp/v12/all-results.json
+          retention-days: 30
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,os
+          p='/tmp/v12/summary.json'
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
+              f.write('# URL Recovery V12 — True Gap Consensus\n\n')
+              if not os.path.exists(p):
+                  f.write('Audit did not reach summary generation.\n')
+              else:
+                  s=json.load(open(p,encoding='utf-8'))
+                  f.write(f"- True-gap providers scanned: **{s['true_gap_providers_scanned']}**\n")
+                  f.write(f"- True-gap programme links: **{s['true_gap_programme_links']}**\n")
+                  f.write(f"- AUTO_READY providers: **{s['auto_ready_providers']}**\n")
+                  f.write(f"- Programme gap links recovered if written: **{s['programme_gap_links_recovered_if_written']}**\n")
+                  f.write(f"- Gap recovery: **{s['programme_gap_recovery_pct']}%**\n")
+                  f.write(f"- AUTO by country: `{s['auto_by_country']}`\n")
+                  f.write(f"- AUTO reasons: `{s['auto_reasons']}`\n")
+                  f.write(f"- Distinct AUTO domains: **{s['distinct_auto_domains']}**\n")
+                  f.write(f"- Top shared domains: `{s['top_shared_domains']}`\n")
+                  f.write(f"- Review reasons: `{s['review_reasons']}`\n\n")
+                  f.write('**READ ONLY — no database write was performed.**\n')
+          PY

@@ -1,0 +1,448 @@
+name: URL Recovery V10 Non-FR-PT Wikidata Parent
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL missing"; exit 1; }
+          command -v psql >/dev/null
+          command -v python >/dev/null
+          mkdir -p /tmp/v10
+
+      - name: Export current non-FR PT-missing providers READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \copy (SELECT p.id AS provider_id,p.name AS provider_name,p.country_code,COALESCE(p.source_provider_id,'') AS source_provider_id FROM catalogue_providers p WHERE p.country_code NOT IN ('FR','PT') AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL ORDER BY p.country_code,p.name,p.id) TO '/tmp/v10/providers.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+          SQL
+          echo "providers=$(( $(wc -l < /tmp/v10/providers.tsv) - 1 ))"
+
+      - name: Exact Wikidata identity plus parent fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/v10/recover.py <<'PY'
+          import csv,json,re,time,unicodedata,urllib.parse,urllib.request,ssl,threading
+          from collections import Counter
+          from concurrent.futures import ThreadPoolExecutor,as_completed
+          from pathlib import Path
+
+          OUT=Path('/tmp/v10')
+          UA='Mozilla/5.0 (compatible; UniMatch-URL-Recovery/10.0; +https://unimatch-finder-zeta.vercel.app)'
+          API='https://www.wikidata.org/w/api.php'
+          ENTITY='https://www.wikidata.org/wiki/Special:EntityData/{}.json'
+          TIMEOUT=20
+          sslctx=ssl.create_default_context()
+
+          COUNTRY_QID={
+              'PL':'Q36','HR':'Q224','DE':'Q183','NL':'Q55','LT':'Q37','AT':'Q40',
+              'RO':'Q218','IT':'Q38','HU':'Q28','BG':'Q219','CZ':'Q213'
+          }
+          LANG={
+              'PL':'pl','HR':'hr','DE':'de','NL':'nl','LT':'lt','AT':'de',
+              'RO':'ro','IT':'it','HU':'hu','BG':'bg','CZ':'cs'
+          }
+          BLOCKED=(
+              'facebook.com','instagram.com','linkedin.com','youtube.com','youtu.be',
+              'twitter.com','x.com','wikipedia.org','wikidata.org','google.com',
+              'studyportals.com','mastersportal.com','bachelorsportal.com',
+              'unirank.org','4icu.org'
+          )
+          BAD_TITLE=re.compile(
+              r'\b(casino|slots?|betting|sportsbook|domain for sale|buy this domain|'
+              r'parked domain|adult|porn|viagra|crypto casino|online gambling)\b',re.I
+          )
+          COMPOSITE_RE=re.compile(
+              r'(?:;|\||\s/\s)|(?:^|\s)\d+\)|,\s*(?:University|Universit|Universität|'
+              r'Università|Uniwersytet|Akademia|Academy|Hochschule|Institut|Institute|'
+              r'College|School|Facult|Faculty|Fakult)',re.I
+          )
+
+          cache={}
+          lock=threading.Lock()
+
+          def norm(s):
+              s=unicodedata.normalize('NFKD',str(s or '')).encode('ascii','ignore').decode().lower()
+              return re.sub(r'[^a-z0-9]+',' ',s).strip()
+
+          def host(u):
+              h=(urllib.parse.urlsplit(u or '').hostname or '').lower().strip('.')
+              return h[4:] if h.startswith('www.') else h
+
+          def valid_url(u):
+              if not isinstance(u,str):return False
+              u=u.strip()
+              if not u.startswith(('http://','https://')):return False
+              p=urllib.parse.urlsplit(u)
+              if not p.hostname or p.username:return False
+              h=host(u)
+              return bool(h) and not any(h==b or h.endswith('.'+b) for b in BLOCKED)
+
+          def claims_qids(ent,prop):
+              vals=[]
+              for c in (ent.get('claims') or {}).get(prop) or []:
+                  try:
+                      v=c['mainsnak']['datavalue']['value']
+                      if isinstance(v,dict) and v.get('id'):vals.append(v['id'])
+                  except:pass
+              return list(dict.fromkeys(vals))
+
+          def p856(ent):
+              vals=[]
+              for c in (ent.get('claims') or {}).get('P856') or []:
+                  try:
+                      u=c['mainsnak']['datavalue']['value']
+                      if valid_url(u):vals.append(u.strip())
+                  except:pass
+              by={}
+              for u in vals:by.setdefault(host(u),u)
+              return list(by.values())
+
+          def labels_aliases(ent):
+              vals=[]
+              for d in (ent.get('labels') or {}).values():
+                  if isinstance(d,dict) and d.get('value'):vals.append(d['value'])
+              for arr in (ent.get('aliases') or {}).values():
+                  if isinstance(arr,list):
+                      for d in arr:
+                          if isinstance(d,dict) and d.get('value'):vals.append(d['value'])
+              return vals
+
+          def fetch_json(url):
+              req=urllib.request.Request(url,headers={'User-Agent':UA,'Accept':'application/json'})
+              with urllib.request.urlopen(req,timeout=TIMEOUT,context=sslctx) as r:
+                  return json.load(r)
+
+          def entity(qid):
+              with lock:
+                  if qid in cache:return cache[qid]
+              try:
+                  data=fetch_json(ENTITY.format(qid))
+                  ent=(data.get('entities') or {}).get(qid)
+              except:
+                  ent=None
+              with lock:cache[qid]=ent
+              return ent
+
+          def search_ids(name,lang):
+              ids=[]
+              for language in (lang,'en'):
+                  params={
+                      'action':'wbsearchentities','search':name,'language':language,
+                      'uselang':language,'type':'item','limit':10,'format':'json'
+                  }
+                  url=API+'?'+urllib.parse.urlencode(params)
+                  try:data=fetch_json(url)
+                  except:continue
+                  for r in data.get('search') or []:
+                      q=r.get('id')
+                      if q and q not in ids:ids.append(q)
+                  time.sleep(.05)
+              return ids[:15]
+
+          def country_ok(ent,cc):
+              q=COUNTRY_QID[cc]
+              return q in claims_qids(ent,'P17')
+
+          def exact_name(ent,name):
+              nn=norm(name)
+              return any(norm(v)==nn for v in labels_aliases(ent))
+
+          def parent_candidates(ent):
+              # P361 = part of, P749 = parent organization
+              return list(dict.fromkeys(claims_qids(ent,'P361')+claims_qids(ent,'P749')))
+
+          def validate_site(u):
+              req=urllib.request.Request(u,headers={'User-Agent':UA,'Accept':'text/html,*/*;q=0.7'})
+              try:
+                  with urllib.request.urlopen(req,timeout=TIMEOUT,context=sslctx) as r:
+                      raw=r.read(700_000); final=r.geturl(); ctype=r.headers.get('content-type','')
+                  if ctype and 'html' not in ctype.lower():return None,'NON_HTML'
+                  fh=host(final)
+                  if not fh or any(fh==b or fh.endswith('.'+b) for b in BLOCKED):
+                      return None,'BLOCKED_REDIRECT'
+                  text=raw.decode('utf-8','replace')
+                  m=re.search(r'<title[^>]*>(.*?)</title>',text,re.I|re.S)
+                  title=re.sub(r'<[^>]+>',' ',m.group(1) if m else '')
+                  title=' '.join(title.split())
+                  if BAD_TITLE.search(title):return None,'SUSPICIOUS_TITLE'
+                  return final,'OK'
+              except Exception as e:
+                  return None,'FETCH_'+type(e).__name__
+
+          def one(p):
+              name=p['provider_name'];cc=p['country_code']
+              out={**p,'classification':'REVIEW','reason':'NO_UNIQUE_EXACT_WIKIDATA_IDENTITY',
+                   'proposed_website':'','matches':[]}
+
+              if cc not in COUNTRY_QID:
+                  out['reason']='UNSUPPORTED_COUNTRY'
+                  return out
+              if COMPOSITE_RE.search(name) or len(name)>190:
+                  out['reason']='COMPOSITE_PROVIDER_NAME'
+                  return out
+
+              qids=search_ids(name,LANG[cc])
+              exact=[]
+              for q in qids:
+                  ent=entity(q)
+                  if not ent or not exact_name(ent,name):continue
+
+                  direct_country=country_ok(ent,cc)
+                  direct_sites=p856(ent)
+                  parents=[]
+
+                  for pq in parent_candidates(ent)[:6]:
+                      pe=entity(pq)
+                      if not pe:continue
+                      if not country_ok(pe,cc):continue
+                      ps=p856(pe)
+                      if len(ps)==1:
+                          parents.append({
+                              'qid':pq,
+                              'website':ps[0],
+                              'labels':labels_aliases(pe)[:10],
+                          })
+
+                  if direct_country or parents:
+                      exact.append({
+                          'qid':q,
+                          'direct_country':direct_country,
+                          'direct_sites':direct_sites,
+                          'parents':parents,
+                          'labels':labels_aliases(ent)[:15],
+                      })
+
+              # Unique entity identity only. Multiple exact QIDs are homonym risk.
+              uniq={x['qid']:x for x in exact}
+              exact=list(uniq.values())
+              out['matches']=exact
+
+              if len(exact)!=1:
+                  if len(exact)>1:out['reason']='MULTIPLE_EXACT_WIKIDATA_IDENTITIES'
+                  return out
+
+              x=exact[0]
+              candidates=[]
+
+              if x['direct_country'] and len(x['direct_sites'])==1:
+                  candidates.append(('WIKIDATA_DIRECT_OFFICIAL_WEBSITE',x['direct_sites'][0],x['qid'],None))
+
+              # Parent fallback only when there is exactly one official parent website.
+              parent_sites={}
+              for par in x['parents']:
+                  parent_sites.setdefault(host(par['website']),par)
+              if not candidates and len(parent_sites)==1:
+                  par=next(iter(parent_sites.values()))
+                  candidates.append(('WIKIDATA_EXACT_PARENT_FALLBACK',par['website'],x['qid'],par['qid']))
+
+              if len(candidates)!=1:
+                  out['reason']='NO_UNIQUE_DIRECT_OR_PARENT_WEBSITE'
+                  return out
+
+              reason,u,qid,parent_qid=candidates[0]
+              final,why=validate_site(u)
+              if not final:
+                  out['reason']='WEBSITE_VALIDATION_'+why
+                  return out
+
+              out.update({
+                  'classification':'AUTO_READY',
+                  'reason':reason,
+                  'proposed_website':final,
+                  'wikidata_qid':qid,
+                  'parent_qid':parent_qid,
+              })
+              return out
+
+          with open(OUT/'providers.tsv',encoding='utf-8',newline='') as f:
+              providers=list(csv.DictReader(f,delimiter='\t'))
+
+          results=[]
+          with ThreadPoolExecutor(max_workers=6) as ex:
+              futs={ex.submit(one,p):p for p in providers}
+              done=0
+              for fut in as_completed(futs):
+                  p=futs[fut]
+                  try:results.append(fut.result())
+                  except Exception as e:
+                      results.append({**p,'classification':'REVIEW','reason':'WORKER_'+type(e).__name__,
+                                      'proposed_website':''})
+                  done+=1
+                  if done%25==0:print(f'processed={done}/{len(providers)}',flush=True)
+
+          results.sort(key=lambda x:(x['country_code'],x['provider_name'],x['provider_id']))
+          auto=[x for x in results if x.get('classification')=='AUTO_READY']
+          review=[x for x in results if x.get('classification')!='AUTO_READY']
+
+          # Same exact URL for many different providers is allowed only for parent fallback,
+          # but direct-website mass reuse is suspicious.
+          direct_counts=Counter(
+              x['proposed_website'].rstrip('/') for x in auto
+              if x['reason']=='WIKIDATA_DIRECT_OFFICIAL_WEBSITE'
+          )
+          bad_direct={u for u,n in direct_counts.items() if n>3}
+          if bad_direct:
+              new_auto=[];new_review=list(review)
+              for x in auto:
+                  if x['reason']=='WIKIDATA_DIRECT_OFFICIAL_WEBSITE' and x['proposed_website'].rstrip('/') in bad_direct:
+                      y=dict(x);y['classification']='REVIEW';y['reason']='DIRECT_WEBSITE_MASS_REUSE_REVIEW'
+                      new_review.append(y)
+                  else:new_auto.append(x)
+              auto,review=new_auto,new_review
+              results=sorted(auto+review,key=lambda x:(x['country_code'],x['provider_name'],x['provider_id']))
+
+          assert len(results)==len(providers)
+          assert len({x['provider_id'] for x in auto})==len(auto)
+
+          with open(OUT/'manifest.tsv','w',encoding='utf-8',newline='') as f:
+              w=csv.writer(f,delimiter='\t',lineterminator='\n')
+              w.writerow(['provider_id','provider_name','country_code','website'])
+              for x in auto:w.writerow([x['provider_id'],x['provider_name'],x['country_code'],x['proposed_website']])
+
+          for fn,data in [('all-results.json',results),('auto-ready.json',auto),('review.json',review)]:
+              json.dump(data,open(OUT/fn,'w',encoding='utf-8'),ensure_ascii=False,indent=2)
+
+          summary={
+              'version':10,
+              'scope':'NON_FR_PT_WIKIDATA_PARENT',
+              'scanned':len(results),
+              'auto_ready':len(auto),
+              'review':len(review),
+              'by_country_auto':dict(Counter(x['country_code'] for x in auto)),
+              'auto_sources':dict(Counter(x['reason'] for x in auto)),
+              'review_reasons':dict(Counter(x['reason'] for x in review)),
+              'distinct_auto_domains':len({host(x['proposed_website']) for x in auto}),
+          }
+          json.dump(summary,open(OUT/'summary.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+
+          print('--- V10 NON-FR/PT WIKIDATA PARENT ---')
+          for k,v in summary.items():print(f'{k}={v}')
+          PY
+
+          python /tmp/v10/recover.py
+
+      - name: SAFE_WRITE gate READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+          rows="$(( $(wc -l < /tmp/v10/manifest.tsv) - 1 ))"
+          echo "manifest_rows=$rows"
+          if [[ "$rows" -eq 0 ]]; then
+            echo "No AUTO_READY rows; safe stop."
+            exit 0
+          fi
+
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          CREATE TEMP TABLE v10_manifest (
+            provider_id uuid PRIMARY KEY,
+            provider_name text NOT NULL,
+            country_code text NOT NULL,
+            website text NOT NULL
+          );
+          \copy v10_manifest (provider_id,provider_name,country_code,website) FROM '/tmp/v10/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+          BEGIN TRANSACTION READ ONLY;
+
+          \echo '--- V10 NON-FR/PT SAFE_WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v10_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN v10_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v10_manifest m ON m.provider_id=p.id
+              WHERE p.name=m.provider_name
+                AND p.country_code=m.country_code
+                AND p.country_code NOT IN ('FR','PT')
+                AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*) FROM v10_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+              WHERE p.id IS NULL
+                 OR p.name<>m.provider_name
+                 OR COALESCE(p.country_code,'')<>m.country_code
+                 OR m.country_code IN ('FR','PT')
+                 OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          \echo '--- PROGRAMMES AFFECTED ---'
+          WITH linked AS (
+            SELECT cp.id AS programme_id FROM catalogue_programmes cp JOIN v10_manifest m ON cp.primary_provider_id=m.provider_id
+            UNION
+            SELECT co.programme_id FROM catalogue_offerings co JOIN v10_manifest m ON co.provider_id=m.provider_id
+          )
+          SELECT count(DISTINCT programme_id) AS programmes_affected FROM linked;
+
+          \echo '--- BLOCKER DETAIL (must be empty) ---'
+          SELECT m.provider_id,m.provider_name,m.country_code,p.name AS db_name,p.country_code AS db_country,p.website AS db_website
+          FROM v10_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+          WHERE p.id IS NULL
+             OR p.name<>m.provider_name
+             OR COALESCE(p.country_code,'')<>m.country_code
+             OR m.country_code IN ('FR','PT')
+             OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL
+          ORDER BY m.country_code,m.provider_name;
+
+          DO $$
+          DECLARE e integer; r integer;
+          BEGIN
+            SELECT count(*) INTO e FROM v10_manifest;
+            SELECT count(*) INTO r
+            FROM catalogue_providers p
+            JOIN v10_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name
+              AND p.country_code=m.country_code
+              AND p.country_code NOT IN ('FR','PT')
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF r<>e THEN RAISE EXCEPTION 'V10 gate failed: expected %, ready %',e,r; END IF;
+          END $$;
+
+          \echo V10_NON_FR_PT_DRY_RUN_OK
+          ROLLBACK;
+          SQL
+
+      - name: Upload audit artifact
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-recovery-v10-non-fr-pt-wikidata-parent
+          path: |
+            /tmp/v10/summary.json
+            /tmp/v10/manifest.tsv
+            /tmp/v10/auto-ready.json
+            /tmp/v10/review.json
+            /tmp/v10/all-results.json
+          retention-days: 30
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,os
+          p='/tmp/v10/summary.json'
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
+              f.write('# URL Recovery V10 — Non-FR/PT Wikidata Parent\n\n')
+              if not os.path.exists(p):
+                  f.write('Audit did not reach summary generation.\n')
+              else:
+                  s=json.load(open(p,encoding='utf-8'))
+                  f.write(f"- Scanned: **{s['scanned']}**\n")
+                  f.write(f"- AUTO_READY: **{s['auto_ready']}**\n")
+                  f.write(f"- REVIEW: **{s['review']}**\n")
+                  f.write(f"- AUTO by country: `{s['by_country_auto']}`\n")
+                  f.write(f"- AUTO sources: `{s['auto_sources']}`\n")
+                  f.write(f"- Distinct AUTO domains: **{s['distinct_auto_domains']}**\n")
+                  f.write(f"- Review reasons: `{s['review_reasons']}`\n\n")
+                  f.write('**READ ONLY — no database write was performed.**\n')
+          PY

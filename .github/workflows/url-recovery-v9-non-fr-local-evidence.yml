@@ -1,0 +1,474 @@
+name: URL Recovery V9 Non-FR Local Evidence
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
+    steps:
+      - name: Preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_DB_URL:-}" || { echo "SUPABASE_DB_URL missing"; exit 1; }
+          command -v psql >/dev/null
+          command -v python >/dev/null
+          mkdir -p /tmp/v9
+
+      - name: Export non-FR evidence READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \copy (SELECT p.id AS provider_id,p.name AS provider_name,p.country_code,COALESCE(p.source_provider_id,'') AS source_provider_id FROM catalogue_providers p WHERE p.country_code<>'FR' AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL ORDER BY p.country_code,p.name,p.id) TO '/tmp/v9/missing.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+          \copy (SELECT p.id AS provider_id,p.name AS provider_name,p.country_code,COALESCE(p.source_provider_id,'') AS source_provider_id,p.website FROM catalogue_providers p WHERE p.country_code<>'FR' AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL ORDER BY p.country_code,p.name,p.id) TO '/tmp/v9/known.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+          \copy (SELECT cp.primary_provider_id AS provider_id,cp.id AS programme_id,COALESCE(cp.source_url,'') AS source_url,cp.source_metadata::text AS source_metadata,cp.source_identity::text AS source_identity FROM catalogue_programmes cp JOIN catalogue_providers p ON p.id=cp.primary_provider_id WHERE p.country_code<>'FR' AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) TO '/tmp/v9/primary_evidence.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+          \copy (SELECT co.provider_id,co.programme_id,COALESCE(cp.source_url,'') AS source_url,cp.source_metadata::text AS source_metadata,cp.source_identity::text AS source_identity FROM catalogue_offerings co JOIN catalogue_programmes cp ON cp.id=co.programme_id JOIN catalogue_providers p ON p.id=co.provider_id WHERE p.country_code<>'FR' AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) TO '/tmp/v9/offering_evidence.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+          SQL
+
+          echo "missing_non_fr=$(( $(wc -l < /tmp/v9/missing.tsv) - 1 ))"
+          echo "known_non_fr=$(( $(wc -l < /tmp/v9/known.tsv) - 1 ))"
+          echo "primary_evidence=$(( $(wc -l < /tmp/v9/primary_evidence.tsv) - 1 ))"
+          echo "offering_evidence=$(( $(wc -l < /tmp/v9/offering_evidence.tsv) - 1 ))"
+
+      - name: Build conservative local-evidence candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/v9/recover.py <<'PY'
+          import csv,json,re,unicodedata,urllib.parse,urllib.request,ssl
+          from collections import defaultdict,Counter
+          from concurrent.futures import ThreadPoolExecutor,as_completed
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          OUT=Path('/tmp/v9')
+          UA='Mozilla/5.0 (compatible; UniMatch-URL-Recovery/9.0; +https://unimatch-finder-zeta.vercel.app)'
+          TIMEOUT=14
+          sslctx=ssl.create_default_context()
+
+          BLOCKED=(
+              'dges.gov.pt','radon.nauka.gov.pl','nauka.gov.pl','dados.gov.pt','arquivo.pt',
+              'studyportals.com','mastersportal.com','bachelorsportal.com','phdportal.com',
+              'uni-assist.de','hochschulkompass.de','daad.de','anabin.kmk.org',
+              'facebook.com','instagram.com','linkedin.com','youtube.com','youtu.be',
+              'twitter.com','x.com','wikipedia.org','wikidata.org','google.com',
+              'bing.com','yahoo.com','unirank.org','4icu.org'
+          )
+          BAD_TITLE=re.compile(
+              r'\b(casino|slots?|betting|sportsbook|domain for sale|buy this domain|'
+              r'parked domain|adult|porn|viagra|crypto casino|online gambling)\b',re.I
+          )
+          EXPLICIT_KEY=re.compile(
+              r'(?:^|[._\[])(website|web_site|homepage|home_page|institution_url|'
+              r'provider_url|school_url|university_url|official_url|site_url)(?:$|[._\]])',re.I
+          )
+
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.in_title=False; self.title=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=='title':self.in_title=True
+              def handle_endtag(self,tag):
+                  if tag=='title':self.in_title=False
+              def handle_data(self,data):
+                  if self.in_title:
+                      s=' '.join(data.split())
+                      if s:self.title.append(s)
+
+          def norm(s):
+              s=unicodedata.normalize('NFKD',str(s or '')).encode('ascii','ignore').decode().lower()
+              return re.sub(r'[^a-z0-9]+',' ',s).strip()
+
+          def host(u):
+              h=(urllib.parse.urlsplit(u or '').hostname or '').lower().strip('.')
+              return h[4:] if h.startswith('www.') else h
+
+          def blocked_host(h):
+              return (not h) or any(h==b or h.endswith('.'+b) for b in BLOCKED)
+
+          def valid_url(u):
+              if not isinstance(u,str):return False
+              u=u.strip()
+              if not u.startswith(('http://','https://')):return False
+              p=urllib.parse.urlsplit(u)
+              if not p.hostname or p.username:return False
+              return not blocked_host(host(u))
+
+          def site_root(u):
+              p=urllib.parse.urlsplit(u.strip())
+              scheme='https'
+              h=host(u)
+              return f'{scheme}://{h}/'
+
+          def load(path):
+              with open(path,encoding='utf-8',newline='') as f:
+                  return list(csv.DictReader(f,delimiter='\t'))
+
+          missing=load(OUT/'missing.tsv')
+          known=load(OUT/'known.tsv')
+          primary=load(OUT/'primary_evidence.tsv')
+          offering=load(OUT/'offering_evidence.tsv')
+
+          # -------- evidence from providers already enriched --------
+          known_by_source=defaultdict(set)
+          for r in known:
+              sid=r.get('source_provider_id','').strip()
+              u=r.get('website','').strip()
+              if sid and valid_url(u):
+                  known_by_source[(r['country_code'],sid)].add(site_root(u))
+
+          # -------- programme-linked evidence --------
+          evidence_by_provider=defaultdict(lambda: {
+              'programmes':set(),
+              'source_url_hosts':defaultdict(set),
+              'explicit_hosts':defaultdict(set),
+              'explicit_paths':defaultdict(set),
+          })
+
+          URL_RE=re.compile(r'https?://[^\s"\'<>\\]+',re.I)
+
+          def walk(obj,path=''):
+              if isinstance(obj,dict):
+                  for k,v in obj.items():
+                      np=f'{path}.{k}' if path else str(k)
+                      yield from walk(v,np)
+              elif isinstance(obj,list):
+                  for i,v in enumerate(obj):
+                      yield from walk(v,f'{path}[{i}]')
+              elif isinstance(obj,str):
+                  for u in URL_RE.findall(obj):
+                      yield path,u
+
+          seen_rows=set()
+          for r in primary+offering:
+              key=(r['provider_id'],r['programme_id'],r.get('source_url',''),
+                   r.get('source_metadata',''),r.get('source_identity',''))
+              if key in seen_rows:continue
+              seen_rows.add(key)
+
+              pid=r['provider_id']; prog=r['programme_id']
+              e=evidence_by_provider[pid]
+              e['programmes'].add(prog)
+
+              su=(r.get('source_url') or '').strip()
+              if valid_url(su):
+                  e['source_url_hosts'][host(su)].add(prog)
+
+              for col in ('source_metadata','source_identity'):
+                  raw=r.get(col,'')
+                  if not raw or raw in ('null','None'):continue
+                  try:obj=json.loads(raw)
+                  except:continue
+                  for path,u in walk(obj):
+                      if EXPLICIT_KEY.search(path) and valid_url(u):
+                          h=host(u)
+                          e['explicit_hosts'][h].add(prog)
+                          e['explicit_paths'][h].add(path)
+
+          # -------- lightweight homepage safety validation --------
+          def fetch_home(u):
+              req=urllib.request.Request(u,headers={'User-Agent':UA,'Accept':'text/html,*/*;q=0.7'})
+              with urllib.request.urlopen(req,timeout=TIMEOUT,context=sslctx) as r:
+                  raw=r.read(800_000); final=r.geturl(); ctype=r.headers.get('content-type','')
+              try:html=raw.decode('utf-8','replace')
+              except:html=''
+              p=Parser()
+              try:p.feed(html)
+              except:pass
+              return final,ctype,' '.join(p.title).strip()
+
+          def validate_root(root):
+              try:
+                  final,ctype,title=fetch_home(root)
+                  fh=host(final)
+                  if blocked_host(fh):return None,'BLOCKED_REDIRECT'
+                  if BAD_TITLE.search(title):return None,'SUSPICIOUS_TITLE'
+                  if ctype and 'html' not in ctype.lower():return None,'NON_HTML'
+                  # Cross-domain redirect is accepted only when the final domain is not a registry/social site.
+                  return site_root(final),'OK'
+              except Exception as e:
+                  # Network failure does not promote the candidate.
+                  return None,'FETCH_'+type(e).__name__
+
+          preliminary=[]
+          reviews=[]
+
+          for p in missing:
+              pid=p['provider_id']; cc=p['country_code']; sid=p.get('source_provider_id','').strip()
+              e=evidence_by_provider.get(pid) or {
+                  'programmes':set(),'source_url_hosts':{},'explicit_hosts':{},'explicit_paths':{}
+              }
+              cands=[]
+
+              # 1) exact source-provider identity already enriched elsewhere in same country
+              if sid:
+                  sites=known_by_source.get((cc,sid),set())
+                  if len(sites)==1:
+                      cands.append({
+                          'source':'LOCAL_EXACT_SOURCE_PROVIDER_ID',
+                          'root':next(iter(sites)),
+                          'strength':100,
+                          'programmes':0,
+                      })
+                  elif len(sites)>1:
+                      reviews.append({**p,'classification':'REVIEW','reason':'SOURCE_ID_CONFLICT',
+                                      'proposed_website':'','evidence':sorted(sites)})
+                      continue
+
+              # 2) explicit website/homepage fields in source metadata/identity
+              exp=e.get('explicit_hosts') or {}
+              if len(exp)==1:
+                  h,progs=next(iter(exp.items()))
+                  cands.append({
+                      'source':'PROGRAMME_METADATA_EXPLICIT_WEBSITE',
+                      'root':f'https://{h}/',
+                      'strength':90,
+                      'programmes':len(progs),
+                      'paths':sorted((e.get('explicit_paths') or {}).get(h,set()))[:15],
+                  })
+
+              # 3) programme source URLs converge on one institutional domain
+              src=e.get('source_url_hosts') or {}
+              total_programmes=len(e.get('programmes') or set())
+              if src:
+                  ranked=sorted(((len(progs),h,progs) for h,progs in src.items()),reverse=True)
+                  top_n,top_h,top_progs=ranked[0]
+                  second_n=ranked[1][0] if len(ranked)>1 else 0
+                  linked_with_valid=sum(len(v) for v in src.values())
+                  dominance=top_n/max(1,linked_with_valid)
+
+                  # Strong local evidence:
+                  # - at least 2 distinct linked programmes,
+                  # - >=85% of all valid source URLs on the same institutional host,
+                  # - and a material lead over runner-up.
+                  if top_n>=2 and dominance>=0.85 and top_n>=second_n+1:
+                      cands.append({
+                          'source':'PROGRAMME_SOURCE_DOMAIN_CONVERGENCE',
+                          'root':f'https://{top_h}/',
+                          'strength':80+min(top_n,10),
+                          'programmes':top_n,
+                          'dominance':round(dominance,4),
+                          'all_linked_programmes':total_programmes,
+                      })
+
+              # consolidate by root host
+              byhost={}
+              for c in cands:
+                  h=host(c['root'])
+                  if blocked_host(h):continue
+                  old=byhost.get(h)
+                  if old is None or c['strength']>old['strength']:
+                      byhost[h]=c
+                  elif old:
+                      old.setdefault('supporting_sources',[]).append(c['source'])
+              cands=list(byhost.values())
+              cands.sort(key=lambda x:x['strength'],reverse=True)
+
+              if not cands:
+                  reviews.append({**p,'classification':'REVIEW','reason':'NO_STRONG_LOCAL_EVIDENCE',
+                                  'proposed_website':'','evidence_summary':{
+                                      'linked_programmes':len(e.get('programmes') or set()),
+                                      'source_url_hosts':{h:len(v) for h,v in (e.get('source_url_hosts') or {}).items()},
+                                      'explicit_hosts':{h:len(v) for h,v in (e.get('explicit_hosts') or {}).items()},
+                                  }})
+                  continue
+
+              if len(cands)>1 and host(cands[0]['root'])!=host(cands[1]['root']):
+                  # Multiple independent strong sources disagree -> review, never guess.
+                  reviews.append({**p,'classification':'REVIEW','reason':'CONFLICTING_STRONG_LOCAL_EVIDENCE',
+                                  'proposed_website':'','candidates':cands})
+                  continue
+
+              preliminary.append({**p,'candidate':cands[0]})
+
+          # Validate only candidates we may write.
+          validated=[]
+          with ThreadPoolExecutor(max_workers=10) as ex:
+              futs={ex.submit(validate_root,x['candidate']['root']):x for x in preliminary}
+              for fut in as_completed(futs):
+                  x=futs[fut]
+                  try:root,why=fut.result()
+                  except Exception as e:root,why=None,'WORKER_'+type(e).__name__
+                  if root:
+                      validated.append({
+                          **x,
+                          'classification':'AUTO_READY',
+                          'reason':x['candidate']['source'],
+                          'proposed_website':root,
+                          'validation':'HOMEPAGE_OK',
+                      })
+                  else:
+                      reviews.append({
+                          **x,
+                          'classification':'REVIEW',
+                          'reason':'HOMEPAGE_VALIDATION_'+why,
+                          'proposed_website':'',
+                      })
+
+          # A mass-shared host can be valid for branches, so do not reject it,
+          # but record the concentration for manual artifact review.
+          auto=sorted(validated,key=lambda x:(x['country_code'],x['provider_name'],x['provider_id']))
+          review=sorted(reviews,key=lambda x:(x['country_code'],x['provider_name'],x['provider_id']))
+          all_results=sorted(auto+review,key=lambda x:(x['country_code'],x['provider_name'],x['provider_id']))
+
+          assert len(all_results)==len(missing)
+          assert len({x['provider_id'] for x in auto})==len(auto)
+
+          with open(OUT/'manifest.tsv','w',encoding='utf-8',newline='') as f:
+              w=csv.writer(f,delimiter='\t',lineterminator='\n')
+              w.writerow(['provider_id','provider_name','country_code','website'])
+              for x in auto:w.writerow([x['provider_id'],x['provider_name'],x['country_code'],x['proposed_website']])
+
+          for fn,data in [('auto-ready.json',auto),('review.json',review),('all-results.json',all_results)]:
+              json.dump(data,open(OUT/fn,'w',encoding='utf-8'),ensure_ascii=False,indent=2)
+
+          hc=Counter(host(x['proposed_website']) for x in auto)
+          summary={
+              'version':9,
+              'scope':'ALL_NON_FR_LOCAL_EVIDENCE',
+              'scanned':len(all_results),
+              'auto_ready':len(auto),
+              'review':len(review),
+              'by_country_scanned':dict(Counter(x['country_code'] for x in all_results)),
+              'by_country_auto':dict(Counter(x['country_code'] for x in auto)),
+              'auto_sources':dict(Counter(x['reason'] for x in auto)),
+              'review_reasons':dict(Counter(x['reason'] for x in review)),
+              'distinct_auto_domains':len(hc),
+              'top_shared_auto_domains':hc.most_common(20),
+          }
+          json.dump(summary,open(OUT/'summary.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+
+          print('--- V9 NON-FR LOCAL EVIDENCE ---')
+          for k,v in summary.items():print(f'{k}={v}')
+          PY
+
+          python /tmp/v9/recover.py
+
+      - name: SAFE_WRITE gate READ ONLY
+        shell: bash
+        run: |
+          set -euo pipefail
+          rows="$(( $(wc -l < /tmp/v9/manifest.tsv) - 1 ))"
+          echo "manifest_rows=$rows"
+
+          if [[ "$rows" -eq 0 ]]; then
+            echo "No AUTO_READY rows; safe stop."
+            exit 0
+          fi
+
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \set ON_ERROR_STOP on
+          CREATE TEMP TABLE v9_manifest (
+            provider_id uuid PRIMARY KEY,
+            provider_name text NOT NULL,
+            country_code text NOT NULL,
+            website text NOT NULL
+          );
+          \copy v9_manifest (provider_id,provider_name,country_code,website) FROM '/tmp/v9/manifest.tsv' WITH (FORMAT csv, DELIMITER E'\t', HEADER true, ENCODING 'UTF8');
+          BEGIN TRANSACTION READ ONLY;
+
+          \echo '--- V9 NON-FR SAFE_WRITE GATE ---'
+          SELECT
+            (SELECT count(*) FROM v9_manifest) AS expected,
+            (SELECT count(*) FROM catalogue_providers p JOIN v9_manifest m ON m.provider_id=p.id) AS found,
+            (SELECT count(*) FROM catalogue_providers p JOIN v9_manifest m ON m.provider_id=p.id
+              WHERE p.name=m.provider_name
+                AND p.country_code=m.country_code
+                AND p.country_code<>'FR'
+                AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL) AS ready,
+            (SELECT count(*) FROM v9_manifest m LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+              WHERE p.id IS NULL
+                 OR p.name<>m.provider_name
+                 OR COALESCE(p.country_code,'')<>m.country_code
+                 OR m.country_code='FR'
+                 OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL) AS blockers;
+
+          \echo '--- PROGRAMMES AFFECTED ---'
+          WITH linked AS (
+            SELECT cp.id AS programme_id
+            FROM catalogue_programmes cp
+            JOIN v9_manifest m ON cp.primary_provider_id=m.provider_id
+            UNION
+            SELECT co.programme_id
+            FROM catalogue_offerings co
+            JOIN v9_manifest m ON co.provider_id=m.provider_id
+          )
+          SELECT count(DISTINCT programme_id) AS programmes_affected FROM linked;
+
+          \echo '--- BLOCKER DETAIL (must be empty) ---'
+          SELECT m.provider_id,m.provider_name,m.country_code,
+                 p.name AS db_name,p.country_code AS db_country,p.website AS db_website
+          FROM v9_manifest m
+          LEFT JOIN catalogue_providers p ON p.id=m.provider_id
+          WHERE p.id IS NULL
+             OR p.name<>m.provider_name
+             OR COALESCE(p.country_code,'')<>m.country_code
+             OR m.country_code='FR'
+             OR NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NOT NULL
+          ORDER BY m.country_code,m.provider_name;
+
+          DO $$
+          DECLARE e integer; r integer;
+          BEGIN
+            SELECT count(*) INTO e FROM v9_manifest;
+            SELECT count(*) INTO r
+            FROM catalogue_providers p
+            JOIN v9_manifest m ON m.provider_id=p.id
+            WHERE p.name=m.provider_name
+              AND p.country_code=m.country_code
+              AND p.country_code<>'FR'
+              AND NULLIF(BTRIM(COALESCE(p.website,'')), '') IS NULL;
+            IF r<>e THEN
+              RAISE EXCEPTION 'V9 gate failed: expected %, ready %',e,r;
+            END IF;
+          END $$;
+
+          \echo V9_NON_FR_DRY_RUN_OK
+          ROLLBACK;
+          SQL
+
+      - name: Upload audit artifact
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-recovery-v9-non-fr-local-evidence
+          path: |
+            /tmp/v9/summary.json
+            /tmp/v9/manifest.tsv
+            /tmp/v9/auto-ready.json
+            /tmp/v9/review.json
+            /tmp/v9/all-results.json
+          retention-days: 30
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,os
+          p='/tmp/v9/summary.json'
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
+              f.write('# URL Recovery V9 — Non-FR Local Evidence\n\n')
+              if not os.path.exists(p):
+                  f.write('Audit did not reach summary generation.\n')
+              else:
+                  s=json.load(open(p,encoding='utf-8'))
+                  f.write(f"- Scanned non-FR missing: **{s['scanned']}**\n")
+                  f.write(f"- AUTO_READY: **{s['auto_ready']}**\n")
+                  f.write(f"- REVIEW: **{s['review']}**\n")
+                  f.write(f"- AUTO by country: `{s['by_country_auto']}`\n")
+                  f.write(f"- AUTO sources: `{s['auto_sources']}`\n")
+                  f.write(f"- Distinct AUTO domains: **{s['distinct_auto_domains']}**\n")
+                  f.write(f"- Top shared domains: `{s['top_shared_auto_domains']}`\n")
+                  f.write(f"- Review reasons: `{s['review_reasons']}`\n\n")
+                  f.write('**READ ONLY — no database write was performed.**\n')
+          PY

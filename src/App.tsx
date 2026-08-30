@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Download, ExternalLink, Globe, Lock, MapPin } from 'lucide-react';
+import { ArrowRight, Copy, Download, ExternalLink, Globe, Lock, MapPin, MessageCircle } from 'lucide-react';
 import { supabase } from './lib/supabaseClient';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
@@ -87,6 +87,18 @@ type StoredPaidReport = {
 };
 
 const STRIPE_LINK = 'https://buy.stripe.com/3cI6oH9wA7YCb8E2o08N201';
+
+// Human-friendly report reference derived from the server-issued checkout
+// reference. Nothing new is stored in Supabase: this is only an identifier
+// the student can keep with their PDF or payment records.
+const getReportReferenceCode = (checkoutRef: string) => {
+  const nonce = checkoutRef.split('.')[0] ?? '';
+  const compact = nonce.replace(/[^a-f0-9]/gi, '').toUpperCase();
+  if (compact.length < 20) return '';
+
+  const reference = compact.slice(0, 20).match(/.{1,4}/g)?.join('-') ?? '';
+  return reference ? `UM-${reference}` : '';
+};
 
 const ROUTES = {
   home: '/',
@@ -1494,6 +1506,7 @@ export default function App() {
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
   const [paymentReturnPending, setPaymentReturnPending] = useState(false);
   const [reportGeneratedAt, setReportGeneratedAt] = useState('');
+  const [reportCodeCopied, setReportCodeCopied] = useState(false);
   const [paymentDisclosureAccepted, setPaymentDisclosureAccepted] = useState(false);
   const [secureMatches, setSecureMatches] = useState<MatchResult[] | null>(null);
   const [secureCheckoutRef, setSecureCheckoutRef] = useState('');
@@ -2500,6 +2513,46 @@ export default function App() {
     selectedQualification,
   ]);
 
+  const reportReferenceCode = useMemo(
+    () => getReportReferenceCode(secureCheckoutRef),
+    [secureCheckoutRef],
+  );
+
+  const handleCopyReportCode = async () => {
+    if (!reportReferenceCode) return;
+
+    try {
+      await navigator.clipboard.writeText(reportReferenceCode);
+      setReportCodeCopied(true);
+      window.setTimeout(() => setReportCodeCopied(false), 1800);
+    } catch {
+      const textArea = document.createElement('textarea');
+      textArea.value = reportReferenceCode;
+      textArea.style.position = 'fixed';
+      textArea.style.opacity = '0';
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      setReportCodeCopied(true);
+      window.setTimeout(() => setReportCodeCopied(false), 1800);
+    }
+  };
+
+  const handleSaveCodeToWhatsApp = () => {
+    if (!reportReferenceCode) return;
+
+    const message = locale === 'fr'
+      ? `University Match — référence de mon rapport : ${reportReferenceCode}. Je conserve également le PDF de mon rapport.`
+      : `University Match — my report reference: ${reportReferenceCode}. I am also keeping the PDF copy of my report.`;
+
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(message)}`,
+      '_blank',
+      'noopener,noreferrer',
+    );
+  };
+
   const handleDownloadPdf = () => {
     if (typeof window !== 'undefined') {
       window.print();
@@ -3296,6 +3349,47 @@ export default function App() {
               </div>
             </section>
 
+            {isUnlocked && reportReferenceCode && (
+              <section className="rounded-[26px] border border-emerald-200 bg-emerald-50/70 p-5 shadow-sm sm:p-6">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div>
+                    <div className="text-xs font-black uppercase tracking-[0.15em] text-emerald-800">
+                      {locale === 'fr' ? 'Référence de votre rapport' : 'Your report reference'}
+                    </div>
+                    <div className="mt-2 font-mono text-xl font-black tracking-[0.08em] text-[#071c2f] sm:text-2xl">
+                      {reportReferenceCode}
+                    </div>
+                    <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-700">
+                      {locale === 'fr'
+                        ? 'Conservez ce code avec votre PDF ou votre reçu Stripe. Aucun rapport supplémentaire n’est stocké pour ce code : il sert uniquement de référence.'
+                        : 'Keep this code with your PDF or Stripe receipt. No additional report copy is stored for this code: it is a reference only.'}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <button
+                      type="button"
+                      onClick={handleCopyReportCode}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-white px-4 py-3 text-sm font-black text-[#071c2f] transition hover:bg-emerald-50"
+                    >
+                      <Copy className="h-4 w-4" />
+                      {reportCodeCopied
+                        ? locale === 'fr' ? 'Copié' : 'Copied'
+                        : locale === 'fr' ? 'Copier le code' : 'Copy code'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveCodeToWhatsApp}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#071c2f] px-4 py-3 text-sm font-black text-white transition hover:bg-[#0d2946]"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      {locale === 'fr' ? 'Sauvegarder sur WhatsApp' : 'Save on WhatsApp'}
+                    </button>
+                  </div>
+                </div>
+              </section>
+            )}
+
             {!canViewPremium && matches.length > 0 && (
               <section className="grid overflow-hidden rounded-[30px] border border-emerald-200 bg-white shadow-[0_22px_60px_rgba(7,28,47,0.09)] lg:grid-cols-[1fr_auto]">
                 <div className="p-5 sm:p-7">
@@ -3849,6 +3943,12 @@ export default function App() {
                       <div className="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
                         Generated: {reportGeneratedAt || new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
                       </div>
+                      {isUnlocked && reportReferenceCode && (
+                        <div className="mt-2 text-xs font-black uppercase tracking-[0.10em] text-[#071c2f]">
+                          {locale === 'fr' ? 'Référence : ' : 'Reference: '}
+                          <span className="font-mono">{reportReferenceCode}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

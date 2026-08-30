@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Copy, Download, ExternalLink, Globe, Lock, MapPin, MessageCircle } from 'lucide-react';
+import { ArrowRight, Copy, Download, ExternalLink, Globe, Lock, MapPin, Share2 } from 'lucide-react';
 import { supabase } from './lib/supabaseClient';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
@@ -1518,6 +1518,7 @@ export default function App() {
   const [adminAuthError, setAdminAuthError] = useState('');
   const [adminAuthLoading, setAdminAuthLoading] = useState(false);
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
+  const [isSharingPdf, setIsSharingPdf] = useState(false);
   const [paymentReturnPending, setPaymentReturnPending] = useState(false);
   const [reportGeneratedAt, setReportGeneratedAt] = useState('');
   const [reportCodeCopied, setReportCodeCopied] = useState(false);
@@ -2556,18 +2557,199 @@ export default function App() {
     }
   };
 
-  const handleSaveCodeToWhatsApp = () => {
-    if (!reportReferenceCode) return;
+  const createShareablePdfFile = () => {
+    const normalizePdfText = (value: unknown) => String(value ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^\x20-\x7E]/g, ' ')
+      .replace(/\\/g, '\\\\')
+      .replace(/\(/g, '\\(')
+      .replace(/\)/g, '\\)');
 
-    const message = locale === 'fr'
-      ? `University Match — référence de mon rapport : ${reportReferenceCode}. Je conserve également le PDF de mon rapport.`
-      : `University Match — my report reference: ${reportReferenceCode}. I am also keeping the PDF copy of my report.`;
+    const wrapPdfText = (value: unknown, maxLength = 88) => {
+      const text = String(value ?? '').trim();
+      if (!text) return ['Not published'];
 
-    window.open(
-      `https://wa.me/?text=${encodeURIComponent(message)}`,
-      '_blank',
-      'noopener,noreferrer',
-    );
+      const words = text.split(/\s+/);
+      const lines: string[] = [];
+      let current = '';
+
+      words.forEach((word) => {
+        if (word.length > maxLength) {
+          if (current) {
+            lines.push(current);
+            current = '';
+          }
+          for (let index = 0; index < word.length; index += maxLength) {
+            lines.push(word.slice(index, index + maxLength));
+          }
+          return;
+        }
+
+        const candidate = current ? `${current} ${word}` : word;
+        if (candidate.length > maxLength) {
+          if (current) lines.push(current);
+          current = word;
+        } else {
+          current = candidate;
+        }
+      });
+
+      if (current) lines.push(current);
+      return lines.length > 0 ? lines : ['Not published'];
+    };
+
+    const reportLines: string[] = [];
+    const addLine = (label: string, value?: unknown) => {
+      const prefix = label ? `${label}: ` : '';
+      const wrapped = wrapPdfText(`${prefix}${String(value ?? '')}`);
+      reportLines.push(...wrapped);
+    };
+
+    reportLines.push('UNIVERSITY MATCH - PERSONALISED UNIVERSITY REPORT');
+    reportLines.push('');
+    addLine(locale === 'fr' ? 'Candidat' : 'Candidate', studentName || (locale === 'fr' ? 'Candidat' : 'Applicant'));
+    addLine(locale === 'fr' ? 'Niveau vise' : 'Target level', targetLevel === 'undergraduate' ? t.undergrad : t.postgrad);
+    addLine(locale === 'fr' ? 'Domaine' : 'Field', fieldOfInterest);
+    addLine(locale === 'fr' ? 'Resultat academique' : 'Academic grade', rawGrade);
+    if (reportReferenceCode) {
+      addLine(locale === 'fr' ? 'Reference du rapport' : 'Report reference', reportReferenceCode);
+    }
+    addLine(locale === 'fr' ? 'Genere le' : 'Generated', reportGeneratedAt || new Date().toLocaleString('en-GB'));
+    reportLines.push('');
+    reportLines.push(`${matches.length} ${locale === 'fr' ? 'correspondances universitaires' : 'university matches'}`);
+    reportLines.push('');
+
+    matches.forEach((match, index) => {
+      reportLines.push(`${index + 1}. ${match.name || (locale === 'fr' ? 'Programme' : 'Programme')}`);
+      if (match.universityName) addLine(locale === 'fr' ? 'Etablissement' : 'Institution', match.universityName);
+      addLine(locale === 'fr' ? 'Localisation' : 'Location', [match.city, match.country].filter(Boolean).join(', '));
+      addLine(locale === 'fr' ? 'Score' : 'Match score', `${Math.round(match.score)}%`);
+      addLine(locale === 'fr' ? 'Frais' : 'Tuition', match.tuition || (locale === 'fr' ? 'Non publie' : 'Not published'));
+      addLine(locale === 'fr' ? 'Periode' : 'Intake / Period', match.deadline || (locale === 'fr' ? 'Non publie' : 'Not published'));
+      addLine(locale === 'fr' ? 'Documents indicatifs' : 'Typical documents', match.documents?.join(', ') || (locale === 'fr' ? 'Non publie' : 'Not published'));
+      addLine(
+        locale === 'fr' ? 'Lien programme / etablissement' : 'Programme / institution link',
+        match.applicationLink || match.universityWebsite || (locale === 'fr' ? 'Non publie' : 'Not published'),
+      );
+      reportLines.push('');
+    });
+
+    reportLines.push(locale === 'fr'
+      ? 'University Match est un outil d aide a la recherche. Les recommandations ne garantissent pas une admission.'
+      : 'University Match is a research and decision-support tool. Recommendations do not guarantee admission.');
+
+    const maxLinesPerPage = 50;
+    const pages: string[][] = [];
+    for (let index = 0; index < reportLines.length; index += maxLinesPerPage) {
+      pages.push(reportLines.slice(index, index + maxLinesPerPage));
+    }
+    if (pages.length === 0) pages.push(['University Match Report']);
+
+    const objects: string[] = [];
+    const pageObjectNumbers = pages.map((_, index) => 4 + (index * 2));
+    objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objects[2] = `<< /Type /Pages /Kids [${pageObjectNumbers.map((number) => `${number} 0 R`).join(' ')}] /Count ${pages.length} >>`;
+    objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
+
+    pages.forEach((pageLines, pageIndex) => {
+      const pageObjectNumber = 4 + (pageIndex * 2);
+      const contentObjectNumber = pageObjectNumber + 1;
+      const commands = [
+        'BT',
+        '/F1 10 Tf',
+        '50 800 Td',
+        '14 TL',
+        ...pageLines.flatMap((line, lineIndex) => {
+          const safeLine = normalizePdfText(line);
+          if (lineIndex === 0) {
+            return ['/F1 14 Tf', `(${safeLine}) Tj`, '/F1 10 Tf'];
+          }
+          return ['T*', `(${safeLine}) Tj`];
+        }),
+        'ET',
+      ].join('\n');
+
+      objects[pageObjectNumber] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentObjectNumber} 0 R >>`;
+      objects[contentObjectNumber] = `<< /Length ${commands.length} >>\nstream\n${commands}\nendstream`;
+    });
+
+    let pdf = '%PDF-1.4\n%1234\n';
+    const offsets: number[] = [0];
+    for (let objectNumber = 1; objectNumber < objects.length; objectNumber += 1) {
+      offsets[objectNumber] = pdf.length;
+      pdf += `${objectNumber} 0 obj\n${objects[objectNumber]}\nendobj\n`;
+    }
+
+    const xrefOffset = pdf.length;
+    pdf += `xref\n0 ${objects.length}\n`;
+    pdf += '0000000000 65535 f \n';
+    for (let objectNumber = 1; objectNumber < objects.length; objectNumber += 1) {
+      pdf += `${String(offsets[objectNumber]).padStart(10, '0')} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+
+    const safeCandidate = (studentName || 'report')
+      .trim()
+      .replace(/[^a-z0-9]+/gi, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) || 'report';
+    const referenceSuffix = reportReferenceCode ? `-${reportReferenceCode}` : '';
+    const fileName = `University-Match-${safeCandidate}${referenceSuffix}.pdf`;
+
+    return new File([pdf], fileName, { type: 'application/pdf' });
+  };
+
+  const handleSharePdf = async () => {
+    if (isSharingPdf) return;
+
+    setIsSharingPdf(true);
+    try {
+      const file = createShareablePdfFile();
+      const shareData = {
+        title: locale === 'fr' ? 'Rapport University Match' : 'University Match Report',
+        text: reportReferenceCode
+          ? locale === 'fr'
+            ? `Reference du rapport : ${reportReferenceCode}`
+            : `Report reference: ${reportReferenceCode}`
+          : undefined,
+        files: [file],
+      };
+
+      const canShareFile =
+        typeof navigator.share === 'function' &&
+        (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] }));
+
+      if (canShareFile) {
+        await navigator.share(shareData);
+        return;
+      }
+
+      const fileUrl = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = fileUrl;
+      link.download = file.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
+
+      window.alert(
+        locale === 'fr'
+          ? 'Le partage direct du PDF n est pas disponible dans ce navigateur. Le fichier a ete telecharge : vous pouvez maintenant l envoyer sur WhatsApp, Messenger ou par e-mail.'
+          : 'Direct PDF sharing is not available in this browser. The file was downloaded so you can send it through WhatsApp, Messenger, email, or another app.',
+      );
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      console.error('[report-share] Unable to create or share PDF.', error);
+      window.alert(
+        locale === 'fr'
+          ? 'Impossible de creer le PDF a partager. Veuillez utiliser Telecharger le rapport PDF.'
+          : 'Unable to create the PDF for sharing. Please use Download PDF Report instead.',
+      );
+    } finally {
+      setIsSharingPdf(false);
+    }
   };
 
   const handleDownloadPdf = () => {
@@ -3415,11 +3597,14 @@ export default function App() {
                     </button>
                     <button
                       type="button"
-                      onClick={handleSaveCodeToWhatsApp}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#071c2f] px-4 py-3 text-sm font-black text-white transition hover:bg-[#0d2946]"
+                      onClick={handleSharePdf}
+                      disabled={isSharingPdf}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#071c2f] px-4 py-3 text-sm font-black text-white transition hover:bg-[#0d2946] disabled:cursor-wait disabled:opacity-70"
                     >
-                      <MessageCircle className="h-4 w-4" />
-                      {locale === 'fr' ? 'Sauvegarder sur WhatsApp' : 'Save on WhatsApp'}
+                      <Share2 className="h-4 w-4" />
+                      {isSharingPdf
+                        ? locale === 'fr' ? 'Creation du PDF...' : 'Creating PDF...'
+                        : locale === 'fr' ? 'Partager le PDF' : 'Share PDF'}
                     </button>
                   </div>
                 </div>

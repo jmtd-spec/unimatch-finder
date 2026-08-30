@@ -100,6 +100,20 @@ const getReportReferenceCode = (checkoutRef: string) => {
   return reference ? `UM-${reference}` : '';
 };
 
+const createAdminTestReportReferenceCode = () => {
+  if (typeof crypto === 'undefined' || typeof crypto.getRandomValues !== 'function') {
+    return '';
+  }
+
+  const bytes = new Uint8Array(10);
+  crypto.getRandomValues(bytes);
+  const compact = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase();
+  const reference = compact.match(/.{1,4}/g)?.join('-') ?? '';
+  return reference ? `UM-${reference}` : '';
+};
+
 const ROUTES = {
   home: '/',
   privacy: '/privacy-policy',
@@ -1507,6 +1521,7 @@ export default function App() {
   const [paymentReturnPending, setPaymentReturnPending] = useState(false);
   const [reportGeneratedAt, setReportGeneratedAt] = useState('');
   const [reportCodeCopied, setReportCodeCopied] = useState(false);
+  const [adminTestReportReferenceCode, setAdminTestReportReferenceCode] = useState('');
   const [paymentDisclosureAccepted, setPaymentDisclosureAccepted] = useState(false);
   const [secureMatches, setSecureMatches] = useState<MatchResult[] | null>(null);
   const [secureCheckoutRef, setSecureCheckoutRef] = useState('');
@@ -2514,8 +2529,10 @@ export default function App() {
   ]);
 
   const reportReferenceCode = useMemo(
-    () => getReportReferenceCode(secureCheckoutRef),
-    [secureCheckoutRef],
+    () => isAdmin
+      ? adminTestReportReferenceCode
+      : getReportReferenceCode(secureCheckoutRef),
+    [adminTestReportReferenceCode, isAdmin, secureCheckoutRef],
   );
 
   const handleCopyReportCode = async () => {
@@ -2577,8 +2594,15 @@ export default function App() {
     setSecureMatches(null);
     setSecureCheckoutRef('');
     setSecureVerifiedOfficialLinkCount(null);
+    setAdminTestReportReferenceCode('');
 
     try {
+      // supabase.functions.invoke can otherwise fall back to the project's
+      // publishable/anon authorization. Explicitly forward the signed-in
+      // user's access token so secure-match can verify the admin role server-side.
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+
       const { data, error } = await supabase.functions.invoke(
         'secure-match',
         {
@@ -2597,6 +2621,9 @@ export default function App() {
               locale,
             },
           },
+          headers: accessToken
+            ? { Authorization: `Bearer ${accessToken}` }
+            : undefined,
         },
       );
 
@@ -2611,6 +2638,9 @@ export default function App() {
       }
 
       setSecureMatches(data.matches as MatchResult[]);
+      setAdminTestReportReferenceCode(
+        data?.access === 'admin' ? createAdminTestReportReferenceCode() : '',
+      );
       setSecureCheckoutRef(
         typeof data.checkout_ref === 'string' ? data.checkout_ref : '',
       );
@@ -3349,20 +3379,26 @@ export default function App() {
               </div>
             </section>
 
-            {isUnlocked && reportReferenceCode && (
+            {canViewPremium && reportReferenceCode && (
               <section className="rounded-[26px] border border-emerald-200 bg-emerald-50/70 p-5 shadow-sm sm:p-6">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div>
                     <div className="text-xs font-black uppercase tracking-[0.15em] text-emerald-800">
-                      {locale === 'fr' ? 'Référence de votre rapport' : 'Your report reference'}
+                      {isAdmin && !isUnlocked
+                        ? locale === 'fr' ? 'Référence de test administrateur' : 'Admin test reference'
+                        : locale === 'fr' ? 'Référence de votre rapport' : 'Your report reference'}
                     </div>
                     <div className="mt-2 font-mono text-xl font-black tracking-[0.08em] text-[#071c2f] sm:text-2xl">
                       {reportReferenceCode}
                     </div>
                     <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-700">
-                      {locale === 'fr'
-                        ? 'Conservez ce code avec votre PDF ou votre reçu Stripe. Aucun rapport supplémentaire n’est stocké pour ce code : il sert uniquement de référence.'
-                        : 'Keep this code with your PDF or Stripe receipt. No additional report copy is stored for this code: it is a reference only.'}
+                      {isAdmin && !isUnlocked
+                        ? locale === 'fr'
+                          ? 'Code de test local pour vérifier la mise en page administrateur. Il n’est associé à aucun paiement Stripe.'
+                          : 'Local test code for checking the administrator report layout. It is not associated with a Stripe payment.'
+                        : locale === 'fr'
+                          ? 'Conservez ce code avec votre PDF ou votre reçu Stripe. Aucun rapport supplémentaire n’est stocké pour ce code : il sert uniquement de référence.'
+                          : 'Keep this code with your PDF or Stripe receipt. No additional report copy is stored for this code: it is a reference only.'}
                     </p>
                   </div>
 
@@ -3943,7 +3979,7 @@ export default function App() {
                       <div className="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
                         Generated: {reportGeneratedAt || new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
                       </div>
-                      {isUnlocked && reportReferenceCode && (
+                      {canViewPremium && reportReferenceCode && (
                         <div className="mt-2 text-xs font-black uppercase tracking-[0.10em] text-[#071c2f]">
                           {locale === 'fr' ? 'Référence : ' : 'Reference: '}
                           <span className="font-mono">{reportReferenceCode}</span>

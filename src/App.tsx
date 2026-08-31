@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Copy, Download, ExternalLink, Globe, Lock, MapPin, Share2 } from 'lucide-react';
+import { ArrowRight, Copy, Download, ExternalLink, Globe, Lock, MapPin } from 'lucide-react';
 import { supabase } from './lib/supabaseClient';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
@@ -1517,8 +1517,7 @@ export default function App() {
   const [adminPassword, setAdminPassword] = useState('');
   const [adminAuthError, setAdminAuthError] = useState('');
   const [adminAuthLoading, setAdminAuthLoading] = useState(false);
-  const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
-  const [isSharingPdf, setIsSharingPdf] = useState(false);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [paymentReturnPending, setPaymentReturnPending] = useState(false);
   const [reportGeneratedAt, setReportGeneratedAt] = useState('');
   const [reportCodeCopied, setReportCodeCopied] = useState(false);
@@ -2557,211 +2556,777 @@ export default function App() {
     }
   };
 
-  const createShareablePdfFile = () => {
-    const normalizePdfText = (value: unknown) => String(value ?? '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^\x20-\x7E]/g, ' ')
-      .replace(/\\/g, '\\\\')
-      .replace(/\(/g, '\\(')
-      .replace(/\)/g, '\\)');
+  const reportQrCodeUrl = useMemo(() => {
+    const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+    return `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(baseUrl)}`;
+  }, []);
 
-    const wrapPdfText = (value: unknown, maxLength = 88) => {
-      const text = String(value ?? '').trim();
+  const createPremiumPdfFile = async () => {
+    const PAGE_WIDTH = 595.28;
+    const PAGE_HEIGHT = 841.89;
+    const MARGIN = 42;
+    const CONTENT_WIDTH = PAGE_WIDTH - (MARGIN * 2);
+
+    type PdfLink = { x: number; y: number; width: number; height: number; url: string };
+    type PdfPage = { commands: string[]; links: PdfLink[] };
+    type PdfRgb = [number, number, number];
+    type QrJpeg = { hex: string; width: number; height: number };
+
+    const colors = {
+      navy: [7, 28, 47] as PdfRgb,
+      navySoft: [18, 48, 76] as PdfRgb,
+      emerald: [52, 211, 153] as PdfRgb,
+      emeraldDark: [5, 122, 85] as PdfRgb,
+      emeraldSoft: [236, 253, 245] as PdfRgb,
+      blue: [37, 99, 235] as PdfRgb,
+      blueSoft: [239, 246, 255] as PdfRgb,
+      amber: [180, 83, 9] as PdfRgb,
+      amberSoft: [255, 251, 235] as PdfRgb,
+      slate900: [15, 23, 42] as PdfRgb,
+      slate700: [51, 65, 85] as PdfRgb,
+      slate600: [71, 85, 105] as PdfRgb,
+      slate500: [100, 116, 139] as PdfRgb,
+      slate300: [203, 213, 225] as PdfRgb,
+      slate200: [226, 232, 240] as PdfRgb,
+      slate100: [241, 245, 249] as PdfRgb,
+      slate50: [248, 250, 252] as PdfRgb,
+      white: [255, 255, 255] as PdfRgb,
+    };
+
+    const rgb = ([r, g, b]: PdfRgb) => `${(r / 255).toFixed(4)} ${(g / 255).toFixed(4)} ${(b / 255).toFixed(4)}`;
+    const pdfY = (top: number) => PAGE_HEIGHT - top;
+    const pdfRectY = (top: number, height: number) => PAGE_HEIGHT - top - height;
+
+    const winAnsiSpecial: Record<string, number> = {
+      '€': 0x80, '‚': 0x82, 'ƒ': 0x83, '„': 0x84, '…': 0x85, '†': 0x86, '‡': 0x87,
+      'ˆ': 0x88, '‰': 0x89, 'Š': 0x8a, '‹': 0x8b, 'Œ': 0x8c, 'Ž': 0x8e,
+      '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97,
+      '˜': 0x98, '™': 0x99, 'š': 0x9a, '›': 0x9b, 'œ': 0x9c, 'ž': 0x9e, 'Ÿ': 0x9f,
+    };
+
+    const transliteration: Record<string, string> = {
+      'ș': 's', 'Ș': 'S', 'ş': 's', 'Ş': 'S', 'ț': 't', 'Ț': 'T', 'ţ': 't', 'Ţ': 'T',
+      'ł': 'l', 'Ł': 'L', 'đ': 'd', 'Đ': 'D', 'ð': 'd', 'Ð': 'D', 'þ': 'th', 'Þ': 'Th',
+      'ı': 'i', 'ĸ': 'k', 'ε': 'e', 'Ε': 'E', 'ă': 'a', 'Ă': 'A', 'ą': 'a', 'Ą': 'A',
+    };
+
+    const normalisePdfText = (value: unknown) => String(value ?? '')
+      .replace(/\r?\n/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const toWinAnsiHex = (value: unknown) => {
+      const source = normalisePdfText(value);
+      const bytes: number[] = [];
+
+      for (const originalChar of source) {
+        const expanded = transliteration[originalChar] ?? originalChar;
+        for (const char of expanded) {
+          const direct = winAnsiSpecial[char];
+          if (typeof direct === 'number') {
+            bytes.push(direct);
+            continue;
+          }
+
+          const code = char.codePointAt(0) ?? 63;
+          if ((code >= 32 && code <= 126) || (code >= 160 && code <= 255)) {
+            bytes.push(code);
+            continue;
+          }
+
+          const fallback = char.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          if (fallback && fallback !== char) {
+            for (const fallbackChar of fallback) {
+              const fallbackCode = fallbackChar.codePointAt(0) ?? 63;
+              bytes.push(fallbackCode <= 255 ? fallbackCode : 63);
+            }
+          } else {
+            bytes.push(63);
+          }
+        }
+      }
+
+      return bytes.map((byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+    };
+
+    const utf8Hex = (value: string) => Array.from(new TextEncoder().encode(value))
+      .map((byte) => byte.toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase();
+
+    const textWidth = (value: string, size: number) => Array.from(value).reduce((total, char) => {
+      if (char === ' ') return total + (size * 0.27);
+      if (/[ilI1.,:;'|]/.test(char)) return total + (size * 0.24);
+      if (/[MW@%]/.test(char)) return total + (size * 0.78);
+      return total + (size * 0.52);
+    }, 0);
+
+    const wrapText = (value: unknown, maxWidth: number, size: number, maxLines = 99) => {
+      const text = normalisePdfText(value);
       if (!text) return ['Not published'];
-
-      const words = text.split(/\s+/);
+      const words = text.split(' ');
       const lines: string[] = [];
       let current = '';
 
+      const pushCurrent = () => {
+        if (current) lines.push(current);
+        current = '';
+      };
+
       words.forEach((word) => {
-        if (word.length > maxLength) {
-          if (current) {
-            lines.push(current);
-            current = '';
-          }
-          for (let index = 0; index < word.length; index += maxLength) {
-            lines.push(word.slice(index, index + maxLength));
-          }
+        if (lines.length >= maxLines) return;
+        const candidate = current ? `${current} ${word}` : word;
+        if (textWidth(candidate, size) <= maxWidth) {
+          current = candidate;
           return;
         }
 
-        const candidate = current ? `${current} ${word}` : word;
-        if (candidate.length > maxLength) {
-          if (current) lines.push(current);
+        if (current) pushCurrent();
+        if (textWidth(word, size) <= maxWidth) {
           current = word;
-        } else {
-          current = candidate;
+          return;
         }
+
+        let fragment = '';
+        Array.from(word).forEach((char) => {
+          const next = `${fragment}${char}`;
+          if (textWidth(next, size) > maxWidth && fragment) {
+            lines.push(fragment);
+            fragment = char;
+          } else {
+            fragment = next;
+          }
+        });
+        current = fragment;
       });
 
-      if (current) lines.push(current);
-      return lines.length > 0 ? lines : ['Not published'];
+      if (current && lines.length < maxLines) lines.push(current);
+      const clipped = lines.slice(0, maxLines);
+      if (lines.length > maxLines && clipped.length > 0) {
+        clipped[clipped.length - 1] = `${clipped[clipped.length - 1].replace(/[. ]+$/, '')}...`;
+      }
+      return clipped.length > 0 ? clipped : ['Not published'];
     };
 
-    const reportLines: string[] = [];
-    const addLine = (label: string, value?: unknown) => {
-      const prefix = label ? `${label}: ` : '';
-      const wrapped = wrapPdfText(`${prefix}${String(value ?? '')}`);
-      reportLines.push(...wrapped);
+    const createPage = (): PdfPage => ({ commands: [], links: [] });
+    const pages: PdfPage[] = [];
+
+    const fillRect = (page: PdfPage, x: number, top: number, width: number, height: number, color: PdfRgb) => {
+      page.commands.push(`${rgb(color)} rg ${x.toFixed(2)} ${pdfRectY(top, height).toFixed(2)} ${width.toFixed(2)} ${height.toFixed(2)} re f`);
     };
 
-    reportLines.push('UNIVERSITY MATCH - PERSONALISED UNIVERSITY REPORT');
-    reportLines.push('');
-    addLine(locale === 'fr' ? 'Candidat' : 'Candidate', studentName || (locale === 'fr' ? 'Candidat' : 'Applicant'));
-    addLine(locale === 'fr' ? 'Niveau vise' : 'Target level', targetLevel === 'undergraduate' ? t.undergrad : t.postgrad);
-    addLine(locale === 'fr' ? 'Domaine' : 'Field', fieldOfInterest);
-    addLine(locale === 'fr' ? 'Resultat academique' : 'Academic grade', rawGrade);
-    if (reportReferenceCode) {
-      addLine(locale === 'fr' ? 'Reference du rapport' : 'Report reference', reportReferenceCode);
-    }
-    addLine(locale === 'fr' ? 'Genere le' : 'Generated', reportGeneratedAt || new Date().toLocaleString('en-GB'));
-    reportLines.push('');
-    reportLines.push(`${matches.length} ${locale === 'fr' ? 'correspondances universitaires' : 'university matches'}`);
-    reportLines.push('');
+    const strokeRect = (page: PdfPage, x: number, top: number, width: number, height: number, color: PdfRgb, lineWidth = 0.7) => {
+      page.commands.push(`${rgb(color)} RG ${lineWidth.toFixed(2)} w ${x.toFixed(2)} ${pdfRectY(top, height).toFixed(2)} ${width.toFixed(2)} ${height.toFixed(2)} re S`);
+    };
 
-    matches.forEach((match, index) => {
-      reportLines.push(`${index + 1}. ${match.name || (locale === 'fr' ? 'Programme' : 'Programme')}`);
-      if (match.universityName) addLine(locale === 'fr' ? 'Etablissement' : 'Institution', match.universityName);
-      addLine(locale === 'fr' ? 'Localisation' : 'Location', [match.city, match.country].filter(Boolean).join(', '));
-      addLine(locale === 'fr' ? 'Score' : 'Match score', `${Math.round(match.score)}%`);
-      addLine(locale === 'fr' ? 'Frais' : 'Tuition', match.tuition || (locale === 'fr' ? 'Non publie' : 'Not published'));
-      addLine(locale === 'fr' ? 'Periode' : 'Intake / Period', match.deadline || (locale === 'fr' ? 'Non publie' : 'Not published'));
-      addLine(locale === 'fr' ? 'Documents indicatifs' : 'Typical documents', match.documents?.join(', ') || (locale === 'fr' ? 'Non publie' : 'Not published'));
-      addLine(
-        locale === 'fr' ? 'Lien programme / etablissement' : 'Programme / institution link',
-        match.applicationLink || match.universityWebsite || (locale === 'fr' ? 'Non publie' : 'Not published'),
-      );
-      reportLines.push('');
-    });
+    const drawLine = (page: PdfPage, x1: number, top1: number, x2: number, top2: number, color: PdfRgb, lineWidth = 0.7) => {
+      page.commands.push(`${rgb(color)} RG ${lineWidth.toFixed(2)} w ${x1.toFixed(2)} ${pdfY(top1).toFixed(2)} m ${x2.toFixed(2)} ${pdfY(top2).toFixed(2)} l S`);
+    };
 
-    reportLines.push(locale === 'fr'
-      ? 'University Match est un outil d aide a la recherche. Les recommandations ne garantissent pas une admission.'
-      : 'University Match is a research and decision-support tool. Recommendations do not guarantee admission.');
+    const drawText = (
+      page: PdfPage,
+      value: unknown,
+      x: number,
+      top: number,
+      size = 10,
+      color: PdfRgb = colors.slate900,
+      bold = false,
+    ) => {
+      const hex = toWinAnsiHex(value);
+      if (!hex) return;
+      page.commands.push(`BT /${bold ? 'F2' : 'F1'} ${size.toFixed(2)} Tf ${rgb(color)} rg ${x.toFixed(2)} ${pdfY(top).toFixed(2)} Td <${hex}> Tj ET`);
+    };
 
-    const maxLinesPerPage = 50;
-    const pages: string[][] = [];
-    for (let index = 0; index < reportLines.length; index += maxLinesPerPage) {
-      pages.push(reportLines.slice(index, index + maxLinesPerPage));
-    }
-    if (pages.length === 0) pages.push(['University Match Report']);
+    const drawWrappedText = (
+      page: PdfPage,
+      value: unknown,
+      x: number,
+      top: number,
+      maxWidth: number,
+      size = 9,
+      color: PdfRgb = colors.slate700,
+      bold = false,
+      maxLines = 99,
+      lineHeight = size * 1.35,
+    ) => {
+      const lines = wrapText(value, maxWidth, size, maxLines);
+      lines.forEach((line, index) => drawText(page, line, x, top + (index * lineHeight), size, color, bold));
+      return lines.length * lineHeight;
+    };
 
-    const objects: string[] = [];
-    const pageObjectNumbers = pages.map((_, index) => 4 + (index * 2));
-    objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
-    objects[2] = `<< /Type /Pages /Kids [${pageObjectNumbers.map((number) => `${number} 0 R`).join(' ')}] /Count ${pages.length} >>`;
-    objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
+    const addLinkArea = (page: PdfPage, x: number, top: number, width: number, height: number, url?: string | null) => {
+      if (!url) return;
+      page.links.push({ x, y: top, width, height, url });
+    };
 
-    pages.forEach((pageLines, pageIndex) => {
-      const pageObjectNumber = 4 + (pageIndex * 2);
-      const contentObjectNumber = pageObjectNumber + 1;
-      const commands = [
-        'BT',
-        '/F1 10 Tf',
-        '50 800 Td',
-        '14 TL',
-        ...pageLines.flatMap((line, lineIndex) => {
-          const safeLine = normalizePdfText(line);
-          if (lineIndex === 0) {
-            return ['/F1 14 Tf', `(${safeLine}) Tj`, '/F1 10 Tf'];
+    const drawLinkText = (
+      page: PdfPage,
+      value: unknown,
+      x: number,
+      top: number,
+      maxWidth: number,
+      url: string | null | undefined,
+      size = 9,
+      bold = true,
+      maxLines = 2,
+    ) => {
+      const lines = wrapText(value, maxWidth, size, maxLines);
+      const lineHeight = size * 1.3;
+      lines.forEach((line, index) => {
+        drawText(page, line, x, top + (index * lineHeight), size, colors.blue, bold);
+        const width = Math.min(maxWidth, textWidth(line, size));
+        drawLine(page, x, top + (index * lineHeight) + 1.5, x + width, top + (index * lineHeight) + 1.5, colors.blue, 0.35);
+        addLinkArea(page, x, top + (index * lineHeight) - size, width, lineHeight + 2, url);
+      });
+      return lines.length * lineHeight;
+    };
+
+    const getOfficialUrl = (match: MatchResult) => getResolvedOfficialUrl(match)?.url ?? null;
+    const getLocation = (match: MatchResult) => match.city && match.city !== 'Location not published'
+      ? `${match.city}, ${match.country}`
+      : match.country;
+    const getTuition = (match: MatchResult) => getTuitionValue(match.tuition) == null
+      ? locale === 'fr' ? 'Non publié' : 'Not published'
+      : match.tuition;
+    const getIntake = (match: MatchResult) => {
+      const value = normalisePdfText(match.deadline);
+      if (!value || /not published/i.test(value)) return locale === 'fr' ? 'À vérifier sur la page officielle' : 'Check official programme page';
+      return value;
+    };
+    const getTierLabel = (match: MatchResult) => match.tier === 'Safety'
+      ? locale === 'fr' ? 'Meilleure correspondance' : 'Best match'
+      : match.tier === 'Match'
+        ? locale === 'fr' ? 'Bonne correspondance' : 'Good match'
+        : locale === 'fr' ? 'Option ambitieuse' : 'Ambitious option';
+    const getTierColor = (match: MatchResult): PdfRgb => match.tier === 'Safety'
+      ? colors.emeraldDark
+      : match.tier === 'Match'
+        ? colors.blue
+        : colors.amber;
+    const getTierSoft = (match: MatchResult): PdfRgb => match.tier === 'Safety'
+      ? colors.emeraldSoft
+      : match.tier === 'Match'
+        ? colors.blueSoft
+        : colors.amberSoft;
+
+    const safeAcademicResult = rawGrade || (locale === 'fr' ? 'Non renseigné' : 'Not provided');
+    const targetLevelLabel = targetLevel === 'undergraduate' ? t.undergrad : t.postgrad;
+    const desiredFieldLabel = desiredFields.length > 0 ? desiredFields.join(', ') : fieldOfInterest;
+    const generatedLabel = reportGeneratedAt || new Date().toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+    const referenceLabel = reportReferenceCode || (locale === 'fr' ? 'Non disponible' : 'Not available');
+    const isAdminTestReport = isAdmin && !isUnlocked;
+
+    const bestCount = matches.filter((match) => match.tier === 'Safety').length;
+    const goodCount = matches.filter((match) => match.tier === 'Match').length;
+    const ambitiousCount = matches.filter((match) => match.tier === 'Reach').length;
+
+    const loadQrJpeg = async (): Promise<QrJpeg | null> => {
+      if (typeof document === 'undefined' || typeof fetch !== 'function') return null;
+      try {
+        const response = await fetch(reportQrCodeUrl, { mode: 'cors' });
+        if (!response.ok) return null;
+        const blob = await response.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        try {
+          const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const nextImage = new Image();
+            nextImage.onload = () => resolve(nextImage);
+            nextImage.onerror = () => reject(new Error('Unable to load QR image'));
+            nextImage.src = objectUrl;
+          });
+          const canvas = document.createElement('canvas');
+          canvas.width = 220;
+          canvas.height = 220;
+          const context = canvas.getContext('2d');
+          if (!context) return null;
+          context.fillStyle = '#ffffff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 10, 10, 200, 200);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          const base64 = dataUrl.split(',')[1];
+          if (!base64) return null;
+          const binary = atob(base64);
+          let hex = '';
+          for (let index = 0; index < binary.length; index += 1) {
+            hex += binary.charCodeAt(index).toString(16).padStart(2, '0');
           }
-          return ['T*', `(${safeLine}) Tj`];
-        }),
-        'ET',
-      ].join('\n');
+          return { hex: hex.toUpperCase(), width: 220, height: 220 };
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+        }
+      } catch {
+        return null;
+      }
+    };
 
-      objects[pageObjectNumber] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentObjectNumber} 0 R >>`;
-      objects[contentObjectNumber] = `<< /Length ${commands.length} >>\nstream\n${commands}\nendstream`;
-    });
+    const qrJpeg = await loadQrJpeg();
 
-    let pdf = '%PDF-1.4\n%1234\n';
-    const offsets: number[] = [0];
-    for (let objectNumber = 1; objectNumber < objects.length; objectNumber += 1) {
-      offsets[objectNumber] = pdf.length;
-      pdf += `${objectNumber} 0 obj\n${objects[objectNumber]}\nendobj\n`;
+    const drawQr = (page: PdfPage, x: number, top: number, size: number) => {
+      fillRect(page, x - 5, top - 5, size + 10, size + 10, colors.white);
+      strokeRect(page, x - 5, top - 5, size + 10, size + 10, colors.slate200, 0.8);
+      if (qrJpeg) {
+        page.commands.push(`q ${size.toFixed(2)} 0 0 ${size.toFixed(2)} ${x.toFixed(2)} ${pdfRectY(top, size).toFixed(2)} cm /QR Do Q`);
+      } else {
+        drawText(page, 'UNIVERSITY', x + 8, top + 27, 7.5, colors.navy, true);
+        drawText(page, 'MATCH.EU', x + 10, top + 40, 8.5, colors.navy, true);
+      }
+      addLinkArea(page, x - 5, top - 5, size + 10, size + 10, typeof window !== 'undefined' ? window.location.origin : 'https://www.universitymatch.eu');
+    };
+
+    const drawFooter = (page: PdfPage, pageNumber: number, totalPages: number) => {
+      drawLine(page, MARGIN, 797, PAGE_WIDTH - MARGIN, 797, colors.slate200, 0.6);
+      drawText(page, 'UNIVERSITY MATCH', MARGIN, 817, 7.5, colors.slate500, true);
+      drawText(page, `${locale === 'fr' ? 'Rapport personnalisé' : 'Personalised report'} | ${pageNumber}/${totalPages}`, PAGE_WIDTH - MARGIN - 125, 817, 7.5, colors.slate500, false);
+    };
+
+    // PAGE 1 - Profile & executive summary
+    {
+      const page = createPage();
+      pages.push(page);
+      fillRect(page, 0, 0, PAGE_WIDTH, 178, colors.navy);
+      drawText(page, 'DIGITAL ACADEMY INTELLIGENCE', MARGIN, 43, 9, colors.emerald, true);
+      drawText(page, locale === 'fr' ? 'RAPPORT PREMIUM DE MATCHING UNIVERSITAIRE' : 'PREMIUM UNIVERSITY MATCH REPORT', MARGIN, 78, 22, colors.white, true);
+      drawWrappedText(
+        page,
+        locale === 'fr'
+          ? 'Analyse personnalisée de votre profil académique et de vos correspondances universitaires européennes.'
+          : 'Personalised analysis of your academic profile and European university matches.',
+        MARGIN,
+        105,
+        365,
+        9.5,
+        [203, 213, 225],
+        false,
+        2,
+        13,
+      );
+      fillRect(page, MARGIN, 137, 205, 25, colors.navySoft);
+      strokeRect(page, MARGIN, 137, 205, 25, [55, 85, 115], 0.7);
+      drawText(page, isAdminTestReport ? 'ADMIN TEST REPORT' : `REPORT REF ${referenceLabel}`, MARGIN + 12, 154, 8.2, colors.white, true);
+      drawQr(page, PAGE_WIDTH - MARGIN - 82, 48, 72);
+
+      fillRect(page, MARGIN, 205, CONTENT_WIDTH, 302, colors.white);
+      strokeRect(page, MARGIN, 205, CONTENT_WIDTH, 302, colors.slate200, 0.8);
+      drawText(page, locale === 'fr' ? 'PROFIL ÉTUDIANT' : 'STUDENT PROFILE', MARGIN + 18, 233, 10, colors.navy, true);
+      drawLine(page, MARGIN + 18, 245, PAGE_WIDTH - MARGIN - 18, 245, colors.slate200, 0.6);
+
+      const leftX = MARGIN + 18;
+      const rightX = MARGIN + 270;
+      const valueWidth = 215;
+      const profileMetric = (label: string, value: string, x: number, top: number, width = valueWidth) => {
+        drawText(page, label.toUpperCase(), x, top, 6.8, colors.slate500, true);
+        drawWrappedText(page, value, x, top + 17, width, 10.2, colors.navy, true, 2, 13.2);
+      };
+
+      profileMetric(locale === 'fr' ? 'Candidat' : 'Candidate', studentName || (locale === 'fr' ? 'Candidat' : 'Applicant'), leftX, 269);
+      profileMetric(locale === 'fr' ? 'Pays du diplôme' : 'Qualification country', currentCountry?.name ?? (locale === 'fr' ? 'Non renseigné' : 'Not provided'), leftX, 327);
+      profileMetric(locale === 'fr' ? 'Qualification' : 'Qualification', selectedQualification?.name ?? (locale === 'fr' ? 'Non renseignée' : 'Not provided'), leftX, 385);
+      profileMetric(locale === 'fr' ? 'Niveau visé' : 'Target level', targetLevelLabel, leftX, 443);
+
+      profileMetric(locale === 'fr' ? 'Domaine principal' : 'Primary field', fieldOfInterest || (locale === 'fr' ? 'Non renseigné' : 'Not provided'), rightX, 269);
+      profileMetric(locale === 'fr' ? 'Domaines souhaités' : 'Desired fields', desiredFieldLabel || (locale === 'fr' ? 'Non renseignés' : 'Not provided'), rightX, 327);
+      profileMetric(locale === 'fr' ? 'Langue du diplôme' : 'Qualification language', selectedQualification?.language ?? (locale === 'fr' ? 'Non renseignée' : 'Not provided'), rightX, 385);
+      profileMetric(locale === 'fr' ? 'Généré le' : 'Generated', generatedLabel, rightX, 443);
+
+      fillRect(page, MARGIN + 18, 469, CONTENT_WIDTH - 36, 25, colors.slate50);
+      drawText(page, locale === 'fr' ? 'RÉSULTATS ACADÉMIQUES' : 'ACADEMIC RESULTS', MARGIN + 28, 486, 6.8, colors.slate500, true);
+      drawWrappedText(page, safeAcademicResult, MARGIN + 138, 486, CONTENT_WIDTH - 185, 8.4, colors.slate700, false, 2, 10.8);
+
+      drawText(page, locale === 'fr' ? 'SYNTHÈSE DU MATCHING' : 'MATCH SUMMARY', MARGIN, 544, 10, colors.navy, true);
+      const summaryTop = 562;
+      const boxWidth = (CONTENT_WIDTH - 24) / 3;
+      const summaryBox = (index: number, value: number, label: string, fill: PdfRgb, accent: PdfRgb) => {
+        const x = MARGIN + (index * (boxWidth + 12));
+        fillRect(page, x, summaryTop, boxWidth, 82, fill);
+        strokeRect(page, x, summaryTop, boxWidth, 82, colors.slate200, 0.6);
+        drawText(page, String(value), x + 18, summaryTop + 36, 24, accent, true);
+        drawWrappedText(page, label, x + 18, summaryTop + 57, boxWidth - 36, 7.8, colors.slate600, true, 2, 9.5);
+      };
+      summaryBox(0, bestCount, locale === 'fr' ? 'Meilleures correspondances' : 'Best matches', colors.emeraldSoft, colors.emeraldDark);
+      summaryBox(1, goodCount, locale === 'fr' ? 'Bonnes correspondances' : 'Good matches', colors.blueSoft, colors.blue);
+      summaryBox(2, ambitiousCount, locale === 'fr' ? 'Options ambitieuses' : 'Ambitious options', colors.amberSoft, colors.amber);
+
+      fillRect(page, MARGIN, 672, CONTENT_WIDTH, 83, colors.slate50);
+      strokeRect(page, MARGIN, 672, CONTENT_WIDTH, 83, colors.slate200, 0.6);
+      drawText(page, locale === 'fr' ? 'À PROPOS DU SCORE' : 'ABOUT YOUR MATCH SCORE', MARGIN + 16, 695, 7.5, colors.navy, true);
+      drawWrappedText(
+        page,
+        locale === 'fr'
+          ? 'Les scores sont des indicateurs d’aide à la décision fondés sur les informations académiques et les préférences que vous avez fournies. Ils ne constituent pas une probabilité d’admission et ne garantissent pas une admission.'
+          : 'Match scores are decision-support indicators based on the academic information and study preferences you provided. They are not admission probabilities and do not guarantee admission.',
+        MARGIN + 16,
+        716,
+        CONTENT_WIDTH - 32,
+        8.1,
+        colors.slate600,
+        false,
+        4,
+        10.5,
+      );
     }
 
+    // PAGE 2 - Overview table
+    {
+      const page = createPage();
+      pages.push(page);
+      drawText(page, locale === 'fr' ? 'VUE D’ENSEMBLE DES CORRESPONDANCES' : 'MATCH OVERVIEW', MARGIN, 57, 18, colors.navy, true);
+      drawWrappedText(
+        page,
+        locale === 'fr'
+          ? 'Cliquez sur le nom bleu d’un programme ou d’une université pour ouvrir sa page officielle lorsqu’un lien vérifié est disponible.'
+          : 'Click a blue programme or university name to open its verified official page when available.',
+        MARGIN,
+        80,
+        CONTENT_WIDTH,
+        8.5,
+        colors.slate600,
+        false,
+        2,
+        11,
+      );
+
+      const tableTop = 116;
+      const headerHeight = 29;
+      const rowHeight = 30.4;
+      const widths = [23, 210, 88, 56, 134];
+      const xPositions = [MARGIN];
+      widths.forEach((width, index) => {
+        if (index < widths.length - 1) xPositions.push(xPositions[index] + width);
+      });
+      fillRect(page, MARGIN, tableTop, CONTENT_WIDTH, headerHeight, colors.navy);
+      const headers = ['#', locale === 'fr' ? 'Programme / Université' : 'Programme / University', locale === 'fr' ? 'Lieu' : 'Location', 'Match', locale === 'fr' ? 'Frais' : 'Tuition'];
+      headers.forEach((header, index) => drawText(page, header, xPositions[index] + 6, tableTop + 19, 7.1, colors.white, true));
+
+      matches.slice(0, 20).forEach((match, index) => {
+        const top = tableTop + headerHeight + (index * rowHeight);
+        fillRect(page, MARGIN, top, CONTENT_WIDTH, rowHeight, index % 2 === 0 ? colors.white : colors.slate50);
+        drawLine(page, MARGIN, top + rowHeight, MARGIN + CONTENT_WIDTH, top + rowHeight, colors.slate200, 0.45);
+        drawText(page, String(index + 1), xPositions[0] + 8, top + 19, 7.6, colors.slate600, true);
+
+        const officialUrl = getOfficialUrl(match);
+        const programmeLines = wrapText(match.name, widths[1] - 12, 7.2, 1);
+        drawText(page, programmeLines[0], xPositions[1] + 6, top + 12, 7.2, officialUrl ? colors.blue : colors.navy, true);
+        const universityText = match.universityName || '';
+        if (universityText) {
+          const universityLines = wrapText(universityText, widths[1] - 12, 6.6, 1);
+          drawText(page, universityLines[0], xPositions[1] + 6, top + 23, 6.6, officialUrl ? colors.blue : colors.slate600, false);
+        }
+        if (officialUrl) addLinkArea(page, xPositions[1] + 3, top + 3, widths[1] - 6, rowHeight - 6, officialUrl);
+
+        drawWrappedText(page, getLocation(match), xPositions[2] + 5, top + 12, widths[2] - 10, 6.7, colors.slate700, false, 2, 9);
+        drawText(page, `${Math.round(match.score)}%`, xPositions[3] + 7, top + 13, 8.4, getTierColor(match), true);
+        drawText(page, getTierLabel(match), xPositions[3] + 7, top + 24, 5.6, colors.slate500, false);
+        drawWrappedText(page, getTuition(match), xPositions[4] + 5, top + 13, widths[4] - 10, 6.4, colors.slate700, false, 2, 8.4);
+      });
+
+      drawWrappedText(
+        page,
+        locale === 'fr'
+          ? '« Non publié » signifie que l’information n’est pas actuellement disponible dans notre catalogue vérifié. Utilisez le lien officiel pour vérifier les frais et conditions les plus récents.'
+          : '“Not published” means the information is not currently available in our verified catalogue. Use the official link to check the latest fees and requirements.',
+        MARGIN,
+        770,
+        CONTENT_WIDTH,
+        7.2,
+        colors.slate500,
+        false,
+        2,
+        9.2,
+      );
+    }
+
+    // PAGES 3-7 - 4 detailed matches per page
+    const detailedChunks: MatchResult[][] = [];
+    for (let index = 0; index < matches.slice(0, 20).length; index += 4) {
+      detailedChunks.push(matches.slice(index, index + 4));
+    }
+
+    detailedChunks.forEach((chunk, chunkIndex) => {
+      const page = createPage();
+      pages.push(page);
+      const startNumber = (chunkIndex * 4) + 1;
+      const endNumber = startNumber + chunk.length - 1;
+      drawText(page, locale === 'fr' ? 'FICHES DÉTAILLÉES' : 'DETAILED MATCHES', MARGIN, 52, 17, colors.navy, true);
+      drawText(page, `${startNumber}-${endNumber} / ${Math.min(matches.length, 20)}`, PAGE_WIDTH - MARGIN - 60, 52, 8, colors.slate500, true);
+      drawWrappedText(
+        page,
+        locale === 'fr'
+          ? 'Chaque fiche résume les données disponibles et vous donne un accès direct à la page officielle vérifiée lorsque celle-ci est disponible.'
+          : 'Each card summarises the available data and gives direct access to the verified official page when available.',
+        MARGIN,
+        75,
+        CONTENT_WIDTH,
+        8.2,
+        colors.slate600,
+        false,
+        2,
+        10.5,
+      );
+
+      chunk.forEach((match, cardIndex) => {
+        const top = 111 + (cardIndex * 169);
+        const height = 165;
+        const tierColor = getTierColor(match);
+        const soft = getTierSoft(match);
+        const officialUrl = getOfficialUrl(match);
+        fillRect(page, MARGIN, top, CONTENT_WIDTH, height, colors.white);
+        strokeRect(page, MARGIN, top, CONTENT_WIDTH, height, colors.slate200, 0.75);
+        fillRect(page, MARGIN, top, 5, height, tierColor);
+        fillRect(page, MARGIN + 16, top + 14, 120, 19, soft);
+        drawText(page, getTierLabel(match).toUpperCase(), MARGIN + 24, top + 27, 6.2, tierColor, true);
+        fillRect(page, PAGE_WIDTH - MARGIN - 62, top + 12, 49, 28, colors.slate100);
+        drawText(page, `${Math.round(match.score)}%`, PAGE_WIDTH - MARGIN - 50, top + 31, 12.5, colors.navy, true);
+
+        drawWrappedText(page, match.name, MARGIN + 18, top + 54, 360, 12.2, colors.navy, true, 2, 14.8);
+        if (match.universityName) {
+          drawLinkText(page, match.universityName, MARGIN + 18, top + 83, 360, officialUrl, 8.6, true, 1);
+        }
+        drawText(page, getLocation(match), MARGIN + 18, top + 103, 7.5, colors.slate500, false);
+
+        const metaX = MARGIN + 385;
+        if (officialUrl) {
+          drawLinkText(
+            page,
+            locale === 'fr' ? 'Ouvrir la page officielle >' : 'Open official page >',
+            metaX,
+            top + 56,
+            115,
+            officialUrl,
+            7.1,
+            true,
+            1,
+          );
+        } else {
+          drawText(page, locale === 'fr' ? 'Lien officiel non publié' : 'Official link not published', metaX, top + 56, 6.3, colors.slate500, true);
+        }
+        drawText(page, locale === 'fr' ? 'FRAIS' : 'TUITION', metaX, top + 80, 5.8, colors.slate500, true);
+        drawWrappedText(page, getTuition(match), metaX, top + 93, 105, 6.8, colors.slate700, true, 2, 8.2);
+        drawText(page, locale === 'fr' ? 'LANGUE' : 'LANGUAGE', metaX, top + 116, 5.8, colors.slate500, true);
+        drawWrappedText(page, match.languageRequirement || (locale === 'fr' ? 'Non publiée' : 'Not published'), metaX, top + 129, 105, 6.8, colors.slate700, true, 1, 8.2);
+        drawText(page, locale === 'fr' ? 'RENTRÉE / PÉRIODE' : 'INTAKE / PERIOD', metaX, top + 145, 5.6, colors.slate500, true);
+        drawWrappedText(page, getIntake(match), metaX, top + 156, 105, 5.7, colors.slate600, false, 1, 7.2);
+
+        drawText(page, locale === 'fr' ? 'POURQUOI CE MATCH' : 'WHY THIS MATCH', MARGIN + 18, top + 120, 5.8, colors.slate500, true);
+        drawWrappedText(
+          page,
+          match.rationale || (locale === 'fr'
+            ? 'Cette recommandation reflète l’alignement entre votre profil et les critères disponibles pour ce programme.'
+            : 'This recommendation reflects the alignment between your profile and the available programme criteria.'),
+          MARGIN + 18,
+          top + 133,
+          315,
+          6.3,
+          colors.slate600,
+          false,
+          2,
+          8.0,
+        );
+        const documents = match.documents?.length > 0
+          ? match.documents.join(', ')
+          : locale === 'fr'
+            ? 'Passeport, diplôme/certificat, relevé de notes, preuve de langue'
+            : 'Passport, diploma/certificate, academic transcript, language proof';
+        drawWrappedText(
+          page,
+          `${locale === 'fr' ? 'Documents : ' : 'Documents: '}${documents}`,
+          MARGIN + 18,
+          top + 158,
+          315,
+          5.6,
+          colors.slate500,
+          false,
+          1,
+          6.8,
+        );
+      });
+    });
+
+    // FINAL PAGE - next steps
+    {
+      const page = createPage();
+      pages.push(page);
+      fillRect(page, 0, 0, PAGE_WIDTH, 135, colors.navy);
+      drawText(page, locale === 'fr' ? 'PROCHAINES ÉTAPES RECOMMANDÉES' : 'RECOMMENDED NEXT STEPS', MARGIN, 59, 21, colors.white, true);
+      drawWrappedText(
+        page,
+        locale === 'fr'
+          ? 'Utilisez ce rapport comme point de départ pour vérifier et préparer vos candidatures sur les sites officiels.'
+          : 'Use this report as a starting point to verify and prepare your applications on official university websites.',
+        MARGIN,
+        88,
+        395,
+        9,
+        [203, 213, 225],
+        false,
+        2,
+        12,
+      );
+      drawQr(page, PAGE_WIDTH - MARGIN - 78, 35, 68);
+
+      const steps = locale === 'fr'
+        ? [
+            ['1', 'Sélectionnez vos priorités', 'Choisissez les programmes qui correspondent le mieux à votre projet académique, votre localisation et vos contraintes.'],
+            ['2', 'Ouvrez les liens officiels', 'Vérifiez les conditions d’admission, les frais, les langues d’enseignement et les dates directement auprès de l’établissement.'],
+            ['3', 'Préparez vos documents', 'Rassemblez les relevés de notes, diplômes, pièce d’identité et preuves linguistiques demandées par chaque programme.'],
+            ['4', 'Vérifiez les échéances', 'Les dates peuvent évoluer. La page officielle du programme reste la source de référence avant toute soumission.'],
+            ['5', 'Soumettez via le canal officiel', 'Effectuez votre candidature uniquement via le portail officiel indiqué par l’université ou l’autorité compétente.'],
+          ]
+        : [
+            ['1', 'Shortlist your priorities', 'Choose the programmes that best fit your academic goals, preferred location and practical constraints.'],
+            ['2', 'Open the official links', 'Verify entry requirements, tuition, language of instruction and deadlines directly with the institution.'],
+            ['3', 'Prepare your documents', 'Gather transcripts, certificates, identification and language evidence requested by each programme.'],
+            ['4', 'Verify deadlines', 'Dates can change. The official programme page remains the reference source before you submit an application.'],
+            ['5', 'Apply through the official channel', 'Submit your application only through the official portal indicated by the university or competent authority.'],
+          ];
+
+      steps.forEach(([number, title, copy], index) => {
+        const top = 165 + (index * 103);
+        fillRect(page, MARGIN, top, CONTENT_WIDTH, 84, index % 2 === 0 ? colors.slate50 : colors.white);
+        strokeRect(page, MARGIN, top, CONTENT_WIDTH, 84, colors.slate200, 0.65);
+        fillRect(page, MARGIN + 16, top + 17, 34, 34, colors.navy);
+        drawText(page, number, MARGIN + 28, top + 40, 13, colors.white, true);
+        drawText(page, title, MARGIN + 66, top + 30, 10.2, colors.navy, true);
+        drawWrappedText(page, copy, MARGIN + 66, top + 49, CONTENT_WIDTH - 92, 7.5, colors.slate600, false, 3, 9.6);
+      });
+
+      fillRect(page, MARGIN, 700, CONTENT_WIDTH, 64, colors.emeraldSoft);
+      strokeRect(page, MARGIN, 700, CONTENT_WIDTH, 64, [167, 243, 208], 0.7);
+      drawText(page, locale === 'fr' ? 'RÉFÉRENCE DU RAPPORT' : 'REPORT REFERENCE', MARGIN + 16, 722, 6.8, colors.emeraldDark, true);
+      drawText(page, referenceLabel, MARGIN + 16, 745, 12, colors.navy, true);
+      drawLinkText(page, 'www.universitymatch.eu', PAGE_WIDTH - MARGIN - 145, 744, 130, 'https://www.universitymatch.eu', 8.2, true, 1);
+
+      drawWrappedText(
+        page,
+        locale === 'fr'
+          ? 'University Match est un outil d’aide à la recherche et à la décision. Les recommandations ne constituent pas une garantie d’admission ; les décisions finales appartiennent aux établissements.'
+          : 'University Match is a research and decision-support tool. Recommendations do not guarantee admission; final decisions are made by the institutions.',
+        MARGIN,
+        786,
+        CONTENT_WIDTH,
+        7.2,
+        colors.slate500,
+        false,
+        2,
+        9.2,
+      );
+    }
+
+    const totalPages = pages.length;
+    pages.forEach((page, index) => drawFooter(page, index + 1, totalPages));
+
+    const objects: string[] = [''];
+    const reserveObject = () => {
+      objects.push('');
+      return objects.length - 1;
+    };
+    const addObject = (body: string) => {
+      objects.push(body);
+      return objects.length - 1;
+    };
+
+    const catalogId = reserveObject();
+    const pagesId = reserveObject();
+    const regularFontId = addObject('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    const boldFontId = addObject('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    const qrImageId = qrJpeg
+      ? addObject(`<< /Type /XObject /Subtype /Image /Width ${qrJpeg.width} /Height ${qrJpeg.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length ${qrJpeg.hex.length + 1} >>\nstream\n${qrJpeg.hex}>\nendstream`)
+      : null;
+
+    const pageObjectIds: number[] = [];
+    pages.forEach((page) => {
+      const content = page.commands.join('\n');
+      const contentId = addObject(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+      const annotationIds = page.links.map((link) => {
+        const left = link.x;
+        const bottom = PAGE_HEIGHT - link.y - link.height;
+        const right = link.x + link.width;
+        const top = PAGE_HEIGHT - link.y;
+        return addObject(`<< /Type /Annot /Subtype /Link /Rect [${left.toFixed(2)} ${bottom.toFixed(2)} ${right.toFixed(2)} ${top.toFixed(2)}] /Border [0 0 0] /A << /S /URI /URI <${utf8Hex(link.url)}> >> >>`);
+      });
+      const pageId = reserveObject();
+      pageObjectIds.push(pageId);
+      const xObjectResource = qrImageId ? ` /XObject << /QR ${qrImageId} 0 R >>` : '';
+      const annotsResource = annotationIds.length > 0 ? ` /Annots [${annotationIds.map((id) => `${id} 0 R`).join(' ')}]` : '';
+      objects[pageId] = `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PAGE_WIDTH.toFixed(2)} ${PAGE_HEIGHT.toFixed(2)}] /Resources << /Font << /F1 ${regularFontId} 0 R /F2 ${boldFontId} 0 R >>${xObjectResource} >> /Contents ${contentId} 0 R${annotsResource} >>`;
+    });
+
+    objects[pagesId] = `<< /Type /Pages /Kids [${pageObjectIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageObjectIds.length} >>`;
+    objects[catalogId] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+
+    let pdf = '%PDF-1.4\n%UniversityMatch\n';
+    const offsets: number[] = [0];
+    for (let objectId = 1; objectId < objects.length; objectId += 1) {
+      offsets[objectId] = pdf.length;
+      pdf += `${objectId} 0 obj\n${objects[objectId]}\nendobj\n`;
+    }
     const xrefOffset = pdf.length;
     pdf += `xref\n0 ${objects.length}\n`;
     pdf += '0000000000 65535 f \n';
-    for (let objectNumber = 1; objectNumber < objects.length; objectNumber += 1) {
-      pdf += `${String(offsets[objectNumber]).padStart(10, '0')} 00000 n \n`;
+    for (let objectId = 1; objectId < objects.length; objectId += 1) {
+      pdf += `${String(offsets[objectId]).padStart(10, '0')} 00000 n \n`;
     }
-    pdf += `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+    pdf += `trailer\n<< /Size ${objects.length} /Root ${catalogId} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
 
     const safeCandidate = (studentName || 'report')
       .trim()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/gi, '-')
       .replace(/^-+|-+$/g, '')
       .slice(0, 48) || 'report';
     const referenceSuffix = reportReferenceCode ? `-${reportReferenceCode}` : '';
     const fileName = `University-Match-${safeCandidate}${referenceSuffix}.pdf`;
-
     return new File([pdf], fileName, { type: 'application/pdf' });
   };
 
-  const handleSharePdf = async () => {
-    if (isSharingPdf) return;
+  const downloadPdfFile = (file: File) => {
+    const fileUrl = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = fileUrl;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1500);
+  };
 
-    setIsSharingPdf(true);
+  const handlePreviewPdf = async () => {
+    if (isGeneratingPdf) return;
+    const previewWindow = window.open('', '_blank');
+    setIsGeneratingPdf(true);
     try {
-      const file = createShareablePdfFile();
-      const shareData = {
-        title: locale === 'fr' ? 'Rapport University Match' : 'University Match Report',
-        text: reportReferenceCode
-          ? locale === 'fr'
-            ? `Reference du rapport : ${reportReferenceCode}`
-            : `Report reference: ${reportReferenceCode}`
-          : undefined,
-        files: [file],
-      };
-
-      const canShareFile =
-        typeof navigator.share === 'function' &&
-        (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] }));
-
-      if (canShareFile) {
-        await navigator.share(shareData);
-        return;
-      }
-
+      const file = await createPremiumPdfFile();
       const fileUrl = URL.createObjectURL(file);
-      const link = document.createElement('a');
-      link.href = fileUrl;
-      link.download = file.name;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
-
-      window.alert(
-        locale === 'fr'
-          ? 'Le partage direct du PDF n est pas disponible dans ce navigateur. Le fichier a ete telecharge : vous pouvez maintenant l envoyer sur WhatsApp, Messenger ou par e-mail.'
-          : 'Direct PDF sharing is not available in this browser. The file was downloaded so you can send it through WhatsApp, Messenger, email, or another app.',
-      );
+      if (previewWindow) {
+        previewWindow.location.href = fileUrl;
+        window.setTimeout(() => URL.revokeObjectURL(fileUrl), 60_000);
+      } else {
+        downloadPdfFile(file);
+      }
     } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-      console.error('[report-share] Unable to create or share PDF.', error);
-      window.alert(
-        locale === 'fr'
-          ? 'Impossible de creer le PDF a partager. Veuillez utiliser Telecharger le rapport PDF.'
-          : 'Unable to create the PDF for sharing. Please use Download PDF Report instead.',
-      );
+      previewWindow?.close();
+      console.error('[premium-report] Unable to preview PDF.', error);
+      window.alert(locale === 'fr' ? 'Impossible de générer l’aperçu du rapport PDF.' : 'Unable to generate the PDF preview.');
     } finally {
-      setIsSharingPdf(false);
+      setIsGeneratingPdf(false);
     }
   };
 
-  const handleDownloadPdf = () => {
-    if (typeof window !== 'undefined') {
-      window.print();
+  const handleDownloadPdf = async () => {
+    if (isGeneratingPdf) return;
+    setIsGeneratingPdf(true);
+    try {
+      const file = await createPremiumPdfFile();
+      downloadPdfFile(file);
+    } catch (error) {
+      console.error('[premium-report] Unable to download PDF.', error);
+      window.alert(locale === 'fr' ? 'Impossible de générer le rapport PDF.' : 'Unable to generate the PDF report.');
+    } finally {
+      setIsGeneratingPdf(false);
     }
   };
 
-  const reportQrCodeUrl = useMemo(() => {
-    const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-    return `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(baseUrl)}`;
-  }, []);
+
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -3462,19 +4027,25 @@ export default function App() {
                     <div className="flex flex-col gap-3 sm:flex-row">
                       <button
                         type="button"
-                        onClick={() => setIsPdfModalOpen(true)}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white px-5 py-3 font-bold text-[#071c2f] transition hover:-translate-y-0.5 hover:bg-slate-50"
+                        onClick={() => void handlePreviewPdf()}
+                        disabled={isGeneratingPdf}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white px-5 py-3 font-bold text-[#071c2f] transition hover:-translate-y-0.5 hover:bg-slate-50 disabled:cursor-wait disabled:opacity-70"
                       >
-                        {locale === 'fr' ? 'Aperçu du rapport PDF' : 'Preview PDF Report'}
+                        {isGeneratingPdf
+                          ? locale === 'fr' ? 'Génération du PDF...' : 'Generating PDF...'
+                          : locale === 'fr' ? 'Aperçu du rapport PDF' : 'Preview PDF Report'}
                       </button>
 
                       <button
                         type="button"
-                        onClick={handleDownloadPdf}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 font-black text-[#071c2f] transition hover:-translate-y-0.5 hover:bg-emerald-300"
+                        onClick={() => void handleDownloadPdf()}
+                        disabled={isGeneratingPdf}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 font-black text-[#071c2f] transition hover:-translate-y-0.5 hover:bg-emerald-300 disabled:cursor-wait disabled:opacity-70"
                       >
                         <Download className="h-4 w-4" />
-                        {t.pdf}
+                        {isGeneratingPdf
+                          ? locale === 'fr' ? 'Génération...' : 'Generating...'
+                          : t.pdf}
                       </button>
                     </div>
                   ) : matches.length > 0 ? (
@@ -3595,17 +4166,7 @@ export default function App() {
                         ? locale === 'fr' ? 'Copié' : 'Copied'
                         : locale === 'fr' ? 'Copier le code' : 'Copy code'}
                     </button>
-                    <button
-                      type="button"
-                      onClick={handleSharePdf}
-                      disabled={isSharingPdf}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#071c2f] px-4 py-3 text-sm font-black text-white transition hover:bg-[#0d2946] disabled:cursor-wait disabled:opacity-70"
-                    >
-                      <Share2 className="h-4 w-4" />
-                      {isSharingPdf
-                        ? locale === 'fr' ? 'Creation du PDF...' : 'Creating PDF...'
-                        : locale === 'fr' ? 'Partager le PDF' : 'Share PDF'}
-                    </button>
+
                   </div>
                 </div>
               </section>
@@ -4121,199 +4682,6 @@ export default function App() {
         </div>
       )}
 
-      {isPdfModalOpen && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="mb-6 flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
-              <div className="flex-1 pl-1">
-                <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">European University Pathway Report</div>
-                <h3 className="mt-2 text-2xl font-black text-[#071c2f]">Candidate Profile Summary</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsPdfModalOpen(false)}
-                className="shrink-0 rounded-full border border-slate-300 px-3 py-1 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Close
-              </button>
-            </div>
-
-            <div className="space-y-8">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <div className="mb-4 flex items-center justify-between gap-4">
-                  <div>
-                    <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Candidate</div>
-                    <div className="mt-1 text-2xl font-black text-[#071c2f]">{studentName || 'Applicant'}</div>
-                    <div className="mt-1 text-sm text-slate-600">{fieldOfInterest}</div>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <div style={{ textAlign: 'center', marginTop: 20 }}>
-                      <img
-                        src={reportQrCodeUrl}
-                        alt="QR code to open UniMatch on mobile"
-                        style={{ width: '100px', height: '100px', border: '1px solid #ddd', padding: '4px', borderRadius: '8px' }}
-                      />
-                      <p style={{ fontSize: '10px', color: '#666', marginTop: '5px' }}>
-                        {locale === 'fr' ? 'Ouvrir UniMatch sur mobile' : 'Open UniMatch on mobile'}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">
-                        Passport Pathway Report
-                      </span>
-                      <div className="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
-                        Generated: {reportGeneratedAt || new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
-                      </div>
-                      {canViewPremium && reportReferenceCode && (
-                        <div className="mt-2 text-xs font-black uppercase tracking-[0.10em] text-[#071c2f]">
-                          {locale === 'fr' ? 'Référence : ' : 'Reference: '}
-                          <span className="font-mono">{reportReferenceCode}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="overflow-hidden rounded-xl border border-slate-200">
-                  <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                    <thead className="bg-slate-100 text-slate-600">
-                      <tr>
-                        <th className="px-4 py-3 font-semibold">Metric</th>
-                        <th className="px-4 py-3 font-semibold">Value</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 bg-white text-slate-700">
-                      <tr>
-                        <td className="px-4 py-3 font-medium">Qualification country</td>
-                        <td className="px-4 py-3">{currentCountry?.name ?? 'Not selected'}</td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-3 font-medium">Qualification type</td>
-                        <td className="px-4 py-3">{selectedQualification?.name ?? 'Not selected'}</td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-3 font-medium">Academic grade</td>
-                        <td className="px-4 py-3">{rawGrade || 'Not provided'}</td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-3 font-medium">Target level</td>
-                        <td className="px-4 py-3">{targetLevel}</td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-3 font-medium">Top match score</td>
-                        <td className="px-4 py-3">{matches[0]?.score ?? 0}/100</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div className="space-y-6">
-                {matches.map((match) => (
-                  <div key={match.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <div className="mb-4 flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
-                      <div>
-                        <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">University Match #{match.id}</div>
-                        <div className="mt-1 text-xl font-black text-[#071c2f]">{match.name}</div>
-                        {match.universityName && (
-                          <div className="mt-1 text-sm font-bold text-slate-700">
-                            {locale === 'fr' ? 'Université : ' : 'University: '}
-                            {match.universityName}
-                          </div>
-                        )}
-                        <div className="mt-1 text-sm text-slate-600">
-                          {match.city === 'Location not published'
-                            ? match.country
-                            : `${match.city}, ${match.country}`}
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Score</div>
-                        <div className="mt-1 text-2xl font-black text-[#071c2f]">{match.score}</div>
-                      </div>
-                    </div>
-
-                    <div className="grid gap-4 md:grid-cols-2">
-                      <div className="space-y-3 rounded-xl bg-slate-50 p-4">
-                        <div>
-                          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                            Academic fit
-                          </div>
-                          <div className="mt-1 font-bold text-slate-800">
-                            {match.recommendationType === 'exact'
-                              ? 'Exact'
-                              : match.recommendationType === 'related'
-                                ? 'Related'
-                                : 'Broader'}
-                          </div>
-                        </div>
-
-                        {match.requiredGrade != null && (
-                          <div>
-                            <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                              Academic positioning
-                            </div>
-                            <div className="mt-1 font-bold text-slate-800">
-                              {match.tier === 'Safety'
-                                ? 'Strong fit'
-                                : match.tier === 'Match'
-                                  ? 'Good fit'
-                                  : 'Ambitious'}
-                            </div>
-                          </div>
-                        )}
-                        <div>
-                          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Tuition</div>
-                          <div className="mt-1 font-semibold text-slate-800">
-                            {getTuitionValue(match.tuition) == null
-                              ? locale === 'fr'
-                                ? 'Non publié'
-                                : 'Not published'
-                              : match.tuition}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="space-y-3 rounded-xl bg-slate-50 p-4">
-                        <div>
-                          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Programme / institution link</div>
-                          {(() => {
-                            const resolvedOfficialUrl =
-                              getResolvedOfficialUrl(match);
-
-                            return resolvedOfficialUrl ? (
-                              <a
-                                href={resolvedOfficialUrl.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="mt-1 inline-flex text-sm font-semibold text-[#071c2f] underline"
-                              >
-                                {resolvedOfficialUrl.url}
-                              </a>
-                            ) : (
-                              <div className="mt-1 text-sm font-semibold text-slate-500">
-                                {match.applicationLink
-                                  ? locale === 'fr'
-                                    ? 'Lien officiel pas encore vérifié'
-                                    : 'Official link not yet verified'
-                                  : locale === 'fr'
-                                    ? 'Lien programme / établissement non publié'
-                                    : 'Programme / institution link not published'}
-                              </div>
-                            );
-                          })()}
-                        </div>
-                      </div>
-                    </div>
-
-
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

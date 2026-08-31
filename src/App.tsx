@@ -119,6 +119,7 @@ const ROUTES = {
   privacy: '/privacy-policy',
   terms: '/terms-of-use',
   contact: '/contact',
+  admin: '/admin',
 } as const;
 
 const getCurrentRoute = () => {
@@ -126,6 +127,7 @@ const getCurrentRoute = () => {
   if (pathname === ROUTES.privacy) return ROUTES.privacy;
   if (pathname === ROUTES.terms) return ROUTES.terms;
   if (pathname === ROUTES.contact) return ROUTES.contact;
+  if (pathname === ROUTES.admin) return ROUTES.admin;
   return ROUTES.home;
 };
 
@@ -1648,6 +1650,11 @@ export default function App() {
       setIsAdmin(true);
       setAdminPassword('');
       setAdminAuthOpen(false);
+
+      if (window.location.pathname === ROUTES.admin) {
+        window.history.replaceState({}, '', ROUTES.home);
+        setRoute(ROUTES.home);
+      }
     } finally {
       setAdminAuthLoading(false);
     }
@@ -1669,6 +1676,19 @@ export default function App() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  useEffect(() => {
+    if (route !== ROUTES.admin) return;
+
+    if (isAdmin) {
+      window.history.replaceState({}, '', ROUTES.home);
+      setRoute(ROUTES.home);
+      return;
+    }
+
+    setAdminAuthError('');
+    setAdminAuthOpen(true);
+  }, [route, isAdmin]);
 
   const navigateTo = (nextRoute: string) => {
     window.history.pushState({}, '', nextRoute);
@@ -4604,24 +4624,13 @@ export default function App() {
             <button type="button" onClick={() => navigateTo(ROUTES.privacy)} className="transition hover:text-slate-700">Privacy Policy</button>
             <button type="button" onClick={() => navigateTo(ROUTES.terms)} className="transition hover:text-slate-700">Terms of Use</button>
             <button type="button" onClick={() => navigateTo(ROUTES.contact)} className="transition hover:text-slate-700">Contact / Support</button>
-            {isAdmin ? (
+            {isAdmin && (
               <button
                 type="button"
                 onClick={() => void handleAdminLogout()}
                 className="font-semibold text-slate-700 transition hover:text-slate-950"
               >
                 Admin · Sign out
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setAdminAuthError('');
-                  setAdminAuthOpen(true);
-                }}
-                className="font-semibold text-slate-700 transition hover:text-slate-950"
-              >
-                Admin
               </button>
             )}
           </div>
@@ -4689,6 +4698,11 @@ export default function App() {
                   setAdminPassword('');
                   setAdminAuthError('');
                   setAdminAuthOpen(false);
+
+                  if (route === ROUTES.admin) {
+                    window.history.replaceState({}, '', ROUTES.home);
+                    setRoute(ROUTES.home);
+                  }
                 }}
                 className="flex-1 rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-700 hover:bg-slate-50"
               >

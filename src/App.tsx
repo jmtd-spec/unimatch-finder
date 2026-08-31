@@ -3004,12 +3004,30 @@ export default function App() {
         drawText(page, String(index + 1), xPositions[0] + 8, top + 19, 7.6, colors.slate600, true);
 
         const officialUrl = getOfficialUrl(match);
-        const programmeLines = wrapText(match.name, widths[1] - 12, 7.2, 1);
-        drawText(page, programmeLines[0], xPositions[1] + 6, top + 12, 7.2, officialUrl ? colors.blue : colors.navy, true);
+        // Overview rows are intentionally compact so all 20 matches remain on one page.
+        // Long programme titles may use two lines, while the university name stays on a
+        // separate compact line inside the same cell. This prevents any text from
+        // crossing into the Location column without hiding the programme title.
+        const programmeSize = 6.4;
+        const programmeLineHeight = 7.6;
+        const programmeLines = wrapText(match.name, Math.min(widths[1] - 12, 168), programmeSize, 2);
+        const programmeTop = programmeLines.length > 1 ? top + 8.5 : top + 11.5;
+        programmeLines.forEach((line, lineIndex) => {
+          drawText(
+            page,
+            line,
+            xPositions[1] + 6,
+            programmeTop + (lineIndex * programmeLineHeight),
+            programmeSize,
+            officialUrl ? colors.blue : colors.navy,
+            true,
+          );
+        });
         const universityText = match.universityName || '';
         if (universityText) {
-          const universityLines = wrapText(universityText, widths[1] - 12, 6.6, 1);
-          drawText(page, universityLines[0], xPositions[1] + 6, top + 23, 6.6, officialUrl ? colors.blue : colors.slate600, false);
+          const universityTop = programmeLines.length > 1 ? top + 26.2 : top + 23.2;
+          const universityLines = wrapText(universityText, widths[1] - 12, 5.5, 1);
+          drawText(page, universityLines[0], xPositions[1] + 6, universityTop, 5.5, officialUrl ? colors.blue : colors.slate600, false);
         }
         if (officialUrl) addLinkArea(page, xPositions[1] + 3, top + 3, widths[1] - 6, rowHeight - 6, officialUrl);
 
@@ -3111,6 +3129,9 @@ export default function App() {
         drawWrappedText(page, getIntake(match), metaX, top + 156, 105, 5.7, colors.slate600, false, 1, 7.2);
 
         drawText(page, locale === 'fr' ? 'POURQUOI CE MATCH' : 'WHY THIS MATCH', MARGIN + 18, top + 120, 5.8, colors.slate500, true);
+        // Rationale can run to three compact lines. The previous two-line cap could
+        // silently cut the final words (including the admission-probability disclaimer)
+        // for long programme names.
         drawWrappedText(
           page,
           match.rationale || (locale === 'fr'
@@ -3119,11 +3140,11 @@ export default function App() {
           MARGIN + 18,
           top + 133,
           315,
-          6.3,
+          6.0,
           colors.slate600,
           false,
-          2,
-          8.0,
+          3,
+          6.6,
         );
         const documents = match.documents?.length > 0
           ? match.documents.join(', ')

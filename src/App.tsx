@@ -2885,7 +2885,7 @@ export default function App() {
       pages.push(page);
       fillRect(page, 0, 0, PAGE_WIDTH, 178, colors.navy);
       drawText(page, 'DIGITAL ACADEMY INTELLIGENCE', MARGIN, 43, 9, colors.emerald, true);
-      drawText(page, locale === 'fr' ? 'RAPPORT PREMIUM DE MATCHING UNIVERSITAIRE' : 'PREMIUM UNIVERSITY MATCH REPORT', MARGIN, 78, 22, colors.white, true);
+      drawText(page, locale === 'fr' ? 'RAPPORT PREMIUM DE MATCHING UNIVERSITAIRE' : 'PREMIUM UNIVERSITY MATCH REPORT', MARGIN, 78, locale === 'fr' ? 17.5 : 22, colors.white, true);
       drawWrappedText(
         page,
         locale === 'fr'
@@ -2903,7 +2903,7 @@ export default function App() {
       fillRect(page, MARGIN, 137, 205, 25, colors.navySoft);
       strokeRect(page, MARGIN, 137, 205, 25, [55, 85, 115], 0.7);
       drawText(page, isAdminTestReport ? 'ADMIN TEST REPORT' : `REPORT REF ${referenceLabel}`, MARGIN + 12, 154, 8.2, colors.white, true);
-      drawQr(page, PAGE_WIDTH - MARGIN - 82, 48, 72);
+      drawQr(page, PAGE_WIDTH - MARGIN - 54 - 5, 22, 54);
 
       fillRect(page, MARGIN, 205, CONTENT_WIDTH, 302, colors.white);
       strokeRect(page, MARGIN, 205, CONTENT_WIDTH, 302, colors.slate200, 0.8);

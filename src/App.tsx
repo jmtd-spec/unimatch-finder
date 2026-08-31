@@ -3077,7 +3077,11 @@ export default function App() {
         fillRect(page, PAGE_WIDTH - MARGIN - 62, top + 12, 49, 28, colors.slate100);
         drawText(page, `${Math.round(match.score)}%`, PAGE_WIDTH - MARGIN - 50, top + 31, 12.5, colors.navy, true);
 
-        drawWrappedText(page, match.name, MARGIN + 18, top + 54, 360, 12.2, colors.navy, true, 2, 14.8);
+        // Keep long programme titles inside the left content column so they never collide
+        // with the official-link / tuition panel on the right. The width is intentionally
+        // conservative because the lightweight PDF width estimator is narrower than
+        // Helvetica-Bold for some strings.
+        drawWrappedText(page, match.name, MARGIN + 18, top + 54, 300, 12.2, colors.navy, true, 2, 14.8);
         if (match.universityName) {
           drawLinkText(page, match.universityName, MARGIN + 18, top + 83, 360, officialUrl, 8.6, true, 1);
         }

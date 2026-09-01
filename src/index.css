@@ -8,6 +8,29 @@ body {
   font-family: ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Main University Match header branding */
+header.sticky > div > div:first-child {
+  width: 118px;
+  min-width: 118px;
+  height: 56px;
+  background-image: url('/university-match-logo.png');
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: contain;
+}
+
+header.sticky > div > div:first-child > * {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  header.sticky > div > div:first-child {
+    width: 88px;
+    min-width: 88px;
+    height: 50px;
+  }
+}
+
 .form-control {
   width: 100%;
   border-radius: 0.5rem;

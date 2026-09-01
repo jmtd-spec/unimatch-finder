@@ -8,69 +8,117 @@ body {
   font-family: ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Main University Match header branding */
-header.sticky > div > div:first-child {
-  width: 84px;
-  min-width: 84px;
-  height: 60px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
+/* University Match brand in the main sticky header. Keep this CSS-only so it
+   renders even when inline scripts are blocked by the browser/CSP. */
+header.sticky {
+  overflow: visible;
 }
 
-/* Hide only the original globe/text nodes. The real UM <img> injected in index.html stays visible. */
-header.sticky > div > div:first-child > div {
+header.sticky > div {
+  overflow: visible;
+}
+
+header.sticky > div > div:first-child {
+  position: relative;
+  width: 118px;
+  min-width: 118px;
+  height: 64px;
+  display: block;
+  overflow: visible;
+}
+
+/* Hide the old globe + DIGITAL ACADEMY INTELLIGENCE nodes only. */
+header.sticky > div > div:first-child > * {
   display: none !important;
 }
 
+/* Render the approved University Match shield directly from the public asset. */
+header.sticky > div > div:first-child::before {
+  content: "";
+  position: absolute;
+  z-index: 80;
+  left: 0;
+  top: 3px;
+  width: 102px;
+  height: 112px;
+  background: url('/university-match-logo.png') center / contain no-repeat;
+  filter: drop-shadow(0 8px 14px rgba(7, 28, 47, 0.18));
+  pointer-events: none;
+}
+
+/* If the fallback JS-created image is present, keep it hidden so there is only one logo. */
 header.sticky img[data-university-match-header-logo] {
-  display: block !important;
-  width: 58px !important;
-  height: 58px !important;
-  object-fit: contain;
-  flex: 0 0 auto;
+  display: none !important;
 }
 
-/* Restore the three visual cues in the hero benefits row. */
-main .mt-6.flex.flex-wrap.items-center.justify-center > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
+/* Keep the small hero pills clean, as in the premium reference. */
 main .mt-6.flex.flex-wrap.items-center.justify-center > span::before {
-  display: inline-flex;
-  width: 1.05rem;
-  height: 1.05rem;
-  align-items: center;
+  content: none !important;
+  display: none !important;
+}
+
+/* Premium pictograms for the three "how it works" cards. */
+section#how-it-works > div {
+  position: relative;
+  min-height: 128px;
+  padding-left: 92px !important;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
+}
+
+section#how-it-works > div::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  transform: translateY(-50%);
   border-radius: 9999px;
-  background: #d9a441;
-  color: #071c2f;
-  font-size: 0.68rem;
-  font-weight: 900;
-  line-height: 1;
-  content: "✓";
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 30px 30px;
 }
 
-main .mt-6.flex.flex-wrap.items-center.justify-center > span:nth-child(2)::before {
-  content: "◎";
+section#how-it-works > div:nth-child(1)::before {
+  background-color: #e8f8f1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059a68' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21a8 8 0 0 0-16 0'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E");
 }
 
-main .mt-6.flex.flex-wrap.items-center.justify-center > span:nth-child(3)::before {
-  content: "✦";
+section#how-it-works > div:nth-child(2)::before {
+  background-color: #eaf3ff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232d67b1' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M5 6h14M3 18h18'/%3E%3Cpath d='M7 6 3.5 13h7L7 6Zm10 0-3.5 7h7L17 6Z'/%3E%3C/svg%3E");
+}
+
+section#how-it-works > div:nth-child(3)::before {
+  background-color: #f1edff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236041c7' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 10 9-5 9 5-9 5-9-5Z'/%3E%3Cpath d='M7 12.5V17c3 2 7 2 10 0v-4.5M21 10v6'/%3E%3C/svg%3E");
 }
 
 @media (max-width: 640px) {
   header.sticky > div > div:first-child {
-    width: 72px;
-    min-width: 72px;
-    height: 56px;
+    width: 78px;
+    min-width: 78px;
+    height: 60px;
   }
 
-  header.sticky img[data-university-match-header-logo] {
-    width: 52px !important;
-    height: 52px !important;
+  header.sticky > div > div:first-child::before {
+    width: 70px;
+    height: 78px;
+    top: 4px;
+  }
+
+  section#how-it-works > div {
+    min-height: 112px;
+    padding-left: 78px !important;
+  }
+
+  section#how-it-works > div::before {
+    left: 16px;
+    width: 46px;
+    height: 46px;
+    background-size: 26px 26px;
   }
 }
 

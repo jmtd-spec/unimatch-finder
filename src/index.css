@@ -8,8 +8,7 @@ body {
   font-family: ui-sans-serif, system-ui, sans-serif;
 }
 
-/* University Match brand in the main sticky header. Keep this CSS-only so it
-   renders even when inline scripts are blocked by the browser/CSP. */
+/* University Match brand in the main sticky header. */
 header.sticky {
   overflow: visible;
 }
@@ -23,35 +22,32 @@ header.sticky > div > div:first-child {
   width: 118px;
   min-width: 118px;
   height: 64px;
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
   overflow: visible;
 }
 
-/* Hide the old globe + DIGITAL ACADEMY INTELLIGENCE nodes only. */
-header.sticky > div > div:first-child > * {
+/* Hide only the original React globe/text wrappers. */
+header.sticky > div > div:first-child > div {
   display: none !important;
 }
 
-/* Render the approved University Match shield directly from the public asset. */
-header.sticky > div > div:first-child::before {
-  content: "";
+/* Show the actual image injected by index.html. */
+header.sticky img[data-university-match-header-logo] {
+  display: block !important;
   position: absolute;
   z-index: 80;
   left: 0;
   top: 3px;
-  width: 102px;
-  height: 112px;
-  background: url('/university-match-logo.png') center / contain no-repeat;
+  width: 102px !important;
+  height: 112px !important;
+  object-fit: contain;
   filter: drop-shadow(0 8px 14px rgba(7, 28, 47, 0.18));
   pointer-events: none;
 }
 
-/* If the fallback JS-created image is present, keep it hidden so there is only one logo. */
-header.sticky img[data-university-match-header-logo] {
-  display: none !important;
-}
-
-/* Keep the small hero pills clean, as in the premium reference. */
+/* Keep the small hero pills clean. */
 main .mt-6.flex.flex-wrap.items-center.justify-center > span::before {
   content: none !important;
   display: none !important;
@@ -103,9 +99,9 @@ section#how-it-works > div:nth-child(3)::before {
     height: 60px;
   }
 
-  header.sticky > div > div:first-child::before {
-    width: 70px;
-    height: 78px;
+  header.sticky img[data-university-match-header-logo] {
+    width: 70px !important;
+    height: 78px !important;
     top: 4px;
   }
 

@@ -14,7 +14,7 @@
       content="Match your profile with the right universities in Europe using academic fit, affordability, and admissions readiness."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/Logo.png" />
+    <meta property="og:image" content="/university-match-logo.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="University Match" />
     <meta
@@ -22,7 +22,7 @@
       content="Compare your academic profile with Europe university pathways and admissions fit."
     />
     <title>University Match | Study Pathways to Europe</title>
-    <link rel="icon" type="image/png" href="/Logo.png" />
+    <link rel="icon" type="image/png" href="/university-match-logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -33,5 +33,40 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      (() => {
+        const renderHeaderLogo = () => {
+          const header = document.querySelector('header.sticky');
+          const headerRow = header?.firstElementChild;
+          const brandSlot = headerRow?.firstElementChild;
+          if (!brandSlot || brandSlot.querySelector('[data-university-match-header-logo]')) return;
+
+          brandSlot.innerHTML = '';
+          brandSlot.style.width = '84px';
+          brandSlot.style.minWidth = '84px';
+          brandSlot.style.height = '60px';
+          brandSlot.style.display = 'flex';
+          brandSlot.style.alignItems = 'center';
+          brandSlot.style.justifyContent = 'flex-start';
+          brandSlot.style.backgroundImage = 'none';
+
+          const logo = document.createElement('img');
+          logo.src = '/university-match-logo.png';
+          logo.alt = 'University Match';
+          logo.setAttribute('data-university-match-header-logo', 'true');
+          logo.style.width = '58px';
+          logo.style.height = '58px';
+          logo.style.objectFit = 'contain';
+          logo.style.display = 'block';
+          brandSlot.appendChild(logo);
+        };
+
+        const observer = new MutationObserver(renderHeaderLogo);
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+        window.addEventListener('DOMContentLoaded', renderHeaderLogo);
+        window.addEventListener('load', renderHeaderLogo);
+        setTimeout(renderHeaderLogo, 100);
+      })();
+    </script>
   </body>
 </html>

@@ -10,24 +10,67 @@ body {
 
 /* Main University Match header branding */
 header.sticky > div > div:first-child {
-  width: 118px;
-  min-width: 118px;
-  height: 56px;
-  background-image: url('/university-match-logo.png');
-  background-repeat: no-repeat;
-  background-position: left center;
-  background-size: contain;
+  width: 84px;
+  min-width: 84px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
 }
 
-header.sticky > div > div:first-child > * {
+/* Hide only the original globe/text nodes. The real UM <img> injected in index.html stays visible. */
+header.sticky > div > div:first-child > div {
   display: none !important;
+}
+
+header.sticky img[data-university-match-header-logo] {
+  display: block !important;
+  width: 58px !important;
+  height: 58px !important;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+/* Restore the three visual cues in the hero benefits row. */
+main .mt-6.flex.flex-wrap.items-center.justify-center > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+main .mt-6.flex.flex-wrap.items-center.justify-center > span::before {
+  display: inline-flex;
+  width: 1.05rem;
+  height: 1.05rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #d9a441;
+  color: #071c2f;
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1;
+  content: "✓";
+}
+
+main .mt-6.flex.flex-wrap.items-center.justify-center > span:nth-child(2)::before {
+  content: "◎";
+}
+
+main .mt-6.flex.flex-wrap.items-center.justify-center > span:nth-child(3)::before {
+  content: "✦";
 }
 
 @media (max-width: 640px) {
   header.sticky > div > div:first-child {
-    width: 88px;
-    min-width: 88px;
-    height: 50px;
+    width: 72px;
+    min-width: 72px;
+    height: 56px;
+  }
+
+  header.sticky img[data-university-match-header-logo] {
+    width: 52px !important;
+    height: 52px !important;
   }
 }
 

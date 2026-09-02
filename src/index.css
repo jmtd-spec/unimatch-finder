@@ -126,6 +126,7 @@ section#how-it-works > div:nth-child(3)::before {
 /* Make the main match button easier to notice. Colour only. */
 main form button[type="submit"] {
   background-color: #0b5fae !important;
+  font-size: 18px !important;
 }
 
 main form button[type="submit"]:hover:not(:disabled) {

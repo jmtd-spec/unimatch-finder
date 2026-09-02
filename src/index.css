@@ -47,6 +47,26 @@ header.sticky img[data-university-match-header-logo] {
   pointer-events: none;
 }
 
+/* Make the EN/FR switch instantly recognisable. Applies to the main site and legal pages. */
+button[aria-label="English"],
+button[aria-label="Français"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+button[aria-label="English"]::before {
+  content: "🇬🇧";
+  font-size: 0.95em;
+  line-height: 1;
+}
+
+button[aria-label="Français"]::before {
+  content: "🇫🇷";
+  font-size: 0.95em;
+  line-height: 1;
+}
+
 /* Keep the small hero pills clean. */
 main .mt-6.flex.flex-wrap.items-center.justify-center > span::before {
   content: none !important;

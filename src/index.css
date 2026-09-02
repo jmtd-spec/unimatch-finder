@@ -123,18 +123,22 @@ section#how-it-works > div:nth-child(3)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236041c7' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 10 9-5 9 5-9 5-9-5Z'/%3E%3Cpath d='M7 12.5V17c3 2 7 2 10 0v-4.5M21 10v6'/%3E%3C/svg%3E");
 }
 
-/* Make the main match button easier to notice. Colour only. */
+/* Make the main match button easier to notice: vivid, flat and crisp. */
 main form button[type="submit"] {
-  background-color: #0b5fae !important;
+  background-color: #0866c6 !important;
   font-size: 18px !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
 }
 
 main form button[type="submit"]:hover:not(:disabled) {
-  background-color: #084b8a !important;
+  background-color: #0754a3 !important;
 }
 
 main form button[type="submit"]:disabled {
-  background-color: #4f7eaa !important;
+  background-color: #2f7fca !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
 }
 
 @media (max-width: 640px) {

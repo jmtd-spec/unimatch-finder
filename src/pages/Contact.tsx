@@ -36,7 +36,7 @@ export default function Contact() {
           <p className="text-xl font-bold text-[#071c2f]">{isFr ? 'Nous sommes là pour vous aider.' : 'We’re here to help.'}</p>
           <p className="mx-auto mt-3 max-w-xl leading-7 text-slate-600">
             {isFr
-              ? 'Pour une demande générale, contactez-nous directement. Pour une question concernant votre rapport University Match, votre compte ou notre service, utilisez notre adresse d’assistance.'
+              ? 'Pour toute demande générale, contactez-nous directement. Pour toute question relative à votre rapport University Match, votre compte ou nos services, veuillez utiliser notre adresse d’assistance.'
               : 'For general inquiries, contact us directly. For questions about your University Match report, your account, or our service, please use our support address.'}
           </p>
 
@@ -55,7 +55,7 @@ export default function Contact() {
             </div>
           </div>
 
-          <p className="mt-6 text-sm text-slate-500">{isFr ? 'Nous nous efforçons de répondre sous 1 à 2 jours ouvrés.' : 'We aim to respond within 1–2 business days.'}</p>
+          <p className="mt-6 text-sm text-slate-500">{isFr ? 'Nous nous efforçons de vous répondre sous 24 à 48 heures ouvrées.' : 'We aim to respond within 1–2 business days.'}</p>
         </section>
       </div>
     </main>

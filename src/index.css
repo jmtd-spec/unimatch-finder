@@ -131,7 +131,7 @@ header.sticky + main {
 header.sticky + main::before {
   content: "Results based on your current profile • The universities shown match your academic information.";
   display: block;
-  height: 20px;
+  height: 28px;
   margin-top: -20px;
   overflow: hidden;
   white-space: nowrap;
@@ -139,9 +139,9 @@ header.sticky + main::before {
   border-bottom: 1px solid rgba(200, 155, 60, 0.55);
   background: #071c2f;
   color: #ffffff;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 18px;
+  line-height: 26px;
   letter-spacing: 0.02em;
   text-indent: 100%;
   animation: university-match-ticker 18s linear infinite;
@@ -204,7 +204,9 @@ main form button[type="submit"]:disabled {
   }
 
   header.sticky + main::before {
-    font-size: 10px;
+    height: 26px;
+    font-size: 12px;
+    line-height: 24px;
     animation-duration: 15s;
   }
 }

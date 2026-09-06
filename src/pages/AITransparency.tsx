@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { getPreferredLegalLocale, rememberLegalLocale, type LegalLocale } from './legalLocale'
 
-const supportEmail = 'studygo.europe@gmail.com'
+const supportEmail = 'support@universitymatch.eu'
 
 export default function AITransparency() {
   const [locale, setLocale] = useState<LegalLocale>(getPreferredLegalLocale)

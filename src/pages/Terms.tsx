@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { getPreferredLegalLocale, rememberLegalLocale, type LegalLocale } from './legalLocale'
 
-const supportEmail = 'studygo.europe@gmail.com'
+const contactEmail = 'contact@universitymatch.eu'
 
 export default function Terms() {
   const [locale, setLocale] = useState<LegalLocale>(getPreferredLegalLocale)
@@ -59,7 +59,7 @@ export default function Terms() {
 
             <section><h2 className="text-xl font-bold text-[#071c2f]">10. {isFr ? 'Modifications des présentes Conditions' : 'Changes to these Terms'}</h2><p>{isFr ? 'Nous pouvons mettre à jour les présentes Conditions lorsque notre service, notre technologie ou nos obligations légales évoluent. La version la plus récente sera publiée sur le site avec sa date de mise à jour.' : 'We may update these Terms when our service, technology, or legal obligations change. The latest version will be published on the website with its update date.'}</p></section>
 
-            <section><h2 className="text-xl font-bold text-[#071c2f]">11. Contact</h2><p>{isFr ? 'Pour toute question concernant les présentes Conditions ou University Match en tant que produit de Digital Academy Intelligence, écrivez à ' : 'Questions about these Terms or about University Match as a Digital Academy Intelligence product can be sent to '}<a className="font-semibold text-[#071c2f] underline decoration-[#c89b3c] underline-offset-4" href={`mailto:${supportEmail}`}>{supportEmail}</a>.</p></section>
+            <section><h2 className="text-xl font-bold text-[#071c2f]">11. Contact</h2><p>{isFr ? 'Pour toute question concernant les présentes Conditions ou University Match en tant que produit de Digital Academy Intelligence, écrivez à ' : 'Questions about these Terms or about University Match as a Digital Academy Intelligence product can be sent to '}<a className="font-semibold text-[#071c2f] underline decoration-[#c89b3c] underline-offset-4" href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p></section>
           </div>
         </article>
       </div>

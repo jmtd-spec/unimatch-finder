@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { getPreferredLegalLocale, rememberLegalLocale, type LegalLocale } from './legalLocale'
 
-const supportEmail = 'studygo.europe@gmail.com'
+const contactEmail = 'contact@universitymatch.eu'
+const supportEmail = 'support@universitymatch.eu'
 
 export default function Contact() {
   const [locale, setLocale] = useState<LegalLocale>(getPreferredLegalLocale)
@@ -35,15 +36,23 @@ export default function Contact() {
           <p className="text-xl font-bold text-[#071c2f]">{isFr ? 'Nous sommes là pour vous aider.' : 'We’re here to help.'}</p>
           <p className="mx-auto mt-3 max-w-xl leading-7 text-slate-600">
             {isFr
-              ? 'Vous avez une question concernant votre rapport University Match, votre compte ou notre service ? Notre équipe d’assistance est disponible pour vous aider.'
-              : 'Have a question about your University Match report, your account, or our service? Our support team is available to assist you.'}
+              ? 'Pour une demande générale, contactez-nous directement. Pour une question concernant votre rapport University Match, votre compte ou notre service, utilisez notre adresse d’assistance.'
+              : 'For general enquiries, contact us directly. For questions about your University Match report, your account, or our service, use our support address.'}
           </p>
 
-          <div className="mx-auto mt-8 max-w-lg rounded-2xl border border-slate-200 bg-slate-50 px-6 py-5">
-            <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#a9781e]">{isFr ? 'Assistance' : 'Support'}</div>
-            <a href={`mailto:${supportEmail}`} className="mt-2 inline-block text-base font-semibold text-[#071c2f] underline decoration-[#c89b3c] underline-offset-4">
-              {supportEmail}
-            </a>
+          <div className="mx-auto mt-8 grid max-w-2xl gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-6 py-5">
+              <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#a9781e]">{isFr ? 'Contact général' : 'General contact'}</div>
+              <a href={`mailto:${contactEmail}`} className="mt-2 inline-block text-base font-semibold text-[#071c2f] underline decoration-[#c89b3c] underline-offset-4">
+                {contactEmail}
+              </a>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-6 py-5">
+              <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#a9781e]">{isFr ? 'Assistance' : 'Support'}</div>
+              <a href={`mailto:${supportEmail}`} className="mt-2 inline-block text-base font-semibold text-[#071c2f] underline decoration-[#c89b3c] underline-offset-4">
+                {supportEmail}
+              </a>
+            </div>
           </div>
 
           <p className="mt-6 text-sm text-slate-500">{isFr ? 'Nous nous efforçons de répondre sous 1 à 2 jours ouvrés.' : 'We aim to respond within 1–2 business days.'}</p>

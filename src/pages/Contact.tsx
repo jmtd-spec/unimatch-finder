@@ -37,7 +37,7 @@ export default function Contact() {
           <p className="mx-auto mt-3 max-w-xl leading-7 text-slate-600">
             {isFr
               ? 'Pour une demande générale, contactez-nous directement. Pour une question concernant votre rapport University Match, votre compte ou notre service, utilisez notre adresse d’assistance.'
-              : 'For general enquiries, contact us directly. For questions about your University Match report, your account, or our service, use our support address.'}
+              : 'For general inquiries, contact us directly. For questions about your University Match report, your account, or our service, please use our support address.'}
           </p>
 
           <div className="mx-auto mt-8 grid max-w-2xl gap-4 sm:grid-cols-2">

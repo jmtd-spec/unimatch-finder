@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { getPreferredLegalLocale, rememberLegalLocale, type LegalLocale } from './legalLocale'
 
-const supportEmail = 'studygo.europe@gmail.com'
+const contactEmail = 'contact@universitymatch.eu'
 
 export default function PrivacyPolicy() {
   const [locale, setLocale] = useState<LegalLocale>(getPreferredLegalLocale)
@@ -58,7 +58,7 @@ export default function PrivacyPolicy() {
 
             <section><h2 className="text-xl font-bold text-[#071c2f]">9. {isFr ? 'Modifications de la présente politique' : 'Changes to this policy'}</h2><p>{isFr ? 'Nous pouvons mettre à jour la présente Politique de confidentialité lorsque University Match, notre technologie ou les exigences légales évoluent. La version la plus récente sera publiée sur ce site avec sa date de mise à jour.' : 'We may update this Privacy Policy as University Match, our technology, or legal requirements change. The latest version will be published on this website with its update date.'}</p></section>
 
-            <section><h2 className="text-xl font-bold text-[#071c2f]">10. Contact</h2><p>{isFr ? 'Pour toute question ou demande relative à la confidentialité concernant University Match, contactez Digital Academy Intelligence à ' : 'For privacy questions or requests concerning University Match, contact Digital Academy Intelligence at '}<a className="font-semibold text-[#071c2f] underline decoration-[#c89b3c] underline-offset-4" href={`mailto:${supportEmail}`}>{supportEmail}</a>.</p></section>
+            <section><h2 className="text-xl font-bold text-[#071c2f]">10. Contact</h2><p>{isFr ? 'Pour toute question ou demande relative à la confidentialité concernant University Match, contactez Digital Academy Intelligence à ' : 'For privacy questions or requests concerning University Match, contact Digital Academy Intelligence at '}<a className="font-semibold text-[#071c2f] underline decoration-[#c89b3c] underline-offset-4" href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p></section>
           </div>
         </article>
       </div>

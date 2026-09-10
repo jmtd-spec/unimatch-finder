@@ -98,6 +98,29 @@ const LANGUAGES = new Set<LanguageRequirement>([
 ]);
 const LOCALES = new Set<Locale>(['en', 'fr']);
 
+type PreferredStudyLanguage =
+  | 'Any'
+  | 'English'
+  | 'French'
+  | 'German'
+  | 'Spanish'
+  | 'Italian'
+  | 'Portuguese'
+  | 'Dutch';
+
+const PREFERRED_STUDY_LANGUAGES = new Set<PreferredStudyLanguage>([
+  'Any',
+  'English',
+  'French',
+  'German',
+  'Spanish',
+  'Italian',
+  'Portuguese',
+  'Dutch',
+]);
+
+const MAX_PREFERRED_STUDY_LANGUAGES = 3;
+
 type SecureMatchProfile = {
   studentName: string;
   selectedCountry: string;
@@ -108,6 +131,7 @@ type SecureMatchProfile = {
   fieldOfInterest: string;
   desiredFields: string[];
   studentLanguage: LanguageRequirement;
+  preferredLanguages: PreferredStudyLanguage[];
   locale: Locale;
 };
 
@@ -133,6 +157,36 @@ const asShortString = (
   }
 
   return trimmed;
+};
+
+const canonicalizePreferredLanguages = (
+  value: unknown,
+): PreferredStudyLanguage[] => {
+  // Backward compatibility for profiles created before the language filter.
+  if (value == null) return ['Any'];
+  if (!Array.isArray(value)) throw new Error('Invalid preferredLanguages');
+
+  const unique = [...new Set(
+    value.map((language) =>
+      asShortString(language, 32, 'preferredLanguage') as PreferredStudyLanguage
+    ),
+  )];
+
+  if (!unique.length) return ['Any'];
+
+  for (const language of unique) {
+    if (!PREFERRED_STUDY_LANGUAGES.has(language)) {
+      throw new Error('Invalid preferredLanguage');
+    }
+  }
+
+  if (unique.includes('Any')) return ['Any'];
+
+  if (unique.length > MAX_PREFERRED_STUDY_LANGUAGES) {
+    throw new Error('preferredLanguages must contain at most 3 items');
+  }
+
+  return unique;
 };
 
 const canonicalizeProfile = (value: unknown): SecureMatchProfile => {
@@ -173,6 +227,7 @@ const canonicalizeProfile = (value: unknown): SecureMatchProfile => {
     fieldOfInterest: asShortString(input.fieldOfInterest, 120, 'fieldOfInterest'),
     desiredFields,
     studentLanguage,
+    preferredLanguages: canonicalizePreferredLanguages(input.preferredLanguages),
     locale,
   };
 };
@@ -213,6 +268,20 @@ const canonicalProfileJson = (profile: SecureMatchProfile) => JSON.stringify({
   fieldOfInterest: profile.fieldOfInterest,
   desiredFields: profile.desiredFields,
   studentLanguage: profile.studentLanguage,
+  preferredLanguages: profile.preferredLanguages,
+  locale: profile.locale,
+});
+
+const legacyCanonicalProfileJson = (profile: SecureMatchProfile) => JSON.stringify({
+  studentName: profile.studentName,
+  selectedCountry: profile.selectedCountry,
+  targetLevel: profile.targetLevel,
+  selectedQualType: profile.selectedQualType,
+  gradeScale: profile.gradeScale,
+  rawGrade: profile.rawGrade,
+  fieldOfInterest: profile.fieldOfInterest,
+  desiredFields: profile.desiredFields,
+  studentLanguage: profile.studentLanguage,
   locale: profile.locale,
 });
 
@@ -238,15 +307,32 @@ const verifyCheckoutRef = async (
   if (!match) return false;
 
   const [, nonce, signatureText] = match;
-  const payload = `${nonce}\n${canonicalProfileJson(profile)}`;
   const key = await importSigningKey();
+  const signature = base64UrlDecode(signatureText);
 
   try {
+    const currentPayload = `${nonce}\n${canonicalProfileJson(profile)}`;
+    const currentValid = await crypto.subtle.verify(
+      'HMAC',
+      key,
+      signature,
+      encoder.encode(currentPayload),
+    );
+
+    if (currentValid) return true;
+
+    // Old checkout references did not include preferredLanguages. Accept that
+    // legacy shape only when no language filter is being requested.
+    if (profile.preferredLanguages.length !== 1 || profile.preferredLanguages[0] !== 'Any') {
+      return false;
+    }
+
+    const legacyPayload = `${nonce}\n${legacyCanonicalProfileJson(profile)}`;
     return await crypto.subtle.verify(
       'HMAC',
       key,
-      base64UrlDecode(signatureText),
-      encoder.encode(payload),
+      signature,
+      encoder.encode(legacyPayload),
     );
   } catch {
     return false;
@@ -351,6 +437,112 @@ const buildAcademicOrFilter = (
     .join(',');
 };
 
+const normalizeStudyLanguageText = (value: unknown): string => {
+  if (value == null) return '';
+
+  if (Array.isArray(value)) {
+    return value.map((item) => normalizeStudyLanguageText(item)).join(' ');
+  }
+
+  if (typeof value === 'object') {
+    return Object.values(value as Record<string, unknown>)
+      .map((item) => normalizeStudyLanguageText(item))
+      .join(' ');
+  }
+
+  return String(value)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+};
+
+const STUDY_LANGUAGE_ALIASES: Record<Exclude<PreferredStudyLanguage, 'Any'>, string[]> = {
+  English: ['english', 'anglais', 'en'],
+  French: ['french', 'francais', 'fr'],
+  German: ['german', 'deutsch', 'allemand', 'de'],
+  Spanish: ['spanish', 'espanol', 'espagnol', 'es'],
+  Italian: ['italian', 'italiano', 'italien', 'it'],
+  Portuguese: ['portuguese', 'portugues', 'portugais', 'pt'],
+  Dutch: ['dutch', 'nederlands', 'neerlandais', 'nl'],
+};
+
+const languageValueMatches = (
+  value: unknown,
+  preferredLanguages: PreferredStudyLanguage[],
+) => {
+  if (preferredLanguages.includes('Any')) return true;
+
+  const normalized = normalizeStudyLanguageText(value);
+  if (!normalized) return false;
+
+  const tokens = new Set(normalized.split(' ').filter(Boolean));
+
+  return preferredLanguages.some((language) => {
+    if (language === 'Any') return true;
+
+    return STUDY_LANGUAGE_ALIASES[language].some((alias) => {
+      const normalizedAlias = normalizeStudyLanguageText(alias);
+      return normalizedAlias.length <= 2
+        ? tokens.has(normalizedAlias)
+        : normalized.includes(normalizedAlias);
+    });
+  });
+};
+
+const getDetectedPreferredLanguages = (
+  row: CatalogueProgramRow,
+): Exclude<PreferredStudyLanguage, 'Any'>[] => {
+  const values = [
+    row.study_language,
+    ...(row.offerings ?? []).map((offering) => offering.study_language),
+  ];
+
+  const detected: Exclude<PreferredStudyLanguage, 'Any'>[] = [];
+
+  for (const language of [
+    'English',
+    'French',
+    'German',
+    'Spanish',
+    'Italian',
+    'Portuguese',
+    'Dutch',
+  ] as const) {
+    if (values.some((value) => languageValueMatches(value, [language]))) {
+      detected.push(language);
+    }
+  }
+
+  return detected;
+};
+
+const prepareRowForPreferredLanguages = (
+  row: CatalogueProgramRow,
+  preferredLanguages: PreferredStudyLanguage[],
+): CatalogueProgramRow | null => {
+  if (preferredLanguages.includes('Any')) return row;
+
+  const rowMatches = languageValueMatches(row.study_language, preferredLanguages);
+  const offerings = row.offerings ?? [];
+  const matchingOfferings = offerings.filter((offering) =>
+    languageValueMatches(offering.study_language, preferredLanguages)
+  );
+
+  if (!rowMatches && matchingOfferings.length === 0) return null;
+
+  if (matchingOfferings.length > 0) {
+    return {
+      ...row,
+      offerings: matchingOfferings,
+    };
+  }
+
+  return row;
+};
+
 const fetchUniversityPool = async (
   profile: SecureMatchProfile,
 ): Promise<UniversityRecord[]> => {
@@ -406,9 +598,21 @@ const fetchUniversityPool = async (
   const mappedPrograms: UniversityRecord[] = [];
   const seenProgrammeKeys = new Set<string>();
 
-  for (const row of (data ?? []) as CatalogueProgramRow[]) {
+  for (const rawRow of (data ?? []) as CatalogueProgramRow[]) {
+    const row = prepareRowForPreferredLanguages(
+      rawRow,
+      profile.preferredLanguages,
+    );
+    if (!row) continue;
+
     const mapped = mapCatalogueProgram(row);
     if (!mapped) continue;
+
+    const detectedLanguages = getDetectedPreferredLanguages(row);
+    const displayLanguage =
+      mapped.languageRequirement === 'Other' && detectedLanguages.length
+        ? detectedLanguages[0]
+        : mapped.languageRequirement;
 
     const programmeKey = [
       row.primary_provider_id ?? normalizeUniversityLookupKey(
@@ -429,7 +633,7 @@ const fetchUniversityPool = async (
       country: mapped.country,
       city: mapped.city,
       degreeLevel: mapped.degreeLevel,
-      languageRequirement: mapped.languageRequirement,
+      languageRequirement: displayLanguage as LanguageRequirement,
       fieldArea: mapped.fieldArea,
       requiredGrade: mapped.requiredGrade,
       tuition: mapped.tuition,

@@ -226,6 +226,41 @@ const translations = {
   },
 } as const;
 
+const PRIMARY_FIELD_LABELS_FR: Record<string, string> = {
+  'Computer Science': 'Informatique',
+  'Artificial Intelligence': 'Intelligence artificielle',
+  'Data Science': 'Science des données',
+  'Cybersecurity': 'Cybersécurité',
+  'Software Engineering': 'Génie logiciel',
+  'Information Technology': 'Technologies de l’information',
+  'Business Administration': 'Administration des affaires',
+  'Finance': 'Finance',
+  'Economics': 'Économie',
+  'Accounting': 'Comptabilité',
+  'Marketing': 'Marketing',
+  'Management': 'Gestion',
+  'Mechanical Engineering': 'Génie mécanique',
+  'Electrical Engineering': 'Génie électrique',
+  'Civil Engineering': 'Génie civil',
+  'Chemical Engineering': 'Génie chimique',
+  'Biomedical Engineering': 'Génie biomédical',
+  'Medicine': 'Médecine',
+  'Nursing': 'Sciences infirmières',
+  'Pharmacy': 'Pharmacie',
+  'Public Health': 'Santé publique',
+  'Psychology': 'Psychologie',
+  'Law': 'Droit',
+  'International Relations': 'Relations internationales',
+  'Political Science': 'Science politique',
+  'Education': 'Éducation',
+  'Architecture': 'Architecture',
+  'Environmental Science': 'Sciences de l’environnement',
+  'Biology': 'Biologie',
+  'Chemistry': 'Chimie',
+  'Physics': 'Physique',
+  'Mathematics': 'Mathématiques',
+};
+
 const COUNTRIES: CountryOption[] = [
   {
     id: 'ng',
@@ -1539,6 +1574,14 @@ export default function App() {
     [fieldOfInterest],
   );
 
+  const getAcademicFieldDisplayLabel = (value: string) => {
+    if (locale !== 'fr' || !value) return value;
+
+    return PRIMARY_FIELD_LABELS_FR[value]
+      ?? getDesiredFieldOptions(fieldOfInterest).find((option) => option.value === value)?.labelFr
+      ?? value;
+  };
+
   const toggleDesiredField = (value: string) => {
     setDesiredFields((current) => {
       if (current.includes(value)) {
@@ -2831,7 +2874,7 @@ export default function App() {
 
     const safeAcademicResult = rawGrade || (locale === 'fr' ? 'Non renseigné' : 'Not provided');
     const targetLevelLabel = targetLevel === 'undergraduate' ? t.undergrad : t.postgrad;
-    const desiredFieldLabel = desiredFields.length > 0 ? desiredFields.join(', ') : fieldOfInterest;
+    const desiredFieldLabel = desiredFields.length > 0 ? desiredFields.map(getAcademicFieldDisplayLabel).join(', ') : getAcademicFieldDisplayLabel(fieldOfInterest);
     const generatedLabel = reportGeneratedAt || new Date().toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
     const referenceLabel = reportReferenceCode || (locale === 'fr' ? 'Non disponible' : 'Not available');
     const isAdminTestReport = isAdmin && !isUnlocked;
@@ -2943,7 +2986,7 @@ export default function App() {
       profileMetric(locale === 'fr' ? 'Qualification' : 'Qualification', selectedQualification?.name ?? (locale === 'fr' ? 'Non renseignée' : 'Not provided'), leftX, 385);
       profileMetric(locale === 'fr' ? 'Niveau visé' : 'Target level', targetLevelLabel, leftX, 443);
 
-      profileMetric(locale === 'fr' ? 'Domaine principal' : 'Primary field', fieldOfInterest || (locale === 'fr' ? 'Non renseigné' : 'Not provided'), rightX, 269);
+      profileMetric(locale === 'fr' ? 'Domaine principal' : 'Primary field', getAcademicFieldDisplayLabel(fieldOfInterest) || (locale === 'fr' ? 'Non renseigné' : 'Not provided'), rightX, 269);
       profileMetric(locale === 'fr' ? 'Domaines souhaités' : 'Desired fields', desiredFieldLabel || (locale === 'fr' ? 'Non renseignés' : 'Not provided'), rightX, 327);
       profileMetric(locale === 'fr' ? 'Langue du diplôme' : 'Qualification language', selectedQualification?.language ?? (locale === 'fr' ? 'Non renseignée' : 'Not provided'), rightX, 385);
       profileMetric(locale === 'fr' ? 'Généré le' : 'Generated', generatedLabel, rightX, 443);
@@ -4133,7 +4176,7 @@ export default function App() {
                     {locale === 'fr' ? 'Domaine' : 'Field'}
                   </div>
                   <div className="mt-1 truncate font-black text-[#071c2f]">
-                    {fieldOfInterest}
+                    {getAcademicFieldDisplayLabel(fieldOfInterest)}
                   </div>
                 </div>
 

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { preferredLanguageFetch } from '../preferredStudyLanguages'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -10,6 +11,9 @@ export const supabase = hasSupabaseConfig
       auth: {
         persistSession: false,
         autoRefreshToken: false,
+      },
+      global: {
+        fetch: preferredLanguageFetch,
       },
     })
   : null

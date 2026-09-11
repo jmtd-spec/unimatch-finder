@@ -1,72 +1,53 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="University Match helps students compare their academic profile against European university pathways and program fit opportunities."
-    />
-    <meta name="theme-color" content="#071c2f" />
-    <meta property="og:title" content="University Match" />
-    <meta
-      property="og:description"
-      content="Match your profile with the right universities in Europe using academic fit, affordability, and admissions readiness."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="/university-match-logo.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="University Match" />
-    <meta
-      name="twitter:description"
-      content="Compare your academic profile with Europe university pathways and admissions fit."
-    />
-    <title>University Match | Study Pathways to Europe</title>
-    <link rel="icon" type="image/png" href="/university-match-logo.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-    <script>
-      (() => {
-        const renderHeaderLogo = () => {
-          const header = document.querySelector('header.sticky');
-          const headerRow = header?.firstElementChild;
-          const brandSlot = headerRow?.firstElementChild;
-          if (!brandSlot || brandSlot.querySelector('[data-university-match-header-logo]')) return;
-
-          brandSlot.innerHTML = '';
-          brandSlot.style.width = '84px';
-          brandSlot.style.minWidth = '84px';
-          brandSlot.style.height = '60px';
-          brandSlot.style.display = 'flex';
-          brandSlot.style.alignItems = 'center';
-          brandSlot.style.justifyContent = 'flex-start';
-          brandSlot.style.backgroundImage = 'none';
-
-          const logo = document.createElement('img');
-          logo.src = '/university-match-logo.png';
-          logo.alt = 'University Match';
-          logo.setAttribute('data-university-match-header-logo', 'true');
-          logo.style.width = '58px';
-          logo.style.height = '58px';
-          logo.style.objectFit = 'contain';
-          logo.style.display = 'block';
-          brandSlot.appendChild(logo);
-        };
-
-        const observer = new MutationObserver(renderHeaderLogo);
-        observer.observe(document.documentElement, { childList: true, subtree: true });
-        window.addEventListener('DOMContentLoaded', renderHeaderLogo);
-        window.addEventListener('load', renderHeaderLogo);
-        setTimeout(renderHeaderLogo, 100);
-      })();
-    </script>
-  </body>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#0b2a45" />
+<title>Student Match — MVP</title>
+<style>
+:root{--navy:#0b2a45;--green:#0b8d6e;--ink:#20364c;--muted:#6c7c8e;--line:#e2e8ef;--soft:#f5f8fa;--white:#fff}*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(180deg,#fff 0,#f7f9fb 55%,#fff 100%)}button,input,select{font:inherit}header{height:74px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:18px;padding:0 5vw;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px}.mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--navy),#126278);display:grid;place-items:center;color:#fff;font-weight:900}.brand strong{display:block;color:var(--navy);font-size:17px}.brand small{color:#788696}.badge{margin-left:auto;background:#edf9f5;border:1px solid #c8ebdf;color:#08795d;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:800}.profile{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font-weight:700;color:var(--navy)}main{max-width:1180px;margin:auto;padding:0 22px}.hero{padding:76px 0 40px;display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center}.eyebrow,.kicker{text-transform:uppercase;letter-spacing:.11em;font-size:11px;font-weight:850;color:var(--green)}h1{font-size:clamp(48px,6vw,76px);line-height:.98;letter-spacing:-.05em;color:var(--navy);margin:18px 0}h1 span{color:var(--green)}.hero p{font-size:18px;line-height:1.65;color:var(--muted);max-width:650px}.actions{display:flex;gap:10px;margin-top:26px}.primary,.secondary,.connect{border:none;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}.primary{background:var(--navy);color:#fff}.secondary{background:#fff;color:var(--navy);border:1px solid var(--line)}.network{min-height:360px;border:1px solid var(--line);border-radius:30px;background:radial-gradient(circle at center,#ddfff5 0,#edf6f6 30%,#f6f8fb 72%);position:relative;overflow:hidden}.network:before,.network:after{content:"";position:absolute;border:1px dashed #bad0d4;border-radius:50%;inset:48px}.network:after{inset:104px}.center{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:154px;height:154px;border-radius:50%;background:var(--navy);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 20px 50px rgba(11,42,69,.22)}.center b{font-size:14px;max-width:110px}.center small{color:#a7eadc;margin-top:5px}.orb{position:absolute;width:56px;height:56px;border-radius:18px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:25px;box-shadow:0 12px 26px rgba(43,69,93,.14)}.o1{top:42px;left:82px}.o2{top:72px;right:62px}.o3{bottom:45px;left:58px}.o4{bottom:38px;right:92px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:30px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px}.stat span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#81909f;font-weight:800}.stat strong{display:block;color:var(--navy);margin-top:4px}.workspace{display:grid;grid-template-columns:205px 1fr;gap:26px;padding:20px 0 70px}.side{background:var(--navy);border-radius:19px;padding:13px;height:max-content;position:sticky;top:92px}.side button{width:100%;border:none;background:transparent;color:#bfd0df;padding:12px;border-radius:10px;text-align:left;font-weight:750;cursor:pointer}.side button.active{background:#fff;color:var(--navy)}.side-note{border-top:1px solid rgba(255,255,255,.13);margin-top:18px;padding:14px 8px 6px;color:#bad7d0;font-size:11px;line-height:1.5}.section-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:16px}.section-head h2{margin:4px 0 0;color:var(--navy);font-size:30px;letter-spacing:-.03em}.count{background:#edf2f6;border-radius:999px;padding:7px 10px;font-size:11px;color:#5e7284}.filters{display:grid;grid-template-columns:1fr 190px 170px;gap:9px;margin-bottom:16px}.filters input,.filters select{width:100%;height:44px;border:1px solid #dfe6ed;background:#fff;border-radius:11px;padding:0 12px;color:#2d4357;outline:none}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 9px 25px rgba(42,65,88,.045);transition:.2s}.card:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(42,65,88,.09)}.top{display:flex;align-items:center;gap:10px}.avatar{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;color:#fff;font-weight:900;background:linear-gradient(135deg,var(--navy),#1c7187)}.card:nth-child(2n) .avatar{background:linear-gradient(135deg,#6d3f8e,#c36a9e)}.card:nth-child(3n) .avatar{background:linear-gradient(135deg,#007b63,#3fb69a)}.top h3{margin:0 0 3px;color:var(--navy)}.top p{margin:0;color:#7b8997;font-size:11px}.study{margin:15px 0 9px;background:#f7f9fb;border-radius:11px;padding:10px}.study b{display:block;color:#1d4c60;font-size:13px}.study span{color:#778696;font-size:11px}.bio{font-size:12px;line-height:1.5;color:#657589}.tags{display:flex;gap:5px;flex-wrap:wrap}.tags span,.goal{font-size:9px;font-weight:750;padding:5px 7px;border-radius:999px;background:#edf6f3;color:#25705e}.goal{background:#f2f0f8;color:#655482}.foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.connect{padding:8px 11px;background:var(--navy);color:#fff;font-size:11px}.connect.connected{background:#eaf8f4;color:#08785c;border:1px solid #c7eadf}.ecosystem{margin:0 0 58px;background:var(--navy);color:#fff;border-radius:23px;padding:30px 34px;display:flex;align-items:center;justify-content:space-between;gap:24px}.ecosystem h2{margin:5px 0 0;font-size:26px}.eco{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.eco span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:9px;padding:9px 11px;font-size:11px}.eco b{display:block;color:#a5e6d9;font-size:8px;margin-top:3px;text-transform:uppercase;letter-spacing:.08em}footer{padding:23px 5vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;color:#7c8996;font-size:11px;background:#fff}.notice{padding:10px 12px;background:#fff8e9;border:1px solid #f0dfb0;border-radius:10px;color:#775c1f;font-size:11px;margin-bottom:14px}.hidden{display:none}@media(max-width:880px){.hero{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.workspace{grid-template-columns:1fr}.side{position:static;display:grid;grid-template-columns:repeat(4,1fr)}.side-note{display:none}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.grid{grid-template-columns:1fr}.ecosystem{display:block}.eco{margin-top:16px;justify-content:flex-start}}@media(max-width:560px){header{padding:0 16px}.badge{display:none}.hero{padding-top:48px}.hero h1{font-size:47px}.hero p{font-size:16px}.actions{flex-direction:column}.filters{grid-template-columns:1fr}.filters input{grid-column:auto}.side button{text-align:center;font-size:11px}.ecosystem{padding:25px}footer{display:block}footer span{display:block;margin:4px 0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="mark">SM</div><div><strong>Student Match</strong><small>by Digital Academy Intelligence</small></div></div>
+  <div class="badge">✦ MVP prototype</div><button class="profile">Demo profile</button>
+</header>
+<main>
+<section class="hero">
+  <div><div class="eyebrow">Global student discovery</div><h1>Find your people.<br><span>Anywhere in the world.</span></h1><p>Discover students by field of study, location and shared interests. Build friendships, study connections and international networks before, during and after university.</p><div class="actions"><button class="primary" onclick="document.querySelector('#discover').scrollIntoView({behavior:'smooth'})">Explore students →</button><button class="secondary" onclick="alert('Demo: a production profile would include education, languages, interests, connection goals and privacy controls.')">View profile concept</button></div></div>
+  <div class="network"><div class="orb o1">🇫🇷</div><div class="orb o2">🇨🇦</div><div class="orb o3">🇬🇭</div><div class="orb o4">🇵🇹</div><div class="center">◎<b>Global student network</b><small>Prototype vision</small></div></div>
+</section>
+<section class="stats"><div class="stat"><span>Discovery</span><strong>Worldwide by design</strong></div><div class="stat"><span>Match signals</span><strong>Profile + interests</strong></div><div class="stat"><span>Trust layer</span><strong>Verification & moderation planned</strong></div></section>
+<section id="discover" class="workspace">
+  <aside class="side"><button class="active" onclick="tab(this,'discoverPanel')">Discover</button><button onclick="tab(this,'connectionPanel')">Connections</button><button onclick="tab(this,'messagePanel')">Messages</button><button onclick="tab(this,'profilePanel')">My Profile</button><div class="side-note"><b>Safety by design</b><br>Verification, reporting, privacy controls and moderation belong in the full product.</div></aside>
+  <div>
+    <div id="discoverPanel" class="panel"><div class="section-head"><div><div class="kicker">Discover</div><h2>Students you may want to meet</h2></div><div id="count" class="count">8 demo profiles</div></div><div class="notice">All names, universities and profile details below are fictional demo content for this MVP.</div>
+      <div class="filters"><input id="q" placeholder="Search city, field, university or interest" oninput="filterCards()"><select id="country" onchange="filterCards()"><option>All countries</option><option>France</option><option>Spain</option><option>Canada</option><option>Ghana</option><option>Portugal</option><option>Germany</option><option>Italy</option><option>South Africa</option></select><select id="goal" onchange="filterCards()"><option>All goals</option><option>Networking</option><option>Friendship</option><option>Study buddies</option></select></div>
+      <div class="grid" id="cards">
+        <article class="card" data-country="France" data-goal="Networking" data-text="amina paris france sorbonne international relations travel policy photography"><div class="top"><div class="avatar">AM</div><div><h3>Amina 🇫🇷</h3><p>Paris, France</p></div></div><div class="study"><b>International Relations</b><span>Master · Sorbonne University</span></div><p class="bio">Interested in diplomacy, culture and international projects.</p><div class="tags"><span>Travel</span><span>Policy</span><span>Photography</span></div><div class="foot"><span class="goal">Networking</span><button class="connect" onclick="toggleConnect(this)">Connect</button></div></article>
+        <article class="card" data-country="Spain" data-goal="Study buddies" data-text="mateo madrid spain data science ai football startups"><div class="top"><div class="avatar">MR</div><div><h3>Mateo 🇪🇸</h3><p>Madrid, Spain</p></div></div><div class="study"><b>Data Science</b><span>Master · Madrid demo university</span></div><p class="bio">Building data projects and looking to meet students across Europe.</p><div class="tags"><span>AI</span><span>Football</span><span>Startups</span></div><div class="foot"><span class="goal">Study buddies</span><button class="connect" onclick="toggleConnect(this)">Connect</button></div></article>
+        <article class="card" data-country="Canada" data-goal="Friendship" data-text="nadia montreal canada biomedical engineering health tech music running"><div class="top"><div class="avatar">NK</div><div><h3>Nadia 🇨🇦</h3><p>Montreal, Canada</p></div></div><div class="study"><b>Biomedical Engineering</b><span>Bachelor · Montreal demo university</span></div><p class="bio">Curious about health innovation and global student communities.</p><div class="tags"><span>Health tech</span><span>Music</span><span>Running</span></div><div class="foot"><span class="goal">Friendship</span><button class="connect connected" onclick="toggleConnect(this)">✓ Connected</button></div></article>
+        <article class="card" data-country="Ghana" data-goal="Networking" data-text="kwame accra ghana business administration entrepreneurship finance basketball"><div class="top"><div class="avatar">KO</div><div><h3>Kwame 🇬🇭</h3><p>Accra, Ghana</p></div></div><div class="study"><b>Business Administration</b><span>Bachelor · Accra demo university</span></div><p class="bio">Exploring entrepreneurship and international business opportunities.</p><div class="tags"><span>Entrepreneurship</span><span>Finance</span><span>Basketball</span></div><div class="foot"><span class="goal">Networking</span><button class="connect" onclick="toggleConnect(this)">Connect</button></div></article>
+        <article class="card" data-country="Portugal" data-goal="Friendship" data-text="sofia lisbon portugal architecture design cities art"><div class="top"><div class="avatar">SC</div><div><h3>Sofia 🇵🇹</h3><p>Lisbon, Portugal</p></div></div><div class="study"><b>Architecture</b><span>Master · Lisbon demo university</span></div><p class="bio">Urban design student who loves creative collaborations and city life.</p><div class="tags"><span>Design</span><span>Cities</span><span>Art</span></div><div class="foot"><span class="goal">Friendship</span><button class="connect" onclick="toggleConnect(this)">Connect</button></div></article>
+        <article class="card" data-country="Germany" data-goal="Study buddies" data-text="daniel berlin germany mechanical engineering robotics cycling energy"><div class="top"><div class="avatar">DK</div><div><h3>Daniel 🇩🇪</h3><p>Berlin, Germany</p></div></div><div class="study"><b>Mechanical Engineering</b><span>Master · Berlin demo university</span></div><p class="bio">Focused on robotics and sustainable engineering systems.</p><div class="tags"><span>Robotics</span><span>Cycling</span><span>Energy</span></div><div class="foot"><span class="goal">Study buddies</span><button class="connect" onclick="toggleConnect(this)">Connect</button></div></article>
+        <article class="card" data-country="Italy" data-goal="Networking" data-text="lina milan italy product design fashion startups"><div class="top"><div class="avatar">LB</div><div><h3>Lina 🇮🇹</h3><p>Milan, Italy</p></div></div><div class="study"><b>Product Design</b><span>Master · Milan demo university</span></div><p class="bio">Product designer interested in creative tech and student-led ventures.</p><div class="tags"><span>Design</span><span>Fashion</span><span>Startups</span></div><div class="foot"><span class="goal">Networking</span><button class="connect" onclick="toggleConnect(this)">Connect</button></div></article>
+        <article class="card" data-country="South Africa" data-goal="Friendship" data-text="thabo cape town south africa computer science cybersecurity gaming hiking"><div class="top"><div class="avatar">TM</div><div><h3>Thabo 🇿🇦</h3><p>Cape Town, South Africa</p></div></div><div class="study"><b>Computer Science</b><span>Bachelor · Cape Town demo university</span></div><p class="bio">Computer science student into cybersecurity, gaming and outdoor life.</p><div class="tags"><span>Cybersecurity</span><span>Gaming</span><span>Hiking</span></div><div class="foot"><span class="goal">Friendship</span><button class="connect" onclick="toggleConnect(this)">Connect</button></div></article>
+      </div>
+    </div>
+    <div id="connectionPanel" class="panel hidden"><div class="section-head"><div><div class="kicker">Connections</div><h2>Your demo connections</h2></div></div><div class="card"><h3>Connection requests are simulated</h3><p class="bio">The full product would store relationships, privacy preferences and connection states in a secure backend.</p></div></div>
+    <div id="messagePanel" class="panel hidden"><div class="section-head"><div><div class="kicker">Messages</div><h2>Messaging concept</h2></div></div><div class="card"><h3>Real-time messaging comes later</h3><p class="bio">Production development would include messaging, reporting, blocking, moderation and abuse-prevention systems.</p></div></div>
+    <div id="profilePanel" class="panel hidden"><div class="section-head"><div><div class="kicker">My profile</div><h2>Tell the community who you are</h2></div></div><div class="card"><div class="study"><b>Education</b><span>University, degree level and field of study</span></div><div class="study"><b>Languages & interests</b><span>Used to improve discovery and relevant connections</span></div><div class="study"><b>Connection goals</b><span>Networking, friendship, study buddies and more</span></div></div></div>
+  </div>
+</section>
+<section class="ecosystem"><div><div class="kicker">Digital Academy Intelligence ecosystem</div><h2>One journey. Three matching products.</h2></div><div class="eco"><span>🎓 University Match<b>Operational</b></span><span>🌐 Student Match<b>MVP</b></span><span>💼 Career Match<b>MVP</b></span></div></section>
+</main>
+<footer><span>Student Match — MVP prototype for product demonstration.</span><span>Fictional demo profiles · No real messaging or accounts.</span></footer>
+<script>
+function toggleConnect(btn){const on=btn.classList.toggle('connected');btn.textContent=on?'✓ Connected':'Connect'}
+function filterCards(){const q=document.getElementById('q').value.toLowerCase();const country=document.getElementById('country').value;const goal=document.getElementById('goal').value;let n=0;document.querySelectorAll('#cards .card').forEach(c=>{const show=c.dataset.text.includes(q)&&(country==='All countries'||c.dataset.country===country)&&(goal==='All goals'||c.dataset.goal===goal);c.style.display=show?'block':'none';if(show)n++});document.getElementById('count').textContent=n+' demo profile'+(n===1?'':'s')}
+function tab(btn,id){document.querySelectorAll('.side button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+</script>
+</body>
 </html>

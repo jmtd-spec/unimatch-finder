@@ -4,6 +4,7 @@ import { supabase } from './lib/supabaseClient';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
 import Contact from './pages/Contact';
+import DestinationSelector, { getTargetCountryCodes, type StudyDestination } from './DestinationSelector';
 import {
   getDesiredFieldOptions,
   getPathwayMatch,
@@ -73,6 +74,8 @@ type StoredPaidReport = {
   reportRef: string;
   studentName?: string;
   selectedCountry?: string;
+  studyDestinations?: StudyDestination[];
+  targetCountryCodes?: string[];
   targetLevel?: DegreeLevel;
   selectedQualType?: string;
   rawGrade?: string;
@@ -1539,6 +1542,7 @@ export default function App() {
   const [route, setRoute] = useState<string>(getCurrentRoute());
   const [studentName, setStudentName] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('');
+  const [studyDestinations, setStudyDestinations] = useState<StudyDestination[]>([]);
   const [targetLevel, setTargetLevel] = useState<DegreeLevel>('undergraduate');
   const [selectedQualType, setSelectedQualType] = useState('');
   const [selectedGradeScale, setSelectedGradeScale] = useState<QualificationScale | ''>('');
@@ -1859,6 +1863,11 @@ export default function App() {
     ? completedExamResultCount >= minimumExamResults
     : Boolean(rawGrade.trim());
 
+  const targetCountryCodes = useMemo(
+    () => getTargetCountryCodes(studyDestinations),
+    [studyDestinations],
+  );
+
   const formProgressItems = [
     {
       key: 'name',
@@ -1869,6 +1878,11 @@ export default function App() {
       key: 'country',
       label: locale === 'fr' ? 'Pays du diplôme' : 'Qualification country',
       complete: Boolean(selectedCountry),
+    },
+    {
+      key: 'destination',
+      label: locale === 'fr' ? 'Destination d’études' : 'Study destination',
+      complete: studyDestinations.length > 0,
     },
     {
       key: 'target',
@@ -2324,6 +2338,8 @@ export default function App() {
         reportRef,
         studentName,
         selectedCountry,
+        studyDestinations,
+        targetCountryCodes,
         targetLevel,
         selectedQualType,
         selectedGradeScale: effectiveGradeScale,
@@ -2416,6 +2432,9 @@ export default function App() {
     if (report.selectedCountry != null)
       setSelectedCountry(report.selectedCountry);
 
+    if (Array.isArray(report.studyDestinations))
+      setStudyDestinations(report.studyDestinations.filter((value): value is StudyDestination => value === 'eu' || value === 'canada' || value === 'all'));
+
     if (report.targetLevel != null)
       setTargetLevel(report.targetLevel);
 
@@ -2488,6 +2507,8 @@ export default function App() {
             profile: {
               studentName: report.studentName,
               selectedCountry: report.selectedCountry,
+              studyDestinations: report.studyDestinations ?? ['all'],
+              targetCountryCodes: report.targetCountryCodes ?? [],
               targetLevel: report.targetLevel,
               selectedQualType: report.selectedQualType,
               gradeScale: report.selectedGradeScale,
@@ -3446,6 +3467,8 @@ export default function App() {
             profile: {
               studentName,
               selectedCountry,
+              studyDestinations,
+              targetCountryCodes,
               targetLevel,
               selectedQualType,
               gradeScale: effectiveGradeScale,
@@ -3677,6 +3700,12 @@ export default function App() {
                   ))}
                 </select>
               </div>
+
+              <DestinationSelector
+                locale={locale}
+                value={studyDestinations}
+                onChange={setStudyDestinations}
+              />
 
               <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700">{t.targetLevel}</label>

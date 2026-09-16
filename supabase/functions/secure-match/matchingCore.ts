@@ -1147,9 +1147,11 @@ const relatedMatches = scored.filter(
   (match) => match.recommendationType === 'related'
 );
 
-const broaderMatches = scored.filter(
-  (match) => match.recommendationType === 'broader'
-);
+const broaderMatches = desiredFields.length > 0
+  ? []
+  : scored.filter(
+      (match) => match.recommendationType === 'broader'
+    );
 
 const selected: MatchResult[] = [];
 const selectedIds = new Set<number>();

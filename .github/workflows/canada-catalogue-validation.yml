@@ -5,6 +5,7 @@ on:
     paths:
       - "data/canada/**"
       - "scripts/validate-canada-destinations.mjs"
+      - "scripts/validate-canada-matching-engine.mjs"
       - "src/DestinationSelector.tsx"
       - "src/catalogueMatchQuery.ts"
       - "supabase/functions/secure-match/**"
@@ -31,3 +32,6 @@ jobs:
 
       - name: Validate Canada destinations and catalogue
         run: node scripts/validate-canada-destinations.mjs
+
+      - name: Validate Canada matching engine
+        run: node scripts/validate-canada-matching-engine.mjs

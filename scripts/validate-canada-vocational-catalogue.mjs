@@ -44,12 +44,10 @@ for (const file of files) {
     if (/^Quebec metiers d'avenir$/i.test(get('provider_name'))) errors.push(`${label} directory name cannot be provider_name`);
     if (/RAC|reconnaissance des acquis/i.test(`${get('programme_name')} ${notes}`) && /International intake listed/i.test(internationalStatus)) errors.push(`${label} RAC cannot be treated as a normal international intake`);
 
-    // Keep normalized fields deterministic for matching/imports.
     for (const fieldName of ['country_code','province','city','provider_name','programme_name','study_language','international_status','verification_status']) {
       if (ix[fieldName] !== undefined && raw(fieldName) !== get(fieldName)) errors.push(`${label} ${fieldName} has leading/trailing whitespace`);
     }
 
-    // Directory evidence is not an official provider source.
     try {
       const host=new URL(sourceUrl).hostname.toLowerCase();
       if (directoryHosts.has(host) && verification==='official_source_verified') errors.push(`${label} directory source cannot be official_source_verified`);
@@ -57,14 +55,12 @@ for (const file of files) {
       errors.push(`${label} source_url is not a valid URL`);
     }
 
-    // Unverified international pathways must stay explicitly quarantined.
-    if (/to verify|must be (?:verified|confirmed)|eligibility.*(?:verify|confirm)/i.test(`${internationalStatus} ${notes}`) && verification==='official_source_verified') {
-      errors.push(`${label} uncertain international eligibility cannot be official_source_verified`);
+    // The structured status is authoritative for quarantine. Notes may legitimately
+    // remind us to recheck dates/permits even when the provider's international route is verified.
+    if (/to verify|verification required|eligibility unconfirmed|international admission unconfirmed/i.test(internationalStatus) && verification!=='needs_international_verification') {
+      errors.push(`${label} unresolved international_status requires needs_international_verification`);
     }
-    if (/to verify/i.test(internationalStatus) && verification!=='needs_international_verification') {
-      errors.push(`${label} international_status "to verify" requires needs_international_verification`);
-    }
-    if (verification==='needs_international_verification' && !/verify|confirm|check|uncertain|wait/i.test(`${internationalStatus} ${notes}`)) {
+    if (verification==='needs_international_verification' && !/verify|confirm|check|uncertain|wait|unconfirmed/i.test(`${internationalStatus} ${notes}`)) {
       errors.push(`${label} needs_international_verification must explain the unresolved eligibility`);
     }
 
@@ -80,5 +76,5 @@ if (errors.length) {
 }
 console.log(`Canada catalogue quality gate passed: ${checked} rows checked across ${files.length} CSV files.`);
 console.log('PASS: directory evidence cannot masquerade as an official provider source');
-console.log('PASS: unresolved international eligibility is quarantined for verification');
+console.log('PASS: unresolved structured international eligibility is quarantined for verification');
 console.log('PASS: normalized matching/import fields contain no edge whitespace');

@@ -2936,8 +2936,8 @@ export default function App() {
       drawWrappedText(
         page,
         locale === 'fr'
-          ? 'Analyse personnalisée de votre profil académique et de vos correspondances universitaires européennes.'
-          : 'Personalised analysis of your academic profile and European university matches.',
+          ? `Analyse personnalisée de votre profil académique et de ${getResultsTitle(studyDestinations, locale).toLowerCase()}.`
+          : `Personalised analysis of your academic profile and ${getResultsTitle(studyDestinations, locale).toLowerCase()}.`,
         MARGIN,
         105,
         365,

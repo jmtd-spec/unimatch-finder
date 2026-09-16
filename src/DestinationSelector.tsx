@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type StudyDestination = 'EUROPE' | 'CA';
+export type StudyDestination = 'eu' | 'canada' | 'all';
 
 type DestinationSelectorProps = {
   locale: 'en' | 'fr';
@@ -8,25 +8,24 @@ type DestinationSelectorProps = {
   onChange: (value: StudyDestination[]) => void;
 };
 
-const OPTIONS: Array<{ value: StudyDestination; en: string; fr: string }> = [
-  { value: 'EUROPE', en: 'Europe', fr: 'Europe' },
-  { value: 'CA', en: 'Canada', fr: 'Canada' },
+const EU_COUNTRY_CODES = [
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR',
+  'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK',
+  'SI', 'ES', 'SE',
 ];
 
-export const DestinationSelector = ({
-  locale,
-  value,
-  onChange,
-}: DestinationSelectorProps) => {
-  const toggle = (destination: StudyDestination) => {
-    onChange(
-      value.includes(destination)
-        ? value.filter((item) => item !== destination)
-        : [...value, destination],
-    );
-  };
+const DestinationSelector = ({ locale, value, onChange }: DestinationSelectorProps) => {
+  const selected = value[0];
 
-  const allSelected = OPTIONS.every((option) => value.includes(option.value));
+  const options: Array<{ value: StudyDestination; en: string; fr: string }> = [
+    { value: 'eu', en: 'European Union', fr: 'Union européenne' },
+    { value: 'canada', en: 'Canada', fr: 'Canada' },
+    {
+      value: 'all',
+      en: 'All available destinations',
+      fr: 'Toutes les destinations disponibles',
+    },
+  ];
 
   return (
     <fieldset>
@@ -35,8 +34,8 @@ export const DestinationSelector = ({
       </legend>
 
       <div className="grid gap-2 sm:grid-cols-3">
-        {OPTIONS.map((option) => {
-          const checked = value.includes(option.value);
+        {options.map((option) => {
+          const checked = selected === option.value;
           return (
             <label
               key={option.value}
@@ -47,60 +46,32 @@ export const DestinationSelector = ({
               }`}
             >
               <input
-                type="checkbox"
+                type="radio"
+                name="study-destination"
                 checked={checked}
-                onChange={() => toggle(option.value)}
-                className="h-4 w-4 rounded border-slate-300 accent-emerald-600"
+                onChange={() => onChange([option.value])}
+                className="h-4 w-4 border-slate-300 accent-emerald-600"
               />
               <span>{locale === 'fr' ? option.fr : option.en}</span>
             </label>
           );
         })}
-
-        <label
-          className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm transition ${
-            allSelected
-              ? 'border-emerald-300 bg-emerald-50 font-semibold text-[#071c2f]'
-              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-          }`}
-        >
-          <input
-            type="checkbox"
-            checked={allSelected}
-            onChange={() => onChange(allSelected ? [] : OPTIONS.map((option) => option.value))}
-            className="h-4 w-4 rounded border-slate-300 accent-emerald-600"
-          />
-          <span>
-            {locale === 'fr'
-              ? 'Toutes les destinations disponibles'
-              : 'All available destinations'}
-          </span>
-        </label>
       </div>
 
       <p className="mt-2 text-xs text-slate-500">
         {locale === 'fr'
-          ? 'Vous pouvez sélectionner plusieurs destinations. Ce choix sera utilisé pour filtrer vos recommandations.'
-          : 'You can select more than one destination. Your selection will be used to filter your recommendations.'}
+          ? 'Votre choix sera utilisé pour filtrer vos recommandations universitaires.'
+          : 'Your choice will be used to filter your university recommendations.'}
       </p>
     </fieldset>
   );
 };
 
-export const destinationSelectionToCountryCodes = (
-  destinations: StudyDestination[],
-): string[] => {
-  const codes = new Set<string>();
-
-  if (destinations.includes('EUROPE')) {
-    [
-      'AT', 'BE', 'BG', 'CH', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR',
-      'HR', 'HU', 'IS', 'IT', 'LI', 'LT', 'LU', 'LV', 'MT', 'NL', 'NO', 'PL',
-      'PT', 'RO', 'SE', 'SI', 'SK',
-    ].forEach((code) => codes.add(code));
-  }
-
-  if (destinations.includes('CA')) codes.add('CA');
-
-  return [...codes];
+export const getTargetCountryCodes = (destinations: StudyDestination[]): string[] => {
+  if (destinations.includes('all')) return [...EU_COUNTRY_CODES, 'CA'];
+  if (destinations.includes('canada')) return ['CA'];
+  if (destinations.includes('eu')) return [...EU_COUNTRY_CODES];
+  return [];
 };
+
+export default DestinationSelector;

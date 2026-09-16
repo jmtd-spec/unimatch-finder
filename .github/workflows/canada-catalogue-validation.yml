@@ -7,6 +7,7 @@ on:
       - "scripts/validate-canada-destinations.mjs"
       - "scripts/validate-canada-matching-engine.mjs"
       - "scripts/validate-canada-results-title.mjs"
+      - "src/App.tsx"
       - "src/DestinationSelector.tsx"
       - "src/catalogueMatchQuery.ts"
       - "src/resultsTitle.ts"

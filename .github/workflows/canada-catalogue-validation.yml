@@ -9,6 +9,8 @@ on:
       - "scripts/validate-canada-results-title.mjs"
       - "scripts/validate-canada-profile-migration.mjs"
       - "scripts/validate-canada-vocational-catalogue.mjs"
+      - "scripts/validate-canada-functional-flow.mjs"
+      - "index.html"
       - "src/App.tsx"
       - "src/DestinationSelector.tsx"
       - "src/catalogueMatchQuery.ts"
@@ -50,3 +52,6 @@ jobs:
 
       - name: Validate Canada profile destination migration
         run: node scripts/validate-canada-profile-migration.mjs
+
+      - name: Validate Canada functional flow
+        run: node scripts/validate-canada-functional-flow.mjs

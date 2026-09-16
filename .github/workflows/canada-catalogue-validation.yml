@@ -6,8 +6,10 @@ on:
       - "data/canada/**"
       - "scripts/validate-canada-destinations.mjs"
       - "scripts/validate-canada-matching-engine.mjs"
+      - "scripts/validate-canada-results-title.mjs"
       - "src/DestinationSelector.tsx"
       - "src/catalogueMatchQuery.ts"
+      - "src/resultsTitle.ts"
       - "supabase/functions/secure-match/**"
       - ".github/workflows/canada-catalogue-validation.yml"
   workflow_dispatch:
@@ -35,3 +37,6 @@ jobs:
 
       - name: Validate Canada matching engine
         run: node scripts/validate-canada-matching-engine.mjs
+
+      - name: Validate destination-aware results titles
+        run: node scripts/validate-canada-results-title.mjs

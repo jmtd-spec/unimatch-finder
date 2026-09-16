@@ -11,6 +11,7 @@ on:
       - "scripts/validate-canada-vocational-catalogue.mjs"
       - "scripts/validate-canada-functional-flow.mjs"
       - "scripts/build-canada-import-preview.mjs"
+      - "scripts/validate-canada-e2e-release.mjs"
       - "index.html"
       - "src/App.tsx"
       - "src/DestinationSelector.tsx"
@@ -59,3 +60,6 @@ jobs:
 
       - name: Validate Canada functional flow
         run: node scripts/validate-canada-functional-flow.mjs
+
+      - name: Validate Canada release E2E
+        run: node scripts/validate-canada-e2e-release.mjs

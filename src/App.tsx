@@ -2098,44 +2098,10 @@ export default function App() {
     // IMPORTANT: scoring, composite values and internal tiers are untouched.
     //
     // Goal:
-    // - favour affordable Central/Eastern European destinations;
-    // - improve Schengen geographic diversity;
+    // - preserve geographic diversity across the selected destinations;
     // - prevent one country from dominating the 20 results;
     // - never fabricate a result: only compatible programmes already in
     //   `scored` can be selected.
-
-    const schengenCountries = new Set([
-      'Austria',
-      'Belgium',
-      'Bulgaria',
-      'Croatia',
-      'Czech Republic',
-      'Czechia',
-      'Denmark',
-      'Estonia',
-      'Finland',
-      'France',
-      'Germany',
-      'Greece',
-      'Hungary',
-      'Iceland',
-      'Italy',
-      'Latvia',
-      'Liechtenstein',
-      'Lithuania',
-      'Luxembourg',
-      'Malta',
-      'Netherlands',
-      'Norway',
-      'Poland',
-      'Portugal',
-      'Romania',
-      'Slovakia',
-      'Slovenia',
-      'Spain',
-      'Sweden',
-      'Switzerland',
-    ]);
 
     // Higher caps for the destinations we want to prioritise for affordability.
     // More expensive destinations remain represented, but cannot dominate.
@@ -2163,8 +2129,6 @@ export default function App() {
       return 2;
     };
 
-    // Only Schengen programmes participate in the final shortlist.
-    //
     // Recommendation priority is strict:
     //   1. exact
     //   2. related
@@ -2172,21 +2136,19 @@ export default function App() {
     //
     // Within every category, the existing score order and geographic
     // diversity rules remain in force.
-    const schengenScored = scored.filter((match) =>
-      schengenCountries.has(match.country)
-    );
-
-    const exactMatches = schengenScored.filter(
+    const exactMatches = scored.filter(
       (match) => match.recommendationType === 'exact'
     );
 
-    const relatedMatches = schengenScored.filter(
+    const relatedMatches = scored.filter(
       (match) => match.recommendationType === 'related'
     );
 
-    const broaderMatches = schengenScored.filter(
-      (match) => match.recommendationType === 'broader'
-    );
+    const broaderMatches = desiredFields.length > 0
+      ? []
+      : scored.filter(
+          (match) => match.recommendationType === 'broader'
+        );
 
     const selected: MatchResult[] = [];
     const selectedIds = new Set<number>();

@@ -1,0 +1,33 @@
+name: Canada catalogue validation
+
+on:
+  pull_request:
+    paths:
+      - "data/canada/**"
+      - "scripts/validate-canada-destinations.mjs"
+      - "src/DestinationSelector.tsx"
+      - "src/catalogueMatchQuery.ts"
+      - "supabase/functions/secure-match/**"
+      - ".github/workflows/canada-catalogue-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-canada-catalogue:
+    name: validate-canada-catalogue
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Validate Canada destinations and catalogue
+        run: node scripts/validate-canada-destinations.mjs

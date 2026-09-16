@@ -7,11 +7,13 @@ on:
       - "scripts/validate-canada-destinations.mjs"
       - "scripts/validate-canada-matching-engine.mjs"
       - "scripts/validate-canada-results-title.mjs"
+      - "scripts/validate-canada-profile-migration.mjs"
       - "src/App.tsx"
       - "src/DestinationSelector.tsx"
       - "src/catalogueMatchQuery.ts"
       - "src/resultsTitle.ts"
       - "supabase/functions/secure-match/**"
+      - "supabase/migrations/**"
       - ".github/workflows/canada-catalogue-validation.yml"
   workflow_dispatch:
 
@@ -41,3 +43,6 @@ jobs:
 
       - name: Validate destination-aware results titles
         run: node scripts/validate-canada-results-title.mjs
+
+      - name: Validate Canada profile destination migration
+        run: node scripts/validate-canada-profile-migration.mjs

@@ -8,6 +8,7 @@ on:
       - "scripts/validate-canada-matching-engine.mjs"
       - "scripts/validate-canada-results-title.mjs"
       - "scripts/validate-canada-profile-migration.mjs"
+      - "scripts/validate-canada-vocational-catalogue.mjs"
       - "src/App.tsx"
       - "src/DestinationSelector.tsx"
       - "src/catalogueMatchQuery.ts"
@@ -37,6 +38,9 @@ jobs:
 
       - name: Validate Canada destinations and catalogue
         run: node scripts/validate-canada-destinations.mjs
+
+      - name: Validate Canada catalogue quality
+        run: node scripts/validate-canada-vocational-catalogue.mjs
 
       - name: Validate Canada matching engine
         run: node scripts/validate-canada-matching-engine.mjs

@@ -5,6 +5,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
 import Contact from './pages/Contact';
 import DestinationSelector, { getTargetCountryCodes, type StudyDestination } from './DestinationSelector';
+import { getResultsTitle } from './resultsTitle';
 import {
   getDesiredFieldOptions,
   getPathwayMatch,
@@ -4124,9 +4125,7 @@ export default function App() {
                     </div>
 
                     <h2 className="mt-2 text-3xl font-black tracking-tight text-white">
-                      {locale === 'fr'
-                        ? `${matches.length} universités correspondent à votre profil`
-                        : `${matches.length} universities match your profile`}
+                      {getResultsTitle(studyDestinations, locale)}
                     </h2>
 
                     <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">

@@ -10,6 +10,7 @@ on:
       - "scripts/validate-canada-profile-migration.mjs"
       - "scripts/validate-canada-vocational-catalogue.mjs"
       - "scripts/validate-canada-functional-flow.mjs"
+      - "scripts/build-canada-import-preview.mjs"
       - "index.html"
       - "src/App.tsx"
       - "src/DestinationSelector.tsx"
@@ -43,6 +44,9 @@ jobs:
 
       - name: Validate Canada catalogue quality
         run: node scripts/validate-canada-vocational-catalogue.mjs
+
+      - name: Build safe Canada import preview
+        run: node scripts/build-canada-import-preview.mjs
 
       - name: Validate Canada matching engine
         run: node scripts/validate-canada-matching-engine.mjs

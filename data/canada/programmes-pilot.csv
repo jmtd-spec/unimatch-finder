@@ -1,0 +1,2 @@
+country_code,province,city,provider_name,programme_name,degree,study_level,field_of_study,study_language,credits,coop_or_stage,international_notes,source_url,verification_status
+CA,Quebec,Montreal,Universite de Montreal,Baccalaureat en informatique,B.Sc.,bachelor,Computer Science,French,90,"Coop orientation available","Candidates with studies outside Quebec are explicitly covered by the admission pathway; French proficiency requirement applies.",https://admission.umontreal.ca/programmes/baccalaureat-en-informatique/,official_source_verified

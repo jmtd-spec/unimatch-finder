@@ -1,0 +1,75 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const dir = path.resolve('data/canada');
+const out = path.resolve('tmp/canada-import-preview.json');
+const allowedVerification = new Set(['official_source_verified', 'authoritative_directory_verified']);
+
+function parseCsv(text) {
+  const rows=[]; let row=[]; let field=''; let quoted=false;
+  for (let i=0;i<text.length;i++) {
+    const c=text[i];
+    if (c==='"') { if (quoted && text[i+1]==='"') { field+='"'; i++; } else quoted=!quoted; }
+    else if (c===',' && !quoted) { row.push(field); field=''; }
+    else if ((c==='\n'||c==='\r') && !quoted) { if (c==='\r'&&text[i+1]==='\n') i++; row.push(field); if (row.some(Boolean)) rows.push(row); row=[]; field=''; }
+    else field+=c;
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+const files=fs.readdirSync(dir).filter((name)=>name.endsWith('.csv')).sort();
+const importable=[];
+const quarantined=[];
+
+for (const file of files) {
+  const rows=parseCsv(fs.readFileSync(path.join(dir,file),'utf8'));
+  if (rows.length<2) continue;
+  const header=rows[0];
+  if (!header.includes('provider_name') || !header.includes('programme_name') || !header.includes('verification_status')) continue;
+  const ix=Object.fromEntries(header.map((h,i)=>[h,i]));
+  const get=(row,key)=>(row[ix[key]]??'').trim();
+  const vocational=header.includes('credential');
+
+  for (let n=1;n<rows.length;n++) {
+    const row=rows[n];
+    const verificationStatus=get(row,'verification_status');
+    const record={
+      source_file:file,
+      source_row:n+1,
+      country_code:get(row,'country_code'),
+      province:get(row,'province'),
+      city:get(row,'city'),
+      provider_name:get(row,'provider_name'),
+      programme_name:get(row,'programme_name'),
+      programme_category:vocational?'vocational_training':'university',
+      credential:vocational?get(row,'credential'):get(row,'degree'),
+      study_level:vocational?'vocational':get(row,'study_level'),
+      field_of_study:get(row,'field_of_study'),
+      study_language:get(row,'study_language'),
+      international_status:get(row,'international_status'),
+      international_notes:get(row,'international_notes'),
+      source_url:get(row,'source_url'),
+      verification_status:verificationStatus,
+    };
+
+    if (verificationStatus==='needs_international_verification') {
+      quarantined.push({...record, import_eligible:false, confirmed_international_match:false, quarantine_reason:'international_eligibility_unverified'});
+    } else if (allowedVerification.has(verificationStatus)) {
+      importable.push({...record, import_eligible:true, confirmed_international_match:true});
+    } else {
+      throw new Error(`${file}:${n+1} unsupported verification_status ${verificationStatus}`);
+    }
+  }
+}
+
+if (importable.some((r)=>r.verification_status==='needs_international_verification')) throw new Error('Quarantined row leaked into importable records');
+if (quarantined.some((r)=>r.import_eligible || r.confirmed_international_match)) throw new Error('Quarantined row can become a confirmed international match');
+if (importable.some((r)=>r.country_code!=='CA') || quarantined.some((r)=>r.country_code!=='CA')) throw new Error('Non-Canada row found');
+
+const payload={generated_by:'offline-preview-no-supabase-write',importable_count:importable.length,quarantined_count:quarantined.length,importable,quarantined};
+fs.mkdirSync(path.dirname(out),{recursive:true});
+fs.writeFileSync(out,JSON.stringify(payload,null,2)+'\n');
+console.log(`PASS: ${importable.length} Canada rows are import-eligible; ${quarantined.length} quarantined.`);
+console.log('PASS: needs_international_verification cannot become a confirmed international match.');
+console.log(`PASS: offline preview written to ${path.relative(process.cwd(),out)}; no Supabase connection or write used.`);

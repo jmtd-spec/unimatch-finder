@@ -140,7 +140,7 @@ const translations = {
     brand: 'DIGITAL ACADEMY INTELLIGENCE',
     subBrand: 'Personalised university discovery & matching platform',
     platform: 'University Matching Platform',
-    heroTitle: 'Discover up to 20 university matches for your profile.',
+    heroTitle: 'Discover 1 to 20 university matches for your profile.',
     heroCopy:
       'Your personalised university matches are built from your academic profile, qualification, academic results, target degree level, and selected fields of study.',
     fullName: 'Full Name',
@@ -186,7 +186,7 @@ const translations = {
     brand: 'DIGITAL ACADEMY INTELLIGENCE',
     subBrand: 'Plateforme personnalisée de découverte universitaire',
     platform: 'Plateforme de matching universitaire',
-    heroTitle: 'Découvrez jusqu’à 20 universités correspondant à votre profil.',
+    heroTitle: 'Découvrez de 1 à 20 universités correspondant à votre profil.',
     heroCopy:
       'Vos recommandations universitaires sont construites à partir de votre profil académique, de votre diplôme, de vos résultats, du niveau visé et des domaines d’études sélectionnés.',
     fullName: 'Nom complet',

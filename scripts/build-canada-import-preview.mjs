@@ -22,10 +22,14 @@ const files=fs.readdirSync(dir).filter((name)=>name.endsWith('.csv')).sort();
 const importable=[];
 const quarantined=[];
 
+const confirmedInternationalStatuses = new Set([
+  'international pathway verified',
+  'international applications open',
+]);
+
 const explicitInternationalEvidence=(status)=>{
   const normalized=status.trim().toLowerCase();
-  if (!normalized) return false;
-  return !/(to verify|a verifier|à vérifier|unverified|unknown|applicant.?specific|check separately)/i.test(normalized);
+  return confirmedInternationalStatuses.has(normalized);
 };
 
 for (const file of files) {

@@ -29,12 +29,11 @@ const createUniMatchClient = () => {
   // pilot fixture. EU, all-destination, paid and production requests continue
   // through the real Supabase client unchanged.
   const originalInvoke = client.functions.invoke.bind(client.functions)
-  ;(client.functions as unknown as { invoke: typeof originalInvoke }).invoke = async (
-    functionName,
-    options,
-  ) => {
+  const functions = client.functions
+
+  functions.invoke = (functionName, options) => {
     if (shouldUseCanadaPreviewFallback(functionName, options)) {
-      return getCanadaPreviewFallback(options) as Awaited<ReturnType<typeof originalInvoke>>
+      return getCanadaPreviewFallback(options) as ReturnType<typeof functions.invoke>
     }
 
     return originalInvoke(functionName, options)

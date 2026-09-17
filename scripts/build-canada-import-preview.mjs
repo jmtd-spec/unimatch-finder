@@ -19,6 +19,12 @@ function parseCsv(text) {
 }
 
 const files=fs.readdirSync(dir).filter((name)=>name.endsWith('.csv')).sort();
+const toMatchingLevel=(level)=>{
+  const normalized=level.trim().toLowerCase();
+  if (['bachelor','undergraduate'].includes(normalized)) return 'undergraduate';
+  if (['master','masters','postgraduate'].includes(normalized)) return 'postgraduate';
+  return '';
+};
 const importable=[];
 const quarantined=[];
 
@@ -67,7 +73,7 @@ for (const file of files) {
       catalogue_programme:{
         name:get(row,'programme_name'),
         country_code:get(row,'country_code'),
-        matching_level:vocational?null:get(row,'study_level'),
+        matching_level:vocational?null:toMatchingLevel(get(row,'study_level')),
         matching_field_text:get(row,'field_of_study'),
         field_of_study:get(row,'field_of_study'),
         study_language:get(row,'study_language'),

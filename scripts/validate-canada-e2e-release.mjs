@@ -21,6 +21,11 @@ assert.ok(preview.quarantined.every((r)=>r.country_code==='CA'));
 assert.ok(preview.quarantined.every((r)=>r.import_eligible===false && r.confirmed_international_match===false));
 assert.ok(preview.importable.every((r)=>r.verification_status!=='needs_international_verification'));
 
+// Catalogue/source verification is not the same as international eligibility.
+assert.ok(preview.importable.every((r)=>!r.confirmed_international_match || r.international_eligibility_status==='explicit_evidence'),'Confirmed international matches require explicit international evidence');
+assert.ok(preview.importable.every((r)=>Boolean(r.international_status) || r.confirmed_international_match===false),'Rows without an international status cannot be confirmed international matches');
+assert.ok(preview.importable.some((r)=>r.import_eligible===true && r.confirmed_international_match===false),'Verified catalogue rows may remain applicant-level international checks');
+
 const university=preview.importable.filter((r)=>r.programme_category==='university');
 const vocational=preview.importable.filter((r)=>r.programme_category==='vocational_training');
 assert.ok(university.length>0,'University catalogue must remain represented');
@@ -37,6 +42,7 @@ assert.match(secureMatch,/targetCountryCodes/);
 assert.match(secureMatch,/'CA'/);
 
 console.log(`PASS: release candidate contains ${university.length} importable university and ${vocational.length} importable vocational records.`);
+console.log(`PASS: ${preview.importable.filter((r)=>r.confirmed_international_match).length} importable records have explicit international evidence; source verification alone cannot confirm eligibility.`);
 console.log(`PASS: ${preview.quarantined_count} unresolved records remain unable to become confirmed international matches.`);
 console.log('PASS: EU / Canada / all destination filtering contract is wired through catalogue matching.');
 console.log('PASS: Canada release E2E gate is offline and performs no production write.');

@@ -6,6 +6,7 @@ const read=(p)=>fs.readFileSync(new URL(`../${p}`,import.meta.url),'utf8');
 const selector=read('src/DestinationSelector.tsx');
 const query=read('src/catalogueMatchQuery.ts');
 const secureMatch=read('supabase/functions/secure-match/index.ts');
+const canadaPreviewFallback=read('src/lib/canadaPreviewFallback.ts');
 
 // Exercise the offline import adapter first. It must not need Supabase.
 execFileSync(process.execPath,['scripts/build-canada-import-preview.mjs'],{stdio:'inherit'});
@@ -33,6 +34,18 @@ assert.ok(vocational.length>0,'Vocational catalogue must remain represented');
 assert.ok(university.every((r)=>r.study_level!=='vocational'),'University records cannot masquerade as vocational');
 assert.ok(vocational.every((r)=>r.study_level==='vocational'),'Vocational records must remain explicitly vocational');
 
+
+// Branch preview regression gate: the primary field must stay authoritative.
+// This prevents stale desiredFields from expanding Biology into Business/Computing
+// and prevents the old fixed-result-count behaviour from returning.
+assert.match(canadaPreviewFallback,/const primaryField = normalise\(profile\.fieldOfInterest \?\? ''\)/);
+assert.match(canadaPreviewFallback,/const primaryFamilies = detectFamilies\(primaryField\)/);
+assert.doesNotMatch(canadaPreviewFallback,/eligible\.slice\(0,\s*8\)/);
+assert.match(canadaPreviewFallback,/const ranked = eligible\.map\(/);
+assert.match(canadaPreviewFallback,/fieldArea: 'Biology'/);
+assert.match(canadaPreviewFallback,/fieldArea: 'Psychology'/);
+assert.match(canadaPreviewFallback,/fieldArea: 'Political Science'/);
+
 // Destination contract: EU, Canada and all destinations stay distinct end-to-end.
 assert.match(selector,/if \(destinations\.includes\('canada'\)\) return \['CA'\]/);
 assert.match(selector,/if \(destinations\.includes\('all'\)\) return \[\.\.\.EU_COUNTRY_CODES, 'CA'\]/);
@@ -45,4 +58,5 @@ console.log(`PASS: release candidate contains ${university.length} importable un
 console.log(`PASS: ${preview.importable.filter((r)=>r.confirmed_international_match).length} importable records have explicit international evidence; source verification alone cannot confirm eligibility.`);
 console.log(`PASS: ${preview.quarantined_count} unresolved records remain unable to become confirmed international matches.`);
 console.log('PASS: EU / Canada / all destination filtering contract is wired through catalogue matching.');
+console.log('PASS: Canada preview matching keeps the primary field authoritative and has no fixed 8-result cap.');
 console.log('PASS: Canada release E2E gate is offline and performs no production write.');

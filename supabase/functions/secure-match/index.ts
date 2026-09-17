@@ -121,6 +121,17 @@ const PREFERRED_STUDY_LANGUAGES = new Set<PreferredStudyLanguage>([
 
 const MAX_PREFERRED_STUDY_LANGUAGES = 3;
 
+const EU_TARGET_COUNTRY_CODES = [
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR',
+  'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK',
+  'SI', 'ES', 'SE',
+] as const;
+
+const ALLOWED_TARGET_COUNTRY_CODES = new Set<string>([
+  ...EU_TARGET_COUNTRY_CODES,
+  'CA',
+]);
+
 type SecureMatchProfile = {
   studentName: string;
   selectedCountry: string;
@@ -132,6 +143,7 @@ type SecureMatchProfile = {
   desiredFields: string[];
   studentLanguage: LanguageRequirement;
   preferredLanguages: PreferredStudyLanguage[];
+  targetCountryCodes: string[];
   locale: Locale;
 };
 
@@ -189,6 +201,30 @@ const canonicalizePreferredLanguages = (
   return unique;
 };
 
+const canonicalizeTargetCountryCodes = (value: unknown): string[] => {
+  // Profiles created before destination selection default to the previous
+  // European catalogue scope. An empty array is treated the same way so
+  // restored legacy reports do not silently expand to Canada.
+  if (value == null) return [...EU_TARGET_COUNTRY_CODES];
+  if (!Array.isArray(value)) throw new Error('Invalid targetCountryCodes');
+
+  const unique = [...new Set(
+    value.map((countryCode) =>
+      asShortString(countryCode, 2, 'targetCountryCode').toUpperCase()
+    ),
+  )];
+
+  if (!unique.length) return [...EU_TARGET_COUNTRY_CODES];
+
+  for (const countryCode of unique) {
+    if (!ALLOWED_TARGET_COUNTRY_CODES.has(countryCode)) {
+      throw new Error('Invalid targetCountryCode');
+    }
+  }
+
+  return unique;
+};
+
 const canonicalizeProfile = (value: unknown): SecureMatchProfile => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error('Invalid profile');
@@ -228,6 +264,7 @@ const canonicalizeProfile = (value: unknown): SecureMatchProfile => {
     desiredFields,
     studentLanguage,
     preferredLanguages: canonicalizePreferredLanguages(input.preferredLanguages),
+    targetCountryCodes: canonicalizeTargetCountryCodes(input.targetCountryCodes),
     locale,
   };
 };
@@ -259,6 +296,21 @@ const base64UrlDecode = (value: string) => {
 };
 
 const canonicalProfileJson = (profile: SecureMatchProfile) => JSON.stringify({
+  studentName: profile.studentName,
+  selectedCountry: profile.selectedCountry,
+  targetLevel: profile.targetLevel,
+  selectedQualType: profile.selectedQualType,
+  gradeScale: profile.gradeScale,
+  rawGrade: profile.rawGrade,
+  fieldOfInterest: profile.fieldOfInterest,
+  desiredFields: profile.desiredFields,
+  studentLanguage: profile.studentLanguage,
+  preferredLanguages: profile.preferredLanguages,
+  targetCountryCodes: profile.targetCountryCodes,
+  locale: profile.locale,
+});
+
+const previousCanonicalProfileJson = (profile: SecureMatchProfile) => JSON.stringify({
   studentName: profile.studentName,
   selectedCountry: profile.selectedCountry,
   targetLevel: profile.targetLevel,
@@ -321,8 +373,29 @@ const verifyCheckoutRef = async (
 
     if (currentValid) return true;
 
-    // Old checkout references did not include preferredLanguages. Accept that
-    // legacy shape only when no language filter is being requested.
+    // Checkout references created before destination selection did not include
+    // targetCountryCodes. Only accept that shape for the previous EU scope so
+    // an old signed report cannot be reused to unlock Canadian results.
+    const isLegacyDestinationScope =
+      profile.targetCountryCodes.length === EU_TARGET_COUNTRY_CODES.length &&
+      EU_TARGET_COUNTRY_CODES.every((countryCode) =>
+        profile.targetCountryCodes.includes(countryCode)
+      );
+
+    if (!isLegacyDestinationScope) return false;
+
+    const previousPayload = `${nonce}\n${previousCanonicalProfileJson(profile)}`;
+    const previousValid = await crypto.subtle.verify(
+      'HMAC',
+      key,
+      signature,
+      encoder.encode(previousPayload),
+    );
+
+    if (previousValid) return true;
+
+    // The oldest checkout references also did not include preferredLanguages.
+    // Accept them only when no language filter is being requested.
     if (profile.preferredLanguages.length !== 1 || profile.preferredLanguages[0] !== 'Any') {
       return false;
     }
@@ -583,6 +656,8 @@ const fetchUniversityPool = async (
     `)
     .eq('matching_level', profile.targetLevel)
     .not('name', 'is', null);
+
+  query = query.in('country_code', profile.targetCountryCodes);
 
   if (academicFilter) {
     query = query.or(academicFilter);

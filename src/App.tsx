@@ -4,6 +4,8 @@ import { supabase } from './lib/supabaseClient';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
 import Contact from './pages/Contact';
+import DestinationSelector, { getTargetCountryCodes, type StudyDestination } from './DestinationSelector';
+import { getResultsTitle } from './resultsTitle';
 import {
   getDesiredFieldOptions,
   getPathwayMatch,
@@ -73,6 +75,8 @@ type StoredPaidReport = {
   reportRef: string;
   studentName?: string;
   selectedCountry?: string;
+  studyDestinations?: StudyDestination[];
+  targetCountryCodes?: string[];
   targetLevel?: DegreeLevel;
   selectedQualType?: string;
   rawGrade?: string;
@@ -136,7 +140,7 @@ const translations = {
     brand: 'DIGITAL ACADEMY INTELLIGENCE',
     subBrand: 'Personalised university discovery & matching platform',
     platform: 'University Matching Platform',
-    heroTitle: 'Discover up to 20 university matches for your profile.',
+    heroTitle: 'Discover 1 to 20 university matches for your profile.',
     heroCopy:
       'Your personalised university matches are built from your academic profile, qualification, academic results, target degree level, and selected fields of study.',
     fullName: 'Full Name',
@@ -182,7 +186,7 @@ const translations = {
     brand: 'DIGITAL ACADEMY INTELLIGENCE',
     subBrand: 'Plateforme personnalisée de découverte universitaire',
     platform: 'Plateforme de matching universitaire',
-    heroTitle: 'Découvrez jusqu’à 20 universités correspondant à votre profil.',
+    heroTitle: 'Découvrez de 1 à 20 universités correspondant à votre profil.',
     heroCopy:
       'Vos recommandations universitaires sont construites à partir de votre profil académique, de votre diplôme, de vos résultats, du niveau visé et des domaines d’études sélectionnés.',
     fullName: 'Nom complet',
@@ -1539,6 +1543,7 @@ export default function App() {
   const [route, setRoute] = useState<string>(getCurrentRoute());
   const [studentName, setStudentName] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('');
+  const [studyDestinations, setStudyDestinations] = useState<StudyDestination[]>([]);
   const [targetLevel, setTargetLevel] = useState<DegreeLevel>('undergraduate');
   const [selectedQualType, setSelectedQualType] = useState('');
   const [selectedGradeScale, setSelectedGradeScale] = useState<QualificationScale | ''>('');
@@ -1859,6 +1864,11 @@ export default function App() {
     ? completedExamResultCount >= minimumExamResults
     : Boolean(rawGrade.trim());
 
+  const targetCountryCodes = useMemo(
+    () => getTargetCountryCodes(studyDestinations),
+    [studyDestinations],
+  );
+
   const formProgressItems = [
     {
       key: 'name',
@@ -1869,6 +1879,11 @@ export default function App() {
       key: 'country',
       label: locale === 'fr' ? 'Pays du diplôme' : 'Qualification country',
       complete: Boolean(selectedCountry),
+    },
+    {
+      key: 'destination',
+      label: locale === 'fr' ? 'Destination d’études' : 'Study destination',
+      complete: studyDestinations.length > 0,
     },
     {
       key: 'target',
@@ -2083,44 +2098,10 @@ export default function App() {
     // IMPORTANT: scoring, composite values and internal tiers are untouched.
     //
     // Goal:
-    // - favour affordable Central/Eastern European destinations;
-    // - improve Schengen geographic diversity;
+    // - preserve geographic diversity across the selected destinations;
     // - prevent one country from dominating the 20 results;
     // - never fabricate a result: only compatible programmes already in
     //   `scored` can be selected.
-
-    const schengenCountries = new Set([
-      'Austria',
-      'Belgium',
-      'Bulgaria',
-      'Croatia',
-      'Czech Republic',
-      'Czechia',
-      'Denmark',
-      'Estonia',
-      'Finland',
-      'France',
-      'Germany',
-      'Greece',
-      'Hungary',
-      'Iceland',
-      'Italy',
-      'Latvia',
-      'Liechtenstein',
-      'Lithuania',
-      'Luxembourg',
-      'Malta',
-      'Netherlands',
-      'Norway',
-      'Poland',
-      'Portugal',
-      'Romania',
-      'Slovakia',
-      'Slovenia',
-      'Spain',
-      'Sweden',
-      'Switzerland',
-    ]);
 
     // Higher caps for the destinations we want to prioritise for affordability.
     // More expensive destinations remain represented, but cannot dominate.
@@ -2148,8 +2129,6 @@ export default function App() {
       return 2;
     };
 
-    // Only Schengen programmes participate in the final shortlist.
-    //
     // Recommendation priority is strict:
     //   1. exact
     //   2. related
@@ -2157,21 +2136,19 @@ export default function App() {
     //
     // Within every category, the existing score order and geographic
     // diversity rules remain in force.
-    const schengenScored = scored.filter((match) =>
-      schengenCountries.has(match.country)
-    );
-
-    const exactMatches = schengenScored.filter(
+    const exactMatches = scored.filter(
       (match) => match.recommendationType === 'exact'
     );
 
-    const relatedMatches = schengenScored.filter(
+    const relatedMatches = scored.filter(
       (match) => match.recommendationType === 'related'
     );
 
-    const broaderMatches = schengenScored.filter(
-      (match) => match.recommendationType === 'broader'
-    );
+    const broaderMatches = desiredFields.length > 0
+      ? []
+      : scored.filter(
+          (match) => match.recommendationType === 'broader'
+        );
 
     const selected: MatchResult[] = [];
     const selectedIds = new Set<number>();
@@ -2324,6 +2301,8 @@ export default function App() {
         reportRef,
         studentName,
         selectedCountry,
+        studyDestinations,
+        targetCountryCodes,
         targetLevel,
         selectedQualType,
         selectedGradeScale: effectiveGradeScale,
@@ -2416,6 +2395,9 @@ export default function App() {
     if (report.selectedCountry != null)
       setSelectedCountry(report.selectedCountry);
 
+    if (Array.isArray(report.studyDestinations))
+      setStudyDestinations(report.studyDestinations.filter((value): value is StudyDestination => value === 'eu' || value === 'canada' || value === 'all'));
+
     if (report.targetLevel != null)
       setTargetLevel(report.targetLevel);
 
@@ -2488,6 +2470,8 @@ export default function App() {
             profile: {
               studentName: report.studentName,
               selectedCountry: report.selectedCountry,
+              studyDestinations: report.studyDestinations ?? ['all'],
+              targetCountryCodes: report.targetCountryCodes ?? [],
               targetLevel: report.targetLevel,
               selectedQualType: report.selectedQualType,
               gradeScale: report.selectedGradeScale,
@@ -2952,8 +2936,8 @@ export default function App() {
       drawWrappedText(
         page,
         locale === 'fr'
-          ? 'Analyse personnalisée de votre profil académique et de vos correspondances universitaires européennes.'
-          : 'Personalised analysis of your academic profile and European university matches.',
+          ? `Analyse personnalisée de votre profil académique et de ${getResultsTitle(studyDestinations, locale).toLowerCase()}.`
+          : `Personalised analysis of your academic profile and ${getResultsTitle(studyDestinations, locale).toLowerCase()}.`,
         MARGIN,
         105,
         365,
@@ -3446,6 +3430,8 @@ export default function App() {
             profile: {
               studentName,
               selectedCountry,
+              studyDestinations,
+              targetCountryCodes,
               targetLevel,
               selectedQualType,
               gradeScale: effectiveGradeScale,
@@ -3677,6 +3663,12 @@ export default function App() {
                   ))}
                 </select>
               </div>
+
+              <DestinationSelector
+                locale={locale}
+                value={studyDestinations}
+                onChange={setStudyDestinations}
+              />
 
               <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700">{t.targetLevel}</label>
@@ -4095,9 +4087,7 @@ export default function App() {
                     </div>
 
                     <h2 className="mt-2 text-3xl font-black tracking-tight text-white">
-                      {locale === 'fr'
-                        ? `${matches.length} universités correspondent à votre profil`
-                        : `${matches.length} universities match your profile`}
+                      {getResultsTitle(studyDestinations, locale)}
                     </h2>
 
                     <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">

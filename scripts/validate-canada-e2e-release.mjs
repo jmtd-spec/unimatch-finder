@@ -31,7 +31,7 @@ assert.ok(vocational.every((r)=>r.study_level==='vocational'),'Vocational record
 // Destination contract: EU, Canada and all destinations stay distinct end-to-end.
 assert.match(selector,/if \(destinations\.includes\('canada'\)\) return \['CA'\]/);
 assert.match(selector,/if \(destinations\.includes\('all'\)\) return \[\.\.\.EU_COUNTRY_CODES, 'CA'\]/);
-assert.match(selector,/return EU_COUNTRY_CODES/);
+assert.match(selector,/if \(destinations\.includes\('eu'\)\) return \[\.\.\.EU_COUNTRY_CODES\]/);
 assert.match(query,/\.in\('country_code', normalizedCountryCodes\)/);
 assert.match(secureMatch,/targetCountryCodes/);
 assert.match(secureMatch,/'CA'/);

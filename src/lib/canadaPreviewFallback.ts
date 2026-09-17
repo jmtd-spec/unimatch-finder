@@ -90,18 +90,21 @@ export const shouldUseCanadaPreviewFallback = (functionName: string, options: un
 export const getCanadaPreviewFallback = (options: unknown) => {
   const body = (options as { body?: { profile?: PreviewProfile } } | undefined)?.body
   const profile = body?.profile ?? {}
-  const wanted = normalise([profile.fieldOfInterest, ...(profile.desiredFields ?? [])].filter(Boolean).join(' '))
-  const wantedFamilies = detectFamilies(wanted)
+  const primaryField = normalise(profile.fieldOfInterest ?? '')
+  const primaryFamilies = detectFamilies(primaryField)
 
-  // Never pad a result set with unrelated programmes. If the requested field
-  // is represented in this fixture, only programmes from that family qualify.
-  // An unsupported field deliberately returns zero results instead of six
-  // misleading recommendations.
-  const eligible = wantedFamilies.length === 0
+  // The primary field selected in the form is authoritative. Desired fields
+  // can refine a search later, but they must never expand a Biology search into
+  // Business/Computing (or vice versa) because of stale or cross-field state.
+  // Never pad or cap the result set: return only programmes in the selected
+  // primary family. Unsupported fields deliberately return zero results.
+  const eligible = primaryFamilies.length === 0
     ? []
-    : previewProgrammes.filter((programme) => programmeFamilies(programme).some((family) => wantedFamilies.includes(family)))
+    : previewProgrammes.filter((programme) =>
+        programmeFamilies(programme).some((family) => primaryFamilies.includes(family))
+      )
 
-  const ranked = eligible.slice(0, 8).map((programme, index) => ({
+  const ranked = eligible.map((programme, index) => ({
     ...programme,
     score: Math.max(88 - index * 3, 67),
     gradeComponent: 70,

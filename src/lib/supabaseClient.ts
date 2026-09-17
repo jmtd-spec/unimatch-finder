@@ -23,20 +23,17 @@ const createUniMatchClient = () => {
     },
   })
 
-  // The Canada catalogue branch must be testable end-to-end without deploying
-  // branch code or fixture rows into production Supabase. On Vercel branch
-  // previews only, a Canada-only preview request is answered from the vetted
-  // pilot fixture. EU, all-destination, paid and production requests continue
-  // through the real Supabase client unchanged.
+  // Branch-preview-only Canada fallback. No production Supabase data or
+  // functions are modified; every non-Canada-preview invocation remains on
+  // the original Supabase functions client.
   const originalInvoke = client.functions.invoke.bind(client.functions)
-  const functions = client.functions
 
-  functions.invoke = (functionName, options) => {
+  client.functions.invoke = async <T = any>(functionName: string, options?: Parameters<typeof originalInvoke>[1]) => {
     if (shouldUseCanadaPreviewFallback(functionName, options)) {
-      return getCanadaPreviewFallback(options) as ReturnType<typeof functions.invoke>
+      return getCanadaPreviewFallback(options) as unknown as Awaited<ReturnType<typeof client.functions.invoke<T>>>
     }
 
-    return originalInvoke(functionName, options)
+    return originalInvoke<T>(functionName, options)
   }
 
   return client

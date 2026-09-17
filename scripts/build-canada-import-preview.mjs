@@ -64,6 +64,15 @@ for (const file of files) {
       international_eligibility_status:hasInternationalEvidence?'explicit_evidence':'applicant_level_check',
       source_url:get(row,'source_url'),
       verification_status:verificationStatus,
+      catalogue_programme:{
+        name:get(row,'programme_name'),
+        country_code:get(row,'country_code'),
+        matching_level:vocational?null:get(row,'study_level'),
+        matching_field_text:get(row,'field_of_study'),
+        field_of_study:get(row,'field_of_study'),
+        study_language:get(row,'study_language'),
+        source_url:get(row,'source_url'),
+      },
     };
 
     if (verificationStatus==='needs_international_verification') {
@@ -81,6 +90,7 @@ if (quarantined.some((r)=>r.import_eligible || r.confirmed_international_match))
 if (importable.some((r)=>r.confirmed_international_match && r.international_eligibility_status!=='explicit_evidence')) throw new Error('International match confirmation requires explicit international evidence');
 if (importable.some((r)=>!r.international_status && r.confirmed_international_match)) throw new Error('Missing international status cannot become a confirmed international match');
 if (importable.some((r)=>r.country_code!=='CA') || quarantined.some((r)=>r.country_code!=='CA')) throw new Error('Non-Canada row found');
+if (importable.filter((r)=>r.programme_category==='university').some((r)=>r.catalogue_programme.country_code!=='CA' || !r.catalogue_programme.name || !r.catalogue_programme.matching_level || !r.catalogue_programme.matching_field_text || !r.catalogue_programme.source_url)) throw new Error('Importable Canada university row is not ready for catalogue_programmes mapping');
 
 const payload={generated_by:'offline-preview-no-supabase-write',importable_count:importable.length,quarantined_count:quarantined.length,importable,quarantined};
 fs.mkdirSync(path.dirname(out),{recursive:true});

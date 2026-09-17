@@ -22,6 +22,12 @@ const files=fs.readdirSync(dir).filter((name)=>name.endsWith('.csv')).sort();
 const importable=[];
 const quarantined=[];
 
+const explicitInternationalEvidence=(status)=>{
+  const normalized=status.trim().toLowerCase();
+  if (!normalized) return false;
+  return !/(to verify|a verifier|à vérifier|unverified|unknown|applicant.?specific|check separately)/i.test(normalized);
+};
+
 for (const file of files) {
   const rows=parseCsv(fs.readFileSync(path.join(dir,file),'utf8'));
   if (rows.length<2) continue;
@@ -34,6 +40,8 @@ for (const file of files) {
   for (let n=1;n<rows.length;n++) {
     const row=rows[n];
     const verificationStatus=get(row,'verification_status');
+    const internationalStatus=get(row,'international_status');
+    const hasInternationalEvidence=explicitInternationalEvidence(internationalStatus);
     const record={
       source_file:file,
       source_row:n+1,
@@ -47,16 +55,17 @@ for (const file of files) {
       study_level:vocational?'vocational':get(row,'study_level'),
       field_of_study:get(row,'field_of_study'),
       study_language:get(row,'study_language'),
-      international_status:get(row,'international_status'),
+      international_status:internationalStatus,
       international_notes:get(row,'international_notes'),
+      international_eligibility_status:hasInternationalEvidence?'explicit_evidence':'applicant_level_check',
       source_url:get(row,'source_url'),
       verification_status:verificationStatus,
     };
 
     if (verificationStatus==='needs_international_verification') {
-      quarantined.push({...record, import_eligible:false, confirmed_international_match:false, quarantine_reason:'international_eligibility_unverified'});
+      quarantined.push({...record, international_eligibility_status:'unverified', import_eligible:false, confirmed_international_match:false, quarantine_reason:'international_eligibility_unverified'});
     } else if (allowedVerification.has(verificationStatus)) {
-      importable.push({...record, import_eligible:true, confirmed_international_match:true});
+      importable.push({...record, import_eligible:true, confirmed_international_match:hasInternationalEvidence});
     } else {
       throw new Error(`${file}:${n+1} unsupported verification_status ${verificationStatus}`);
     }
@@ -65,11 +74,14 @@ for (const file of files) {
 
 if (importable.some((r)=>r.verification_status==='needs_international_verification')) throw new Error('Quarantined row leaked into importable records');
 if (quarantined.some((r)=>r.import_eligible || r.confirmed_international_match)) throw new Error('Quarantined row can become a confirmed international match');
+if (importable.some((r)=>r.confirmed_international_match && r.international_eligibility_status!=='explicit_evidence')) throw new Error('International match confirmation requires explicit international evidence');
+if (importable.some((r)=>!r.international_status && r.confirmed_international_match)) throw new Error('Missing international status cannot become a confirmed international match');
 if (importable.some((r)=>r.country_code!=='CA') || quarantined.some((r)=>r.country_code!=='CA')) throw new Error('Non-Canada row found');
 
 const payload={generated_by:'offline-preview-no-supabase-write',importable_count:importable.length,quarantined_count:quarantined.length,importable,quarantined};
 fs.mkdirSync(path.dirname(out),{recursive:true});
 fs.writeFileSync(out,JSON.stringify(payload,null,2)+'\n');
 console.log(`PASS: ${importable.length} Canada rows are import-eligible; ${quarantined.length} quarantined.`);
+console.log(`PASS: ${importable.filter((r)=>r.confirmed_international_match).length} importable rows have explicit international evidence; catalogue verification alone never confirms international eligibility.`);
 console.log('PASS: needs_international_verification cannot become a confirmed international match.');
 console.log(`PASS: offline preview written to ${path.relative(process.cwd(),out)}; no Supabase connection or write used.`);

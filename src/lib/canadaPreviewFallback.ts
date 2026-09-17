@@ -5,16 +5,74 @@ type PreviewProfile = {
   desiredFields?: string[]
 }
 
-const previewProgrammes = [
-  { id: 900001, name: 'Baccalaureat en informatique', universityName: 'Universite de Montreal', country: 'Canada', city: 'Montreal', degreeLevel: 'undergraduate', languageRequirement: 'French', fieldArea: 'Computer Science', requiredGrade: null, tuition: 'Applicant-specific — verify with institution', deadline: 'Verify on official programme page', documents: ['Applicant-specific international admission conditions must be verified'], embassy: 'Applicant-specific immigration requirements must be verified separately', applicationLink: 'https://admission.umontreal.ca/programmes/baccalaureat-en-informatique/', universityWebsite: 'https://www.umontreal.ca/' },
-  { id: 900002, name: 'Baccalaureat en informatique', universityName: 'Universite Laval', country: 'Canada', city: 'Quebec City', degreeLevel: 'undergraduate', languageRequirement: 'French', fieldArea: 'Computer Science', requiredGrade: null, tuition: 'Applicant-specific — verify with institution', deadline: 'Verify on official programme page', documents: ['Applicant-specific international admission conditions must be verified'], embassy: 'Applicant-specific immigration requirements must be verified separately', applicationLink: 'https://www.ulaval.ca/etudes/programmes/baccalaureat-en-informatique', universityWebsite: 'https://www.ulaval.ca/' },
-  { id: 900003, name: 'B.Sc. specialise informatique', universityName: 'University of Ottawa', country: 'Canada', city: 'Ottawa', degreeLevel: 'undergraduate', languageRequirement: 'English/French', fieldArea: 'Computer Science', requiredGrade: null, tuition: 'Applicant-specific — verify with institution', deadline: 'Verify on official programme page', documents: ['Applicant-specific international admission conditions must be verified'], embassy: 'Applicant-specific immigration requirements must be verified separately', applicationLink: 'https://catalogue.uottawa.ca/fr/premier-cycle/bsc-specialise-informatique/', universityWebsite: 'https://www.uottawa.ca/' },
-  { id: 900004, name: 'Baccalaureat en genie logiciel', universityName: 'Universite Laval', country: 'Canada', city: 'Quebec City', degreeLevel: 'undergraduate', languageRequirement: 'French', fieldArea: 'Software Engineering', requiredGrade: null, tuition: 'Applicant-specific — verify with institution', deadline: 'Verify on official programme page', documents: ['Applicant-specific international admission conditions must be verified'], embassy: 'Applicant-specific immigration requirements must be verified separately', applicationLink: 'https://www.ulaval.ca/etudes/programmes/baccalaureat-en-genie-logiciel', universityWebsite: 'https://www.ulaval.ca/' },
-  { id: 900005, name: 'B.Sc.A. genie logiciel', universityName: 'University of Ottawa', country: 'Canada', city: 'Ottawa', degreeLevel: 'undergraduate', languageRequirement: 'English/French', fieldArea: 'Software Engineering', requiredGrade: null, tuition: 'Applicant-specific — verify with institution', deadline: 'Verify on official programme page', documents: ['Applicant-specific international admission conditions must be verified'], embassy: 'Applicant-specific immigration requirements must be verified separately', applicationLink: 'https://catalogue.uottawa.ca/fr/premier-cycle/bsca-genie-logiciel/', universityWebsite: 'https://www.uottawa.ca/' },
-  { id: 900006, name: 'Baccalaureat en informatique', universityName: 'Universite de Sherbrooke', country: 'Canada', city: 'Sherbrooke', degreeLevel: 'undergraduate', languageRequirement: 'French', fieldArea: 'Computer Science', requiredGrade: null, tuition: 'Applicant-specific — verify with institution', deadline: 'Verify on official programme page', documents: ['Applicant-specific international admission conditions must be verified'], embassy: 'Applicant-specific immigration requirements must be verified separately', applicationLink: 'https://www.usherbrooke.ca/admission/programme/220', universityWebsite: 'https://www.usherbrooke.ca/' },
-] as const
+type PreviewProgramme = {
+  id: number
+  name: string
+  universityName: string
+  country: 'Canada'
+  city: string
+  degreeLevel: 'undergraduate'
+  languageRequirement: string
+  fieldArea: string
+  requiredGrade: null
+  tuition: string
+  deadline: string
+  documents: string[]
+  embassy: string
+  applicationLink: string
+  universityWebsite: string
+}
 
-const normalise = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+const common = {
+  country: 'Canada' as const,
+  degreeLevel: 'undergraduate' as const,
+  requiredGrade: null,
+  tuition: 'Applicant-specific — verify with institution',
+  deadline: 'Verify on official programme page',
+  documents: ['Applicant-specific international admission conditions must be verified'],
+  embassy: 'Applicant-specific immigration requirements must be verified separately',
+}
+
+// Branch-preview fixture derived from the verified university pilot catalogue.
+// It intentionally spans several study fields so relevance can be tested; it
+// is not a replacement for the production catalogue.
+const previewProgrammes: PreviewProgramme[] = [
+  { ...common, id: 900001, name: 'Baccalaureat en informatique', universityName: 'Universite de Montreal', city: 'Montreal', languageRequirement: 'French', fieldArea: 'Computer Science', applicationLink: 'https://admission.umontreal.ca/programmes/baccalaureat-en-informatique/', universityWebsite: 'https://www.umontreal.ca/' },
+  { ...common, id: 900002, name: 'Baccalaureat en informatique', universityName: 'Universite Laval', city: 'Quebec City', languageRequirement: 'French', fieldArea: 'Computer Science', applicationLink: 'https://www.ulaval.ca/etudes/programmes/baccalaureat-en-informatique', universityWebsite: 'https://www.ulaval.ca/' },
+  { ...common, id: 900003, name: 'B.Sc. specialise informatique', universityName: 'University of Ottawa', city: 'Ottawa', languageRequirement: 'French and English', fieldArea: 'Computer Science', applicationLink: 'https://catalogue.uottawa.ca/fr/premier-cycle/bsc-specialise-informatique/', universityWebsite: 'https://www.uottawa.ca/' },
+  { ...common, id: 900004, name: 'Baccalaureat en genie logiciel', universityName: 'Universite Laval', city: 'Quebec City', languageRequirement: 'French', fieldArea: 'Software Engineering', applicationLink: 'https://www.ulaval.ca/etudes/programmes/baccalaureat-en-genie-logiciel', universityWebsite: 'https://www.ulaval.ca/' },
+  { ...common, id: 900005, name: 'Baccalaureat en administration des affaires', universityName: 'Universite Laval', city: 'Quebec City', languageRequirement: 'French and English', fieldArea: 'Business Administration', applicationLink: 'https://www.ulaval.ca/etudes/programmes/baccalaureat-en-administration-des-affaires', universityWebsite: 'https://www.ulaval.ca/' },
+  { ...common, id: 900006, name: 'Baccalaureat specialise en sciences commerciales', universityName: 'University of Ottawa', city: 'Ottawa', languageRequirement: 'French and English', fieldArea: 'Business Administration', applicationLink: 'https://telfer.uottawa.ca/fr/bcom/votre-programme-d-etudes/structure-du-programme/', universityWebsite: 'https://www.uottawa.ca/' },
+  { ...common, id: 900007, name: 'Baccalaureat en informatique de gestion', universityName: 'Universite du Quebec a Montreal', city: 'Montreal', languageRequirement: 'French', fieldArea: 'Information Systems and Management', applicationLink: 'https://etudier.uqam.ca/programme?code=7116', universityWebsite: 'https://uqam.ca/' },
+  { ...common, id: 900008, name: 'Baccalaureat en administration - concentration finance', universityName: 'Universite du Quebec a Montreal', city: 'Montreal', languageRequirement: 'French', fieldArea: 'Finance', applicationLink: 'https://etudier.uqam.ca/programme?code=7111', universityWebsite: 'https://uqam.ca/' },
+  { ...common, id: 900009, name: 'Baccalaureat en administration - concentration marketing', universityName: 'Universite du Quebec a Montreal', city: 'Montreal', languageRequirement: 'French', fieldArea: 'Marketing', applicationLink: 'https://etudier.uqam.ca/programme?code=7112', universityWebsite: 'https://uqam.ca/' },
+  { ...common, id: 900010, name: 'Baccalaureat en administration - concentration gestion des ressources humaines', universityName: 'Universite du Quebec a Montreal', city: 'Montreal', languageRequirement: 'French', fieldArea: 'Human Resources Management', applicationLink: 'https://etudier.uqam.ca/programme?code=7113', universityWebsite: 'https://uqam.ca/' },
+  { ...common, id: 900011, name: 'Baccalaureat en administration - concentration gestion des operations', universityName: 'Universite du Quebec a Montreal', city: 'Montreal', languageRequirement: 'French', fieldArea: 'Operations Management', applicationLink: 'https://etudier.uqam.ca/programme?code=6538', universityWebsite: 'https://uqam.ca/' },
+  { ...common, id: 900012, name: 'Baccalaureat en administration - concentration gestion internationale', universityName: 'Universite du Quebec a Montreal', city: 'Montreal', languageRequirement: 'French', fieldArea: 'International Business', applicationLink: 'https://etudier.uqam.ca/programme?code=7669', universityWebsite: 'https://uqam.ca/' },
+  { ...common, id: 900013, name: 'Baccalaureat en administration - concentration management', universityName: 'Universite du Quebec a Montreal', city: 'Montreal', languageRequirement: 'French', fieldArea: 'Management', applicationLink: 'https://etudier.uqam.ca/programme?code=7668', universityWebsite: 'https://uqam.ca/' },
+  { ...common, id: 900014, name: 'Baccalaureat en psychologie', universityName: 'Universite de Montreal', city: 'Montreal', languageRequirement: 'French', fieldArea: 'Psychology', applicationLink: 'https://admission.umontreal.ca/programmes/baccalaureat-en-psychologie-campus-montreal/', universityWebsite: 'https://www.umontreal.ca/' },
+  { ...common, id: 900015, name: 'Baccalaureat en biologie', universityName: 'Universite Laval', city: 'Quebec City', languageRequirement: 'French', fieldArea: 'Biology', applicationLink: 'https://www.ulaval.ca/etudes/programmes/baccalaureat-en-biologie', universityWebsite: 'https://www.ulaval.ca/' },
+  { ...common, id: 900016, name: 'Baccalaureat en science politique', universityName: 'Universite du Quebec a Montreal', city: 'Montreal', languageRequirement: 'French', fieldArea: 'Political Science', applicationLink: 'https://etudier.uqam.ca/programme?code=6664', universityWebsite: 'https://uqam.ca/' },
+]
+
+const normalise = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+
+const fieldFamilies: Record<string, string[]> = {
+  business: ['gestion', 'management', 'business', 'commerce', 'commercial', 'administration', 'finance', 'marketing', 'ressources humaines', 'human resources', 'operations', 'entrepreneuriat'],
+  computing: ['informatique', 'computer science', 'software', 'logiciel', 'information systems', 'technologie', 'technology'],
+  psychology: ['psychologie', 'psychology'],
+  biology: ['biologie', 'biology', 'biomedical', 'biomed'],
+  politics: ['politique', 'political science'],
+}
+
+const detectFamilies = (wanted: string) => Object.entries(fieldFamilies)
+  .filter(([, terms]) => terms.some((term) => wanted.includes(normalise(term))))
+  .map(([family]) => family)
+
+const programmeFamilies = (programme: PreviewProgramme) => {
+  const text = normalise(`${programme.fieldArea} ${programme.name}`)
+  return detectFamilies(text)
+}
 
 export const isCanadaBranchPreview = () => {
   if (typeof window === 'undefined') return false
@@ -33,21 +91,37 @@ export const getCanadaPreviewFallback = (options: unknown) => {
   const body = (options as { body?: { profile?: PreviewProfile } } | undefined)?.body
   const profile = body?.profile ?? {}
   const wanted = normalise([profile.fieldOfInterest, ...(profile.desiredFields ?? [])].filter(Boolean).join(' '))
-  const ranked = previewProgrammes.map((programme) => {
-    const haystack = normalise(`${programme.fieldArea} ${programme.name}`)
-    const relevant = !wanted || wanted.split(' ').some((token) => token.length > 3 && haystack.includes(token))
-    return { programme, relevant }
-  }).sort((a, b) => Number(b.relevant) - Number(a.relevant)).slice(0, 6).map(({ programme, relevant }, index) => ({
+  const wantedFamilies = detectFamilies(wanted)
+
+  // Never pad a result set with unrelated programmes. If the requested field
+  // is represented in this fixture, only programmes from that family qualify.
+  // An unsupported field deliberately returns zero results instead of six
+  // misleading recommendations.
+  const eligible = wantedFamilies.length === 0
+    ? []
+    : previewProgrammes.filter((programme) => programmeFamilies(programme).some((family) => wantedFamilies.includes(family)))
+
+  const ranked = eligible.slice(0, 8).map((programme, index) => ({
     ...programme,
-    score: relevant ? Math.max(82 - index * 3, 68) : Math.max(68 - index * 2, 58),
+    score: Math.max(88 - index * 3, 67),
     gradeComponent: 70,
     languageComponent: 80,
-    fieldComponent: relevant ? 90 : 65,
-    scoreGap: relevant ? 7 - index * 2 : -7 - index,
-    tier: relevant && index < 2 ? 'Safety' : index < 4 ? 'Match' : 'Reach',
-    recommendationType: relevant ? 'related' : 'broader',
-    rationale: 'Branch preview result from the verified Canada pilot catalogue. International admission eligibility remains applicant-specific and must be verified before recommendation.',
+    fieldComponent: 95,
+    scoreGap: Math.max(8 - index * 2, -6),
+    tier: index < 2 ? 'Safety' : index < 6 ? 'Match' : 'Reach',
+    recommendationType: 'related',
+    rationale: 'Branch preview result selected for field relevance from the verified Canada pilot catalogue. International admission eligibility remains applicant-specific and must be verified before recommendation.',
   }))
 
-  return { data: { ok: true, access: 'preview', checkout_ref: 'canada-preview.branch-only', matches: ranked, verifiedOfficialLinkCount: ranked.length, previewFallback: true }, error: null }
+  return {
+    data: {
+      ok: true,
+      access: 'preview',
+      checkout_ref: 'canada-preview.branch-only',
+      matches: ranked,
+      verifiedOfficialLinkCount: ranked.length,
+      previewFallback: true,
+    },
+    error: null,
+  }
 }

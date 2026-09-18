@@ -217,7 +217,7 @@ Deno.test('Cameroon Bac Chemistry keeps direct related broader and rejects gradu
   const matches = computeMatches({
     universityPool: pool,
     targetLevel: 'undergraduate',
-    desiredFields: ['Chemistry'],
+    desiredFields: [],
     fieldOfInterest: 'Chemistry',
     rawGrade: '12.5/20',
     effectiveGradeScale: 'bac',

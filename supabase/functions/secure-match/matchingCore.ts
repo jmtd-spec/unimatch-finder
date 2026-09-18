@@ -1113,7 +1113,17 @@ const compatiblePool = universityPool
       return false;
     }
 
-    if (!passesSubjectFamilyGate(
+    const hasApplicableVerifiedRules = (() => {
+      if (uni.prerequisiteStatus !== 'verified' || !uni.prerequisiteRules) return false;
+      const scopedScales = uni.prerequisiteRules.appliesTo?.qualificationScales;
+      const scopedCountries = uni.prerequisiteRules.appliesTo?.applicantCountryCodes?.map((code) => code.trim().toUpperCase());
+      const scaleApplies = !scopedScales?.length || scopedScales.includes(effectiveGradeScale);
+      const countryApplies = !scopedCountries?.length ||
+        (!!applicantCountryCode && scopedCountries.includes(applicantCountryCode.trim().toUpperCase()));
+      return scaleApplies && countryApplies;
+    })();
+
+    if (!hasApplicableVerifiedRules && !passesSubjectFamilyGate(
       rawGrade,
       effectiveGradeScale,
       academicText,

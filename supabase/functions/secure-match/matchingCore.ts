@@ -15,6 +15,9 @@ export type UniversityRecord = {
   languageRequirement: LanguageRequirement;
   fieldArea: string;
   requiredGrade: number | null;
+  requiredSubjects?: string[];
+  prerequisiteStatus?: 'verified' | 'unverified';
+  prerequisiteSource?: string | null;
   tuition: string;
   deadline: string;
   documents: string[];
@@ -836,6 +839,28 @@ const SUBJECT_GATE_FAMILIES: Array<{ pattern: RegExp; anyOf: string[] }> = [
   { pattern: /\b(medicine|pharmacy|nursing)\b/, anyOf: ['biology', 'chemistry'] },
 ];
 
+const passesVerifiedProgrammePrerequisites = (
+  rawGrade: string,
+  scale: QualificationScale,
+  uni: UniversityRecord,
+) => {
+  if (
+    uni.prerequisiteStatus !== 'verified' ||
+    !uni.requiredSubjects?.length ||
+    !['waec', 'gce'].includes(scale) ||
+    !rawGrade.includes(':')
+  ) return true;
+
+  const subjects = extractApplicantSubjects(rawGrade);
+  return uni.requiredSubjects.every((required) => {
+    const normalizedRequired = normalizeSubjectName(required);
+    return [...subjects].some((subject) =>
+      subject.includes(normalizedRequired) ||
+      normalizedRequired.includes(subject)
+    );
+  });
+};
+
 const passesSubjectFamilyGate = (
   rawGrade: string,
   scale: QualificationScale,
@@ -1032,6 +1057,14 @@ const compatiblePool = universityPool
         /\b(electronic|electronics|engineering|technology|technologies|digital)\b.*\bmedicine\b/.test(normalizedAcademicText)
       )
     ) {
+      return false;
+    }
+
+    if (!passesVerifiedProgrammePrerequisites(
+      rawGrade,
+      effectiveGradeScale,
+      uni,
+    )) {
       return false;
     }
 

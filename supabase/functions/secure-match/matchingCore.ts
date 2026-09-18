@@ -18,6 +18,7 @@ export type UniversityRecord = {
   requiredSubjects?: string[];
   prerequisiteStatus?: 'verified' | 'unverified';
   prerequisiteSource?: string | null;
+  prerequisiteRules?: unknown;
   tuition: string;
   deadline: string;
   documents: string[];
@@ -852,13 +853,40 @@ const passesVerifiedProgrammePrerequisites = (
   ) return true;
 
   const subjects = extractApplicantSubjects(rawGrade);
-  return uni.requiredSubjects.every((required) => {
+  const hasSubject = (required: string) => {
     const normalizedRequired = normalizeSubjectName(required);
     return [...subjects].some((subject) =>
       subject.includes(normalizedRequired) ||
       normalizedRequired.includes(subject)
     );
-  });
+  };
+
+  if (uni.prerequisiteRules && typeof uni.prerequisiteRules === 'object') {
+    const rules = uni.prerequisiteRules as {
+      allOf?: unknown;
+      groups?: unknown;
+    };
+    const allOf = Array.isArray(rules.allOf)
+      ? rules.allOf.filter((value): value is string => typeof value === 'string')
+      : [];
+    if (!allOf.every(hasSubject)) return false;
+
+    const groups = Array.isArray(rules.groups) ? rules.groups : [];
+    for (const rawGroup of groups) {
+      if (!rawGroup || typeof rawGroup !== 'object') continue;
+      const group = rawGroup as { subjects?: unknown; minCount?: unknown };
+      const options = Array.isArray(group.subjects)
+        ? group.subjects.filter((value): value is string => typeof value === 'string')
+        : [];
+      const minCount = typeof group.minCount === 'number'
+        ? Math.max(0, Math.floor(group.minCount))
+        : 1;
+      if (options.filter(hasSubject).length < minCount) return false;
+    }
+    return true;
+  }
+
+  return uni.requiredSubjects?.every(hasSubject) ?? true;
 };
 
 const passesSubjectFamilyGate = (

@@ -170,3 +170,37 @@ Deno.test('qualification-scoped prerequisite rules do not leak across exam syste
   assert(waecWithoutChemistry.length === 1, 'GCE-scoped rules must not hard-gate a WAEC applicant');
   assert(gceWithoutChemistry.length === 0, 'GCE-scoped rules must gate a GCE applicant when a required subject is missing');
 });
+
+
+Deno.test('country-scoped prerequisite rules apply only to the intended applicant country', () => {
+  const chemistry = {
+    ...programme(14, 'Chemistry', 'Chemistry'),
+    requiredSubjects: ['English', 'Mathematics', 'Chemistry'],
+    prerequisiteStatus: 'verified' as const,
+    prerequisiteRules: {
+      allOf: ['English', 'Mathematics', 'Chemistry'],
+      groups: [],
+      appliesTo: {
+        qualificationScales: ['gce' as const],
+        applicantCountryCodes: ['CM'],
+      },
+    },
+  };
+
+  const base = {
+    universityPool: [chemistry],
+    targetLevel: 'undergraduate' as const,
+    desiredFields: [],
+    fieldOfInterest: 'Chemistry',
+    rawGrade: 'English:B; Mathematics:B; Biology:B; Physics:C',
+    effectiveGradeScale: 'gce' as const,
+    studentLanguage: 'English' as const,
+    locale: 'en' as const,
+  };
+
+  const cameroon = computeMatches({ ...base, applicantCountryCode: 'CM' });
+  const ghana = computeMatches({ ...base, applicantCountryCode: 'GH' });
+
+  assert(cameroon.length === 0, 'CM-scoped rule must reject a Cameroon GCE profile missing Chemistry');
+  assert(ghana.length === 1, 'CM-scoped rule must not leak to a Ghana GCE profile');
+});

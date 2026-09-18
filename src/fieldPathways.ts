@@ -36,6 +36,70 @@ export const FIELD_PATHWAYS: Record<string, FieldPathway> = {
     ],
   },
 
+
+  'chemistry': {
+    direct: ['chemistry','applied chemistry','chemical sciences','pharmaceutical chemistry'],
+    related: ['biochemistry','pharmaceutical sciences','materials science','food science','environmental science'],
+    management: ['biology','biomedical sciences','health sciences','nutrition and dietetics'],
+    excluded: ['law','marketing','finance','accounting','political science','architecture'],
+  },
+
+  'biology': {
+    direct: ['biology','biological sciences','life sciences'],
+    related: ['biochemistry','biomedical sciences','bioinformatics','biotechnology','environmental science'],
+    management: ['health sciences','food science','nutrition and dietetics','pharmaceutical sciences'],
+    excluded: ['law','marketing','finance','accounting','architecture'],
+  },
+
+  'physics': {
+    direct: ['physics','applied physics','mathematical physics'],
+    related: ['mathematics and physics','engineering physics','materials science','astronomy'],
+    management: ['mathematics','electrical engineering','mechanical engineering','computer science'],
+    excluded: ['law','marketing','finance','nursing'],
+  },
+
+  'mathematics': {
+    direct: ['mathematics','applied mathematics','statistics','actuarial science'],
+    related: ['data science','mathematics and computer science','mathematics and physics','economics'],
+    management: ['computer science','artificial intelligence','finance'],
+    excluded: ['nursing','medicine','pharmacy','law'],
+  },
+
+  'biomedical engineering': {
+    direct: ['biomedical engineering','medical engineering','biomaterials'],
+    related: ['biomedical sciences','bioinformatics','biotechnology','health technology'],
+    management: ['health sciences','computer science','electrical engineering','mechanical engineering'],
+    excluded: ['law','marketing','finance','accounting'],
+  },
+
+  'public health': {
+    direct: ['public health','population health','population and global health'],
+    related: ['health sciences','global health','epidemiology','community health'],
+    management: ['nursing','nutrition and dietetics','kinesiology','biomedical sciences'],
+    excluded: ['law','finance','accounting','architecture'],
+  },
+
+  'medicine': {
+    direct: ['medicine','mdcm','doctor of medicine'],
+    related: ['biomedical sciences','health sciences','biology','biochemistry'],
+    management: ['pharmaceutical sciences','public health','kinesiology'],
+    excluded: ['law','marketing','finance','accounting','architecture'],
+  },
+
+  'pharmacy': {
+    direct: ['pharmacy','pharmd','doctor of pharmacy'],
+    related: ['pharmaceutical sciences','pharmaceutical chemistry','biopharmaceutical sciences'],
+    management: ['chemistry','biochemistry','biology','health sciences'],
+    excluded: ['law','marketing','finance','accounting','architecture'],
+  },
+
+  'nursing': {
+    direct: ['nursing','sciences infirmieres'],
+    related: ['health sciences','public health','community health'],
+    management: ['nutrition and dietetics','kinesiology','biomedical sciences'],
+    excluded: ['law','marketing','finance','accounting','architecture'],
+  },
+
   'civil engineering': {
     direct: [
       'civil engineering',

@@ -811,6 +811,54 @@ const isStrictDesiredFieldMatch = (
   );
 };
 
+const normalizeSubjectName = (value: string) =>
+  normalizeDesiredFieldText(value)
+    .replace(/\b(mathematiques|mathematics)\b/g, 'math')
+    .replace(/\b(physique|physics)\b/g, 'physics')
+    .replace(/\b(chimie|chemistry)\b/g, 'chemistry')
+    .replace(/\b(biologie|biology|life science|sciences de la vie)\b/g, 'biology');
+
+const extractApplicantSubjects = (rawGrade: string) => {
+  const subjects = new Set<string>();
+  for (const entry of rawGrade.split(';')) {
+    const subject = entry.split(':')[0]?.trim();
+    if (subject) subjects.add(normalizeSubjectName(subject));
+  }
+  return subjects;
+};
+
+const SUBJECT_GATE_FAMILIES: Array<{ pattern: RegExp; anyOf: string[] }> = [
+  { pattern: /\b(civil|mechanical|electrical|chemical|biomedical) engineering\b/, anyOf: ['math', 'physics', 'chemistry'] },
+  { pattern: /\b(computer science|software engineering|data science|artificial intelligence|cybersecurity)\b/, anyOf: ['math'] },
+  { pattern: /\b(chemistry|biochemistry|pharmaceutical chemistry)\b/, anyOf: ['chemistry'] },
+  { pattern: /\b(physics|mathematics|statistics|actuarial)\b/, anyOf: ['math', 'physics'] },
+  { pattern: /\b(biology|biomedical sciences|life sciences)\b/, anyOf: ['biology', 'chemistry'] },
+  { pattern: /\b(medicine|pharmacy|nursing)\b/, anyOf: ['biology', 'chemistry'] },
+];
+
+const passesSubjectFamilyGate = (
+  rawGrade: string,
+  scale: QualificationScale,
+  academicText: string,
+) => {
+  // Only enforce this gate when the profile actually contains
+  // subject-by-subject results. A simple Bac average such as 12.5/20
+  // does not tell us which sciences the applicant studied.
+  if (!['waec', 'gce'].includes(scale) || !rawGrade.includes(':')) return true;
+
+  const subjects = extractApplicantSubjects(rawGrade);
+  const normalizedAcademic = normalizeDesiredFieldText(academicText);
+  const gate = SUBJECT_GATE_FAMILIES.find(({ pattern }) => pattern.test(normalizedAcademic));
+  if (!gate) return true;
+
+  // This is deliberately a family-level plausibility gate, not a claim about
+  // a university's exact prerequisites. Programme-specific prerequisites must
+  // come from verified catalogue data before they can be enforced strictly.
+  return gate.anyOf.some((required) =>
+    [...subjects].some((subject) => subject.includes(required))
+  );
+};
+
 const getFieldCloseness = (fieldOfInterest: string, programField: string) => {
   const normalizedField = fieldOfInterest.toLowerCase().trim();
   const normalizedProgramField = programField.toLowerCase().trim();
@@ -984,6 +1032,14 @@ const compatiblePool = universityPool
         /\b(electronic|electronics|engineering|technology|technologies|digital)\b.*\bmedicine\b/.test(normalizedAcademicText)
       )
     ) {
+      return false;
+    }
+
+    if (!passesSubjectFamilyGate(
+      rawGrade,
+      effectiveGradeScale,
+      academicText,
+    )) {
       return false;
     }
 

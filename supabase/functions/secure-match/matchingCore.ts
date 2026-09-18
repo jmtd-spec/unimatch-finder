@@ -853,6 +853,7 @@ const passesVerifiedProgrammePrerequisites = (
   rawGrade: string,
   scale: QualificationScale,
   uni: UniversityRecord,
+  applicantCountryCode?: string,
 ) => {
   if (
     uni.prerequisiteStatus !== 'verified' ||
@@ -874,6 +875,11 @@ const passesVerifiedProgrammePrerequisites = (
     const rules = uni.prerequisiteRules;
     const scopedScales = rules.appliesTo?.qualificationScales;
     if (scopedScales?.length && !scopedScales.includes(scale)) return true;
+    const scopedCountries = rules.appliesTo?.applicantCountryCodes?.map((code) => code.trim().toUpperCase());
+    if (
+      scopedCountries?.length &&
+      (!applicantCountryCode || !scopedCountries.includes(applicantCountryCode.trim().toUpperCase()))
+    ) return true;
     const allOf = Array.isArray(rules.allOf)
       ? rules.allOf.filter((value): value is string => typeof value === 'string')
       : [];

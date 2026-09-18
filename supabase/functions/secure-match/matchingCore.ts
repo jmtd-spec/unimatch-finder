@@ -1131,27 +1131,27 @@ const compatiblePool = universityPool
 
     let recommendationType: RecommendationType;
 
-    if (exact) {
+    if (exact || pathwayMatch === 'direct') {
       recommendationType = 'exact';
-    } else if (
-      pathwayMatch === 'direct' ||
-      pathwayMatch === 'related' ||
-      pathwayMatch === 'management'
-    ) {
+    } else if (pathwayMatch === 'related') {
       recommendationType = 'related';
-    } else {
-      // The live catalogue query has already constrained this pool
-      // using the candidate's field, desired fields and approved
-      // pathway options. Rows that reach this point are therefore
-      // broader academic alternatives, not fabricated exact matches.
+    } else if (pathwayMatch === 'management') {
       recommendationType = 'broader';
+    } else {
+      // Unknown rows are not academic recommendations. The upstream query is
+      // intentionally broad for discovery, so query membership alone must
+      // never turn an unknown programme into a Broader match just to fill 20.
+      return null;
     }
 
     return {
       uni,
       recommendationType,
     };
-  });
+  })
+  .filter((entry): entry is { uni: UniversityRecord; recommendationType: RecommendationType } =>
+    entry !== null
+  );
 
 const scored = compatiblePool
   .map(({ uni, recommendationType }) => {

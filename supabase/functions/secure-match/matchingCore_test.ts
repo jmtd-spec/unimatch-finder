@@ -138,3 +138,35 @@ Deno.test('verified programme prerequisites do not hard-gate Bac averages withou
   const matches = run([chemistry], 'Chemistry', [], '12.5/20', 'bac');
   assert(matches.length === 1, 'Bac average alone must not be treated as proof that a required subject is missing');
 });
+
+
+Deno.test('qualification-scoped prerequisite rules do not leak across exam systems', () => {
+  const chemistry = {
+    ...programme(13, 'Chemistry', 'Chemistry'),
+    requiredSubjects: ['English', 'Mathematics', 'Chemistry'],
+    prerequisiteStatus: 'verified' as const,
+    prerequisiteRules: {
+      allOf: ['English', 'Mathematics', 'Chemistry'],
+      groups: [],
+      appliesTo: { qualificationScales: ['gce' as const] },
+    },
+  };
+
+  const waecWithoutChemistry = run(
+    [chemistry],
+    'Chemistry',
+    [],
+    'English:B2; Mathematics:B3; Biology:B2; Physics:C4',
+    'waec',
+  );
+  const gceWithoutChemistry = run(
+    [chemistry],
+    'Chemistry',
+    [],
+    'English:B; Mathematics:B; Biology:B; Physics:C',
+    'gce',
+  );
+
+  assert(waecWithoutChemistry.length === 1, 'GCE-scoped rules must not hard-gate a WAEC applicant');
+  assert(gceWithoutChemistry.length === 0, 'GCE-scoped rules must gate a GCE applicant when a required subject is missing');
+});

@@ -226,10 +226,10 @@ Deno.test('Cameroon Bac Chemistry keeps direct related broader and rejects gradu
     applicantCountryCode: 'CM',
   });
 
-  assert(matches.some((match) => match.name === 'Chemistry' && match.recommendationType === 'exact'));
-  assert(matches.some((match) => match.name === 'Biochemistry' && match.recommendationType === 'related'));
-  assert(matches.some((match) => match.name === 'Biology' && match.recommendationType === 'broader'));
-  assert(!matches.some((match) => match.name.includes('Pre-master')));
+  assert(matches.some((match) => match.name === 'Chemistry' && match.recommendationType === 'exact'), 'Cameroon Bac smoke assertion failed');
+  assert(matches.some((match) => match.name === 'Biochemistry' && match.recommendationType === 'related'), 'Cameroon Bac smoke assertion failed');
+  assert(matches.some((match) => match.name === 'Biology' && match.recommendationType === 'broader'), 'Cameroon Bac smoke assertion failed');
+  assert(!matches.some((match) => match.name.includes('Pre-master')), 'Cameroon Bac smoke assertion failed');
 });
 
 Deno.test('Cameroon Bac Medicine rejects technical medicine false positives', () => {
@@ -254,8 +254,8 @@ Deno.test('Cameroon Bac Medicine rejects technical medicine false positives', ()
     applicantCountryCode: 'CM',
   });
 
-  assert(matches.some((match) => match.name === 'Medicine'));
-  assert(matches.some((match) => match.name === 'Biomedical Sciences'));
-  assert(matches.some((match) => match.name === 'Health Sciences'));
-  assert(!matches.some((match) => /telemedicine|software design|electronic systems/i.test(match.name)));
+  assert(matches.some((match) => match.name === 'Medicine'), 'Cameroon Bac smoke assertion failed');
+  assert(matches.some((match) => match.name === 'Biomedical Sciences'), 'Cameroon Bac smoke assertion failed');
+  assert(matches.some((match) => match.name === 'Health Sciences'), 'Cameroon Bac smoke assertion failed');
+  assert(!matches.some((match) => /telemedicine|software design|electronic systems/i.test(match.name)), 'Cameroon Bac smoke assertion failed');
 });

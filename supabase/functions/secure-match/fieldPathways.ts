@@ -83,7 +83,7 @@ export const FIELD_PATHWAYS: Record<string, FieldPathway> = {
     direct: ['medicine','mdcm','doctor of medicine'],
     related: ['biomedical sciences','health sciences','biology','biochemistry'],
     management: ['pharmaceutical sciences','public health','kinesiology'],
-    excluded: ['law','marketing','finance','accounting','architecture'],
+    excluded: ['law','marketing','finance','accounting','architecture','software engineering','information technology','electrical engineering','computer engineering'],
   },
 
   'pharmacy': {
@@ -444,10 +444,12 @@ const normalize = (value: string) =>
   value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 const containsField = (value: string, options: string[]) => {
-  const normalized = normalize(value);
+  const normalized = ` ${normalize(value)} `;
 
+  // Match complete normalized phrases, not arbitrary substrings.
+  // Example: "chemistry" must not make "biochemistry" Direct.
   return options.some((option) =>
-    normalized.includes(normalize(option))
+    normalized.includes(` ${normalize(option)} `)
   );
 };
 

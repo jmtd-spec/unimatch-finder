@@ -666,7 +666,10 @@ const fetchUniversityPool = async (
     query = query.or(academicFilter);
   }
 
-  const { data, error } = await query.limit(1000);
+  // prerequisite metadata integrity is enforced by the DB migration:
+  // only the explicit "verified" state may activate hard subject gating.
+  // Missing/unverified metadata remains non-blocking by design.
+    const { data, error } = await query.limit(1000);
 
   if (error) {
     console.error('[secure-match] catalogue query failed', error.message);

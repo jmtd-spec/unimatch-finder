@@ -5,6 +5,15 @@ export type QualificationScale = 'waec' | 'gce' | 'bac' | 'kcse' | 'percent' | '
 export type LanguageRequirement = 'English' | 'French' | 'English/French' | 'Other' | 'Any' | 'Unknown';
 export type Locale = 'en' | 'fr';
 
+export type PrerequisiteRules = {
+  allOf?: string[];
+  groups?: Array<{ subjects: string[]; minCount?: number }>;
+  appliesTo?: {
+    qualificationScales?: QualificationScale[];
+    applicantCountryCodes?: string[];
+  };
+};
+
 export type UniversityRecord = {
   id: number;
   name: string;
@@ -18,7 +27,7 @@ export type UniversityRecord = {
   requiredSubjects?: string[];
   prerequisiteStatus?: 'verified' | 'unverified';
   prerequisiteSource?: string | null;
-  prerequisiteRules?: unknown;
+  prerequisiteRules?: PrerequisiteRules | null;
   tuition: string;
   deadline: string;
   documents: string[];
@@ -862,10 +871,9 @@ const passesVerifiedProgrammePrerequisites = (
   };
 
   if (uni.prerequisiteRules && typeof uni.prerequisiteRules === 'object') {
-    const rules = uni.prerequisiteRules as {
-      allOf?: unknown;
-      groups?: unknown;
-    };
+    const rules = uni.prerequisiteRules;
+    const scopedScales = rules.appliesTo?.qualificationScales;
+    if (scopedScales?.length && !scopedScales.includes(scale)) return true;
     const allOf = Array.isArray(rules.allOf)
       ? rules.allOf.filter((value): value is string => typeof value === 'string')
       : [];

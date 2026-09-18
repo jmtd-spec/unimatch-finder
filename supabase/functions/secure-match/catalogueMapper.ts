@@ -27,6 +27,9 @@ export type CatalogueProgramRow = {
   study_language: unknown;
   source_url: string | null;
   primary_provider_id: string | null;
+  required_subjects?: unknown;
+  prerequisite_status?: unknown;
+  prerequisite_source?: string | null;
 
   country?: {
     name?: string | null;
@@ -51,6 +54,9 @@ export type CatalogueUniversityRecord = {
   languageRequirement: LanguageRequirement;
   fieldArea: string;
   requiredGrade: number | null;
+  requiredSubjects: string[];
+  prerequisiteStatus: 'verified' | 'unverified';
+  prerequisiteSource: string | null;
   tuition: string;
   deadline: string;
   documents: string[];
@@ -260,6 +266,15 @@ export const mapCatalogueProgram = (
     languageRequirement,
     fieldArea,
     requiredGrade: null,
+    requiredSubjects: scalarText(row.required_subjects)
+      ?.split(/[;,/]/)
+      .map((subject) => subject.trim())
+      .filter(Boolean) ?? [],
+    prerequisiteStatus:
+      scalarText(row.prerequisite_status)?.toLowerCase() === 'verified'
+        ? 'verified'
+        : 'unverified',
+    prerequisiteSource: scalarText(row.prerequisite_source),
     tuition,
     deadline,
     documents: [],

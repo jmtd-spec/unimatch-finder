@@ -66,7 +66,8 @@ const previewProgrammes: PreviewProgramme[] = [
 const normalise = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
 const fieldFamilies: Record<string, string[]> = {
-  business: ['gestion', 'management', 'business', 'commerce', 'commercial', 'administration', 'finance', 'marketing', 'ressources humaines', 'human resources', 'operations', 'entrepreneuriat'],
+  finance: ['finance', 'financial', 'investment', 'accounting', 'comptabilite', 'economics', 'economie', 'risk management', 'business analytics'],
+  business: ['gestion', 'management', 'business', 'commerce', 'commercial', 'administration', 'marketing', 'ressources humaines', 'human resources', 'operations', 'entrepreneuriat'],
   computing: ['informatique', 'computer science', 'computer engineering', 'software', 'logiciel', 'information systems', 'technologie', 'technology'],
   psychology: ['psychologie', 'psychology'],
   biology: ['biologie', 'biology', 'biomedical', 'biomed'],
@@ -108,9 +109,17 @@ export const getCanadaPreviewFallback = (options: unknown) => {
   // primary family. Unsupported fields deliberately return zero results.
   const eligible = primaryFamilies.length === 0
     ? []
-    : previewProgrammes.filter((programme) =>
-        programmeFamilies(programme).some((family) => primaryFamilies.includes(family))
-      )
+    : previewProgrammes.filter((programme) => {
+        const families = programmeFamilies(programme)
+        if (primaryFamilies.includes('finance')) {
+          const text = normalise(`${programme.fieldArea} ${programme.name}`)
+          const financeDirect = fieldFamilies.finance.some((term) => text.includes(normalise(term)))
+          const financeManagementBridge = ['business administration', 'sciences commerciales', 'international business']
+            .some((term) => text.includes(normalise(term)))
+          return financeDirect || financeManagementBridge
+        }
+        return families.some((family) => primaryFamilies.includes(family))
+      })
 
   const ranked = eligible.map((programme, index) => ({
     ...programme,

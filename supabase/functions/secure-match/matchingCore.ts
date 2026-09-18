@@ -938,6 +938,17 @@ const compatiblePool = universityPool
       return false;
     }
 
+    // Defensive level guard for catalogue rows whose structured level is
+    // incomplete/misclassified. A pre-master/graduate pathway must never be
+    // recommended to an undergraduate applicant.
+    const normalizedProgrammeName = normalizeDesiredFieldText(uni.name);
+    if (
+      targetLevel === 'undergraduate' &&
+      /\b(pre master|premaster|pre masters|graduate certificate|graduate diploma|postgraduate)\b/.test(normalizedProgrammeName)
+    ) {
+      return false;
+    }
+
     // Global catalogue quality rule:
     // A recommendation is eligible only when UniMatch can resolve
     // a usable official programme/application URL or an official
@@ -958,6 +969,23 @@ const compatiblePool = universityPool
       fieldOfInterest,
       academicText,
     );
+
+    // Medicine is especially vulnerable to keyword false positives:
+    // "telemedicine", "software ... medicine" and electronic/technology
+    // programmes are not medical-degree pathways merely because their title
+    // contains the word medicine.
+    const normalizedPrimaryField = normalizeDesiredFieldText(fieldOfInterest);
+    const normalizedAcademicText = normalizeDesiredFieldText(academicText);
+    if (
+      normalizedPrimaryField === 'medicine' &&
+      (
+        /\btelemedicine\b/.test(normalizedAcademicText) ||
+        /\bsoftware\b.*\bmedicine\b/.test(normalizedAcademicText) ||
+        /\b(electronic|electronics|engineering|technology|technologies|digital)\b.*\bmedicine\b/.test(normalizedAcademicText)
+      )
+    ) {
+      return false;
+    }
 
     // Explicit pathway exclusions always win.
     return pathwayMatch !== 'excluded';
@@ -1038,13 +1066,23 @@ const scored = compatiblePool
       gradeMargin == null
         ? normalizedGrade
         : clamp(70 + gradeMargin * 2.5, 0, 100);
+    // Academic proximity must be visible in the final score rather than
+    // being hidden by affordability/accessibility components.
+    const pathwayWeight =
+      recommendationType === 'exact'
+        ? 1
+        : recommendationType === 'related'
+          ? 0.92
+          : 0.82;
     const composite = clamp(
-      gradeComponent * 0.34 +
+      (
+        gradeComponent * 0.34 +
         languageComponent * 0.2 +
         fieldComponent * 0.16 +
         affordabilityComponent * 0.14 +
         accessibilityComponent * 0.1 +
-        institutionSizeComponent * 0.06,
+        institutionSizeComponent * 0.06
+      ) * pathwayWeight,
       0,
       100,
     );
@@ -1147,11 +1185,9 @@ const relatedMatches = scored.filter(
   (match) => match.recommendationType === 'related'
 );
 
-const broaderMatches = desiredFields.length > 0
-  ? []
-  : scored.filter(
-      (match) => match.recommendationType === 'broader'
-    );
+const broaderMatches = scored.filter(
+  (match) => match.recommendationType === 'broader'
+);
 
 const selected: MatchResult[] = [];
 const selectedIds = new Set<number>();

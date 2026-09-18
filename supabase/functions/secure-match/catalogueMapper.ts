@@ -30,6 +30,7 @@ export type CatalogueProgramRow = {
   required_subjects?: unknown;
   prerequisite_status?: unknown;
   prerequisite_source?: string | null;
+  prerequisite_rules?: unknown;
 
   country?: {
     name?: string | null;
@@ -57,6 +58,7 @@ export type CatalogueUniversityRecord = {
   requiredSubjects: string[];
   prerequisiteStatus: 'verified' | 'unverified';
   prerequisiteSource: string | null;
+  prerequisiteRules?: unknown;
   tuition: string;
   deadline: string;
   documents: string[];
@@ -275,6 +277,7 @@ export const mapCatalogueProgram = (
         ? 'verified'
         : 'unverified',
     prerequisiteSource: scalarText(row.prerequisite_source),
+    prerequisiteRules: row.prerequisite_rules ?? null,
     tuition,
     deadline,
     documents: [],

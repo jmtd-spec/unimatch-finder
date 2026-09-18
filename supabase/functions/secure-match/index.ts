@@ -638,6 +638,7 @@ const fetchUniversityPool = async (
       required_subjects,
       prerequisite_status,
       prerequisite_source,
+      prerequisite_rules,
       primary_provider_id,
       country:catalogue_countries!catalogue_programmes_country_code_fkey(
         name
@@ -720,6 +721,7 @@ const fetchUniversityPool = async (
       requiredSubjects: mapped.requiredSubjects,
       prerequisiteStatus: mapped.prerequisiteStatus,
       prerequisiteSource: mapped.prerequisiteSource,
+      prerequisiteRules: mapped.prerequisiteRules,
       tuition: mapped.tuition,
       deadline: mapped.deadline,
       documents: mapped.documents,

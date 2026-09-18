@@ -31,13 +31,15 @@ const run = (
   pool: UniversityRecord[],
   fieldOfInterest: string,
   desiredFields: string[] = [],
+  rawGrade = '14/20',
+  effectiveGradeScale: 'waec' | 'gce' | 'bac' = 'bac',
 ) => computeMatches({
   universityPool: pool,
   targetLevel: 'undergraduate',
   desiredFields,
   fieldOfInterest,
-  rawGrade: '14/20',
-  effectiveGradeScale: 'bac',
+  rawGrade,
+  effectiveGradeScale,
   studentLanguage: 'English',
   locale: 'en',
 });
@@ -89,4 +91,50 @@ Deno.test('matching does not pad a small relevant pool to 20', () => {
   ], 'Chemistry');
 
   assert(matches.length === 2, `expected only 2 relevant matches, got ${matches.length}`);
+});
+
+
+Deno.test('verified allOf prerequisites gate subject-by-subject WAEC profiles', () => {
+  const chemistry = {
+    ...programme(10, 'Chemistry', 'Chemistry'),
+    requiredSubjects: ['English', 'Mathematics', 'Chemistry'],
+    prerequisiteStatus: 'verified' as const,
+    prerequisiteRules: { allOf: ['English', 'Mathematics', 'Chemistry'], groups: [] },
+  };
+
+  const eligible = run([chemistry], 'Chemistry', [], 'English:B2; Mathematics:B3; Chemistry:B2; Physics:C4', 'waec');
+  const missingChemistry = run([chemistry], 'Chemistry', [], 'English:B2; Mathematics:B3; Biology:B2; Physics:C4', 'waec');
+
+  assert(eligible.length === 1, 'verified allOf subjects should pass when all are present');
+  assert(missingChemistry.length === 0, 'verified allOf subjects must reject a missing required subject');
+});
+
+Deno.test('verified prerequisite groups enforce minCount without requiring every option', () => {
+  const physicalScience = {
+    ...programme(11, 'Chemistry', 'Chemistry'),
+    requiredSubjects: ['English', 'Mathematics'],
+    prerequisiteStatus: 'verified' as const,
+    prerequisiteRules: {
+      allOf: ['English', 'Mathematics'],
+      groups: [{ subjects: ['Biology', 'Chemistry', 'Physics'], minCount: 2 }],
+    },
+  };
+
+  const twoSciences = run([physicalScience], 'Chemistry', [], 'English:B2; Mathematics:B3; Chemistry:B2; Physics:C4', 'waec');
+  const oneScience = run([physicalScience], 'Chemistry', [], 'English:B2; Mathematics:B3; Chemistry:B2', 'waec');
+
+  assert(twoSciences.length === 1, 'two subjects from the alternative science group should satisfy minCount=2');
+  assert(oneScience.length === 0, 'one subject from the alternative science group must fail minCount=2');
+});
+
+Deno.test('verified programme prerequisites do not hard-gate Bac averages without subject evidence', () => {
+  const chemistry = {
+    ...programme(12, 'Chemistry', 'Chemistry'),
+    requiredSubjects: ['English', 'Mathematics', 'Chemistry'],
+    prerequisiteStatus: 'verified' as const,
+    prerequisiteRules: { allOf: ['English', 'Mathematics', 'Chemistry'], groups: [] },
+  };
+
+  const matches = run([chemistry], 'Chemistry', [], '12.5/20', 'bac');
+  assert(matches.length === 1, 'Bac average alone must not be treated as proof that a required subject is missing');
 });

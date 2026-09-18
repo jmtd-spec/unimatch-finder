@@ -6,6 +6,36 @@ export type FieldPathway = {
 };
 
 export const FIELD_PATHWAYS: Record<string, FieldPathway> = {
+  finance: {
+    direct: [
+      'finance',
+      'banking and finance',
+      'financial management',
+      'investment management',
+      'accounting and finance',
+    ],
+    related: [
+      'economics',
+      'accounting',
+      'risk management',
+      'business analytics',
+    ],
+    management: [
+      'business administration',
+      'international business',
+    ],
+    excluded: [
+      'marketing',
+      'human resources',
+      'operations management',
+      'technology management',
+      'computer science',
+      'engineering',
+      'psychology',
+      'biology',
+    ],
+  },
+
   'civil engineering': {
     direct: [
       'civil engineering',

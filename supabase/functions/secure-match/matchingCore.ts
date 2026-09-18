@@ -1030,6 +1030,7 @@ export const computeMatches = ({
   effectiveGradeScale,
   studentLanguage,
   locale,
+  applicantCountryCode,
 }: {
   universityPool: UniversityRecord[];
   targetLevel: DegreeLevel;
@@ -1039,6 +1040,7 @@ export const computeMatches = ({
   effectiveGradeScale: QualificationScale;
   studentLanguage: LanguageRequirement;
   locale: Locale;
+  applicantCountryCode?: string;
 }): MatchResult[] => {
   if (!rawGrade.trim()) {
 return [];
@@ -1106,6 +1108,7 @@ const compatiblePool = universityPool
       rawGrade,
       effectiveGradeScale,
       uni,
+      applicantCountryCode,
     )) {
       return false;
     }

@@ -1123,7 +1123,12 @@ const compatiblePool = universityPool
       return scaleApplies && countryApplies;
     })();
 
-    if (!hasApplicableVerifiedRules && !passesSubjectFamilyGate(
+    const hasScopedVerifiedRules = uni.prerequisiteStatus === 'verified' &&
+      !!uni.prerequisiteRules &&
+      (!!uni.prerequisiteRules.appliesTo?.qualificationScales?.length ||
+        !!uni.prerequisiteRules.appliesTo?.applicantCountryCodes?.length);
+
+    if (!hasApplicableVerifiedRules && !hasScopedVerifiedRules && !passesSubjectFamilyGate(
       rawGrade,
       effectiveGradeScale,
       academicText,

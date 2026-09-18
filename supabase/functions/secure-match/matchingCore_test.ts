@@ -204,3 +204,58 @@ Deno.test('country-scoped prerequisite rules apply only to the intended applican
   assert(cameroon.length === 0, 'CM-scoped rule must reject a Cameroon GCE profile missing Chemistry');
   assert(ghana.length === 1, 'CM-scoped rule must not leak to a Ghana GCE profile');
 });
+
+
+Deno.test('Cameroon Bac Chemistry keeps direct related broader and rejects graduate leakage', () => {
+  const pool = [
+    programme(20, 'Chemistry', 'Chemistry'),
+    programme(21, 'Biochemistry', 'Biochemistry'),
+    programme(22, 'Biology', 'Biology'),
+    { ...programme(23, 'Pre-master Molecular Sciences: Chemistry of Life', 'Chemistry'), degreeLevel: 'undergraduate' as const },
+  ];
+
+  const matches = computeMatches({
+    universityPool: pool,
+    targetLevel: 'undergraduate',
+    desiredFields: ['Chemistry'],
+    fieldOfInterest: 'Chemistry',
+    rawGrade: '12.5/20',
+    effectiveGradeScale: 'bac',
+    studentLanguage: 'French',
+    locale: 'fr',
+    applicantCountryCode: 'CM',
+  });
+
+  assert(matches.some((match) => match.name === 'Chemistry' && match.recommendationType === 'exact'));
+  assert(matches.some((match) => match.name === 'Biochemistry' && match.recommendationType === 'related'));
+  assert(matches.some((match) => match.name === 'Biology' && match.recommendationType === 'broader'));
+  assert(!matches.some((match) => match.name.includes('Pre-master')));
+});
+
+Deno.test('Cameroon Bac Medicine rejects technical medicine false positives', () => {
+  const pool = [
+    programme(30, 'Medicine', 'Medicine'),
+    programme(31, 'Biomedical Sciences', 'Biomedical Sciences'),
+    programme(32, 'Health Sciences', 'Health Sciences'),
+    programme(33, 'Telemedicine', 'Medicine'),
+    programme(34, 'Software design in medicine', 'Medicine'),
+    programme(35, 'Electronic systems in industry and medicine', 'Medicine'),
+  ];
+
+  const matches = computeMatches({
+    universityPool: pool,
+    targetLevel: 'undergraduate',
+    desiredFields: ['Medicine', 'Biomedical Sciences', 'Health Sciences'],
+    fieldOfInterest: 'Medicine',
+    rawGrade: '12.5/20',
+    effectiveGradeScale: 'bac',
+    studentLanguage: 'French',
+    locale: 'fr',
+    applicantCountryCode: 'CM',
+  });
+
+  assert(matches.some((match) => match.name === 'Medicine'));
+  assert(matches.some((match) => match.name === 'Biomedical Sciences'));
+  assert(matches.some((match) => match.name === 'Health Sciences'));
+  assert(!matches.some((match) => /telemedicine|software design|electronic systems/i.test(match.name)));
+});

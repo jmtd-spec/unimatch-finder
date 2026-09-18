@@ -100,6 +100,91 @@ export const FIELD_PATHWAYS: Record<string, FieldPathway> = {
     excluded: ['law','marketing','finance','accounting','architecture'],
   },
 
+
+  'economics': {
+    direct: ['economics','mathematical economics','financial economics','econometrics'],
+    related: ['finance','data science','statistics','business analytics','political economy'],
+    management: ['business administration','international business','public policy','political science'],
+    excluded: ['nursing','medicine','pharmacy','architecture'],
+  },
+
+  'accounting': {
+    direct: ['accounting','accounting and finance','financial accounting','professional accountancy'],
+    related: ['finance','financial management','business analytics','risk management'],
+    management: ['business administration','management','international business'],
+    excluded: ['medicine','nursing','biology','architecture'],
+  },
+
+  'business administration': {
+    direct: ['business administration','business management','management'],
+    related: ['international business','marketing','finance','accounting','human resources','operations management','business analytics'],
+    management: ['economics','information systems and management','business technology management'],
+    excluded: ['medicine','nursing','pharmacy'],
+  },
+
+  'psychology': {
+    direct: ['psychology','psychological science'],
+    related: ['psychology and sociology','behavioural science','cognitive science','neuroscience'],
+    management: ['health sciences','social sciences','education','public health'],
+    excluded: ['engineering','accounting','architecture'],
+  },
+
+  'law': {
+    direct: ['law','legal studies','licence en droit'],
+    related: ['international law','human rights','public policy','political science'],
+    management: ['international relations','political science','business administration'],
+    excluded: ['medicine','nursing','pharmacy','engineering'],
+  },
+
+  'international relations': {
+    direct: ['international relations','international studies','global studies','international affairs'],
+    related: ['political science','international law','public policy','global development'],
+    management: ['economics','law','political science'],
+    excluded: ['medicine','nursing','pharmacy','engineering'],
+  },
+
+  'political science': {
+    direct: ['political science','politics','public affairs'],
+    related: ['international relations','public policy','political economy','international law'],
+    management: ['economics','law','international studies'],
+    excluded: ['medicine','nursing','pharmacy','engineering'],
+  },
+
+  'education': {
+    direct: ['education','teacher education','teaching'],
+    related: ['teaching english as second language','teaching french as second language','educational studies'],
+    management: ['psychology','social sciences','language studies'],
+    excluded: ['medicine','pharmacy','engineering','accounting'],
+  },
+
+  'environmental science': {
+    direct: ['environmental science','environmental studies','climate and environmental change'],
+    related: ['geography','earth sciences','sustainability','environmental management','ecology'],
+    management: ['biology','chemistry','public policy','environment and business'],
+    excluded: ['medicine','accounting','law'],
+  },
+
+  'artificial intelligence': {
+    direct: ['artificial intelligence','machine learning'],
+    related: ['computer science','data science','software engineering','robotics'],
+    management: ['mathematics','statistics','information technology'],
+    excluded: ['medicine','nursing','law'],
+  },
+
+  'data science': {
+    direct: ['data science','statistics and data science','geospatial data science'],
+    related: ['statistics','computer science','artificial intelligence','business analytics'],
+    management: ['mathematics','economics','information systems'],
+    excluded: ['medicine','nursing','law'],
+  },
+
+  'cybersecurity': {
+    direct: ['cybersecurity','computer security','information security','security sub-plan'],
+    related: ['computer science','information technology','software engineering','network security'],
+    management: ['information systems','technology management'],
+    excluded: ['medicine','nursing','pharmacy'],
+  },
+
   'civil engineering': {
     direct: [
       'civil engineering',

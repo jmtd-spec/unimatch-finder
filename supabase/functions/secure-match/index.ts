@@ -745,6 +745,7 @@ const generateMatches = async (profile: SecureMatchProfile) => {
     effectiveGradeScale: profile.gradeScale,
     studentLanguage: profile.studentLanguage,
     locale: profile.locale,
+    applicantCountryCode: profile.selectedCountry,
   });
 };
 

@@ -185,6 +185,34 @@ export const FIELD_PATHWAYS: Record<string, FieldPathway> = {
     excluded: ['medicine','nursing','pharmacy'],
   },
 
+  'software engineering': {
+    direct: ['software engineering','software development','software systems engineering'],
+    related: ['computer science','information technology','computer engineering','web development','mobile computing'],
+    management: ['artificial intelligence','data science','cybersecurity','information systems'],
+    excluded: ['medicine','nursing','pharmacy','law','architecture'],
+  },
+
+  'information technology': {
+    direct: ['information technology','information systems','it systems','computing technology'],
+    related: ['computer science','cybersecurity','software engineering','networking','cloud computing'],
+    management: ['technology management','information systems management','business technology management','digital transformation'],
+    excluded: ['medicine','nursing','pharmacy','law'],
+  },
+
+  'marketing': {
+    direct: ['marketing','marketing communications','digital marketing','international marketing'],
+    related: ['business administration','consumer behaviour','communications','e commerce'],
+    management: ['management','international business','business analytics'],
+    excluded: ['medicine','nursing','pharmacy','engineering'],
+  },
+
+  'management': {
+    direct: ['management','business management','management science'],
+    related: ['business administration','international business','human resources management','operations management','project management'],
+    management: ['marketing','finance','accounting','business technology management','supply chain management'],
+    excluded: ['medicine','nursing','pharmacy'],
+  },
+
   'civil engineering': {
     direct: [
       'civil engineering',

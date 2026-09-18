@@ -6,6 +6,213 @@ export type FieldPathway = {
 };
 
 export const FIELD_PATHWAYS: Record<string, FieldPathway> = {
+  finance: {
+    direct: [
+      'finance',
+      'banking and finance',
+      'financial management',
+      'investment management',
+      'accounting and finance',
+    ],
+    related: [
+      'economics',
+      'accounting',
+      'risk management',
+      'business analytics',
+    ],
+    management: [
+      'business administration',
+      'international business',
+    ],
+    excluded: [
+      'marketing',
+      'human resources',
+      'operations management',
+      'technology management',
+      'computer science',
+      'engineering',
+      'psychology',
+      'biology',
+    ],
+  },
+
+
+  'chemistry': {
+    direct: ['chemistry','applied chemistry','chemical sciences','pharmaceutical chemistry'],
+    related: ['biochemistry','pharmaceutical sciences','materials science','food science','environmental science'],
+    management: ['biology','biomedical sciences','health sciences','nutrition and dietetics'],
+    excluded: ['law','marketing','finance','accounting','political science','architecture'],
+  },
+
+  'biology': {
+    direct: ['biology','biological sciences','life sciences'],
+    related: ['biochemistry','biomedical sciences','bioinformatics','biotechnology','environmental science'],
+    management: ['health sciences','food science','nutrition and dietetics','pharmaceutical sciences'],
+    excluded: ['law','marketing','finance','accounting','architecture'],
+  },
+
+  'physics': {
+    direct: ['physics','applied physics','mathematical physics'],
+    related: ['mathematics and physics','engineering physics','materials science','astronomy'],
+    management: ['mathematics','electrical engineering','mechanical engineering','computer science'],
+    excluded: ['law','marketing','finance','nursing'],
+  },
+
+  'mathematics': {
+    direct: ['mathematics','applied mathematics','statistics','actuarial science'],
+    related: ['data science','mathematics and computer science','mathematics and physics','economics'],
+    management: ['computer science','artificial intelligence','finance'],
+    excluded: ['nursing','medicine','pharmacy','law'],
+  },
+
+  'biomedical engineering': {
+    direct: ['biomedical engineering','medical engineering','biomaterials'],
+    related: ['biomedical sciences','bioinformatics','biotechnology','health technology'],
+    management: ['health sciences','computer science','electrical engineering','mechanical engineering'],
+    excluded: ['law','marketing','finance','accounting'],
+  },
+
+  'public health': {
+    direct: ['public health','population health','population and global health'],
+    related: ['health sciences','global health','epidemiology','community health'],
+    management: ['nursing','nutrition and dietetics','kinesiology','biomedical sciences'],
+    excluded: ['law','finance','accounting','architecture'],
+  },
+
+  'medicine': {
+    direct: ['medicine','mdcm','doctor of medicine'],
+    related: ['biomedical sciences','health sciences','biology','biochemistry'],
+    management: ['pharmaceutical sciences','public health','kinesiology'],
+    excluded: ['law','marketing','finance','accounting','architecture','software engineering','information technology','electrical engineering','computer engineering'],
+  },
+
+  'pharmacy': {
+    direct: ['pharmacy','pharmd','doctor of pharmacy'],
+    related: ['pharmaceutical sciences','pharmaceutical chemistry','biopharmaceutical sciences'],
+    management: ['chemistry','biochemistry','biology','health sciences'],
+    excluded: ['law','marketing','finance','accounting','architecture'],
+  },
+
+  'nursing': {
+    direct: ['nursing','sciences infirmieres'],
+    related: ['health sciences','public health','community health'],
+    management: ['nutrition and dietetics','kinesiology','biomedical sciences'],
+    excluded: ['law','marketing','finance','accounting','architecture'],
+  },
+
+
+  'economics': {
+    direct: ['economics','mathematical economics','financial economics','econometrics'],
+    related: ['finance','data science','statistics','business analytics','political economy'],
+    management: ['business administration','international business','public policy','political science'],
+    excluded: ['nursing','medicine','pharmacy','architecture'],
+  },
+
+  'accounting': {
+    direct: ['accounting','accounting and finance','financial accounting','professional accountancy'],
+    related: ['finance','financial management','business analytics','risk management'],
+    management: ['business administration','management','international business'],
+    excluded: ['medicine','nursing','biology','architecture'],
+  },
+
+  'business administration': {
+    direct: ['business administration','business management','management'],
+    related: ['international business','marketing','finance','accounting','human resources','operations management','business analytics'],
+    management: ['economics','information systems and management','business technology management'],
+    excluded: ['medicine','nursing','pharmacy'],
+  },
+
+  'psychology': {
+    direct: ['psychology','psychological science'],
+    related: ['psychology and sociology','behavioural science','cognitive science','neuroscience'],
+    management: ['health sciences','social sciences','education','public health'],
+    excluded: ['engineering','accounting','architecture'],
+  },
+
+  'law': {
+    direct: ['law','legal studies','licence en droit'],
+    related: ['international law','human rights','public policy','political science'],
+    management: ['international relations','political science','business administration'],
+    excluded: ['medicine','nursing','pharmacy','engineering'],
+  },
+
+  'international relations': {
+    direct: ['international relations','international studies','global studies','international affairs'],
+    related: ['political science','international law','public policy','global development'],
+    management: ['economics','law','political science'],
+    excluded: ['medicine','nursing','pharmacy','engineering'],
+  },
+
+  'political science': {
+    direct: ['political science','politics','public affairs'],
+    related: ['international relations','public policy','political economy','international law'],
+    management: ['economics','law','international studies'],
+    excluded: ['medicine','nursing','pharmacy','engineering'],
+  },
+
+  'education': {
+    direct: ['education','teacher education','teaching'],
+    related: ['teaching english as second language','teaching french as second language','educational studies'],
+    management: ['psychology','social sciences','language studies'],
+    excluded: ['medicine','pharmacy','engineering','accounting'],
+  },
+
+  'environmental science': {
+    direct: ['environmental science','environmental studies','climate and environmental change'],
+    related: ['geography','earth sciences','sustainability','environmental management','ecology'],
+    management: ['biology','chemistry','public policy','environment and business'],
+    excluded: ['medicine','accounting','law'],
+  },
+
+  'artificial intelligence': {
+    direct: ['artificial intelligence','machine learning'],
+    related: ['computer science','data science','software engineering','robotics'],
+    management: ['mathematics','statistics','information technology'],
+    excluded: ['medicine','nursing','law'],
+  },
+
+  'data science': {
+    direct: ['data science','statistics and data science','geospatial data science'],
+    related: ['statistics','computer science','artificial intelligence','business analytics'],
+    management: ['mathematics','economics','information systems'],
+    excluded: ['medicine','nursing','law'],
+  },
+
+  'cybersecurity': {
+    direct: ['cybersecurity','computer security','information security','security sub-plan'],
+    related: ['computer science','information technology','software engineering','network security'],
+    management: ['information systems','technology management'],
+    excluded: ['medicine','nursing','pharmacy'],
+  },
+
+  'software engineering': {
+    direct: ['software engineering','software development','software systems engineering'],
+    related: ['computer science','information technology','computer engineering','web development','mobile computing'],
+    management: ['artificial intelligence','data science','cybersecurity','information systems'],
+    excluded: ['medicine','nursing','pharmacy','law','architecture'],
+  },
+
+  'information technology': {
+    direct: ['information technology','information systems','it systems','computing technology'],
+    related: ['computer science','cybersecurity','software engineering','networking','cloud computing'],
+    management: ['technology management','information systems management','business technology management','digital transformation'],
+    excluded: ['medicine','nursing','pharmacy','law'],
+  },
+
+  'marketing': {
+    direct: ['marketing','marketing communications','digital marketing','international marketing'],
+    related: ['business administration','consumer behaviour','communications','e commerce'],
+    management: ['management','international business','business analytics'],
+    excluded: ['medicine','nursing','pharmacy','engineering'],
+  },
+
+  'management': {
+    direct: ['management','business management','management science'],
+    related: ['business administration','international business','human resources management','operations management','project management'],
+    management: ['marketing','finance','accounting','business technology management','supply chain management'],
+    excluded: ['medicine','nursing','pharmacy'],
+  },
+
   'civil engineering': {
     direct: [
       'civil engineering',
@@ -237,10 +444,12 @@ const normalize = (value: string) =>
   value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 const containsField = (value: string, options: string[]) => {
-  const normalized = normalize(value);
+  const normalized = ` ${normalize(value)} `;
 
+  // Match complete normalized phrases, not arbitrary substrings.
+  // Example: "chemistry" must not make "biochemistry" Direct.
   return options.some((option) =>
-    normalized.includes(normalize(option))
+    normalized.includes(` ${normalize(option)} `)
   );
 };
 

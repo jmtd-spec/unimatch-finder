@@ -5,6 +5,15 @@ export type QualificationScale = 'waec' | 'gce' | 'bac' | 'kcse' | 'percent' | '
 export type LanguageRequirement = 'English' | 'French' | 'English/French' | 'Other' | 'Any' | 'Unknown';
 export type Locale = 'en' | 'fr';
 
+export type PrerequisiteRules = {
+  allOf?: string[];
+  groups?: Array<{ subjects: string[]; minCount?: number }>;
+  appliesTo?: {
+    qualificationScales?: QualificationScale[];
+    applicantCountryCodes?: string[];
+  };
+};
+
 export type UniversityRecord = {
   id: number;
   name: string;
@@ -15,6 +24,10 @@ export type UniversityRecord = {
   languageRequirement: LanguageRequirement;
   fieldArea: string;
   requiredGrade: number | null;
+  requiredSubjects?: string[];
+  prerequisiteStatus?: 'verified' | 'unverified';
+  prerequisiteSource?: string | null;
+  prerequisiteRules?: PrerequisiteRules | null;
   tuition: string;
   deadline: string;
   documents: string[];
@@ -811,6 +824,108 @@ const isStrictDesiredFieldMatch = (
   );
 };
 
+const normalizeSubjectName = (value: string) =>
+  normalizeDesiredFieldText(value)
+    .replace(/\b(mathematiques|mathematics)\b/g, 'math')
+    .replace(/\b(physique|physics)\b/g, 'physics')
+    .replace(/\b(chimie|chemistry)\b/g, 'chemistry')
+    .replace(/\b(biologie|biology|life science|sciences de la vie)\b/g, 'biology');
+
+const extractApplicantSubjects = (rawGrade: string) => {
+  const subjects = new Set<string>();
+  for (const entry of rawGrade.split(';')) {
+    const subject = entry.split(':')[0]?.trim();
+    if (subject) subjects.add(normalizeSubjectName(subject));
+  }
+  return subjects;
+};
+
+const SUBJECT_GATE_FAMILIES: Array<{ pattern: RegExp; anyOf: string[] }> = [
+  { pattern: /\b(civil|mechanical|electrical|chemical|biomedical) engineering\b/, anyOf: ['math', 'physics', 'chemistry'] },
+  { pattern: /\b(computer science|software engineering|data science|artificial intelligence|cybersecurity)\b/, anyOf: ['math'] },
+  { pattern: /\b(chemistry|biochemistry|pharmaceutical chemistry)\b/, anyOf: ['chemistry'] },
+  { pattern: /\b(physics|mathematics|statistics|actuarial)\b/, anyOf: ['math', 'physics'] },
+  { pattern: /\b(biology|biomedical sciences|life sciences)\b/, anyOf: ['biology', 'chemistry'] },
+  { pattern: /\b(medicine|pharmacy|nursing)\b/, anyOf: ['biology', 'chemistry'] },
+];
+
+const passesVerifiedProgrammePrerequisites = (
+  rawGrade: string,
+  scale: QualificationScale,
+  uni: UniversityRecord,
+  applicantCountryCode?: string,
+) => {
+  if (
+    uni.prerequisiteStatus !== 'verified' ||
+    !uni.requiredSubjects?.length ||
+    !['waec', 'gce'].includes(scale) ||
+    !rawGrade.includes(':')
+  ) return true;
+
+  const subjects = extractApplicantSubjects(rawGrade);
+  const hasSubject = (required: string) => {
+    const normalizedRequired = normalizeSubjectName(required);
+    return [...subjects].some((subject) =>
+      subject.includes(normalizedRequired) ||
+      normalizedRequired.includes(subject)
+    );
+  };
+
+  if (uni.prerequisiteRules && typeof uni.prerequisiteRules === 'object') {
+    const rules = uni.prerequisiteRules;
+    const scopedScales = rules.appliesTo?.qualificationScales;
+    if (scopedScales?.length && !scopedScales.includes(scale)) return true;
+    const scopedCountries = rules.appliesTo?.applicantCountryCodes?.map((code) => code.trim().toUpperCase());
+    if (
+      scopedCountries?.length &&
+      (!applicantCountryCode || !scopedCountries.includes(applicantCountryCode.trim().toUpperCase()))
+    ) return true;
+    const allOf = Array.isArray(rules.allOf)
+      ? rules.allOf.filter((value): value is string => typeof value === 'string')
+      : [];
+    if (!allOf.every(hasSubject)) return false;
+
+    const groups = Array.isArray(rules.groups) ? rules.groups : [];
+    for (const rawGroup of groups) {
+      if (!rawGroup || typeof rawGroup !== 'object') continue;
+      const group = rawGroup as { subjects?: unknown; minCount?: unknown };
+      const options = Array.isArray(group.subjects)
+        ? group.subjects.filter((value): value is string => typeof value === 'string')
+        : [];
+      const minCount = typeof group.minCount === 'number'
+        ? Math.max(0, Math.floor(group.minCount))
+        : 1;
+      if (options.filter(hasSubject).length < minCount) return false;
+    }
+    return true;
+  }
+
+  return uni.requiredSubjects?.every(hasSubject) ?? true;
+};
+
+const passesSubjectFamilyGate = (
+  rawGrade: string,
+  scale: QualificationScale,
+  academicText: string,
+) => {
+  // Only enforce this gate when the profile actually contains
+  // subject-by-subject results. A simple Bac average such as 12.5/20
+  // does not tell us which sciences the applicant studied.
+  if (!['waec', 'gce'].includes(scale) || !rawGrade.includes(':')) return true;
+
+  const subjects = extractApplicantSubjects(rawGrade);
+  const normalizedAcademic = normalizeDesiredFieldText(academicText);
+  const gate = SUBJECT_GATE_FAMILIES.find(({ pattern }) => pattern.test(normalizedAcademic));
+  if (!gate) return true;
+
+  // This is deliberately a family-level plausibility gate, not a claim about
+  // a university's exact prerequisites. Programme-specific prerequisites must
+  // come from verified catalogue data before they can be enforced strictly.
+  return gate.anyOf.some((required) =>
+    [...subjects].some((subject) => subject.includes(required))
+  );
+};
+
 const getFieldCloseness = (fieldOfInterest: string, programField: string) => {
   const normalizedField = fieldOfInterest.toLowerCase().trim();
   const normalizedProgramField = programField.toLowerCase().trim();
@@ -915,6 +1030,7 @@ export const computeMatches = ({
   effectiveGradeScale,
   studentLanguage,
   locale,
+  applicantCountryCode,
 }: {
   universityPool: UniversityRecord[];
   targetLevel: DegreeLevel;
@@ -924,6 +1040,7 @@ export const computeMatches = ({
   effectiveGradeScale: QualificationScale;
   studentLanguage: LanguageRequirement;
   locale: Locale;
+  applicantCountryCode?: string;
 }): MatchResult[] => {
   if (!rawGrade.trim()) {
 return [];
@@ -935,6 +1052,17 @@ const compatiblePool = universityPool
   .filter((uni) => {
     // Degree level remains a hard requirement.
     if (uni.degreeLevel !== targetLevel) {
+      return false;
+    }
+
+    // Defensive level guard for catalogue rows whose structured level is
+    // incomplete/misclassified. A pre-master/graduate pathway must never be
+    // recommended to an undergraduate applicant.
+    const normalizedProgrammeName = normalizeDesiredFieldText(uni.name);
+    if (
+      targetLevel === 'undergraduate' &&
+      /\b(pre master|premaster|pre masters|graduate certificate|graduate diploma|postgraduate)\b/.test(normalizedProgrammeName)
+    ) {
       return false;
     }
 
@@ -958,6 +1086,55 @@ const compatiblePool = universityPool
       fieldOfInterest,
       academicText,
     );
+
+    // Medicine is especially vulnerable to keyword false positives:
+    // "telemedicine", "software ... medicine" and electronic/technology
+    // programmes are not medical-degree pathways merely because their title
+    // contains the word medicine.
+    const normalizedPrimaryField = normalizeDesiredFieldText(fieldOfInterest);
+    const normalizedAcademicText = normalizeDesiredFieldText(academicText);
+    if (
+      normalizedPrimaryField === 'medicine' &&
+      (
+        /\btelemedicine\b/.test(normalizedAcademicText) ||
+        /\bsoftware\b.*\bmedicine\b/.test(normalizedAcademicText) ||
+        /\b(electronic|electronics|engineering|technology|technologies|digital)\b.*\bmedicine\b/.test(normalizedAcademicText)
+      )
+    ) {
+      return false;
+    }
+
+    if (!passesVerifiedProgrammePrerequisites(
+      rawGrade,
+      effectiveGradeScale,
+      uni,
+      applicantCountryCode,
+    )) {
+      return false;
+    }
+
+    const hasApplicableVerifiedRules = (() => {
+      if (uni.prerequisiteStatus !== 'verified' || !uni.prerequisiteRules) return false;
+      const scopedScales = uni.prerequisiteRules.appliesTo?.qualificationScales;
+      const scopedCountries = uni.prerequisiteRules.appliesTo?.applicantCountryCodes?.map((code) => code.trim().toUpperCase());
+      const scaleApplies = !scopedScales?.length || scopedScales.includes(effectiveGradeScale);
+      const countryApplies = !scopedCountries?.length ||
+        (!!applicantCountryCode && scopedCountries.includes(applicantCountryCode.trim().toUpperCase()));
+      return scaleApplies && countryApplies;
+    })();
+
+    const hasScopedVerifiedRules = uni.prerequisiteStatus === 'verified' &&
+      !!uni.prerequisiteRules &&
+      (!!uni.prerequisiteRules.appliesTo?.qualificationScales?.length ||
+        !!uni.prerequisiteRules.appliesTo?.applicantCountryCodes?.length);
+
+    if (!hasApplicableVerifiedRules && !hasScopedVerifiedRules && !passesSubjectFamilyGate(
+      rawGrade,
+      effectiveGradeScale,
+      academicText,
+    )) {
+      return false;
+    }
 
     // Explicit pathway exclusions always win.
     return pathwayMatch !== 'excluded';
@@ -986,27 +1163,27 @@ const compatiblePool = universityPool
 
     let recommendationType: RecommendationType;
 
-    if (exact) {
+    if (exact || pathwayMatch === 'direct') {
       recommendationType = 'exact';
-    } else if (
-      pathwayMatch === 'direct' ||
-      pathwayMatch === 'related' ||
-      pathwayMatch === 'management'
-    ) {
+    } else if (pathwayMatch === 'related') {
       recommendationType = 'related';
-    } else {
-      // The live catalogue query has already constrained this pool
-      // using the candidate's field, desired fields and approved
-      // pathway options. Rows that reach this point are therefore
-      // broader academic alternatives, not fabricated exact matches.
+    } else if (pathwayMatch === 'management') {
       recommendationType = 'broader';
+    } else {
+      // Unknown rows are not academic recommendations. The upstream query is
+      // intentionally broad for discovery, so query membership alone must
+      // never turn an unknown programme into a Broader match just to fill 20.
+      return null;
     }
 
     return {
       uni,
       recommendationType,
     };
-  });
+  })
+  .filter((entry): entry is { uni: UniversityRecord; recommendationType: RecommendationType } =>
+    entry !== null
+  );
 
 const scored = compatiblePool
   .map(({ uni, recommendationType }) => {
@@ -1038,13 +1215,23 @@ const scored = compatiblePool
       gradeMargin == null
         ? normalizedGrade
         : clamp(70 + gradeMargin * 2.5, 0, 100);
+    // Academic proximity must be visible in the final score rather than
+    // being hidden by affordability/accessibility components.
+    const pathwayWeight =
+      recommendationType === 'exact'
+        ? 1
+        : recommendationType === 'related'
+          ? 0.92
+          : 0.82;
     const composite = clamp(
-      gradeComponent * 0.34 +
+      (
+        gradeComponent * 0.34 +
         languageComponent * 0.2 +
         fieldComponent * 0.16 +
         affordabilityComponent * 0.14 +
         accessibilityComponent * 0.1 +
-        institutionSizeComponent * 0.06,
+        institutionSizeComponent * 0.06
+      ) * pathwayWeight,
       0,
       100,
     );
@@ -1147,11 +1334,9 @@ const relatedMatches = scored.filter(
   (match) => match.recommendationType === 'related'
 );
 
-const broaderMatches = desiredFields.length > 0
-  ? []
-  : scored.filter(
-      (match) => match.recommendationType === 'broader'
-    );
+const broaderMatches = scored.filter(
+  (match) => match.recommendationType === 'broader'
+);
 
 const selected: MatchResult[] = [];
 const selectedIds = new Set<number>();

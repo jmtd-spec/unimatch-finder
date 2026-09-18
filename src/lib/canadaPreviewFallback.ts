@@ -61,12 +61,16 @@ const previewProgrammes: PreviewProgramme[] = [
   { ...common, id: 900022, name: 'Baccalaureat en genie informatique', universityName: 'Universite Laval', city: 'Quebec City', languageRequirement: 'French', fieldArea: 'Computer Engineering', applicationLink: 'https://www.ulaval.ca/etudes/programmes/baccalaureat-en-genie-informatique', universityWebsite: 'https://www.ulaval.ca/' },
   { ...common, id: 900023, name: 'B.Sc.A. genie informatique', universityName: 'University of Ottawa', city: 'Ottawa', languageRequirement: 'French and English', fieldArea: 'Computer Engineering', applicationLink: 'https://catalogue.uottawa.ca/fr/premier-cycle/bsca-genie-informatique/', universityWebsite: 'https://www.uottawa.ca/' },
   { ...common, id: 900024, name: 'Baccalaureat en informatique et genie logiciel', universityName: 'Universite du Quebec a Montreal', city: 'Montreal', languageRequirement: 'French', fieldArea: 'Computer Science and Software Engineering', applicationLink: 'https://etudier.uqam.ca/programme?code=7416', universityWebsite: 'https://uqam.ca/' },
+  { ...common, id: 900025, name: 'Baccalaureat en finance quantitative', universityName: 'Universite Laval', city: 'Quebec City', languageRequirement: 'French', fieldArea: 'Finance', applicationLink: 'https://www.ulaval.ca/etudes/programmes/baccalaureat-en-finance-quantitative', universityWebsite: 'https://www.ulaval.ca/' },
+  { ...common, id: 900026, name: 'Baccalaureat en economique', universityName: 'Universite Laval', city: 'Quebec City', languageRequirement: 'French', fieldArea: 'Economics', applicationLink: 'https://www.ulaval.ca/etudes/programmes/baccalaureat-en-economique', universityWebsite: 'https://www.ulaval.ca/' },
+  { ...common, id: 900027, name: 'Baccalaureat en administration des affaires - expertise comptable', universityName: 'Universite Laval', city: 'Quebec City', languageRequirement: 'French and English', fieldArea: 'Accounting and Finance', applicationLink: 'https://www.ulaval.ca/etudes/programmes/baccalaureat-en-administration-des-affaires-expertise-comptable', universityWebsite: 'https://www.ulaval.ca/' },
 ]
 
 const normalise = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
 const fieldFamilies: Record<string, string[]> = {
-  business: ['gestion', 'management', 'business', 'commerce', 'commercial', 'administration', 'finance', 'marketing', 'ressources humaines', 'human resources', 'operations', 'entrepreneuriat'],
+  finance: ['finance', 'financial', 'investment', 'accounting', 'comptabilite', 'economics', 'economie', 'risk management', 'business analytics'],
+  business: ['gestion', 'management', 'business', 'commerce', 'commercial', 'administration', 'marketing', 'ressources humaines', 'human resources', 'operations', 'entrepreneuriat'],
   computing: ['informatique', 'computer science', 'computer engineering', 'software', 'logiciel', 'information systems', 'technologie', 'technology'],
   psychology: ['psychologie', 'psychology'],
   biology: ['biologie', 'biology', 'biomedical', 'biomed'],
@@ -108,9 +112,17 @@ export const getCanadaPreviewFallback = (options: unknown) => {
   // primary family. Unsupported fields deliberately return zero results.
   const eligible = primaryFamilies.length === 0
     ? []
-    : previewProgrammes.filter((programme) =>
-        programmeFamilies(programme).some((family) => primaryFamilies.includes(family))
-      )
+    : previewProgrammes.filter((programme) => {
+        const families = programmeFamilies(programme)
+        if (primaryFamilies.includes('finance')) {
+          const text = normalise(`${programme.fieldArea} ${programme.name}`)
+          const financeDirect = fieldFamilies.finance.some((term) => text.includes(normalise(term)))
+          const financeManagementBridge = ['business administration', 'administration des affaires', 'sciences commerciales', 'international business', 'gestion internationale']
+            .some((term) => text.includes(normalise(term)))
+          return financeDirect || financeManagementBridge
+        }
+        return families.some((family) => primaryFamilies.includes(family))
+      })
 
   const ranked = eligible.map((programme, index) => ({
     ...programme,

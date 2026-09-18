@@ -635,6 +635,10 @@ const fetchUniversityPool = async (
       field_of_study,
       study_language,
       source_url,
+      required_subjects,
+      prerequisite_status,
+      prerequisite_source,
+      prerequisite_rules,
       primary_provider_id,
       country:catalogue_countries!catalogue_programmes_country_code_fkey(
         name
@@ -663,7 +667,10 @@ const fetchUniversityPool = async (
     query = query.or(academicFilter);
   }
 
-  const { data, error } = await query.limit(1000);
+  // prerequisite metadata integrity is enforced by the DB migration:
+  // only the explicit "verified" state may activate hard subject gating.
+  // Missing/unverified metadata remains non-blocking by design.
+    const { data, error } = await query.limit(1000);
 
   if (error) {
     console.error('[secure-match] catalogue query failed', error.message);
@@ -711,6 +718,10 @@ const fetchUniversityPool = async (
       languageRequirement: displayLanguage as LanguageRequirement,
       fieldArea: mapped.fieldArea,
       requiredGrade: mapped.requiredGrade,
+      requiredSubjects: mapped.requiredSubjects,
+      prerequisiteStatus: mapped.prerequisiteStatus,
+      prerequisiteSource: mapped.prerequisiteSource,
+      prerequisiteRules: mapped.prerequisiteRules,
       tuition: mapped.tuition,
       deadline: mapped.deadline,
       documents: mapped.documents,
@@ -734,6 +745,7 @@ const generateMatches = async (profile: SecureMatchProfile) => {
     effectiveGradeScale: profile.gradeScale,
     studentLanguage: profile.studentLanguage,
     locale: profile.locale,
+    applicantCountryCode: profile.selectedCountry,
   });
 };
 

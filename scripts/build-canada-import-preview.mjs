@@ -21,7 +21,7 @@ function parseCsv(text) {
 const files=fs.readdirSync(dir).filter((name)=>name.endsWith('.csv')).sort();
 const toMatchingLevel=(level)=>{
   const normalized=level.trim().toLowerCase();
-  if (['bachelor','undergraduate'].includes(normalized)) return 'undergraduate';
+  if (['bachelor','undergraduate','professional undergraduate'].includes(normalized)) return 'undergraduate';
   if (['master','masters','postgraduate'].includes(normalized)) return 'postgraduate';
   return '';
 };

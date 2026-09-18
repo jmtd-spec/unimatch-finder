@@ -117,7 +117,7 @@ export const getCanadaPreviewFallback = (options: unknown) => {
         if (primaryFamilies.includes('finance')) {
           const text = normalise(`${programme.fieldArea} ${programme.name}`)
           const financeDirect = fieldFamilies.finance.some((term) => text.includes(normalise(term)))
-          const financeManagementBridge = ['business administration', 'sciences commerciales', 'international business']
+          const financeManagementBridge = ['business administration', 'administration des affaires', 'sciences commerciales', 'international business', 'gestion internationale']
             .some((term) => text.includes(normalise(term)))
           return financeDirect || financeManagementBridge
         }

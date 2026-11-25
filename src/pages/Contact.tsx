@@ -14,7 +14,7 @@ export default function Contact() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f6f3ea] px-6 py-8 text-slate-800 sm:py-12">
+    <main className="min-h-screen bg-slate-50 px-6 py-8 text-slate-800 sm:py-12">
       <div className="mx-auto max-w-3xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <a href="/" className="inline-flex items-center rounded-full border border-[#c89b3c]/35 bg-white px-4 py-2 text-sm font-bold text-[#071c2f] shadow-sm transition hover:-translate-y-0.5 hover:border-[#c89b3c]/70 hover:shadow-md">
@@ -29,11 +29,11 @@ export default function Contact() {
         <header className="mb-8 text-center">
           <img src="/university-match-logo.png" alt="University Match" className="mx-auto h-24 w-24 object-contain" />
           <h1 className="mt-4 text-4xl font-black text-[#071c2f]">Contact</h1>
-          <div className="mx-auto mt-4 h-px w-20 bg-[#c89b3c]" />
+          <div className="mx-auto mt-4 h-px w-20 bg-slate-300" />
         </header>
 
         <section className="rounded-3xl border border-[#c89b3c]/25 bg-white p-8 text-center shadow-[0_20px_50px_rgba(7,28,47,0.08)] sm:p-10">
-          <p className="text-xl font-bold text-[#071c2f]">{isFr ? 'Nous sommes là pour vous aider.' : 'We’re here to help.'}</p>
+          <p className="text-xl font-bold text-[#071c2f]">{isFr ? 'Digimatch est là pour vous aider.' : 'Digimatch is here to help.'}</p>
           <p className="mx-auto mt-3 max-w-xl leading-7 text-slate-600">
             {isFr
               ? 'Pour toute demande générale, contactez-nous directement. Pour toute question relative à votre rapport University Match, votre compte ou nos services, veuillez utiliser notre adresse d’assistance.'

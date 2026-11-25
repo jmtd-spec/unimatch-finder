@@ -132,7 +132,7 @@ export default function ProfileForm() {
         </Field>
 
         {!loading && countryCode && studyLevel && availableQualifications.length === 0 && (
-          <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <p className="rounded-lg bg-slate-50 px-4 py-3 text-sm text-amber-800">
             We don't have this combination mapped yet. Try a different level, or check back soon — new
             countries and qualifications are added regularly.
           </p>
@@ -140,7 +140,7 @@ export default function ProfileForm() {
 
         {availableQualifications.length === 1 && (
           <Field label="Grading system of your past studies">
-            <div className="form-control flex items-center justify-between bg-stone-50 text-stone-700">
+            <div className="form-control flex items-center justify-between bg-slate-50 text-slate-700">
               <span>{availableQualifications[0].name}</span>
               <span className="text-xs uppercase tracking-wide text-stone-400">Auto-matched</span>
             </div>

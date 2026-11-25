@@ -27,17 +27,17 @@ const DestinationSelector = ({ locale, value, onChange }: DestinationSelectorPro
 
   return (
     <fieldset>
-      <legend className="mb-2 block text-sm font-semibold text-slate-700">
+      <legend className="mb-1 block text-xs font-semibold text-slate-700">
         {locale === 'fr' ? 'Où souhaitez-vous étudier ?' : 'Where would you like to study?'}
       </legend>
 
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-1.5">
         {options.map((option) => {
           const checked = selected === option.value;
           return (
             <label
               key={option.value}
-              className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm transition ${
+              className={`flex min-w-0 cursor-pointer items-start gap-1.5 rounded-lg border px-2 py-2 text-[10px] leading-tight transition sm:items-center sm:gap-2 sm:px-3 sm:text-xs ${
                 checked
                   ? 'border-emerald-300 bg-emerald-50 font-semibold text-[#071c2f]'
                   : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
@@ -48,7 +48,7 @@ const DestinationSelector = ({ locale, value, onChange }: DestinationSelectorPro
                 name="study-destination"
                 checked={checked}
                 onChange={() => onChange([option.value])}
-                className="h-4 w-4 border-slate-300 accent-emerald-600"
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 border-slate-300 accent-emerald-600 sm:mt-0"
               />
               <span>{locale === 'fr' ? option.fr : option.en}</span>
             </label>
@@ -56,7 +56,7 @@ const DestinationSelector = ({ locale, value, onChange }: DestinationSelectorPro
         })}
       </div>
 
-      <p className="mt-2 text-xs text-slate-500">
+      <p className="mt-1 text-[10px] text-slate-500">
         {locale === 'fr'
           ? 'Votre choix sera utilisé pour filtrer vos recommandations universitaires.'
           : 'Your choice will be used to filter your university recommendations.'}

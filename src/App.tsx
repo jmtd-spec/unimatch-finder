@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Copy, Download, ExternalLink, Globe, Lock, MapPin } from 'lucide-react';
 import { supabase } from './lib/supabaseClient';
 import PrivacyPolicy from './pages/PrivacyPolicy';
@@ -71,6 +71,31 @@ type MatchResult = UniversityRecord & {
   rationale: string;
 };
 
+const normalizeApplicationUrl = (value: string | null | undefined): string | null => {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+
+  const candidate = /^[a-z][a-z\d+.-]*:/i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed.replace(/^\/\//, '')}`;
+
+  try {
+    const url = new URL(candidate);
+    if (
+      (url.protocol !== 'http:' && url.protocol !== 'https:') ||
+      !url.hostname ||
+      url.username ||
+      url.password
+    ) {
+      return null;
+    }
+
+    return url.toString();
+  } catch {
+    return null;
+  }
+};
+
 type StoredPaidReport = {
   reportRef: string;
   studentName?: string;
@@ -137,7 +162,7 @@ const getCurrentRoute = () => {
 
 const translations = {
   en: {
-    brand: 'DIGITAL ACADEMY INTELLIGENCE',
+    brand: 'Digimatch',
     subBrand: 'Personalised university discovery & matching platform',
     platform: 'University Matching Platform',
     heroTitle: 'Discover 1 to 20 university matches for your profile.',
@@ -183,7 +208,7 @@ const translations = {
     languageToggleLabel: 'Language',
   },
   fr: {
-    brand: 'DIGITAL ACADEMY INTELLIGENCE',
+    brand: 'Digimatch',
     subBrand: 'Plateforme personnalisée de découverte universitaire',
     platform: 'Plateforme de matching universitaire',
     heroTitle: 'Découvrez de 1 à 20 universités correspondant à votre profil.',
@@ -630,19 +655,15 @@ function SubjectGradeEditor({
   };
 
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-[minmax(0,1fr)_110px_40px] gap-2 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">
-        <span>{locale === 'fr' ? 'Matière' : 'Subject'}</span>
-        <span>{locale === 'fr' ? 'Note' : 'Grade'}</span>
-        <span />
-      </div>
-
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
       {rows.map((row, index) => (
-        <div key={`${index}-${row.subject}`} className="grid grid-cols-[minmax(0,1fr)_110px_40px] gap-2">
+        <div key={`${index}-${row.subject}`} className="grid min-w-0 grid-cols-[minmax(0,1fr)_42px_24px] gap-1">
           <select
             value={row.subject}
             onChange={(event) => updateRow(index, { subject: event.target.value })}
-            className="min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+            aria-label={`${locale === 'fr' ? 'Matière' : 'Subject'} ${index + 1}`}
+            className="min-w-0 rounded-lg border border-slate-300 bg-white px-1.5 py-2 text-[10px] text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
           >
             <option value="">{locale === 'fr' ? 'Sélectionner' : 'Select subject'}</option>
             {WAEC_SUBJECTS.map((subject) => (
@@ -653,7 +674,8 @@ function SubjectGradeEditor({
           <select
             value={row.grade}
             onChange={(event) => updateRow(index, { grade: event.target.value })}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-bold text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+            aria-label={`${locale === 'fr' ? 'Note' : 'Grade'} ${index + 1}`}
+            className="min-w-0 rounded-lg border border-slate-300 bg-white px-1 py-2 text-[10px] font-bold text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
           >
             <option value="">--</option>
             {grades.map((grade) => <option key={grade} value={grade}>{grade}</option>)}
@@ -663,13 +685,14 @@ function SubjectGradeEditor({
             type="button"
             onClick={() => onChange(rows.filter((_, rowIndex) => rowIndex !== index))}
             disabled={rows.length <= minimum}
-            className="rounded-xl border border-slate-200 text-lg font-bold text-slate-400 transition hover:border-red-200 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-25"
+            className="rounded-lg border border-slate-200 text-base font-bold text-slate-400 transition hover:border-red-200 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-25"
             aria-label={locale === 'fr' ? 'Supprimer cette matière' : 'Remove this subject'}
           >
             ×
           </button>
         </div>
       ))}
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={`text-xs font-semibold ${completed >= minimum ? 'text-emerald-700' : 'text-slate-500'}`}>
@@ -1540,6 +1563,9 @@ const getFieldCloseness = (fieldOfInterest: string, programField: string) => {
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>('en');
+  const [wizardStep, setWizardStep] = useState(0);
+  const [wizardError, setWizardError] = useState('');
+  const matchFormRef = useRef<HTMLFormElement>(null);
   const [route, setRoute] = useState<string>(getCurrentRoute());
   const [studentName, setStudentName] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('');
@@ -1916,6 +1942,56 @@ export default function App() {
   const formProgress = Math.round((completedProgressItems / formProgressItems.length) * 100);
   const missingProgressItems = formProgressItems.filter((item) => !item.complete);
   const formReady = missingProgressItems.length === 0;
+
+  const wizardSteps = locale === 'fr'
+    ? [
+      { title: 'Votre point de départ', description: 'Parlez-nous de vous et de votre destination.' },
+      { title: 'Votre diplôme', description: 'Indiquez le diplôme que vous avez obtenu.' },
+      { title: 'Vos résultats académiques', description: 'Saisissez vos notes selon votre barème.' },
+      { title: 'Vos domaines d’études', description: 'Choisissez votre domaine et vos préférences.' },
+    ]
+    : [
+      { title: 'Your starting point', description: 'Tell us about yourself and where you want to study.' },
+      { title: 'Your qualification', description: 'Tell us which qualification you have completed.' },
+      { title: 'Your academic results', description: 'Enter your grades using your grading scale.' },
+      { title: 'Your study interests', description: 'Choose your field and study preferences.' },
+    ];
+
+  const advanceWizard = () => {
+    setWizardError('');
+
+    if (wizardStep === 0 && !matchFormRef.current?.reportValidity()) return;
+    if (wizardStep === 1 && !matchFormRef.current?.reportValidity()) return;
+    if (wizardStep === 3 && !matchFormRef.current?.reportValidity()) return;
+
+    if (wizardStep === 0 && studyDestinations.length === 0) {
+      setWizardError(locale === 'fr'
+        ? 'Sélectionnez une destination pour continuer.'
+        : 'Select a study destination to continue.');
+      return;
+    }
+
+    if (wizardStep === 1 && !selectedQualification) {
+      setWizardError(locale === 'fr'
+        ? 'Sélectionnez un diplôme disponible pour continuer.'
+        : 'Select an available qualification to continue.');
+      return;
+    }
+
+    if (wizardStep === 2 && !academicResultComplete) {
+      setWizardError(locale === 'fr'
+        ? `Complétez ${minimumExamResults > 0 ? `au moins ${minimumExamResults} résultats` : 'votre résultat académique'} pour continuer.`
+        : `Complete ${minimumExamResults > 0 ? `at least ${minimumExamResults} results` : 'your academic result'} to continue.`);
+      return;
+    }
+
+    setWizardStep((current) => Math.min(current + 1, wizardSteps.length - 1));
+  };
+
+  const retreatWizard = () => {
+    setWizardError('');
+    setWizardStep((current) => Math.max(current - 1, 0));
+  };
 
   const academicGradeDisplay = useMemo(() => {
     if ((effectiveGradeScale === 'waec' || effectiveGradeScale === 'gce') && rawGrade.includes(':')) {
@@ -2628,7 +2704,7 @@ export default function App() {
       blue: [37, 99, 235] as PdfRgb,
       blueSoft: [239, 246, 255] as PdfRgb,
       amber: [180, 83, 9] as PdfRgb,
-      amberSoft: [255, 251, 235] as PdfRgb,
+      amberSoft: [248, 250, 252] as PdfRgb,
       slate900: [15, 23, 42] as PdfRgb,
       slate700: [51, 65, 85] as PdfRgb,
       slate600: [71, 85, 105] as PdfRgb,
@@ -2931,7 +3007,7 @@ export default function App() {
       const page = createPage();
       pages.push(page);
       fillRect(page, 0, 0, PAGE_WIDTH, 178, colors.navy);
-      drawText(page, 'DIGITAL ACADEMY INTELLIGENCE', MARGIN, 43, 9, colors.emerald, true);
+      drawText(page, 'DIGIMATCH', MARGIN, 43, 9, colors.emerald, true);
       drawText(page, locale === 'fr' ? 'RAPPORT PREMIUM DE MATCHING UNIVERSITAIRE' : 'PREMIUM UNIVERSITY MATCH REPORT', MARGIN, 78, locale === 'fr' ? 17.5 : 22, colors.white, true);
       drawWrappedText(
         page,
@@ -3134,6 +3210,7 @@ export default function App() {
         const tierColor = getTierColor(match);
         const soft = getTierSoft(match);
         const officialUrl = getOfficialUrl(match);
+        const applicationUrl = normalizeApplicationUrl(match.applicationLink);
         fillRect(page, MARGIN, top, CONTENT_WIDTH, height, colors.white);
         strokeRect(page, MARGIN, top, CONTENT_WIDTH, height, colors.slate200, 0.75);
         fillRect(page, MARGIN, top, 5, height, tierColor);
@@ -3153,25 +3230,35 @@ export default function App() {
         drawText(page, getLocation(match), MARGIN + 18, top + 103, 7.5, colors.slate500, false);
 
         const metaX = MARGIN + 385;
-        if (officialUrl) {
-          drawLinkText(
-            page,
-            locale === 'fr' ? 'Ouvrir la page officielle >' : 'Open official page >',
-            metaX,
-            top + 56,
-            115,
-            officialUrl,
-            7.1,
-            true,
-            1,
-          );
+        drawText(
+          page,
+          locale === 'fr' ? 'LIEN DE CANDIDATURE' : 'APPLICATION / ADMISSIONS',
+          metaX,
+          top + 54,
+          5.2,
+          colors.slate500,
+          true,
+        );
+        if (applicationUrl) {
+          drawLinkText(page, applicationUrl, metaX, top + 62, 115, applicationUrl, 4.5, true, 4);
         } else {
-          drawText(page, locale === 'fr' ? 'Lien officiel non publié' : 'Official link not published', metaX, top + 56, 6.3, colors.slate500, true);
+          drawWrappedText(
+            page,
+            locale === 'fr' ? 'Lien de candidature indisponible' : 'Application link unavailable',
+            metaX,
+            top + 62,
+            115,
+            5.2,
+            colors.slate500,
+            false,
+            2,
+            6.2,
+          );
         }
-        drawText(page, locale === 'fr' ? 'FRAIS' : 'TUITION', metaX, top + 80, 5.8, colors.slate500, true);
-        drawWrappedText(page, getTuition(match), metaX, top + 93, 105, 6.8, colors.slate700, true, 2, 8.2);
-        drawText(page, locale === 'fr' ? 'LANGUE' : 'LANGUAGE', metaX, top + 116, 5.8, colors.slate500, true);
-        drawWrappedText(page, match.languageRequirement || (locale === 'fr' ? 'Non publiée' : 'Not published'), metaX, top + 129, 105, 6.8, colors.slate700, true, 1, 8.2);
+        drawText(page, locale === 'fr' ? 'FRAIS' : 'TUITION', metaX, top + 88, 5.8, colors.slate500, true);
+        drawWrappedText(page, getTuition(match), metaX, top + 99, 105, 6.8, colors.slate700, true, 2, 8.2);
+        drawText(page, locale === 'fr' ? 'LANGUE' : 'LANGUAGE', metaX, top + 120, 5.8, colors.slate500, true);
+        drawWrappedText(page, match.languageRequirement || (locale === 'fr' ? 'Non publiée' : 'Not published'), metaX, top + 131, 105, 6.8, colors.slate700, true, 1, 8.2);
         drawText(page, locale === 'fr' ? 'RENTRÉE / PÉRIODE' : 'INTAKE / PERIOD', metaX, top + 145, 5.6, colors.slate500, true);
         drawWrappedText(page, getIntake(match), metaX, top + 156, 105, 5.7, colors.slate600, false, 1, 7.2);
 
@@ -3502,14 +3589,14 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#f6f3ea_0%,_#f0ead8_20%,_#e9e0ce_100%)] text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="sticky top-0 z-50 border-b border-slate-200 bg-[#071c2f]/95 text-white backdrop-blur-md shadow-[0_12px_30px_rgba(7,28,47,0.15)]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/10 transition duration-200 hover:bg-white/15">
               <Globe className="h-5 w-5 text-emerald-300" />
             </div>
-            <div className="text-base font-bold tracking-tight sm:text-lg">{t.brand}</div>
+            <div className="text-base font-bold uppercase tracking-tight sm:text-lg">{t.brand}</div>
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4">
@@ -3536,123 +3623,88 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
-        {paymentReturnPending && (
-          <div className="mx-auto mb-6 max-w-5xl rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-900 shadow-sm">
-            <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-              <div>
-                <div className="text-sm font-semibold uppercase tracking-[0.14em]">Payment verification required</div>
-                <div className="mt-1 text-base font-semibold">
-                  Your payment return was received, but premium access remains locked until payment is verified securely.
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+      <main className={submitted
+        ? 'mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 lg:py-6'
+        : 'h-[calc(100dvh-4rem)] overflow-hidden bg-slate-50 px-3 py-2 sm:px-5 sm:py-3'}>
 
         {!submitted ? (
-          <div className="mx-auto max-w-[1320px] space-y-6">
-            <div className="rounded-[28px] border border-slate-200 bg-white/90 p-4 shadow-[0_20px_50px_rgba(7,28,47,0.08)] backdrop-blur-xl ring-1 ring-slate-200/80 md:p-5">
-              <div className="mb-4 text-center">
-                <div className="mb-4 inline-flex items-center rounded-full border border-[#071c2f]/10 bg-[#071c2f] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300 shadow-sm md:text-xs">
-                  {t.platform}
-                </div>
-                <h1 className="text-4xl font-black tracking-[-0.055em] text-[#071c2f] sm:text-5xl lg:text-[3.4rem]">
-                  {t.heroTitle}
-                </h1>
-                <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 md:text-lg">{t.heroCopy}</p>
-
-                <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[11px] text-slate-600 sm:gap-3 sm:text-xs md:text-sm">
-                  <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">{locale === 'fr' ? 'Recommandations personnalisées' : 'Personalised recommendations'}</span>
-                  <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">{locale === 'fr' ? 'Basé sur votre profil' : 'Based on your profile'}</span>
-                  <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">{locale === 'fr' ? 'Conseils personnalisés' : 'Personalised guidance'}</span>
-                </div>
-
-                <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                  
-                  
-                </div>
-              </div>
-
-              <section id="how-it-works" className="grid gap-4 md:grid-cols-3">
-                {[
-                  { title: locale === 'fr' ? '1. PARTAGEZ VOTRE PROFIL' : '1. SHARE YOUR PROFILE', description: locale === 'fr' ? 'Indiquez votre parcours, votre diplôme, vos notes, le niveau visé et les domaines d’études souhaités.' : 'Tell us about your background, qualification, grades, target degree level, and desired fields of study.' },
-                  { title: locale === 'fr' ? '2. COMPAREZ VOTRE PROFIL' : '2. COMPARE YOUR FIT', description: locale === 'fr' ? 'Nous comparons votre profil aux programmes du catalogue selon le niveau, le domaine et les critères académiques disponibles.' : 'We compare your profile with catalogue programmes using degree level, field of study, and available academic criteria.' },
-                  { title: locale === 'fr' ? '3. DÉCOUVREZ VOS UNIVERSITÉS' : '3. DISCOVER YOUR MATCHES', description: locale === 'fr' ? 'Consultez vos recommandations universitaires personnalisées et les prochaines étapes.' : 'Review your personalised university recommendations and next steps.' },
-                ].map((step) => (
-                  <div key={step.title} className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-[0_14px_30px_rgba(7,28,47,0.06)]">
-                    <div className="text-sm font-bold uppercase tracking-[0.12em] text-[#071c2f]">{step.title}</div>
-                    <p className="mt-2 text-sm leading-6 text-slate-600">{step.description}</p>
+          <div className="mx-auto h-full max-w-5xl">
+            <div className="h-full min-h-0">
+              <form
+                id="match-form"
+                ref={matchFormRef}
+                onSubmit={handleSubmit}
+                className="flex h-full min-h-0 flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white/95 shadow-[0_22px_55px_rgba(7,28,47,0.08)] backdrop-blur-xl"
+              >
+                {paymentReturnPending && (
+                  <div className="shrink-0 border-b border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-900 sm:px-6">
+                    <span className="font-semibold">Payment verification required:</span>{' '}
+                    Your payment return was received, but premium access remains locked until payment is verified securely.
                   </div>
-                ))}
-              </section>
-            </div>
+                )}
 
-            <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(340px,0.72fr)]">
-              <form id="match-form" onSubmit={handleSubmit} className="h-full rounded-[28px] border border-slate-200 bg-white/95 p-5 shadow-[0_22px_55px_rgba(7,28,47,0.08)] backdrop-blur-xl sm:p-6 lg:p-7">
-                <div className="mb-4">
-                  <div className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
-                    {locale === 'fr' ? 'Votre profil' : 'Your profile'}
-                  </div>
-                  <h2 className="mt-2 text-2xl font-black tracking-tight text-[#071c2f]">
-                    {locale === 'fr' ? 'Trouvez vos meilleures universités' : 'Find your best university matches'}
-                  </h2>
-                  <p className="mt-2 text-sm leading-6 text-slate-500">
-                    {locale === 'fr'
-                      ? 'Complétez votre profil pour générer vos recommandations personnalisées.'
-                      : 'Complete your profile to generate your personalised recommendations.'}
-                  </p>
-
-                  <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">{t.profileProgress}</div>
-                        <div className="mt-1 text-sm font-semibold text-[#071c2f]">
-                          {formReady
-                            ? t.readyToMatch
-                            : locale === 'fr'
-                              ? `${missingProgressItems.length} champ${missingProgressItems.length > 1 ? 's' : ''} obligatoire${missingProgressItems.length > 1 ? 's' : ''} restant${missingProgressItems.length > 1 ? 's' : ''}`
-                              : `${missingProgressItems.length} required field${missingProgressItems.length > 1 ? 's' : ''} remaining`}
-                        </div>
+                <div className="sticky top-0 z-10 shrink-0 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-700">
+                        {locale === 'fr' ? 'Votre profil' : 'Your profile'}
                       </div>
-                      <div className="text-2xl font-black text-[#071c2f]">{formProgress}%</div>
+                      <h2 className="truncate text-lg font-black tracking-tight text-[#071c2f] sm:text-xl">
+                        {wizardSteps[wizardStep].title}
+                      </h2>
                     </div>
-
-                    <div className="mt-3 h-2.5 w-full max-w-sm overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={formProgress}>
+                    <div className="shrink-0 text-right">
+                      <div className="text-xs font-bold text-slate-600">
+                        {locale === 'fr' ? `Étape ${wizardStep + 1} sur ${wizardSteps.length}` : `Step ${wizardStep + 1} of ${wizardSteps.length}`}
+                      </div>
+                    </div>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500">{wizardSteps[wizardStep].description}</p>
+                  <div className="mt-2">
+                    <div className="mb-1 flex items-center justify-between gap-3 text-xs">
+                      <span className="font-semibold text-slate-600">{t.profileProgress}</span>
+                      <span className="font-bold tabular-nums text-[#071c2f]">{formProgress}%</span>
+                    </div>
+                    <div
+                      className="h-2.5 overflow-hidden rounded-full bg-slate-200"
+                      role="progressbar"
+                      aria-label={t.profileProgress}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={formProgress}
+                    >
                       <div
-                        className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                        className="h-full rounded-full bg-emerald-600 transition-[width] duration-300 ease-out"
                         style={{ width: `${formProgress}%` }}
                       />
                     </div>
-
-                    {!formReady && missingProgressItems[0] && (
-                      <p className="mt-2 text-xs text-slate-500">
-                        {locale === 'fr' ? 'Prochaine étape : ' : 'Next required field: '}
-                        <span className="font-semibold text-slate-700">{missingProgressItems[0].label}</span>
-                      </p>
-                    )}
                   </div>
+                  {wizardError && (
+                    <p className="mt-1 text-xs font-medium text-red-600" role="alert">{wizardError}</p>
+                  )}
                 </div>
 
-                <div className="space-y-4">
+                <div className="min-h-0 flex-1 overflow-hidden px-4 py-3 sm:px-6">
+                  {wizardStep === 0 && (
+                    <div className="grid grid-cols-2 gap-3">
                   <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">{t.fullName}</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">{t.fullName}</label>
                 <input
                   type="text"
                   value={studentName}
                   onChange={(event) => setStudentName(event.target.value)}
                   placeholder={locale === 'fr' ? 'Ex. Amina Diop' : 'e.g. Amina Diop'}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
                   required
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">{t.homeCountry}</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">{t.homeCountry}</label>
                 <select
                   value={selectedCountry}
                   onChange={(event) => handleQualificationCountryChange(event.target.value)}
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
                   required
                 >
                   <option value="">{t.countryPlaceholder}</option>
@@ -3664,25 +3716,36 @@ export default function App() {
                 </select>
               </div>
 
-              <DestinationSelector
-                locale={locale}
-                value={studyDestinations}
-                onChange={setStudyDestinations}
-              />
+              <div className="col-span-2">
+                <DestinationSelector
+                  locale={locale}
+                  value={studyDestinations}
+                  onChange={setStudyDestinations}
+                />
+              </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">{t.targetLevel}</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">{t.targetLevel}</label>
                 <select
                   value={targetLevel}
                   onChange={(event) => handleTargetLevelChange(event.target.value as DegreeLevel)}
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
                 >
                   <option value="undergraduate">{t.undergrad}</option>
                   <option value="postgraduate">{t.postgrad}</option>
                 </select>
               </div>
+                    </div>
+                  )}
 
-              {selectedCountry && (
+              {wizardStep === 1 && selectedCountry && (
+                availableQualTypes.length === 0 ? (
+                  <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                    {locale === 'fr'
+                      ? 'Aucun diplôme n’est actuellement associé à ce niveau pour ce pays. Revenez en arrière et choisissez un autre niveau ou pays.'
+                      : 'No qualification is currently available for this level and country. Go back and choose a different level or country.'}
+                  </p>
+                ) : (
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-slate-700">
                     {t.qualificationSystem}
@@ -3712,33 +3775,36 @@ export default function App() {
                     />
                   )}
                 </div>
+                )
               )}
 
-              {selectedCountry && selectedQualification && (
-                <div className="space-y-3">
+              {wizardStep === 1 && selectedCountry && selectedQualification && (
+                <div className="grid gap-3 sm:grid-cols-2">
                   {gradeScaleOptions.length > 1 && (
                     <div>
-                      <label className="mb-2 block text-sm font-semibold text-slate-700">{t.gradingScale}</label>
+                      <label className="mb-1 block text-xs font-semibold text-slate-700">{t.gradingScale}</label>
                       <select
                         value={effectiveGradeScale}
                         onChange={(event) => handleGradeScaleChange(event.target.value as QualificationScale)}
-                        className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
                       >
                         {gradeScaleOptions.map((scale) => (
                           <option key={scale} value={scale}>{getGradeScaleLabel(scale, locale)}</option>
                         ))}
                       </select>
-                      <p className="mt-2 text-xs text-slate-500">
+                      <p className="mt-1 text-[11px] leading-4 text-slate-500">
                         {locale === 'fr'
                           ? 'Le pays du diplôme propose un barème par défaut, mais vous pouvez choisir le barème réellement utilisé par votre établissement.'
                           : 'The qualification country provides a default scale, but you can choose the scale actually used by your institution.'}
                       </p>
                     </div>
                   )}
+                </div>
+              )}
 
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">{t.academicGrade}</label>
-
+              {wizardStep === 2 && selectedCountry && selectedQualification && (
+                <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">{t.academicGrade}</label>
                     {(effectiveGradeScale === 'waec' || effectiveGradeScale === 'gce') && (
                       <SubjectGradeEditor
                         scale={effectiveGradeScale}
@@ -3809,7 +3875,7 @@ export default function App() {
                       />
                     )}
 
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-1 text-[11px] leading-4 text-slate-500">
                       {effectiveGradeScale === 'waec'
                         ? locale === 'fr'
                           ? 'Saisissez au moins 5 matières avec leurs notes. Vous pouvez ajouter jusqu’à 9 matières.'
@@ -3822,19 +3888,20 @@ export default function App() {
                             ? `Format adapté à ${selectedQualification.name}.`
                             : `Grade format adapted for ${selectedQualification.name}.`}
                     </p>
-                  </div>
                 </div>
               )}
 
+              {wizardStep === 3 && (
+                <>
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">{t.fieldOfStudy}</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">{t.fieldOfStudy}</label>
                 <select
                   value={fieldOfInterest}
                   onChange={(event) => {
                     setFieldOfInterest(event.target.value);
                     setDesiredFields([]);
                   }}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
                   required
                 >
                   <option value="">
@@ -3895,14 +3962,14 @@ export default function App() {
 
               {fieldOfInterest && (
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
                     {locale === 'fr'
                       ? 'Domaines d’études souhaités'
                       : 'Desired Fields of Study'}
                   </label>
 
                   <details className="group rounded-xl border border-slate-300 bg-white">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm text-slate-900 outline-none">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-xs text-slate-900 outline-none">
                       <span
                         className={
                           desiredFields.length > 0
@@ -3977,7 +4044,7 @@ export default function App() {
                       )}
 
                       {desiredFields.length === 3 && (
-                        <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
+                        <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
                           {locale === 'fr'
                             ? 'Maximum de 3 domaines atteint. Désélectionnez un domaine pour en choisir un autre.'
                             : 'Maximum of 3 fields reached. Unselect one field to choose another.'}
@@ -3986,94 +4053,58 @@ export default function App() {
                     </div>
                   </details>
 
-                  <p className="mt-2 text-xs text-slate-500">
+                  <p className="mt-1 text-[11px] leading-4 text-slate-500">
                     {locale === 'fr'
                       ? 'Ces choix seront utilisés pour cibler vos recommandations universitaires.'
                       : 'These choices will be used to target your university recommendations.'}
                   </p>
                 </div>
               )}
-
+              <div className="mt-2" data-preferred-language-selector-host />
+              <p className="text-center text-[10px] text-slate-500">
+                {locale === 'fr'
+                  ? 'Paiement Stripe sécurisé de 99 € après vos résultats.'
+                  : 'Secure €99 Stripe checkout after your matches.'}
+              </p>
+                </>
+              )}
+                </div>
+                <div className="sticky bottom-0 z-10 flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3 sm:px-6">
                   <button
-                    type="submit"
-                    disabled={!formReady || matchLoading}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#071c2f] px-6 py-4 text-base font-bold text-white shadow-[0_18px_40px_rgba(7,28,47,0.20)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2641] focus:outline-none focus:ring-4 focus:ring-[#071c2f]/15 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+                    type="button"
+                    onClick={retreatWizard}
+                    disabled={wizardStep === 0}
+                    className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:invisible"
                   >
-                    <span>{matchLoading ? (locale === 'fr' ? 'Analyse sécurisée…' : 'Secure analysis…') : t.calculate}</span>
-                    <ArrowRight className="h-5 w-5" />
+                    {locale === 'fr' ? 'Retour' : 'Back'}
                   </button>
-
-                  {matchError && (
-                    <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
-                      {matchError}
-                    </div>
+                  {wizardStep < wizardSteps.length - 1 ? (
+                    <button
+                      type="button"
+                      onClick={advanceWizard}
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#071c2f] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#0d2641] sm:px-5 sm:py-2.5 sm:text-sm"
+                    >
+                      {locale === 'fr' ? 'Suivant' : 'Next'}
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  ) : (
+                    <button
+                      type="submit"
+                      disabled={!formReady || matchLoading}
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#071c2f] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#0d2641] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5 sm:py-2.5 sm:text-sm"
+                    >
+                      <span className="sm:hidden">{matchLoading ? (locale === 'fr' ? 'Analyse…' : 'Matching…') : (locale === 'fr' ? 'Résultats' : 'Matches')}</span>
+                      <span className="hidden sm:inline">{matchLoading ? (locale === 'fr' ? 'Analyse sécurisée…' : 'Secure analysis…') : t.calculate}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
                   )}
                 </div>
+                {matchError && (
+                  <div className="shrink-0 border-t border-red-200 bg-red-50 px-4 py-2 text-xs font-medium text-red-700" role="alert">
+                    {matchError}
+                  </div>
+                )}
               </form>
-
-              <aside className="h-full">
-                <div className="flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_22px_55px_rgba(7,28,47,0.10)]">
-                  <div className="bg-[#071c2f] px-6 py-5 text-white">
-                    <div className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">
-                      {locale === 'fr' ? 'Accès complet' : 'Full access'}
-                    </div>
-                    <h3 className="mt-2 text-2xl font-black">
-                      {locale === 'fr'
-                        ? 'Vos 20 meilleures universités'
-                        : 'Your 20 best university matches'}
-                    </h3>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">
-                      {locale === 'fr'
-                        ? 'Un rapport personnalisé construit à partir de votre profil.'
-                        : 'A personalised report built from your academic profile.'}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="flex items-end gap-2 border-b border-slate-200 pb-5">
-                      <span className="text-5xl font-black tracking-tight text-[#071c2f]">€99</span>
-                      <span className="pb-1 text-sm font-semibold text-slate-500">
-                        {locale === 'fr' ? 'paiement unique' : 'one-time'}
-                      </span>
-                    </div>
-
-                    <div className="space-y-3.5 py-5 text-sm text-slate-700">
-                      {[
-                        locale === 'fr' ? 'Jusqu’à 20 recommandations universitaires personnalisées' : 'Up to 20 personalised university recommendations',
-                        locale === 'fr' ? 'Score de correspondance pour chaque recommandation' : 'Match score for each recommendation',
-                        locale === 'fr' ? 'Type de correspondance : exacte, apparentée ou élargie' : 'Match type: exact, related or broader',
-                        locale === 'fr' ? 'Niveau de compatibilité académique' : 'Academic fit level',
-                        locale === 'fr' ? 'Programme, établissement, ville et pays' : 'Programme, institution, city and country',
-                        locale === 'fr' ? 'Informations sur les frais de scolarité lorsqu’elles sont disponibles' : 'Tuition information when available',
-                        locale === 'fr' ? 'Lien vers la page du programme ou le site de l’établissement' : 'Link to the programme page or institution website',
-                        locale === 'fr' ? 'Résumé personnalisé de votre profil académique' : 'Personalised academic profile summary',
-                        locale === 'fr' ? 'Rapport PDF téléchargeable' : 'Downloadable PDF report',
-                      ].map((benefit) => (
-                        <div key={benefit} className="flex items-start gap-3">
-                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-black text-emerald-700">✓</span>
-                          <span className="leading-5">{benefit}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-sm leading-6 text-emerald-950">
-                      <div className="font-bold">
-                        {locale === 'fr' ? 'Générez d’abord vos résultats' : 'Generate your matches first'}
-                      </div>
-                      <div className="mt-1 text-emerald-800">
-                        {locale === 'fr'
-                          ? 'Le paiement sécurisé de 99 € vous sera proposé après la génération de vos recommandations.'
-                          : 'Secure €99 payment is offered after your recommendations have been generated.'}
-                      </div>
-                    </div>
-
-                    <div className="mt-5 flex items-center justify-center gap-2 text-xs font-medium text-slate-500">
-                      <Lock className="h-4 w-4" />
-                      <span>{locale === 'fr' ? 'Paiement sécurisé via Stripe' : 'Secure payment via Stripe'}</span>
-                    </div>
-                  </div>
-                </div>
-              </aside>
             </div>
           </div>
         ) : (
@@ -4199,7 +4230,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
                   <div className="text-3xl font-black text-amber-700">
                     {matches.filter((match) => match.tier === 'Reach').length}
                   </div>
@@ -4282,7 +4313,7 @@ export default function App() {
                     <span>✓ {locale === 'fr' ? 'Rapport PDF' : 'PDF report'}</span>
                   </div>
 
-                  <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm leading-6 text-amber-950">
+                  <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm leading-6 text-slate-800">
                     {locale === 'fr' ? (
                       <>
                         Votre rapport contient <strong>{matches.length} correspondances universitaires</strong>.
@@ -4332,7 +4363,7 @@ export default function App() {
                     className={`mt-5 block cursor-pointer rounded-2xl border-2 p-4 shadow-sm transition duration-200 ${
                       paymentDisclosureAccepted
                         ? 'border-emerald-400 bg-emerald-50 ring-2 ring-emerald-100'
-                        : 'border-amber-400 bg-amber-50 ring-2 ring-amber-100'
+                        : 'border-slate-300 bg-slate-50 ring-2 ring-slate-100'
                     }`}
                   >
                     <div className="flex items-start gap-4">
@@ -4350,7 +4381,7 @@ export default function App() {
                           className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.12em] ${
                             paymentDisclosureAccepted
                               ? 'bg-emerald-200 text-emerald-950'
-                              : 'bg-amber-200 text-amber-950'
+                              : 'bg-slate-100 text-slate-700'
                           }`}
                         >
                           {locale === 'fr'
@@ -4390,7 +4421,7 @@ export default function App() {
                         className={`rounded-full px-2.5 py-1 ${
                           paymentDisclosureAccepted
                             ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-amber-100 text-amber-800'
+                            : 'bg-slate-100 text-slate-700'
                         }`}
                       >
                         {paymentDisclosureAccepted
@@ -4416,7 +4447,7 @@ export default function App() {
                     </button>
 
                     {!paymentDisclosureAccepted ? (
-                      <div className="mt-2 rounded-xl bg-amber-100 px-3 py-2 text-center text-sm font-black text-amber-900">
+                      <div className="mt-2 rounded-xl bg-slate-100 px-3 py-2 text-center text-sm font-black text-slate-700">
                         {locale === 'fr'
                           ? '↑ Cochez la confirmation ci-dessus pour activer ce bouton.'
                           : '↑ Tick the confirmation above to activate this button.'}
@@ -4505,7 +4536,7 @@ export default function App() {
                             ? 'bg-emerald-500'
                             : match.tier === 'Match'
                               ? 'bg-blue-500'
-                              : 'bg-amber-600'
+                              : 'bg-slate-400'
                         }`}
                       />
 
@@ -4516,7 +4547,7 @@ export default function App() {
                               ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                               : match.tier === 'Match'
                                 ? 'border-blue-200 bg-blue-50 text-blue-700'
-                                : 'border-amber-300 bg-amber-50 text-amber-800'
+                                : 'border-slate-300 bg-slate-50 text-amber-800'
                           }`}
                         >
                           {academicFitLabel}
@@ -4652,7 +4683,7 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white/70 px-4 py-5 text-center text-xs text-slate-500 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 md:flex-row">
-          <div className="font-medium text-slate-600">© 2026 DIGITAL ACADEMY INTELLIGENCE</div>
+          <div className="font-medium uppercase text-slate-600">© 2026 Digimatch</div>
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <button type="button" onClick={() => navigateTo(ROUTES.privacy)} className="transition hover:text-slate-700">Privacy Policy</button>
             <button type="button" onClick={() => navigateTo(ROUTES.terms)} className="transition hover:text-slate-700">Terms of Use</button>

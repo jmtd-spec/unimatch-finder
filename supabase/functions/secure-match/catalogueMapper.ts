@@ -279,7 +279,8 @@ export const mapCatalogueProgram = (
     firstOfferingValue(offerings, (offering) =>
       normalizeOfficialUrl(scalarText(offering.tuition_url)),
     ) ??
-    normalizeOfficialUrl(scalarText(row.provider?.tuition_url));
+    normalizeOfficialUrl(scalarText(row.provider?.tuition_url)) ??
+    normalizeOfficialUrl(scalarText(row.provider?.website));
   const tuition =
     formatOfferingTuition(tuitionOffering) ??
     formatProviderTuition(row.provider) ??
@@ -317,7 +318,8 @@ export const mapCatalogueProgram = (
       normalizeOfficialUrl(scalarText(offering.application_url)),
     ) ??
     normalizeOfficialUrl(scalarText(row.provider?.admissions_url)) ??
-    applicationLink;
+    applicationLink ??
+    normalizeOfficialUrl(scalarText(row.provider?.website));
 
   return {
     sourceId: row.id,

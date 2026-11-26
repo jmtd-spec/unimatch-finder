@@ -3,6 +3,8 @@ type EnrichmentRequest = {
   universityName?: string | null;
   country?: string | null;
   sourceUrl: string;
+  universityAdmissionsUrl?: string | null;
+  universityTuitionUrl?: string | null;
 };
 
 type EvidenceField =
@@ -19,6 +21,7 @@ type Evidence = {
 
 type StructuredTuition = {
   raw: string;
+  details: string;
   amount: number | null;
   currency: string | null;
   academicYear: string | null;
@@ -205,11 +208,11 @@ const discoverRelevantLinks = (
     [RegExp, number]
   > = [
     [
-      /\btuition\b|\bfees?\b|\bcosts?\b|\bfinanc/gi,
+      /\btuition\b|\bfees?\b|\bcosts?\b|\bfinanc|frais de scolarité|droits d'inscription/gi,
       8,
     ],
     [
-      /\badmission requirements?\b|\bentry requirements?\b/gi,
+      /\badmission requirements?\b|\bentry requirements?\b|procédure d'admission/gi,
       8,
     ],
     [
@@ -217,7 +220,7 @@ const discoverRelevantLinks = (
       9,
     ],
     [
-      /\bapplication\b|\badmission\b|\bapply\b/gi,
+      /\bapplication\b|\badmission\b|\bapply\b|how to apply|comment candidater/gi,
       5,
     ],
     [
@@ -275,6 +278,8 @@ const discoverRelevantLinks = (
       !isApprovedHostname(
         url.hostname,
       )
+      || url.username
+      || url.password
     ) {
       continue;
     }
@@ -339,6 +344,86 @@ const discoverRelevantLinks = (
       (item) =>
         item.url,
     );
+};
+
+const discoverFeeAndAdmissionsLinks = (
+  html: string,
+  baseUrl: string,
+) => {
+  const links: {
+    admissionsUrl: string | null;
+    tuitionUrl: string | null;
+  } = {
+    admissionsUrl: null,
+    tuitionUrl: null,
+  };
+  const hrefPattern =
+    /<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+
+  for (const match of html.matchAll(hrefPattern)) {
+    const href = match[1]?.trim();
+    if (!href) continue;
+
+    let url: URL;
+    try {
+      url = new URL(decodeHtml(href), baseUrl);
+    } catch {
+      continue;
+    }
+
+    if (
+      url.protocol !== 'https:' ||
+      !isApprovedHostname(url.hostname) ||
+      url.username ||
+      url.password
+    ) {
+      continue;
+    }
+
+    url.hash = '';
+    const searchable = `${cleanText(match[2] ?? '')} ${url.pathname}`.toLowerCase();
+    if (
+      !links.tuitionUrl &&
+      /\btuition\b|\bfees?\b|\bcosts?\b|\bfrais de scolarité\b|\bdroits d'inscription\b/.test(searchable)
+    ) {
+      links.tuitionUrl = url.toString();
+    }
+    if (
+      !links.admissionsUrl &&
+      /\bhow to apply\b|\bapplication procedure\b|\badmissions?\b|\bapply\b|\bprocédure d'admission\b|\bcandidater\b/.test(searchable)
+    ) {
+      links.admissionsUrl = url.toString();
+    }
+  }
+
+  return links;
+};
+
+const normalizeApprovedOfficialUrl = (
+  value: string | null | undefined,
+  sourceHostname: string,
+) => {
+  if (!value?.trim()) return null;
+
+  try {
+    const trimmed = value.trim();
+    const candidate = /^[a-z][a-z\d+.-]*:/i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed.replace(/^\/\//, '')}`;
+    const url = new URL(candidate);
+    if (
+      url.protocol !== 'https:' ||
+      !isApprovedHostname(url.hostname) ||
+      !isApprovedHostname(sourceHostname) ||
+      url.username ||
+      url.password
+    ) {
+      return null;
+    }
+    return url.toString();
+  } catch {
+    return null;
+  }
 };
 
 const extractEvidence = (
@@ -412,8 +497,10 @@ const patternsByField: Record<
     /.{0,180}\bstudy fees?\b.{0,350}/gi,
     /.{0,180}\bsemester fees?\b.{0,350}/gi,
     /.{0,180}\bfees? for international students?\b.{0,350}/gi,
+    /.{0,180}\bfrais de scolarité\b.{0,350}/gi,
+    /.{0,180}\bdroits d'inscription\b.{0,350}/gi,
     /.{0,160}[€£$]\s?[\d,.]+.{0,280}/gi,
-    /.{0,160}[\d,.]+\s?(?:EUR|euros?)\b.{0,280}/gi,
+    /.{0,160}[\d,.]+\s?(?:EUR|euros?|GBP|USD|CAD|CHF)\b.{0,280}/gi,
   ],
 
   deadline: [
@@ -519,6 +606,27 @@ const parseStructuredTuition = (
       : null;
   };
 
+  const parseAmountAndCurrency = (text: string) => {
+    const match = text.match(
+      /(?:€|£|\$|EUR|EURO|EUROS|GBP|USD|CAD|CHF)\s*([\d.,]+)|([\d.,]+)\s*(€|£|\$|EUR|EURO|EUROS|GBP|USD|CAD|CHF)/i,
+    );
+    if (!match) return null;
+
+    const rawAmount = match[1] ?? match[2];
+    const rawCurrency = (match[3] ?? match[0].replace(/[\d.,\s]/g, '')).toUpperCase();
+    if (!rawAmount) return null;
+
+    const currency =
+      rawCurrency === '€' || rawCurrency.startsWith('EUR') ? 'EUR' :
+      rawCurrency === '£' || rawCurrency === 'GBP' ? 'GBP' :
+      rawCurrency === '$' || rawCurrency === 'USD' ? 'USD' :
+      rawCurrency === 'CAD' ? 'CAD' :
+      rawCurrency === 'CHF' ? 'CHF' : null;
+    const amount = normalizeAmount(rawAmount);
+
+    return amount != null && currency ? { amount, currency } : null;
+  };
+
   const detectAudience = (
     text: string,
   ):
@@ -533,6 +641,7 @@ const parseStructuredTuition = (
       /\bnon[- ]?eu\b|\bnon[- ]?eea\b/.test(
         lower,
       )
+      || /\bhors (?:l['’]?)?ue\b|\bnon[- ]?européen/.test(lower)
     ) {
       return 'Non-EU';
     }
@@ -541,6 +650,7 @@ const parseStructuredTuition = (
       /\binternational students?\b/.test(
         lower,
       )
+      || /\bétudiants? internationaux?\b/.test(lower)
     ) {
       return 'International';
     }
@@ -549,6 +659,7 @@ const parseStructuredTuition = (
       /\beu students?\b|\beea students?\b/.test(
         lower,
       )
+      || /\bétudiants? (?:de l['’]?)?ue\b/.test(lower)
     ) {
       return 'EU';
     }
@@ -569,49 +680,29 @@ const parseStructuredTuition = (
     const text = item.text;
 
     const patterns = [
-      /\btuition fees?\b[^.]{0,100}?(?:€\s?([\d,.]+)|([\d,.]+)\s?(EUR|EURO|EUROS)|EUR\s?([\d,.]+))/i,
-
-      /(?:€\s?([\d,.]+)|([\d,.]+)\s?(EUR|EURO|EUROS)|EUR\s?([\d,.]+))[^.]{0,80}?\btuition fees?\b/i,
+      /\b(?:tuition fees?|frais de scolarité|droits d'inscription)\b[^.]{0,180}?(?:(?:€|£|\$|EUR|EURO|EUROS|GBP|USD|CAD|CHF)\s?[\d,.]+|[\d,.]+\s?(?:€|£|\$|EUR|EURO|EUROS|GBP|USD|CAD|CHF))|(?:€|£|\$|EUR|EURO|EUROS|GBP|USD|CAD|CHF)\s?[\d,.]+[^.]{0,180}?\b(?:tuition fees?|frais de scolarité|droits d'inscription)\b|[\d,.]+\s?(?:€|£|\$|EUR|EURO|EUROS|GBP|USD|CAD|CHF)[^.]{0,180}?\b(?:tuition fees?|frais de scolarité|droits d'inscription)\b/i,
     ];
 
     for (const pattern of patterns) {
-      const match =
-        text.match(pattern);
-
-      if (!match) {
-        continue;
-      }
-
-      const rawAmount =
-        match[1] ??
-        match[2] ??
-        match[4];
-
-      if (!rawAmount) {
-        continue;
-      }
-
-      const amount =
-        normalizeAmount(
-          rawAmount,
-        );
+      if (!pattern.test(text)) continue;
+      pattern.lastIndex = 0;
+      const parsed = parseAmountAndCurrency(text);
 
       if (
-        amount == null ||
-        amount <= 0
+        !parsed ||
+        parsed.amount < 0
       ) {
         continue;
       }
 
-      const lower =
-        match[0].toLowerCase();
+      const lower = text.toLowerCase();
 
       const period =
-        /\bper semester\b|\beach semester\b/.test(
+        /\bper semester\b|\beach semester\b|\bpar semestre\b/.test(
           lower,
         )
           ? 'semester'
-          : /\bper year\b|\bper academic year\b|\bannually\b/.test(
+          : /\bper year\b|\bper academic year\b|\bannually\b|\bpar an\b|\bpar année\b/.test(
               lower,
             )
             ? 'year'
@@ -624,8 +715,9 @@ const parseStructuredTuition = (
 
       return {
         raw: item.text,
-        amount,
-        currency: 'EUR',
+        details: item.text,
+        amount: parsed.amount,
+        currency: parsed.currency,
         academicYear:
           yearMatch
             ? `${yearMatch[1]}/${yearMatch[2]}`
@@ -650,9 +742,7 @@ const parseStructuredTuition = (
     const lower =
       item.text.toLowerCase();
 
-    if (
-      !/\btuition\b/.test(lower)
-    ) {
+    if (!/\btuition\b|\bfrais de scolarité\b|\bdroits d'inscription\b/.test(lower)) {
       continue;
     }
 
@@ -667,51 +757,31 @@ const parseStructuredTuition = (
       continue;
     }
 
-    const match =
-      item.text.match(
-        /(?:€\s?([\d,.]+)|([\d,.]+)\s?(EUR|EURO|EUROS)|EUR\s?([\d,.]+))/i,
-      );
-
-    if (!match) {
-      continue;
-    }
-
-    const rawAmount =
-      match[1] ??
-      match[2] ??
-      match[4];
-
-    if (!rawAmount) {
-      continue;
-    }
-
-    const amount =
-      normalizeAmount(
-        rawAmount,
-      );
+    const parsed = parseAmountAndCurrency(item.text);
 
     if (
-      amount == null ||
-      amount <= 0
+      !parsed ||
+      parsed.amount < 0
     ) {
       continue;
     }
 
     return {
       raw: item.text,
-      amount,
-      currency: 'EUR',
+      details: item.text,
+      amount: parsed.amount,
+      currency: parsed.currency,
       academicYear: null,
       audience:
         detectAudience(
           item.text,
         ),
       period:
-        /\bper semester\b/.test(
+        /\bper semester\b|\bpar semestre\b/.test(
           lower,
         )
           ? 'semester'
-          : /\bper year\b/.test(
+          : /\bper year\b|\bpar an\b|\bpar année\b/.test(
               lower,
             )
             ? 'year'
@@ -1197,6 +1267,11 @@ Deno.serve(
           parsedUrl.toString(),
         );
 
+      const discoveredLinks =
+        discoverFeeAndAdmissionsLinks(
+          programmePage.html,
+          programmePage.finalUrl,
+        );
       const pagesChecked =
         [
           programmePage.finalUrl,
@@ -1247,6 +1322,16 @@ Deno.serve(
           pagesChecked.push(
             page.finalUrl,
           );
+
+          const pageLinks =
+            discoverFeeAndAdmissionsLinks(
+              page.html,
+              page.finalUrl,
+            );
+          discoveredLinks.admissionsUrl ??=
+            pageLinks.admissionsUrl;
+          discoveredLinks.tuitionUrl ??=
+            pageLinks.tuitionUrl;
 
           const evidence =
             collectEvidence(
@@ -1333,6 +1418,20 @@ Deno.serve(
         parseStructuredTuition(
           aggregate.tuition,
         );
+      const admissionsUrl =
+        discoveredLinks.admissionsUrl ??
+        normalizeApprovedOfficialUrl(
+          body.universityAdmissionsUrl,
+          parsedUrl.hostname,
+        ) ??
+        programmePage.finalUrl;
+      const tuitionUrl =
+        discoveredLinks.tuitionUrl ??
+        structuredTuition?.sourceUrl ??
+        normalizeApprovedOfficialUrl(
+          body.universityTuitionUrl,
+          parsedUrl.hostname,
+        );
 
       const structuredDeadlines =
         parseStructuredDeadlines(
@@ -1352,6 +1451,11 @@ Deno.serve(
       const structured = {
         tuition:
           structuredTuition,
+        tuitionDetails:
+          aggregate.tuition.map((item) => ({
+            text: item.text,
+            sourceUrl: item.sourceUrl,
+          })),
 
         deadlines:
           structuredDeadlines,
@@ -1373,6 +1477,8 @@ Deno.serve(
         tuition:
           structuredTuition !=
           null,
+        tuitionDetails:
+          aggregate.tuition.length > 0,
 
         deadlines:
           structuredDeadlines
@@ -1424,6 +1530,10 @@ Deno.serve(
                 .toISOString(),
 
             pagesChecked,
+            links: {
+              admissionsUrl,
+              tuitionUrl,
+            },
 
             evidence:
               aggregate,

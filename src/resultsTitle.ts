@@ -11,16 +11,16 @@ export const getResultsTitle = (
   if (destination === 'canada') {
     return locale === 'fr'
       ? 'Vos correspondances universitaires au Canada'
-      : 'Your Canadian university matches';
+      : 'Your Canadian University Matches';
   }
 
   if (destination === 'all') {
     return locale === 'fr'
       ? 'Vos correspondances universitaires en Europe et au Canada'
-      : 'Your university matches in Europe and Canada';
+      : 'Your University Matches in Europe and Canada';
   }
 
   return locale === 'fr'
     ? 'Vos correspondances universitaires européennes'
-    : 'Your European university matches';
+    : 'Your European University Matches';
 };

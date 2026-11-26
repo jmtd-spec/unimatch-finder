@@ -349,6 +349,19 @@ function buildCandidate(row) {
     source_url: row.source_url,
 
     ...tuition,
+    tuition_details:
+      row.tuition_details ||
+      payload.tuition_details ||
+      payload.tuition_context ||
+      null,
+    tuition_url:
+      row.tuition_url ||
+      payload.tuition_url ||
+      null,
+    admissions_url:
+      row.admissions_url ||
+      payload.admissions_url ||
+      null,
 
     required_documents: normalizeDocuments(payload),
     language_cert_required: normalizeLanguage(payload),
@@ -374,6 +387,9 @@ const { data, error } = await supabase
     program_hint,
     status,
     extracted_payload,
+    tuition_details,
+    tuition_url,
+    admissions_url,
     reviewed,
     fetched_at
   `)

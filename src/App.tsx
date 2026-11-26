@@ -162,10 +162,13 @@ type UniversityRecord = {
   fieldArea: string;
   requiredGrade: number | null;
   tuition: string;
+  tuitionDetails?: string | null;
+  tuitionLink?: string | null;
   deadline: string;
   documents: string[];
   embassy: string;
   applicationLink: string | null;
+  admissionsLink?: string | null;
   universityWebsite?: string | null;
 };
 
@@ -328,7 +331,7 @@ const translations = {
     fieldPlaceholder: 'e.g. Computer Science, Mechanical Engineering',
     calculate: 'Find My University Matches',
     results: 'Match results',
-    resultsTitle: 'Your European university matches',
+    resultsTitle: 'Your European University Matches',
     unlock: 'Unlock Full Details & PDF Report (€99)',
     pdf: 'Download PDF Report',
     easy: 'Easy match',
@@ -2884,7 +2887,7 @@ export default function App() {
 
     const wrapText = (value: unknown, maxWidth: number, size: number, maxLines = 99) => {
       const text = normalisePdfText(value);
-      if (!text) return ['Not published'];
+      if (!text) return [locale === 'fr' ? 'Non publié' : 'Not published'];
       const words = text.split(' ');
       const lines: string[] = [];
       let current = '';
@@ -2926,7 +2929,7 @@ export default function App() {
       if (lines.length > maxLines && clipped.length > 0) {
         clipped[clipped.length - 1] = `${clipped[clipped.length - 1].replace(/[. ]+$/, '')}...`;
       }
-      return clipped.length > 0 ? clipped : ['Not published'];
+      return clipped.length > 0 ? clipped : [locale === 'fr' ? 'Non publié' : 'Not published'];
     };
 
     const createPage = (): PdfPage => ({ commands: [], links: [] });
@@ -3006,9 +3009,13 @@ export default function App() {
     const getLocation = (match: MatchResult) => match.city && match.city !== 'Location not published'
       ? `${match.city}, ${match.country}`
       : match.country;
-    const getTuition = (match: MatchResult) => getTuitionValue(match.tuition) == null
-      ? locale === 'fr' ? 'Non publié' : 'Not published'
-      : match.tuition;
+    const getTuition = (match: MatchResult) => {
+      const tuition = normalisePdfText(match.tuition);
+      if (tuition && getTuitionValue(tuition) != null) return tuition;
+      const details = normalisePdfText(match.tuitionDetails);
+      if (details) return details;
+      return locale === 'fr' ? 'Non publié' : 'Not published';
+    };
     const getIntake = (match: MatchResult) => {
       const value = normalisePdfText(match.deadline);
       if (!value || /not published/i.test(value)) return locale === 'fr' ? 'À vérifier sur la page officielle' : 'Check official programme page';
@@ -3029,10 +3036,27 @@ export default function App() {
       : match.tier === 'Match'
         ? colors.blueSoft
         : colors.amberSoft;
+    const getPdfLanguageLabel = (language: LanguageRequirement) => {
+      if (locale !== 'fr') return language;
+      return ({
+        English: 'Anglais',
+        French: 'Français',
+        'English/French': 'Anglais / Français',
+        Other: 'Autre',
+        Any: 'Toutes',
+        Unknown: 'Non précisée',
+      } satisfies Record<LanguageRequirement, string>)[language];
+    };
 
-    const safeAcademicResult = rawGrade || (locale === 'fr' ? 'Non renseigné' : 'Not provided');
+    const safeAcademicResult = academicGradeDisplay || (locale === 'fr' ? 'Non renseigné' : 'Not provided');
     const targetLevelLabel = targetLevel === 'undergraduate' ? t.undergrad : t.postgrad;
     const desiredFieldLabel = desiredFields.length > 0 ? desiredFields.map(getAcademicFieldDisplayLabel).join(', ') : getAcademicFieldDisplayLabel(fieldOfInterest);
+    const primaryFieldLabel = getAcademicFieldDisplayLabel(fieldOfInterest) || (locale === 'fr' ? 'Non renseigné' : 'Not provided');
+    const qualificationLabel = selectedQualification
+      ? getQualificationLabel(selectedQualification, locale)
+      : locale === 'fr' ? 'Non renseignée' : 'Not provided';
+    const qualificationCountryLabel = currentCountry?.name ?? (locale === 'fr' ? 'Non renseigné' : 'Not provided');
+    const candidateLabel = studentName.trim() || (locale === 'fr' ? 'Candidat' : 'Applicant');
     const generatedLabel = reportGeneratedAt || new Date().toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
     const referenceLabel = reportReferenceCode || (locale === 'fr' ? 'Non disponible' : 'Not available');
     const isAdminTestReport = isAdmin && !isUnlocked;
@@ -3040,6 +3064,24 @@ export default function App() {
     const bestCount = matches.filter((match) => match.tier === 'Safety').length;
     const goodCount = matches.filter((match) => match.tier === 'Match').length;
     const ambitiousCount = matches.filter((match) => match.tier === 'Reach').length;
+    const getPersonalizedMatchRationale = (match: MatchResult) => {
+      const matchFieldLabel = getAcademicFieldDisplayLabel(match.fieldArea);
+      const relationship = match.recommendationType === 'exact'
+        ? locale === 'fr'
+          ? 'correspond directement à une spécialisation sélectionnée'
+          : 'directly matches a selected specialisation'
+        : match.recommendationType === 'related'
+          ? locale === 'fr'
+            ? 'est lié à votre domaine ou à vos spécialisations'
+            : 'is related to your field or selected specialisations'
+          : locale === 'fr'
+            ? 'a été retenu comme une option plus large dans votre domaine'
+            : 'was included as a broader option in your field';
+
+      return locale === 'fr'
+        ? `${candidateLabel}, votre ${qualificationLabel} obtenu en ${qualificationCountryLabel} et vos résultats (${safeAcademicResult}) ont été pris en compte pour le niveau ${targetLevelLabel}. Le domaine ${matchFieldLabel} ${relationship} (${primaryFieldLabel} ; ${desiredFieldLabel}). Le score de ${Math.round(match.score)} % mesure l’adéquation du profil, pas une probabilité d’admission.`
+        : `${candidateLabel}, your ${qualificationLabel} from ${qualificationCountryLabel} and result (${safeAcademicResult}) were considered for ${targetLevelLabel} study. ${matchFieldLabel} ${relationship} (${primaryFieldLabel}; ${desiredFieldLabel}). The ${Math.round(match.score)}% score reflects profile fit, not admission likelihood.`;
+    };
 
     const loadQrJpeg = async (): Promise<QrJpeg | null> => {
       if (typeof document === 'undefined' || typeof fetch !== 'function') return null;
@@ -3088,8 +3130,8 @@ export default function App() {
       if (qrJpeg) {
         page.commands.push(`q ${size.toFixed(2)} 0 0 ${size.toFixed(2)} ${x.toFixed(2)} ${pdfRectY(top, size).toFixed(2)} cm /QR Do Q`);
       } else {
-        drawText(page, 'UNIVERSITY', x + 8, top + 27, 7.5, colors.navy, true);
-        drawText(page, 'MATCH.EU', x + 10, top + 40, 8.5, colors.navy, true);
+        drawText(page, 'DIGIMATCH', x + 8, top + 27, 7.5, colors.navy, true);
+        drawText(page, 'UNIVERSITY MATCH', x + 3, top + 40, 6.4, colors.navy, true);
       }
       addLinkArea(page, x - 5, top - 5, size + 10, size + 10, typeof window !== 'undefined' ? window.location.origin : 'https://www.universitymatch.eu');
     };
@@ -3110,8 +3152,8 @@ export default function App() {
       drawWrappedText(
         page,
         locale === 'fr'
-          ? `Analyse personnalisée de votre profil académique et de ${getResultsTitle(studyDestinations, locale).toLowerCase()}.`
-          : `Personalised analysis of your academic profile and ${getResultsTitle(studyDestinations, locale).toLowerCase()}.`,
+          ? 'Une synthèse personnalisée de votre profil académique et de vos correspondances universitaires.'
+          : 'A personalised overview of your academic profile and university matches.',
         MARGIN,
         105,
         365,
@@ -3123,12 +3165,22 @@ export default function App() {
       );
       fillRect(page, MARGIN, 137, 205, 25, colors.navySoft);
       strokeRect(page, MARGIN, 137, 205, 25, [55, 85, 115], 0.7);
-      drawText(page, isAdminTestReport ? 'ADMIN TEST REPORT' : `REPORT REF ${referenceLabel}`, MARGIN + 12, 154, 8.2, colors.white, true);
+      drawText(
+        page,
+        isAdminTestReport
+          ? locale === 'fr' ? 'RAPPORT DE TEST ADMINISTRATEUR' : 'ADMIN TEST REPORT'
+          : `${locale === 'fr' ? 'RÉF. RAPPORT' : 'REPORT REF'} ${referenceLabel}`,
+        MARGIN + 12,
+        154,
+        8.2,
+        colors.white,
+        true,
+      );
       drawQr(page, PAGE_WIDTH - MARGIN - 54 - 5, 22, 54);
 
       fillRect(page, MARGIN, 205, CONTENT_WIDTH, 302, colors.white);
       strokeRect(page, MARGIN, 205, CONTENT_WIDTH, 302, colors.slate200, 0.8);
-      drawText(page, locale === 'fr' ? 'PROFIL ÉTUDIANT' : 'STUDENT PROFILE', MARGIN + 18, 233, 10, colors.navy, true);
+      drawText(page, locale === 'fr' ? 'VOTRE PROFIL' : 'YOUR PROFILE', MARGIN + 18, 233, 10, colors.navy, true);
       drawLine(page, MARGIN + 18, 245, PAGE_WIDTH - MARGIN - 18, 245, colors.slate200, 0.6);
 
       const leftX = MARGIN + 18;
@@ -3139,21 +3191,21 @@ export default function App() {
         drawWrappedText(page, value, x, top + 17, width, 10.2, colors.navy, true, 2, 13.2);
       };
 
-      profileMetric(locale === 'fr' ? 'Candidat' : 'Candidate', studentName || (locale === 'fr' ? 'Candidat' : 'Applicant'), leftX, 269);
-      profileMetric(locale === 'fr' ? 'Pays du diplôme' : 'Qualification country', currentCountry?.name ?? (locale === 'fr' ? 'Non renseigné' : 'Not provided'), leftX, 327);
-      profileMetric(locale === 'fr' ? 'Qualification' : 'Qualification', selectedQualification?.name ?? (locale === 'fr' ? 'Non renseignée' : 'Not provided'), leftX, 385);
+      profileMetric(locale === 'fr' ? 'Candidat' : 'Candidate', candidateLabel, leftX, 269);
+      profileMetric(locale === 'fr' ? 'Pays du diplôme' : 'Qualification country', qualificationCountryLabel, leftX, 327);
+      profileMetric(locale === 'fr' ? 'Qualification' : 'Qualification', qualificationLabel, leftX, 385);
       profileMetric(locale === 'fr' ? 'Niveau visé' : 'Target level', targetLevelLabel, leftX, 443);
 
-      profileMetric(locale === 'fr' ? 'Domaine principal' : 'Primary field', getAcademicFieldDisplayLabel(fieldOfInterest) || (locale === 'fr' ? 'Non renseigné' : 'Not provided'), rightX, 269);
+      profileMetric(locale === 'fr' ? 'Domaine principal' : 'Primary field', primaryFieldLabel, rightX, 269);
       profileMetric(locale === 'fr' ? 'Domaines souhaités' : 'Desired fields', desiredFieldLabel || (locale === 'fr' ? 'Non renseignés' : 'Not provided'), rightX, 327);
-      profileMetric(locale === 'fr' ? 'Langue du diplôme' : 'Qualification language', selectedQualification?.language ?? (locale === 'fr' ? 'Non renseignée' : 'Not provided'), rightX, 385);
+      profileMetric(locale === 'fr' ? 'Langue du diplôme' : 'Qualification language', selectedQualification ? getPdfLanguageLabel(selectedQualification.language) : (locale === 'fr' ? 'Non renseignée' : 'Not provided'), rightX, 385);
       profileMetric(locale === 'fr' ? 'Généré le' : 'Generated', generatedLabel, rightX, 443);
 
       fillRect(page, MARGIN + 18, 469, CONTENT_WIDTH - 36, 25, colors.slate50);
       drawText(page, locale === 'fr' ? 'RÉSULTATS ACADÉMIQUES' : 'ACADEMIC RESULTS', MARGIN + 28, 486, 6.8, colors.slate500, true);
       drawWrappedText(page, safeAcademicResult, MARGIN + 138, 486, CONTENT_WIDTH - 185, 8.4, colors.slate700, false, 2, 10.8);
 
-      drawText(page, locale === 'fr' ? 'SYNTHÈSE DU MATCHING' : 'MATCH SUMMARY', MARGIN, 544, 10, colors.navy, true);
+      drawText(page, locale === 'fr' ? 'SYNTHÈSE DES CORRESPONDANCES' : 'MATCH SUMMARY', MARGIN, 544, 10, colors.navy, true);
       const summaryTop = 562;
       const boxWidth = (CONTENT_WIDTH - 24) / 3;
       const summaryBox = (index: number, value: number, label: string, fill: PdfRgb, accent: PdfRgb) => {
@@ -3308,7 +3360,11 @@ export default function App() {
         const tierColor = getTierColor(match);
         const soft = getTierSoft(match);
         const officialUrl = getOfficialUrl(match);
-        const applicationUrl = normalizeApplicationUrl(match.applicationLink);
+        const applicationUrl =
+          normalizeApplicationUrl(match.admissionsLink) ??
+          normalizeApplicationUrl(match.applicationLink);
+        const tuitionUrl = normalizeApplicationUrl(match.tuitionLink);
+        const tuitionDetails = normalisePdfText(match.tuitionDetails);
         fillRect(page, MARGIN, top, CONTENT_WIDTH, height, colors.white);
         strokeRect(page, MARGIN, top, CONTENT_WIDTH, height, colors.slate200, 0.75);
         fillRect(page, MARGIN, top, 5, height, tierColor);
@@ -3330,7 +3386,7 @@ export default function App() {
         const metaX = MARGIN + 385;
         drawText(
           page,
-          locale === 'fr' ? 'LIEN DE CANDIDATURE' : 'APPLICATION / ADMISSIONS',
+          locale === 'fr' ? 'PROCÉDURE D’ADMISSION' : 'HOW TO APPLY',
           metaX,
           top + 54,
           5.2,
@@ -3338,11 +3394,21 @@ export default function App() {
           true,
         );
         if (applicationUrl) {
-          drawLinkText(page, applicationUrl, metaX, top + 62, 115, applicationUrl, 4.5, true, 4);
+          drawLinkText(
+            page,
+            locale === 'fr' ? 'Voir la procédure officielle' : 'View official procedure',
+            metaX,
+            top + 62,
+            115,
+            applicationUrl,
+            6.1,
+            true,
+            2,
+          );
         } else {
           drawWrappedText(
             page,
-            locale === 'fr' ? 'Lien de candidature indisponible' : 'Application link unavailable',
+            locale === 'fr' ? 'Lien indisponible' : 'Link unavailable',
             metaX,
             top + 62,
             115,
@@ -3353,30 +3419,41 @@ export default function App() {
             6.2,
           );
         }
-        drawText(page, locale === 'fr' ? 'FRAIS' : 'TUITION', metaX, top + 88, 5.8, colors.slate500, true);
-        drawWrappedText(page, getTuition(match), metaX, top + 99, 105, 6.8, colors.slate700, true, 2, 8.2);
-        drawText(page, locale === 'fr' ? 'LANGUE' : 'LANGUAGE', metaX, top + 120, 5.8, colors.slate500, true);
-        drawWrappedText(page, match.languageRequirement || (locale === 'fr' ? 'Non publiée' : 'Not published'), metaX, top + 131, 105, 6.8, colors.slate700, true, 1, 8.2);
-        drawText(page, locale === 'fr' ? 'RENTRÉE / PÉRIODE' : 'INTAKE / PERIOD', metaX, top + 145, 5.6, colors.slate500, true);
-        drawWrappedText(page, getIntake(match), metaX, top + 156, 105, 5.7, colors.slate600, false, 1, 7.2);
+        drawText(page, locale === 'fr' ? 'FRAIS' : 'TUITION', metaX, top + 82, 5.8, colors.slate500, true);
+        drawWrappedText(page, getTuition(match), metaX, top + 91, 115, 6.2, colors.slate700, true, 2, 7.2);
+        if (tuitionDetails && tuitionDetails.toLowerCase() !== getTuition(match).toLowerCase()) {
+          drawWrappedText(page, tuitionDetails, metaX, top + 107, 115, 5.0, colors.slate600, false, 2, 5.8);
+        }
+        if (tuitionUrl) {
+          drawLinkText(
+            page,
+            locale === 'fr' ? 'Détails officiels des frais' : 'Official fee details',
+            metaX,
+            top + 120,
+            115,
+            tuitionUrl,
+            5.2,
+            true,
+            1,
+          );
+        }
+        drawText(page, locale === 'fr' ? 'LANGUE' : 'LANGUAGE', metaX, top + 130, 5.6, colors.slate500, true);
+        drawWrappedText(page, getPdfLanguageLabel(match.languageRequirement) || (locale === 'fr' ? 'Non publiée' : 'Not published'), metaX, top + 138, 115, 5.8, colors.slate700, true, 1, 6.8);
+        drawText(page, locale === 'fr' ? 'RENTRÉE / PÉRIODE' : 'INTAKE / PERIOD', metaX, top + 147, 5.0, colors.slate500, true);
+        drawWrappedText(page, getIntake(match), metaX, top + 155, 115, 5.1, colors.slate600, false, 1, 6.2);
 
         drawText(page, locale === 'fr' ? 'POURQUOI CE MATCH' : 'WHY THIS MATCH', MARGIN + 18, top + 120, 5.8, colors.slate500, true);
-        // Rationale can run to three compact lines. The previous two-line cap could
-        // silently cut the final words (including the admission-probability disclaimer)
-        // for long programme names.
         drawWrappedText(
           page,
-          match.rationale || (locale === 'fr'
-            ? 'Cette recommandation reflète l’alignement entre votre profil et les critères disponibles pour ce programme.'
-            : 'This recommendation reflects the alignment between your profile and the available programme criteria.'),
+          getPersonalizedMatchRationale(match),
           MARGIN + 18,
           top + 133,
           315,
-          6.0,
+          5.2,
           colors.slate600,
           false,
-          3,
-          6.6,
+          4,
+          6.2,
         );
         const documents = match.documents?.length > 0
           ? match.documents.join(', ')

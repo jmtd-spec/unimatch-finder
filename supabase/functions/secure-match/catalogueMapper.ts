@@ -13,8 +13,11 @@ export type CatalogueOfferingRow = {
   study_language?: unknown;
   tuition_numeric?: number | null;
   tuition_raw?: string | null;
+  tuition_details?: string | null;
+  tuition_url?: string | null;
   tuition_currency?: string | null;
   application_deadline?: string | null;
+  application_url?: string | null;
   source_url?: string | null;
 };
 
@@ -36,6 +39,12 @@ export type CatalogueProgramRow = {
     name?: string | null;
     city?: string | null;
     website?: string | null;
+    admissions_url?: string | null;
+    tuition_numeric?: number | null;
+    tuition_raw?: string | null;
+    tuition_currency?: string | null;
+    tuition_url?: string | null;
+    tuition_details?: string | null;
   } | null;
 
   offerings?: CatalogueOfferingRow[] | null;
@@ -52,10 +61,14 @@ export type CatalogueUniversityRecord = {
   fieldArea: string;
   requiredGrade: number | null;
   tuition: string;
+  matchingTuition: string;
+  tuitionDetails: string | null;
+  tuitionLink: string | null;
   deadline: string;
   documents: string[];
   embassy: string;
   applicationLink: string | null;
+  admissionsLink: string | null;
   universityWebsite: string | null;
 };
 
@@ -76,6 +89,30 @@ const scalarText = (value: unknown): string | null => {
   }
 
   return String(value);
+};
+
+const normalizeOfficialUrl = (value: string | null): string | null => {
+  if (!value) return null;
+
+  const candidate = /^[a-z][a-z\d+.-]*:/i.test(value)
+    ? value
+    : `https://${value.replace(/^\/\//, '')}`;
+
+  try {
+    const url = new URL(candidate);
+    if (
+      (url.protocol !== 'http:' && url.protocol !== 'https:') ||
+      !url.hostname ||
+      url.username ||
+      url.password
+    ) {
+      return null;
+    }
+
+    return url.toString();
+  } catch {
+    return null;
+  }
 };
 
 const toLanguageRequirement = (
@@ -171,6 +208,18 @@ const formatOfferingTuition = (
   ).toLocaleString()}`;
 };
 
+const formatProviderTuition = (
+  provider: CatalogueProgramRow['provider'],
+): string | null => {
+  const raw = scalarText(provider?.tuition_raw);
+  if (raw) return raw;
+  if (provider?.tuition_numeric == null) return null;
+
+  return `${provider.tuition_currency ?? 'EUR'} ${Number(
+    provider.tuition_numeric,
+  ).toLocaleString()}`;
+};
+
 export const mapCatalogueProgram = (
   row: CatalogueProgramRow,
 ): CatalogueUniversityRecord | null => {
@@ -215,15 +264,28 @@ export const mapCatalogueProgram = (
       ),
     );
 
-  const tuition =
-    formatOfferingTuition(
-      hasTuition(bestOffering ?? {})
-        ? bestOffering
-        : (
-            offerings.find(hasTuition) ??
-            null
-          ),
+  const tuitionOffering =
+    hasTuition(bestOffering ?? {})
+      ? bestOffering
+      : (offerings.find(hasTuition) ?? null);
+  const tuitionDetails =
+    scalarText(tuitionOffering?.tuition_details) ??
+    firstOfferingValue(offerings, (offering) =>
+      scalarText(offering.tuition_details),
     ) ??
+    scalarText(row.provider?.tuition_details);
+  const tuitionLink =
+    normalizeOfficialUrl(scalarText(tuitionOffering?.tuition_url)) ??
+    firstOfferingValue(offerings, (offering) =>
+      normalizeOfficialUrl(scalarText(offering.tuition_url)),
+    ) ??
+    normalizeOfficialUrl(scalarText(row.provider?.tuition_url));
+  const tuition =
+    formatOfferingTuition(tuitionOffering) ??
+    formatProviderTuition(row.provider) ??
+    'Not published';
+  const matchingTuition =
+    formatOfferingTuition(tuitionOffering) ??
     'Not published';
 
   const deadline =
@@ -240,13 +302,22 @@ export const mapCatalogueProgram = (
     'Check official programme page';
 
   const applicationLink =
-    scalarText(bestOffering?.source_url) ??
-    firstOfferingValue(
-      offerings,
-      (offering) =>
-        scalarText(offering.source_url),
+    normalizeOfficialUrl(scalarText(bestOffering?.application_url)) ??
+    firstOfferingValue(offerings, (offering) =>
+      normalizeOfficialUrl(scalarText(offering.application_url)),
     ) ??
-    scalarText(row.source_url);
+    normalizeOfficialUrl(scalarText(bestOffering?.source_url)) ??
+    firstOfferingValue(offerings, (offering) =>
+      normalizeOfficialUrl(scalarText(offering.source_url)),
+    ) ??
+    normalizeOfficialUrl(scalarText(row.source_url));
+  const admissionsLink =
+    normalizeOfficialUrl(scalarText(bestOffering?.application_url)) ??
+    firstOfferingValue(offerings, (offering) =>
+      normalizeOfficialUrl(scalarText(offering.application_url)),
+    ) ??
+    normalizeOfficialUrl(scalarText(row.provider?.admissions_url)) ??
+    applicationLink;
 
   return {
     sourceId: row.id,
@@ -261,11 +332,15 @@ export const mapCatalogueProgram = (
     fieldArea,
     requiredGrade: null,
     tuition,
+    matchingTuition,
+    tuitionDetails,
+    tuitionLink,
     deadline,
     documents: [],
     embassy:
       'Verify current consular guidance with the destination country',
     applicationLink,
+    admissionsLink,
     universityWebsite:
       scalarText(row.provider?.website),
   };

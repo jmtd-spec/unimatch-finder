@@ -157,6 +157,9 @@ const { data, error } = await supabase
     program_hint,
     status,
     extracted_payload,
+    tuition_details,
+    tuition_url,
+    admissions_url,
     reviewed,
     fetched_at
   `)
@@ -538,6 +541,15 @@ for (const row of rows) {
     university_name: row.university_name,
     program_hint: row.program_hint,
     source_url: row.source_url,
+    tuition_details:
+      row.tuition_details ||
+      payload.tuition_details ||
+      payload.tuition_context ||
+      null,
+    official_links: {
+      tuition_url: row.tuition_url || payload.tuition_url || null,
+      admissions_url: row.admissions_url || payload.admissions_url || null,
+    },
 
     tuition: {
       value:

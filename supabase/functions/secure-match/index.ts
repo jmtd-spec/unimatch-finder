@@ -642,15 +642,24 @@ const fetchUniversityPool = async (
       provider:catalogue_providers!catalogue_programmes_primary_provider_id_fkey(
         name,
         city,
-        website
+        website,
+        admissions_url,
+        tuition_numeric,
+        tuition_raw,
+        tuition_currency,
+        tuition_url,
+        tuition_details
       ),
       offerings:catalogue_offerings(
         location,
         study_language,
         tuition_numeric,
         tuition_raw,
+        tuition_details,
+        tuition_url,
         tuition_currency,
         application_deadline,
+        application_url,
         source_url
       )
     `)
@@ -712,10 +721,14 @@ const fetchUniversityPool = async (
       fieldArea: mapped.fieldArea,
       requiredGrade: mapped.requiredGrade,
       tuition: mapped.tuition,
+      matchingTuition: mapped.matchingTuition,
+      tuitionDetails: mapped.tuitionDetails,
+      tuitionLink: mapped.tuitionLink,
       deadline: mapped.deadline,
       documents: mapped.documents,
       embassy: mapped.embassy,
       applicationLink: mapped.applicationLink,
+      admissionsLink: mapped.admissionsLink,
       universityWebsite: mapped.universityWebsite,
     });
   }
@@ -747,10 +760,14 @@ const redactMatch = (match: MatchResult): MatchResult => ({
   fieldArea: '',
   requiredGrade: null,
   tuition: 'Not published',
+  matchingTuition: 'Not published',
+  tuitionDetails: null,
+  tuitionLink: null,
   deadline: '',
   documents: [],
   embassy: '',
   applicationLink: null,
+  admissionsLink: null,
   universityWebsite: null,
   score: match.score,
   gradeComponent: match.gradeComponent,

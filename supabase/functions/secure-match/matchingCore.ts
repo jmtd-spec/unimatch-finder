@@ -16,10 +16,14 @@ export type UniversityRecord = {
   fieldArea: string;
   requiredGrade: number | null;
   tuition: string;
+  matchingTuition?: string;
+  tuitionDetails?: string | null;
+  tuitionLink?: string | null;
   deadline: string;
   documents: string[];
   embassy: string;
   applicationLink: string | null;
+  admissionsLink?: string | null;
   universityWebsite?: string | null;
 };
 
@@ -449,7 +453,7 @@ export const getResolvedOfficialUrl = (
 const getAffordabilityScore = (uni: UniversityRecord) => {
   const moderateCostCountries = ['Belgium', 'Romania', 'Hungary', 'Bulgaria', 'Serbia', 'Portugal', 'Italy', 'Spain', 'France'];
   const expensiveCountries = ['United Kingdom', 'Sweden', 'Denmark', 'Finland', 'Netherlands', 'Germany'];
-  const tuitionValue = getTuitionValue(uni.tuition);
+  const tuitionValue = getTuitionValue(uni.matchingTuition ?? uni.tuition);
 
   if (tuitionValue == null) return 60;
 

@@ -42,7 +42,7 @@ import json
 import time
 import urllib.robotparser
 from dataclasses import dataclass, asdict
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
@@ -82,6 +82,9 @@ class CrawlResult:
     tuition_amount_min: str = ""
     tuition_amount_max: str = ""
     tuition_currency: str = ""
+    tuition_details: str = ""
+    tuition_url: str = ""
+    admissions_url: str = ""
     min_grade_note: str = ""
     required_documents: str = ""
     application_deadline: str = ""
@@ -131,7 +134,7 @@ def check_tos_allows_scraping(base_url: str) -> bool:
     return True
 
 
-def fetch_page_text(url: str) -> str | None:
+def fetch_page_text(url: str) -> tuple[str, str] | None:
     try:
         resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=12)
         resp.raise_for_status()
@@ -141,9 +144,46 @@ def fetch_page_text(url: str) -> str | None:
         text = soup.get_text("\n")
         # Trim aggressively; admissions pages are usually not enormous,
         # and we don't want to blow the extraction prompt's budget.
-        return text[:15000]
+        return text[:15000], resp.text
     except Exception:
         return None
+
+
+def extract_official_fee_and_admissions_links(html: str, page_url: str) -> tuple[str, str]:
+    page = urlparse(page_url)
+    page_host = (page.hostname or "").lower()
+    tuition_url = ""
+    admissions_url = ""
+
+    soup = BeautifulSoup(html, "html.parser")
+    for anchor in soup.find_all("a", href=True):
+        href = str(anchor.get("href", "")).strip()
+        if not href:
+            continue
+
+        candidate = urljoin(page_url, href)
+        parsed = urlparse(candidate)
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme != "https" or not host or parsed.username or parsed.password or not (
+            host == page_host or host.endswith(f".{page_host}")
+        ):
+            continue
+
+        label = f"{anchor.get_text(' ', strip=True)} {parsed.path}".lower()
+        if not tuition_url and any(
+            term in label
+            for term in ("tuition", "fee", "fees", "cost", "frais de scolarité", "droits d'inscription")
+        ):
+            tuition_url = candidate
+        if not admissions_url and any(
+            term in label
+            for term in ("how to apply", "application procedure", "admission", "apply", "procédure d'admission", "candidater")
+        ):
+            admissions_url = candidate
+        if tuition_url and admissions_url:
+            break
+
+    return tuition_url, admissions_url
 
 
 EXTRACTION_SYSTEM_PROMPT = """You extract structured admissions data from
@@ -155,6 +195,7 @@ empty string for it — never guess or invent a number. Schema:
   "tuition_amount_min": "",
   "tuition_amount_max": "",
   "tuition_currency": "",
+  "tuition_details": "A concise verbatim quote from the official page explaining fee audience, preparatory/non-EU charges, payment splits, and fee period; do not paraphrase",
   "min_grade_note": "",
   "required_documents": "",
   "application_deadline": "",
@@ -199,10 +240,12 @@ def crawl_one(university_name: str, url: str) -> CrawlResult:
         print("  fetch failed")
         return CrawlResult(university_name, url, status="fetch_error")
 
-    fields = extract_fields_with_claude(text)
+    page_text, page_html = text
+    fields = extract_fields_with_claude(page_text)
     if fields is None:
         return CrawlResult(university_name, url, status="extract_error")
 
+    tuition_url, admissions_url = extract_official_fee_and_admissions_links(page_html, url)
     return CrawlResult(
         university_name=university_name,
         source_url=url,
@@ -210,6 +253,9 @@ def crawl_one(university_name: str, url: str) -> CrawlResult:
         tuition_amount_min=fields.get("tuition_amount_min", ""),
         tuition_amount_max=fields.get("tuition_amount_max", ""),
         tuition_currency=fields.get("tuition_currency", ""),
+        tuition_details=fields.get("tuition_details", ""),
+        tuition_url=tuition_url,
+        admissions_url=admissions_url,
         min_grade_note=fields.get("min_grade_note", ""),
         required_documents=fields.get("required_documents", ""),
         application_deadline=fields.get("application_deadline", ""),

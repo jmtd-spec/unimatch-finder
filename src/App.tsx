@@ -250,7 +250,26 @@ type StoredPaidReport = {
 };
 
 const STRIPE_LINK = import.meta.env.VITE_STRIPE_PAYMENT_LINK ||
-  'https://buy.stripe.com/9B628reQUba03Gc3s48N202';
+  'https://buy.stripe.com/9B628reQUbaO3Gc3s48N202';
+const CHECKOUT_REF_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.[A-Za-z0-9_-]{43}$/i;
+
+const createStripeCheckoutUrl = (checkoutRef: string) => {
+  if (!CHECKOUT_REF_PATTERN.test(checkoutRef) || !URL.canParse(STRIPE_LINK)) {
+    return null;
+  }
+
+  const checkoutUrl = new URL(STRIPE_LINK);
+  if (
+    checkoutUrl.protocol !== 'https:' ||
+    checkoutUrl.hostname !== 'buy.stripe.com'
+  ) {
+    return null;
+  }
+
+  checkoutUrl.searchParams.set('client_reference_id', checkoutRef);
+  return checkoutUrl;
+};
 
 // Human-friendly report reference derived from the server-issued checkout
 // reference. Nothing new is stored in Supabase: this is only an identifier
@@ -1774,6 +1793,7 @@ export default function App() {
   const [secureVerifiedOfficialLinkCount, setSecureVerifiedOfficialLinkCount] = useState<number | null>(null);
   const [matchLoading, setMatchLoading] = useState(false);
   const [matchError, setMatchError] = useState('');
+  const [checkoutError, setCheckoutError] = useState('');
   const [universityPool] = useState<UniversityRecord[]>(getLocalFallbackPool());
 
   const t = translations[locale];
@@ -2464,11 +2484,22 @@ export default function App() {
     if (
       matches.length === 0 ||
       !paymentDisclosureAccepted ||
-      !secureCheckoutRef ||
       !selectedQualification
     ) {
       return;
     }
+
+    const checkoutUrl = createStripeCheckoutUrl(secureCheckoutRef);
+    if (!checkoutUrl) {
+      setCheckoutError(
+        locale === 'fr'
+          ? 'La référence sécurisée du rapport est manquante ou invalide. Relancez la recherche avant de procéder au paiement.'
+          : 'The secure report reference is missing or invalid. Run the match search again before continuing to payment.',
+      );
+      return;
+    }
+
+    setCheckoutError('');
     setIsUnlocked(false);
     setPaymentReturnPending(false);
 
@@ -2497,12 +2528,6 @@ export default function App() {
         totalMatches: matches.length,
         verifiedOfficialLinkCount,
       }),
-    );
-
-    const checkoutUrl = new URL(STRIPE_LINK);
-    checkoutUrl.searchParams.set(
-      'client_reference_id',
-      reportRef,
     );
 
     // Use the same tab so the report can be restored
@@ -4038,6 +4063,7 @@ export default function App() {
 
     setMatchLoading(true);
     setMatchError('');
+    setCheckoutError('');
     setIsUnlocked(false);
     setSecureMatches(null);
     setSecureAdditionalOptions([]);
@@ -4100,6 +4126,7 @@ export default function App() {
       setSecureCheckoutRef(
         typeof data.checkout_ref === 'string' ? data.checkout_ref : '',
       );
+      setCheckoutError('');
       setSecureVerifiedOfficialLinkCount(
         typeof data?.verifiedOfficialLinkCount === 'number'
           ? data.verifiedOfficialLinkCount
@@ -4951,6 +4978,12 @@ export default function App() {
                         ? `Débloquer mes ${matches.length} universités — 37 €`
                         : `Unlock My ${matches.length} Matches — €37`}
                     </button>
+
+                    {checkoutError && (
+                      <p className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-center text-sm font-semibold text-red-800" role="alert">
+                        {checkoutError}
+                      </p>
+                    )}
 
                     {!paymentDisclosureAccepted ? (
                       <div className="mt-2 rounded-xl bg-slate-100 px-3 py-2 text-center text-sm font-black text-slate-700">

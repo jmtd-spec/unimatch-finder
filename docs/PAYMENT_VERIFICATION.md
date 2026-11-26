@@ -12,14 +12,14 @@ Current safe behaviour:
 
 - Stripe product: `prod_V5HeQ2Apwha1pv`
 - One-time price: `€37.00 EUR`
-- Stripe Price ID: `price_1UfsBlI8xZcYEZAojYFzecQh`
-- Payment Link: `https://buy.stripe.com/9B628reQUba03Gc3s48N202`
+- Stripe Price ID: `price_1UfsBll8xZcYEZAojYFzecQh`
+- Payment Link: `https://buy.stripe.com/9B628reQUbaO3Gc3s48N202`
 - Reference price `€99.00 EUR` is display-only and is not used for checkout or payment verification.
 
 Configure these values:
 
-- **Vercel project environment:** `VITE_STRIPE_PAYMENT_LINK=https://buy.stripe.com/9B628reQUba03Gc3s48N202`
-- **Supabase Edge Function secrets for `secure-match`:** `STRIPE_PRICE_ID=price_1UfsBlI8xZcYEZAojYFzecQh` and `STRIPE_AMOUNT_TOTAL=3700`
+- **Vercel project environment:** `VITE_STRIPE_PAYMENT_LINK=https://buy.stripe.com/9B628reQUbaO3Gc3s48N202`
+- **Supabase Edge Function secrets for `secure-match`:** `STRIPE_PRICE_ID=price_1UfsBll8xZcYEZAojYFzecQh` and `STRIPE_AMOUNT_TOTAL=3700`
 - Keep the existing `STRIPE_SECRET_KEY`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` configured as Supabase Edge Function secrets. Do not expose them through Vercel `VITE_*` variables or browser code.
 
 After changing Vercel environment values, redeploy the frontend. After changing Supabase function secrets, redeploy the `secure-match` Edge Function so the new values are loaded.

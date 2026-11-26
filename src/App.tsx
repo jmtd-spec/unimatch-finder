@@ -2869,8 +2869,11 @@ export default function App() {
     };
 
     const normalisePdfText = (value: unknown) => String(value ?? '')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/\u00a0/g, ' ')
       .replace(/\r?\n/g, ' ')
       .replace(/\s+/g, ' ')
+      .replace(/\benglish\s*langgaria\b/gi, 'English language')
       .trim();
 
     const toWinAnsiHex = (value: unknown) => {
@@ -2979,7 +2982,7 @@ export default function App() {
       }
 
       const size = minSize;
-      return { lines: wrapText(value, maxWidth, size, 99), size };
+      return { lines: wrapText(value, maxWidth, size, maxLines), size };
     };
 
     const createPage = (): PdfPage => ({ commands: [], links: [] });
@@ -3056,9 +3059,16 @@ export default function App() {
     };
 
     const getOfficialUrl = (match: MatchResult) => getResolvedOfficialUrl(match)?.url ?? null;
-    const getLocation = (match: MatchResult) => match.city && match.city !== 'Location not published'
-      ? `${match.city}, ${match.country}`
-      : match.country;
+    const getProgrammeTitle = (match: MatchResult) =>
+      normalisePdfText(match.name) ||
+      (locale === 'fr' ? 'Titre du programme non publié' : 'Programme title not published');
+    const getLocation = (match: MatchResult) => {
+      const city = normalisePdfText(match.city);
+      const country = normalisePdfText(match.country);
+      const usableCity = city && !/^(location not published|non publié|non renseigné)$/i.test(city);
+      if (usableCity && country) return `${city}, ${country}`;
+      return country || (locale === 'fr' ? 'Lieu non publié' : 'Location not published');
+    };
     const hasPublishedTuitionAmount = (value: string) =>
       !/not published|non publié/i.test(value) &&
       /(?:€|£|\$|\b(?:EUR|GBP|USD|CAD|CHF)\b)\s*[\d,.]+|[\d,.]+\s*(?:€|£|\$|\b(?:EUR|GBP|USD|CAD|CHF)\b)/i.test(value);
@@ -3089,7 +3099,11 @@ export default function App() {
       normalizeApplicationUrl(match.universityWebsite);
     const getIntake = (match: MatchResult) => {
       const value = normalisePdfText(match.deadline);
-      if (!value || /not published/i.test(value)) return locale === 'fr' ? 'À vérifier sur la page officielle' : 'Check official programme page';
+      if (!value || /not published|non publié|non précisé|unknown/i.test(value)) {
+        return locale === 'fr'
+          ? 'À vérifier sur la page officielle'
+          : 'Check the official programme page';
+      }
       return value;
     };
     const getTierLabel = (match: MatchResult) => match.tier === 'Safety'
@@ -3107,16 +3121,23 @@ export default function App() {
       : match.tier === 'Match'
         ? colors.blueSoft
         : colors.amberSoft;
-    const getPdfLanguageLabel = (language: LanguageRequirement) => {
-      if (locale !== 'fr') return language;
-      return ({
-        English: 'Anglais',
-        French: 'Français',
-        'English/French': 'Anglais / Français',
-        Other: 'Autre',
-        Any: 'Toutes',
-        Unknown: 'Non précisée',
-      } satisfies Record<LanguageRequirement, string>)[language];
+    const getPdfLanguageLabel = (language: LanguageRequirement | null | undefined) => {
+      const normalized = normalisePdfText(language);
+      const languageLabels: Record<LanguageRequirement, { en: string; fr: string }> = {
+        English: { en: 'English', fr: 'Anglais' },
+        French: { en: 'French', fr: 'Français' },
+        'English/French': { en: 'English / French', fr: 'Anglais / Français' },
+        Other: { en: 'Other', fr: 'Autre' },
+        Any: { en: 'Any language', fr: 'Toutes langues' },
+        Unknown: { en: 'Not specified', fr: 'Non précisée' },
+      };
+      if (normalized.toLowerCase() === 'english language') {
+        return locale === 'fr' ? 'Anglais' : 'English';
+      }
+      const canonicalLanguage = (Object.keys(languageLabels) as LanguageRequirement[])
+        .find((key) => key.toLowerCase() === normalized.toLowerCase());
+      if (canonicalLanguage) return languageLabels[canonicalLanguage][locale];
+      return locale === 'fr' ? 'Non précisée' : 'Not specified';
     };
 
     const safeAcademicResult = academicGradeDisplay || (locale === 'fr' ? 'Non renseigné' : 'Not provided');
@@ -3127,7 +3148,7 @@ export default function App() {
       ? getQualificationLabel(selectedQualification, locale)
       : locale === 'fr' ? 'Non renseignée' : 'Not provided';
     const qualificationCountryLabel = currentCountry?.name ?? (locale === 'fr' ? 'Non renseigné' : 'Not provided');
-    const candidateLabel = studentName.trim() || (locale === 'fr' ? 'Candidat' : 'Applicant');
+    const candidateLabel = normalisePdfText(studentName) || (locale === 'fr' ? 'Candidat' : 'Applicant');
     const generatedLabel = reportGeneratedAt || new Date().toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
     const referenceLabel = reportReferenceCode || (locale === 'fr' ? 'Non disponible' : 'Not available');
     const isAdminTestReport = isAdmin && !isUnlocked;
@@ -3136,23 +3157,48 @@ export default function App() {
     const goodCount = matches.filter((match) => match.tier === 'Match').length;
     const ambitiousCount = matches.filter((match) => match.tier === 'Reach').length;
     const getPersonalizedMatchRationale = (match: MatchResult) => {
-      const matchFieldLabel = getAcademicFieldDisplayLabel(match.fieldArea);
-      const desiredFieldsSummary = desiredFieldLabel || primaryFieldLabel;
-      const fieldAlignment = match.recommendationType === 'exact'
-        ? locale === 'fr'
-          ? `Sur le plan académique, son orientation en ${matchFieldLabel} correspond directement à votre domaine principal (${primaryFieldLabel}) et à vos spécialités souhaitées (${desiredFieldsSummary}).`
-          : `Academically, its focus on ${matchFieldLabel} directly matches your primary field (${primaryFieldLabel}) and desired specialisations (${desiredFieldsSummary}).`
+      const matchFieldLabel = normalisePdfText(getAcademicFieldDisplayLabel(match.fieldArea));
+      const primaryField = normalisePdfText(getAcademicFieldDisplayLabel(fieldOfInterest));
+      const specialisations = desiredFields
+        .map((field) => normalisePdfText(getAcademicFieldDisplayLabel(field)))
+        .filter(Boolean);
+      const relation = match.recommendationType === 'exact'
+        ? 'directly matches'
         : match.recommendationType === 'related'
+          ? 'is closely related to'
+          : 'connects with';
+      const frenchRelation = match.recommendationType === 'exact'
+        ? 'correspond directement à'
+        : match.recommendationType === 'related'
+          ? 'est étroitement liée à'
+          : 's’inscrit dans la continuité de';
+      const alignmentParts = [
+        primaryField && (locale === 'fr'
+          ? `votre domaine principal (${primaryField})`
+          : `your primary field (${primaryField})`),
+        specialisations.length > 0 && (locale === 'fr'
+          ? `vos spécialisations souhaitées (${specialisations.join(', ')})`
+          : `your desired specialisations (${specialisations.join(', ')})`),
+      ].filter((part): part is string => Boolean(part));
+      const fieldAlignment = matchFieldLabel && alignmentParts.length
+        ? locale === 'fr'
+          ? `Sur le plan académique, son orientation en ${matchFieldLabel} ${frenchRelation} ${alignmentParts.join(' et ')}.`
+          : `Academically, its focus on ${matchFieldLabel} ${relation} ${alignmentParts.join(' and ')}.`
+        : matchFieldLabel
           ? locale === 'fr'
-            ? `Sur le plan académique, son orientation en ${matchFieldLabel} est étroitement liée à votre domaine principal (${primaryFieldLabel}) et à vos spécialités souhaitées (${desiredFieldsSummary}).`
-            : `Academically, its focus on ${matchFieldLabel} is closely related to your primary field (${primaryFieldLabel}) and desired specialisations (${desiredFieldsSummary}).`
-          : locale === 'fr'
-            ? `Sur le plan académique, son offre plus large en ${matchFieldLabel} s’inscrit dans la continuité de votre domaine principal (${primaryFieldLabel}) et de vos spécialités souhaitées (${desiredFieldsSummary}).`
-            : `Academically, its broader offering in ${matchFieldLabel} connects with your primary field (${primaryFieldLabel}) and desired specialisations (${desiredFieldsSummary}).`;
+            ? `Sur le plan académique, son orientation en ${matchFieldLabel} a été prise en compte dans l’évaluation de votre profil.`
+            : `Academically, its focus on ${matchFieldLabel} was considered when assessing your profile.`
+        : alignmentParts.length
+          ? locale === 'fr'
+            ? `Sur le plan académique, les informations disponibles sur ce programme ont été rapprochées de ${alignmentParts.join(' et ')}.`
+            : `Academically, the available programme information was considered in relation to ${alignmentParts.join(' and ')}.`
+        : locale === 'fr'
+          ? 'Sur le plan académique, cette option a été retenue en fonction des informations disponibles sur le programme et de vos objectifs d’études.'
+          : 'Academically, this option was selected using the available programme information and your study goals.';
 
       return locale === 'fr'
-        ? `${candidateLabel}, votre parcours comprend un diplôme de type ${qualificationLabel}, obtenu en ${qualificationCountryLabel}, ainsi que des résultats académiques de ${safeAcademicResult}. Ces éléments ont servi à évaluer votre adéquation au niveau ${targetLevelLabel}. ${fieldAlignment} Le score de ${Math.round(match.score)} % reflète l’adéquation de votre profil ; il ne prédit pas une admission.`
-        : `${candidateLabel}, your academic profile includes your ${qualificationLabel} from ${qualificationCountryLabel}, with results of ${safeAcademicResult}. These details were considered when assessing your fit for ${targetLevelLabel} study. ${fieldAlignment} The ${Math.round(match.score)}% score reflects your profile fit; it does not predict admission.`;
+        ? `${candidateLabel}, votre parcours comprend un diplôme de type ${normalisePdfText(qualificationLabel)}, obtenu en ${normalisePdfText(qualificationCountryLabel)}, ainsi que des résultats académiques de ${normalisePdfText(safeAcademicResult)}. Ces éléments ont servi à évaluer votre adéquation au niveau ${normalisePdfText(targetLevelLabel)}. ${fieldAlignment} Le score de ${Math.round(match.score)} % reflète l’adéquation de votre profil ; il ne prédit pas une admission.`
+        : `${candidateLabel}, your academic profile includes your ${normalisePdfText(qualificationLabel)} from ${normalisePdfText(qualificationCountryLabel)}, with results of ${normalisePdfText(safeAcademicResult)}. These details were considered when assessing your fit for ${normalisePdfText(targetLevelLabel)} study. ${fieldAlignment} The ${Math.round(match.score)}% score reflects your profile fit; it does not predict admission.`;
     };
 
     const loadQrJpeg = async (): Promise<QrJpeg | null> => {
@@ -3317,7 +3363,7 @@ export default function App() {
       const headerHeight = 29;
       const availableRowsHeight = 610;
       const overviewRows = matches.slice(0, 20).map((match, index) => {
-        const programmeLayout = fitTextToLines(match.name, widths[1] - 12, 6.4, 3.5, 2);
+        const programmeLayout = fitTextToLines(getProgrammeTitle(match), widths[1] - 12, 6.4, 3.5, 2);
         const universityLayout = match.universityName
           ? fitTextToLines(match.universityName, widths[1] - 12, 5.5, 3.5, 1)
           : null;
@@ -3487,16 +3533,83 @@ export default function App() {
       });
     }
 
-    // PAGES 3-7 - 4 detailed matches per page
-    const detailedChunks: MatchResult[][] = [];
-    for (let index = 0; index < matches.slice(0, 20).length; index += 4) {
-      detailedChunks.push(matches.slice(index, index + 4));
-    }
+    // Keep card metadata in fixed slots while allowing unusually long titles
+    // and rationales to expand the card and paginate cleanly.
+    const detailedCards = matches.slice(0, 20).map((match) => {
+      const programmeLayout = fitTextToLines(getProgrammeTitle(match), 300, 12.2, 3.5, 99);
+      const programmeLineHeight = Math.max(9, programmeLayout.size * 1.22);
+      const universityName = normalisePdfText(match.universityName) ||
+        (locale === 'fr' ? 'Nom de l’établissement non renseigné' : 'Institution name not provided');
+      const universityLayout = fitTextToLines(universityName, 360, 8.6, 5, 99);
+      const universityLineHeight = Math.max(6, universityLayout.size * 1.3);
+      const locationLines = wrapText(getLocation(match), 360, 7.5, 99);
+      const rationaleLines = wrapText(getPersonalizedMatchRationale(match), 315, 5.2, 99);
+      const documentList = Array.isArray(match.documents)
+        ? match.documents.map(normalisePdfText).filter(Boolean).join(', ')
+        : '';
+      const documentText = `${locale === 'fr' ? 'Documents :' : 'Documents:'} ${documentList ||
+        (locale === 'fr'
+          ? 'Passeport, diplôme ou certificat, relevé de notes, preuve de langue'
+          : 'Passport, diploma or certificate, academic transcript, language evidence')}`;
+      const documentLines = wrapText(documentText, 315, 5.6, 99);
+      const locationTop = Math.max(
+        103,
+        54 +
+          (programmeLayout.lines.length * programmeLineHeight) +
+          2 +
+          (universityLayout.lines.length * universityLineHeight) +
+          6,
+      );
+      const rationaleLabelTop = locationTop + (locationLines.length * 8.5) + 6;
+      const rationaleTop = rationaleLabelTop + 13;
+      const documentsTop = rationaleTop + (rationaleLines.length * 6.2) + 5;
+      const cardHeight = Math.max(
+        165,
+        documentsTop + (documentLines.length * 6.8) + 8,
+      );
 
-    detailedChunks.forEach((chunk, chunkIndex) => {
+      return {
+        match,
+        programmeLayout,
+        programmeLineHeight,
+        universityLayout,
+        universityLineHeight,
+        locationLines,
+        locationTop,
+        rationaleLines,
+        rationaleLabelTop,
+        rationaleTop,
+        documentLines,
+        documentsTop,
+        cardHeight,
+      };
+    });
+    const detailedPages: typeof detailedCards[] = [];
+    let detailedPage: typeof detailedCards = [];
+    let detailedPageHeight = 0;
+    const detailedPageCapacity = PAGE_HEIGHT - MARGIN - 8 - 111;
+
+    for (const card of detailedCards) {
+      if (
+        detailedPage.length &&
+        (
+          detailedPage.length >= 4 ||
+          detailedPageHeight + card.cardHeight + 4 > detailedPageCapacity
+        )
+      ) {
+        detailedPages.push(detailedPage);
+        detailedPage = [];
+        detailedPageHeight = 0;
+      }
+      detailedPage.push(card);
+      detailedPageHeight += card.cardHeight + 4;
+    }
+    if (detailedPage.length) detailedPages.push(detailedPage);
+
+    detailedPages.forEach((chunk) => {
       const page = createPage();
       pages.push(page);
-      const startNumber = (chunkIndex * 4) + 1;
+      const startNumber = detailedCards.indexOf(chunk[0]) + 1;
       const endNumber = startNumber + chunk.length - 1;
       drawText(page, locale === 'fr' ? 'FICHES DÉTAILLÉES' : 'DETAILED MATCHES', MARGIN, 52, 17, colors.navy, true);
       drawText(page, `${startNumber}-${endNumber} / ${Math.min(matches.length, 20)}`, PAGE_WIDTH - MARGIN - 60, 52, 8, colors.slate500, true);
@@ -3515,9 +3628,24 @@ export default function App() {
         10.5,
       );
 
-      chunk.forEach((match, cardIndex) => {
-        const top = 111 + (cardIndex * 169);
-        const height = 165;
+      let cardTop = 111;
+      chunk.forEach((card) => {
+        const {
+          match,
+          programmeLayout,
+          programmeLineHeight,
+          universityLayout,
+          locationLines,
+          locationTop,
+          rationaleLines,
+          rationaleLabelTop,
+          rationaleTop,
+          documentLines,
+          documentsTop,
+          cardHeight,
+        } = card;
+        const top = cardTop;
+        const height = cardHeight;
         const tierColor = getTierColor(match);
         const soft = getTierSoft(match);
         const officialUrl = getOfficialUrl(match);
@@ -3532,7 +3660,15 @@ export default function App() {
         strokeRect(page, MARGIN, top, CONTENT_WIDTH, height, colors.slate200, 0.75);
         fillRect(page, MARGIN, top, 5, height, tierColor);
         fillRect(page, MARGIN + 16, top + 14, 120, 19, soft);
-        drawText(page, getTierLabel(match).toUpperCase(), MARGIN + 24, top + 27, 6.2, tierColor, true);
+        drawText(
+          page,
+          getTierLabel(match).toLocaleUpperCase(locale === 'fr' ? 'fr-FR' : 'en-US'),
+          MARGIN + 24,
+          top + 27,
+          6.2,
+          tierColor,
+          true,
+        );
         fillRect(page, PAGE_WIDTH - MARGIN - 62, top + 12, 49, 28, colors.slate100);
         drawText(page, `${Math.round(match.score)}%`, PAGE_WIDTH - MARGIN - 50, top + 31, 12.5, colors.navy, true);
 
@@ -3540,11 +3676,9 @@ export default function App() {
         // with the official-link / tuition panel on the right. The width is intentionally
         // conservative because the lightweight PDF width estimator is narrower than
         // Helvetica-Bold for some strings.
-        const programmeLayout = fitTextToLines(match.name, 300, 12.2, 3.5, 2);
-        const programmeLineHeight = Math.max(9, programmeLayout.size * 1.22);
         drawWrappedText(
           page,
-          match.name,
+          getProgrammeTitle(match),
           MARGIN + 18,
           top + 54,
           300,
@@ -3554,25 +3688,32 @@ export default function App() {
           programmeLayout.lines.length,
           programmeLineHeight,
         );
-        const universityLayout = match.universityName
-          ? fitTextToLines(match.universityName, 360, 8.6, 5, 2)
-          : null;
         const universityTop =
           top + 54 + (programmeLayout.lines.length * programmeLineHeight) + 2;
-        if (match.universityName && universityLayout) {
-          drawLinkText(
-            page,
-            match.universityName,
-            MARGIN + 18,
-            universityTop,
-            360,
-            officialUrl,
-            universityLayout.size,
-            true,
-            universityLayout.lines.length,
-          );
-        }
-        drawText(page, getLocation(match), MARGIN + 18, Math.max(top + 103, universityTop + 14), 7.5, colors.slate500, false);
+        drawLinkText(
+          page,
+          normalisePdfText(match.universityName) ||
+            (locale === 'fr' ? 'Nom de l’établissement non renseigné' : 'Institution name not provided'),
+          MARGIN + 18,
+          universityTop,
+          360,
+          officialUrl,
+          universityLayout.size,
+          true,
+          universityLayout.lines.length,
+        );
+        drawWrappedText(
+          page,
+          locationLines.join(' '),
+          MARGIN + 18,
+          top + locationTop,
+          360,
+          7.5,
+          colors.slate500,
+          false,
+          locationLines.length,
+          8.5,
+        );
 
         const metaX = MARGIN + 385;
         drawText(
@@ -3651,36 +3792,32 @@ export default function App() {
         drawText(page, locale === 'fr' ? 'RENTRÉE / PÉRIODE' : 'INTAKE / PERIOD', metaX, top + 147, 5.0, colors.slate500, true);
         drawWrappedText(page, getIntake(match), metaX, top + 155, 115, 5.1, colors.slate600, false, 1, 6.2);
 
-        drawText(page, locale === 'fr' ? 'POURQUOI CE MATCH' : 'WHY THIS MATCH', MARGIN + 18, top + 120, 5.8, colors.slate500, true);
+        drawText(page, locale === 'fr' ? 'POURQUOI CE MATCH' : 'WHY THIS MATCH', MARGIN + 18, top + rationaleLabelTop, 5.8, colors.slate500, true);
         drawWrappedText(
           page,
           getPersonalizedMatchRationale(match),
           MARGIN + 18,
-          top + 133,
+          top + rationaleTop,
           315,
           5.2,
           colors.slate600,
           false,
-          4,
+          rationaleLines.length,
           6.2,
         );
-        const documents = match.documents?.length > 0
-          ? match.documents.join(', ')
-          : locale === 'fr'
-            ? 'Passeport, diplôme/certificat, relevé de notes, preuve de langue'
-            : 'Passport, diploma/certificate, academic transcript, language proof';
         drawWrappedText(
           page,
-          `${locale === 'fr' ? 'Documents : ' : 'Documents: '}${documents}`,
+          documentLines.join(' '),
           MARGIN + 18,
-          top + 158,
+          top + documentsTop,
           315,
           5.6,
           colors.slate500,
           false,
-          1,
+          documentLines.length,
           6.8,
         );
+        cardTop += cardHeight + 4;
       });
     });
 
@@ -3751,11 +3888,13 @@ export default function App() {
           true,
         );
 
-        const programmeLayout = fitTextToLines(option.name, 330, 11.5, 5, 3);
+        const optionTitle = normalisePdfText(option.name) ||
+          (locale === 'fr' ? 'Titre du programme non publié' : 'Programme title not published');
+        const programmeLayout = fitTextToLines(optionTitle, 330, 11.5, 5, 3);
         const programmeLineHeight = Math.max(6, programmeLayout.size * 1.2);
         drawWrappedText(
           page,
-          option.name,
+          optionTitle,
           MARGIN + 18,
           top + 50,
           330,

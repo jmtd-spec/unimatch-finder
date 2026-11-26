@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Languages } from 'lucide-react';
 import {
   MAX_PREFERRED_STUDY_LANGUAGES,
   PREFERRED_STUDY_LANGUAGE_OPTIONS,
@@ -105,27 +106,28 @@ export default function PreferredLanguageSelector() {
   const specificCount = selected.filter((value) => value !== 'Any').length;
 
   return createPortal(
-    <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="text-xs font-semibold text-slate-700">
-            {locale === 'fr'
-              ? 'Langue(s) d’enseignement souhaitée(s)'
-              : 'Preferred language(s) of instruction'}
+    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+      <div className="flex items-start">
+        <div className="flex min-w-0 items-start gap-2">
+          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-500 ring-1 ring-slate-200">
+            <Languages className="h-3.5 w-3.5" />
+          </span>
+          <div>
+            <div className="text-xs font-semibold text-slate-700 sm:text-sm">
+              {locale === 'fr'
+                ? 'Langue(s) d’enseignement souhaitée(s)'
+                : 'Preferred language(s) of instruction'}
+            </div>
+            <p className="mt-0.5 text-[10px] leading-4 text-slate-500">
+              {locale === 'fr'
+                ? 'Choisissez jusqu’à 3 langues. Les résultats seront limités aux programmes enseignés dans au moins une langue sélectionnée.'
+                : 'Choose up to 3 languages. Results will be limited to programmes taught in at least one selected language.'}
+            </p>
           </div>
-          <p className="mt-0.5 hidden text-[10px] leading-4 text-slate-500 sm:block">
-            {locale === 'fr'
-              ? 'Choisissez jusqu’à 3 langues. Les résultats seront limités aux programmes enseignés dans au moins une langue sélectionnée.'
-              : 'Choose up to 3 languages. Results will be limited to programmes taught in at least one selected language.'}
-          </p>
         </div>
-
-        <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-500">
-          {locale === 'fr' ? 'Max. 3' : 'Max 3'}
-        </span>
       </div>
 
-      <div className="mt-2 grid grid-cols-4 gap-1.5">
+      <div className="mt-3 grid grid-cols-4 gap-1.5 sm:gap-2">
         {PREFERRED_STUDY_LANGUAGE_OPTIONS.map((option) => {
           const checked = selected.includes(option.value);
           const maxReached =
@@ -140,12 +142,12 @@ export default function PreferredLanguageSelector() {
               aria-pressed={checked}
               disabled={maxReached}
               onClick={() => toggleLanguage(option.value)}
-              className={`flex min-w-0 items-center gap-1.5 rounded-lg border px-1.5 py-1.5 text-left text-[10px] font-semibold leading-tight transition sm:px-2 sm:text-xs ${
+              className={`flex min-h-9 min-w-0 items-center gap-1.5 rounded-lg border px-1.5 py-1.5 text-left text-[10px] font-semibold leading-tight transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 sm:px-2 sm:text-xs ${
                 checked
-                  ? 'border-emerald-300 bg-emerald-50 text-[#071c2f]'
+                  ? 'border-emerald-500 bg-emerald-50 text-[#071c2f] shadow-sm ring-1 ring-emerald-200'
                   : maxReached
                     ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 opacity-60'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                    : 'border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50 hover:shadow-sm'
               }`}
             >
               <span

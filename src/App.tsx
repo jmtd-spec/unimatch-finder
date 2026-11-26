@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Copy, Download, ExternalLink, Globe, Lock, MapPin } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Award, BookOpen, Building2, CalendarDays, Check, ChevronDown, Copy, Download, ExternalLink, Globe, GraduationCap, Lock, MapPin, Search, SlidersHorizontal, UserRound } from 'lucide-react';
 import { supabase } from './lib/supabaseClient';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
@@ -25,6 +25,120 @@ type QualificationType = {
   scaleOptions?: QualificationScale[];
   language: LanguageRequirement;
 };
+
+const QUALIFICATION_LABELS: Record<string, { en: string; fr: string }> = {
+  'WAEC / WASSCE': { en: 'WAEC / WASSCE', fr: 'WAEC / WASSCE' },
+  'NECO Senior School Certificate': {
+    en: 'NECO Senior School Certificate',
+    fr: 'Certificat de fin d’études secondaires NECO',
+  },
+  'WASSCE': { en: 'WASSCE', fr: 'WASSCE' },
+  'Baccalauréat': { en: 'Baccalauréat', fr: 'Baccalauréat' },
+  'GCE Advanced Level': { en: 'GCE Advanced Level', fr: 'GCE Advanced Level' },
+  'Licence / Bachelor Degree': {
+    en: 'Licence (Bachelor’s degree)',
+    fr: 'Licence (diplôme de premier cycle)',
+  },
+  'Bachelor Degree / Transcript': {
+    en: 'Bachelor’s degree / transcript',
+    fr: 'Licence / relevé de notes',
+  },
+  'Bachelor Degree / Diploma': {
+    en: 'Bachelor’s degree / diploma',
+    fr: 'Licence / diplôme',
+  },
+  'Bachelor Degree': { en: 'Bachelor’s degree', fr: 'Licence' },
+  "Master's Degree": { en: 'Master’s degree', fr: 'Master' },
+  'PhD / Doctorate (already completed)': {
+    en: 'Doctorate (PhD)',
+    fr: 'Doctorat (PhD)',
+  },
+  'MBA': { en: 'MBA', fr: 'MBA' },
+  'KCSE': { en: 'KCSE', fr: 'KCSE' },
+  'Uganda Advanced Certificate of Education (UACE)': {
+    en: 'Uganda Advanced Certificate of Education (UACE)',
+    fr: 'Certificat ougandais d’études avancées (UACE)',
+  },
+  'ACSEE / Advanced Level': {
+    en: 'ACSEE / Advanced Level',
+    fr: 'ACSEE / niveau avancé',
+  },
+  'National Senior Certificate (NSC)': {
+    en: 'National Senior Certificate (NSC)',
+    fr: 'Certificat national de fin d’études secondaires (NSC)',
+  },
+  'Thanaweya Amma / Secondary Certificate': {
+    en: 'Thanaweya Amma / secondary certificate',
+    fr: 'Thanaweya Amma / certificat secondaire',
+  },
+  'Advanced Level / Secondary Certificate': {
+    en: 'Advanced Level / secondary certificate',
+    fr: 'Niveau avancé / certificat secondaire',
+  },
+  'Bachelor Degree / Equivalent': {
+    en: 'Bachelor’s degree / equivalent',
+    fr: 'Licence ou équivalent',
+  },
+  'Master\'s Degree / Equivalent': {
+    en: 'Master’s degree / equivalent',
+    fr: 'Master ou équivalent',
+  },
+  'Secondary school qualification / Other': {
+    en: 'Secondary school qualification / other',
+    fr: 'Diplôme d’études secondaires / autre',
+  },
+};
+
+const PRIOR_QUALIFICATION_OPTIONS = [
+  {
+    id: 'baccalaureat',
+    name: 'Baccalauréat',
+    sourceLevel: 'undergraduate',
+    matches: (name: string) => name.toLocaleLowerCase().includes('baccalauréat'),
+  },
+  {
+    id: 'gce-advanced-level',
+    name: 'GCE Advanced Level',
+    sourceLevel: 'undergraduate',
+    matches: (name: string) => {
+      const normalized = name.toLocaleLowerCase();
+      return normalized.includes('gce') || normalized.includes('advanced level');
+    },
+  },
+  {
+    id: 'licence',
+    name: 'Licence / Bachelor Degree',
+    sourceLevel: 'postgraduate',
+    matches: (name: string) => {
+      const normalized = name.toLocaleLowerCase();
+      return normalized.includes('licence') || normalized.includes('bachelor');
+    },
+  },
+  {
+    id: 'master',
+    name: "Master's Degree",
+    sourceLevel: 'postgraduate',
+    matches: (name: string) => name.toLocaleLowerCase().includes('master'),
+  },
+  {
+    id: 'doctorate',
+    name: 'PhD / Doctorate (already completed)',
+    sourceLevel: 'postgraduate',
+    matches: (name: string) => {
+      const normalized = name.toLocaleLowerCase();
+      return normalized.includes('phd') || normalized.includes('doctorate');
+    },
+  },
+  {
+    id: 'mba',
+    name: 'MBA',
+    sourceLevel: 'postgraduate',
+    matches: (name: string) => name.toLocaleLowerCase().includes('mba'),
+  },
+] as const;
+
+const getQualificationLabel = (qualification: QualificationType, locale: Locale) =>
+  QUALIFICATION_LABELS[qualification.name]?.[locale] ?? qualification.name;
 
 type SubjectGradeResult = {
   subject: string;
@@ -96,6 +210,23 @@ const normalizeApplicationUrl = (value: string | null | undefined): string | nul
   }
 };
 
+function WizardFieldLabel({
+  icon,
+  children,
+}: {
+  icon: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-slate-700 sm:text-sm">
+      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white text-slate-500 ring-1 ring-slate-200">
+        {icon}
+      </span>
+      {children}
+    </span>
+  );
+}
+
 type StoredPaidReport = {
   reportRef: string;
   studentName?: string;
@@ -165,9 +296,21 @@ const translations = {
     brand: 'Digimatch',
     subBrand: 'Personalised university discovery & matching platform',
     platform: 'University Matching Platform',
-    heroTitle: 'Discover 1 to 20 university matches for your profile.',
+    heroTitle: 'Find the right university for your next chapter.',
     heroCopy:
-      'Your personalised university matches are built from your academic profile, qualification, academic results, target degree level, and selected fields of study.',
+      'Share your study goals and academic background to discover programmes that fit.',
+    destinationCount: 'supported destinations',
+    matchesCount: 'personalised matches',
+    startYear: 'Preferred start year (optional)',
+    startTerm: 'Preferred start term (optional)',
+    academicContext: 'Your academic context',
+    contextHelp: 'Used to tailor your university recommendations.',
+    selectYear: 'Choose a year',
+    selectTerm: 'Choose a term',
+    fallTerm: 'Fall',
+    winterTerm: 'Winter',
+    springTerm: 'Spring',
+    missingFields: 'Complete the required fields above to generate your matches.',
     fullName: 'Full Name',
     homeCountry: 'Country where your qualification was obtained',
     countryPlaceholder: 'Select the country of your qualification',
@@ -211,9 +354,21 @@ const translations = {
     brand: 'Digimatch',
     subBrand: 'Plateforme personnalisée de découverte universitaire',
     platform: 'Plateforme de matching universitaire',
-    heroTitle: 'Découvrez de 1 à 20 universités correspondant à votre profil.',
+    heroTitle: 'Trouvez l’université qui accompagnera votre prochain chapitre.',
     heroCopy:
-      'Vos recommandations universitaires sont construites à partir de votre profil académique, de votre diplôme, de vos résultats, du niveau visé et des domaines d’études sélectionnés.',
+      'Indiquez vos objectifs et votre parcours académique pour découvrir des programmes adaptés.',
+    destinationCount: 'destinations prises en charge',
+    matchesCount: 'correspondances personnalisées',
+    startYear: 'Année de rentrée souhaitée (facultatif)',
+    startTerm: 'Session souhaitée (facultatif)',
+    academicContext: 'Votre contexte académique',
+    contextHelp: 'Ces informations permettent de personnaliser vos recommandations.',
+    selectYear: 'Choisissez une année',
+    selectTerm: 'Choisissez une session',
+    fallTerm: 'Automne',
+    winterTerm: 'Hiver',
+    springTerm: 'Printemps',
+    missingFields: 'Complétez les champs obligatoires ci-dessus pour obtenir vos résultats.',
     fullName: 'Nom complet',
     homeCountry: 'Pays où votre diplôme a été obtenu',
     countryPlaceholder: 'Sélectionnez le pays de votre diplôme',
@@ -290,6 +445,8 @@ const PRIMARY_FIELD_LABELS_FR: Record<string, string> = {
   'Mathematics': 'Mathématiques',
 };
 
+const FIELD_OF_INTEREST_OPTIONS = Object.keys(PRIMARY_FIELD_LABELS_FR);
+
 const COUNTRIES: CountryOption[] = [
   {
     id: 'ng',
@@ -300,6 +457,7 @@ const COUNTRIES: CountryOption[] = [
       { id: 'ng-bsc', name: 'Bachelor Degree / Transcript', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
       { id: 'ng-master', name: "Master's Degree", level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
       { id: 'ng-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
+      { id: 'ng-mba', name: 'MBA', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
     ],
   },
   {
@@ -310,6 +468,7 @@ const COUNTRIES: CountryOption[] = [
       { id: 'gh-degree', name: 'Bachelor Degree', level: 'postgraduate', scale: 'gpa4', scaleOptions: ['gpa4', 'percent'], language: 'English' },
       { id: 'gh-master', name: "Master's Degree", level: 'postgraduate', scale: 'gpa4', scaleOptions: ['gpa4', 'percent'], language: 'English' },
       { id: 'gh-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'gpa4', scaleOptions: ['gpa4', 'percent'], language: 'English' },
+      { id: 'gh-mba', name: 'MBA', level: 'postgraduate', scale: 'gpa4', scaleOptions: ['gpa4', 'percent'], language: 'English' },
     ],
   },
   {
@@ -321,6 +480,7 @@ const COUNTRIES: CountryOption[] = [
       { id: 'cm-licence', name: 'Licence / Bachelor Degree', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'English/French' },
       { id: 'cm-master', name: "Master's Degree", level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'English/French' },
       { id: 'cm-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'English/French' },
+      { id: 'cm-mba', name: 'MBA', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'English/French' },
     ],
   },
   {
@@ -331,6 +491,7 @@ const COUNTRIES: CountryOption[] = [
       { id: 'sn-degree', name: 'Licence / Bachelor Degree', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
       { id: 'sn-master', name: "Master's Degree", level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
       { id: 'sn-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
+      { id: 'sn-mba', name: 'MBA', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
     ],
   },
   {
@@ -341,6 +502,7 @@ const COUNTRIES: CountryOption[] = [
       { id: 'ci-degree', name: 'Licence / Bachelor Degree', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
       { id: 'ci-master', name: "Master's Degree", level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
       { id: 'ci-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
+      { id: 'ci-mba', name: 'MBA', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
     ],
   },
   {
@@ -351,6 +513,7 @@ const COUNTRIES: CountryOption[] = [
       { id: 'bj-degree', name: 'Licence / Bachelor Degree', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
       { id: 'bj-master', name: "Master's Degree", level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
       { id: 'bj-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
+      { id: 'bj-mba', name: 'MBA', level: 'postgraduate', scale: 'bac', scaleOptions: ['bac', 'percent', 'gpa4'], language: 'French' },
     ],
   },
   {
@@ -361,6 +524,7 @@ const COUNTRIES: CountryOption[] = [
       { id: 'ke-degree', name: 'Bachelor Degree / Transcript', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4', 'gpa5'], language: 'English' },
       { id: 'ke-master', name: "Master's Degree", level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4', 'gpa5'], language: 'English' },
       { id: 'ke-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4', 'gpa5'], language: 'English' },
+      { id: 'ke-mba', name: 'MBA', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4', 'gpa5'], language: 'English' },
     ],
   },
   {
@@ -371,6 +535,7 @@ const COUNTRIES: CountryOption[] = [
       { id: 'ug-degree', name: 'Bachelor Degree / Transcript', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
       { id: 'ug-master', name: "Master's Degree", level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
       { id: 'ug-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
+      { id: 'ug-mba', name: 'MBA', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
     ],
   },
   {
@@ -381,6 +546,7 @@ const COUNTRIES: CountryOption[] = [
       { id: 'tz-degree', name: 'Bachelor Degree / Transcript', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
       { id: 'tz-master', name: "Master's Degree", level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
       { id: 'tz-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
+      { id: 'tz-mba', name: 'MBA', level: 'postgraduate', scale: 'gpa5', scaleOptions: ['gpa5', 'gpa4', 'percent'], language: 'English' },
     ],
   },
   {
@@ -391,6 +557,7 @@ const COUNTRIES: CountryOption[] = [
       { id: 'za-degree', name: 'Bachelor Degree / Diploma', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
       { id: 'za-master', name: "Master's Degree", level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
       { id: 'za-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
+      { id: 'za-mba', name: 'MBA', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
     ],
   },
   {
@@ -401,6 +568,7 @@ const COUNTRIES: CountryOption[] = [
       { id: 'eg-degree', name: 'Bachelor Degree', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
       { id: 'eg-master', name: "Master's Degree", level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
       { id: 'eg-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
+      { id: 'eg-mba', name: 'MBA', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
     ],
   },
   {
@@ -411,6 +579,7 @@ const COUNTRIES: CountryOption[] = [
       { id: 'rw-degree', name: 'Bachelor Degree / Diploma', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
       { id: 'rw-master', name: "Master's Degree", level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
       { id: 'rw-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
+      { id: 'rw-mba', name: 'MBA', level: 'postgraduate', scale: 'percent', scaleOptions: ['percent', 'gpa4'], language: 'English' },
     ],
   },
   {
@@ -421,6 +590,7 @@ const COUNTRIES: CountryOption[] = [
       { id: 'intl-bachelor', name: 'Bachelor Degree / Equivalent', level: 'postgraduate', scale: 'other', scaleOptions: ['percent', 'bac', 'gpa4', 'gpa5', 'other'], language: 'Other' },
       { id: 'intl-master', name: "Master's Degree / Equivalent", level: 'postgraduate', scale: 'other', scaleOptions: ['percent', 'bac', 'gpa4', 'gpa5', 'other'], language: 'Other' },
       { id: 'intl-phd', name: 'PhD / Doctorate (already completed)', level: 'postgraduate', scale: 'other', scaleOptions: ['percent', 'bac', 'gpa4', 'gpa5', 'other'], language: 'Other' },
+      { id: 'intl-mba', name: 'MBA', level: 'postgraduate', scale: 'other', scaleOptions: ['percent', 'bac', 'gpa4', 'gpa5', 'other'], language: 'Other' },
     ],
   },
 ];
@@ -1563,9 +1733,6 @@ const getFieldCloseness = (fieldOfInterest: string, programField: string) => {
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>('en');
-  const [wizardStep, setWizardStep] = useState(0);
-  const [wizardError, setWizardError] = useState('');
-  const matchFormRef = useRef<HTMLFormElement>(null);
   const [route, setRoute] = useState<string>(getCurrentRoute());
   const [studentName, setStudentName] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('');
@@ -1576,7 +1743,11 @@ export default function App() {
   const [subjectGradeResults, setSubjectGradeResults] = useState<SubjectGradeResult[]>([]);
   const [rawGrade, setRawGrade] = useState('');
   const [fieldOfInterest, setFieldOfInterest] = useState('');
+  const [fieldSearch, setFieldSearch] = useState('');
   const [desiredFields, setDesiredFields] = useState<string[]>([]);
+  const [studyStartYear, setStudyStartYear] = useState('');
+  const [studyStartTerm, setStudyStartTerm] = useState('');
+  const [showMissingFields, setShowMissingFields] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -1775,13 +1946,37 @@ export default function App() {
   );
 
   const availableQualTypes = useMemo(
-    () => (currentCountry ? currentCountry.qualTypes.filter((qual) => qual.level === targetLevel) : []),
+    () => {
+      if (!currentCountry) return [];
+
+      return PRIOR_QUALIFICATION_OPTIONS.flatMap((option): QualificationType[] => {
+        const sourceQualification =
+          currentCountry.qualTypes.find((qualification) =>
+            option.matches(qualification.name),
+          ) ??
+          currentCountry.qualTypes.find(
+            (qualification) => qualification.level === option.sourceLevel,
+          );
+
+        if (!sourceQualification) return [];
+
+        return [{
+          ...sourceQualification,
+          id: `${currentCountry.id}-${option.id}`,
+          name: option.name,
+          level: targetLevel,
+        }];
+      });
+    },
     [currentCountry, targetLevel],
   );
 
   const selectedQualification = useMemo(
-    () => availableQualTypes.find((qual) => qual.id === selectedQualType) ?? (availableQualTypes.length === 1 ? availableQualTypes[0] : null),
-    [availableQualTypes, selectedQualType],
+    () =>
+      availableQualTypes.find((qual) => qual.id === selectedQualType) ??
+      currentCountry?.qualTypes.find((qual) => qual.id === selectedQualType) ??
+      null,
+    [availableQualTypes, currentCountry, selectedQualType],
   );
 
   const gradeScaleOptions = useMemo(
@@ -1830,25 +2025,6 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (!currentCountry) {
-      setSelectedQualType('');
-      return;
-    }
-
-    const fits = currentCountry.qualTypes.filter((qual) => qual.level === targetLevel);
-    if (fits.length === 1) {
-      setSelectedQualType(fits[0].id);
-      return;
-    }
-
-    if (!fits.some((qual) => qual.id === selectedQualType)) {
-      // Multiple current qualifications are possible (Bachelor, Master,
-      // PhD/Doctorate). Do not guess: let the student choose explicitly.
-      setSelectedQualType('');
-    }
-  }, [currentCountry, selectedQualType, targetLevel]);
-
-  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('success') === 'true' || params.get('unlocked') === 'true') {
       // A browser redirect is not proof of payment. Keep premium content locked
@@ -1895,103 +2071,25 @@ export default function App() {
     [studyDestinations],
   );
 
+  const validFieldOfInterest = FIELD_OF_INTEREST_OPTIONS.includes(fieldOfInterest);
   const formProgressItems = [
-    {
-      key: 'name',
-      label: locale === 'fr' ? 'Nom complet' : 'Full name',
-      complete: Boolean(studentName.trim()),
-    },
-    {
-      key: 'country',
-      label: locale === 'fr' ? 'Pays du diplôme' : 'Qualification country',
-      complete: Boolean(selectedCountry),
-    },
-    {
-      key: 'destination',
-      label: locale === 'fr' ? 'Destination d’études' : 'Study destination',
-      complete: studyDestinations.length > 0,
-    },
-    {
-      key: 'target',
-      label: locale === 'fr' ? 'Niveau visé' : 'Target degree level',
-      complete: Boolean(targetLevel),
-    },
-    {
-      key: 'qualification',
-      label: locale === 'fr' ? 'Diplôme obtenu' : 'Qualification obtained',
-      complete: Boolean(selectedQualification),
-    },
-    {
-      key: 'grade',
-      label: locale === 'fr' ? 'Résultat académique' : 'Academic result',
-      complete: academicResultComplete,
-    },
-    {
-      key: 'field',
-      label: locale === 'fr' ? 'Domaine d’études' : 'Field of study',
-      complete: Boolean(fieldOfInterest),
-    },
-    {
-      key: 'desired',
-      label: locale === 'fr' ? 'Orientation souhaitée' : 'Desired study pathway',
-      complete: desiredFields.length > 0,
-    },
+    Boolean(studentName.trim()),
+    Boolean(selectedCountry),
+    studyDestinations.length > 0,
+    Boolean(targetLevel),
+    Boolean(selectedQualification),
+    academicResultComplete,
+    validFieldOfInterest,
+    desiredFields.length > 0,
   ];
-
-  const completedProgressItems = formProgressItems.filter((item) => item.complete).length;
-  const formProgress = Math.round((completedProgressItems / formProgressItems.length) * 100);
-  const missingProgressItems = formProgressItems.filter((item) => !item.complete);
-  const formReady = missingProgressItems.length === 0;
-
-  const wizardSteps = locale === 'fr'
-    ? [
-      { title: 'Votre point de départ', description: 'Parlez-nous de vous et de votre destination.' },
-      { title: 'Votre diplôme', description: 'Indiquez le diplôme que vous avez obtenu.' },
-      { title: 'Vos résultats académiques', description: 'Saisissez vos notes selon votre barème.' },
-      { title: 'Vos domaines d’études', description: 'Choisissez votre domaine et vos préférences.' },
-    ]
-    : [
-      { title: 'Your starting point', description: 'Tell us about yourself and where you want to study.' },
-      { title: 'Your qualification', description: 'Tell us which qualification you have completed.' },
-      { title: 'Your academic results', description: 'Enter your grades using your grading scale.' },
-      { title: 'Your study interests', description: 'Choose your field and study preferences.' },
-    ];
-
-  const advanceWizard = () => {
-    setWizardError('');
-
-    if (wizardStep === 0 && !matchFormRef.current?.reportValidity()) return;
-    if (wizardStep === 1 && !matchFormRef.current?.reportValidity()) return;
-    if (wizardStep === 3 && !matchFormRef.current?.reportValidity()) return;
-
-    if (wizardStep === 0 && studyDestinations.length === 0) {
-      setWizardError(locale === 'fr'
-        ? 'Sélectionnez une destination pour continuer.'
-        : 'Select a study destination to continue.');
-      return;
-    }
-
-    if (wizardStep === 1 && !selectedQualification) {
-      setWizardError(locale === 'fr'
-        ? 'Sélectionnez un diplôme disponible pour continuer.'
-        : 'Select an available qualification to continue.');
-      return;
-    }
-
-    if (wizardStep === 2 && !academicResultComplete) {
-      setWizardError(locale === 'fr'
-        ? `Complétez ${minimumExamResults > 0 ? `au moins ${minimumExamResults} résultats` : 'votre résultat académique'} pour continuer.`
-        : `Complete ${minimumExamResults > 0 ? `at least ${minimumExamResults} results` : 'your academic result'} to continue.`);
-      return;
-    }
-
-    setWizardStep((current) => Math.min(current + 1, wizardSteps.length - 1));
-  };
-
-  const retreatWizard = () => {
-    setWizardError('');
-    setWizardStep((current) => Math.max(current - 1, 0));
-  };
+  const formProgress = Math.round(
+    (formProgressItems.filter(Boolean).length / formProgressItems.length) * 100,
+  );
+  const formReady = formProgress === 100;
+  const nextStudyStartYears = useMemo(() => {
+    const firstUpcomingYear = new Date().getFullYear() + 1;
+    return [firstUpcomingYear, firstUpcomingYear + 1, firstUpcomingYear + 2].map(String);
+  }, []);
 
   const academicGradeDisplay = useMemo(() => {
     if ((effectiveGradeScale === 'waec' || effectiveGradeScale === 'gce') && rawGrade.includes(':')) {
@@ -3490,7 +3588,12 @@ export default function App() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
-    if (!formReady || !selectedQualification || !supabase || matchLoading) {
+    if (!formReady) {
+      setShowMissingFields(true);
+      return;
+    }
+
+    if (!selectedQualification || !supabase || matchLoading) {
       return;
     }
 
@@ -3625,398 +3728,189 @@ export default function App() {
 
       <main className={submitted
         ? 'mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 lg:py-6'
-        : 'h-[calc(100dvh-4rem)] overflow-hidden bg-slate-50 px-3 py-2 sm:px-5 sm:py-3'}>
+        : 'min-h-[calc(100dvh-4rem)] bg-slate-50 px-3 py-5 sm:px-6 sm:py-7'}>
 
         {!submitted ? (
-          <div className="mx-auto h-full max-w-5xl">
-            <div className="h-full min-h-0">
-              <form
-                id="match-form"
-                ref={matchFormRef}
-                onSubmit={handleSubmit}
-                className="flex h-full min-h-0 flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white/95 shadow-[0_22px_55px_rgba(7,28,47,0.08)] backdrop-blur-xl"
-              >
-                {paymentReturnPending && (
-                  <div className="shrink-0 border-b border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-900 sm:px-6">
-                    <span className="font-semibold">Payment verification required:</span>{' '}
-                    Your payment return was received, but premium access remains locked until payment is verified securely.
-                  </div>
-                )}
+          <div className="mx-auto max-w-6xl">
+            <section className="mb-4 text-center sm:mb-5">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-800 shadow-sm">
+                <GraduationCap className="h-3.5 w-3.5" />
+                {t.platform}
+              </span>
+              <h1 className="mt-2 text-2xl font-black tracking-tight text-[#071c2f] sm:text-3xl">
+                {t.heroTitle}
+              </h1>
+              <p className="mx-auto mt-1 max-w-2xl text-xs leading-5 text-slate-600 sm:text-sm">
+                {t.heroCopy}
+              </p>
+              <div className="mx-auto mt-3 inline-flex max-w-full items-center divide-x divide-slate-200 rounded-full border border-slate-200 bg-white px-3 py-2 shadow-[0_8px_24px_rgba(7,28,47,0.07)] sm:px-5">
+                <div className="flex items-center gap-2 px-2.5 sm:px-4">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+                    <Building2 className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="text-left">
+                    <span className="block text-sm font-black leading-4 text-[#071c2f]">{getTargetCountryCodes(['all']).length}</span>
+                    <span className="block text-[9px] font-medium leading-3 text-slate-500 sm:text-[10px]">{t.destinationCount}</span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 px-2.5 sm:px-4">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+                    <Check className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="text-left">
+                    <span className="block text-sm font-black leading-4 text-[#071c2f]">1–20</span>
+                    <span className="block text-[9px] font-medium leading-3 text-slate-500 sm:text-[10px]">{t.matchesCount}</span>
+                  </span>
+                </div>
+              </div>
+            </section>
 
-                <div className="sticky top-0 z-10 shrink-0 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-700">
-                        {locale === 'fr' ? 'Votre profil' : 'Your profile'}
-                      </div>
-                      <h2 className="truncate text-lg font-black tracking-tight text-[#071c2f] sm:text-xl">
-                        {wizardSteps[wizardStep].title}
-                      </h2>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <div className="text-xs font-bold text-slate-600">
-                        {locale === 'fr' ? `Étape ${wizardStep + 1} sur ${wizardSteps.length}` : `Step ${wizardStep + 1} of ${wizardSteps.length}`}
-                      </div>
-                    </div>
+            <form
+              id="match-form"
+              onSubmit={handleSubmit}
+              onInvalid={() => setShowMissingFields(true)}
+              className="rounded-[24px] border border-slate-200 bg-white p-4 shadow-[0_22px_55px_rgba(7,28,47,0.08)] sm:p-6"
+            >
+              {paymentReturnPending && (
+                <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-900">
+                  <span className="font-semibold">
+                    {locale === 'fr' ? 'Vérification du paiement requise :' : 'Payment verification required:'}
+                  </span>{' '}
+                  {locale === 'fr'
+                    ? 'Votre retour de paiement a été reçu, mais l’accès premium reste verrouillé jusqu’à sa vérification sécurisée.'
+                    : 'Your payment return was received, but premium access remains locked until payment is verified securely.'}
+                </div>
+              )}
+
+              <div className="mb-4">
+                <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
+                  <span className="font-semibold text-slate-600">{t.profileProgress}</span>
+                  <span className="font-bold tabular-nums text-[#071c2f]">{formProgress}%</span>
+                </div>
+                <div
+                  className="h-2.5 overflow-hidden rounded-full bg-slate-200"
+                  role="progressbar"
+                  aria-label={t.profileProgress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={formProgress}
+                >
+                  <div
+                    className="h-full rounded-full bg-emerald-600 transition-[width] duration-300 ease-out"
+                    style={{ width: `${formProgress}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12">
+                <fieldset className="lg:col-span-6">
+                  <legend className="mb-2 flex items-center gap-2 text-xs font-semibold text-slate-700 sm:text-sm">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-50 text-slate-500 ring-1 ring-slate-200">
+                      <GraduationCap className="h-3.5 w-3.5" />
+                    </span>
+                    {t.targetLevel}
+                  </legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {([
+                      { value: 'undergraduate' as const, label: t.undergrad },
+                      { value: 'postgraduate' as const, label: t.postgrad },
+                    ]).map((option) => {
+                      const selected = targetLevel === option.value;
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => handleTargetLevelChange(option.value)}
+                          className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition sm:text-sm ${
+                            selected
+                              ? 'border-emerald-300 bg-emerald-50 text-[#071c2f] shadow-sm ring-1 ring-emerald-100'
+                              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                          }`}
+                        >
+                          <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${
+                            selected ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 bg-white'
+                          }`}>
+                            {selected && <Check className="h-2.5 w-2.5" />}
+                          </span>
+                          {option.label}
+                        </button>
+                      );
+                    })}
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">{wizardSteps[wizardStep].description}</p>
-                  <div className="mt-2">
-                    <div className="mb-1 flex items-center justify-between gap-3 text-xs">
-                      <span className="font-semibold text-slate-600">{t.profileProgress}</span>
-                      <span className="font-bold tabular-nums text-[#071c2f]">{formProgress}%</span>
-                    </div>
-                    <div
-                      className="h-2.5 overflow-hidden rounded-full bg-slate-200"
-                      role="progressbar"
-                      aria-label={t.profileProgress}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={formProgress}
-                    >
-                      <div
-                        className="h-full rounded-full bg-emerald-600 transition-[width] duration-300 ease-out"
-                        style={{ width: `${formProgress}%` }}
-                      />
-                    </div>
-                  </div>
-                  {wizardError && (
-                    <p className="mt-1 text-xs font-medium text-red-600" role="alert">{wizardError}</p>
-                  )}
+                </fieldset>
+
+                <div className="lg:col-span-6">
+                  <DestinationSelector
+                    locale={locale}
+                    value={studyDestinations}
+                    onChange={setStudyDestinations}
+                  />
                 </div>
 
-                <div className="min-h-0 flex-1 overflow-hidden px-4 py-3 sm:px-6">
-                  {wizardStep === 0 && (
-                    <div className="grid grid-cols-2 gap-3">
-                  <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">{t.fullName}</label>
-                <input
-                  type="text"
-                  value={studentName}
-                  onChange={(event) => setStudentName(event.target.value)}
-                  placeholder={locale === 'fr' ? 'Ex. Amina Diop' : 'e.g. Amina Diop'}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">{t.homeCountry}</label>
-                <select
-                  value={selectedCountry}
-                  onChange={(event) => handleQualificationCountryChange(event.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
-                  required
-                >
-                  <option value="">{t.countryPlaceholder}</option>
-                  {COUNTRIES.map((country) => (
-                    <option key={country.id} value={country.id}>
-                      {country.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="col-span-2">
-                <DestinationSelector
-                  locale={locale}
-                  value={studyDestinations}
-                  onChange={setStudyDestinations}
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">{t.targetLevel}</label>
-                <select
-                  value={targetLevel}
-                  onChange={(event) => handleTargetLevelChange(event.target.value as DegreeLevel)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
-                >
-                  <option value="undergraduate">{t.undergrad}</option>
-                  <option value="postgraduate">{t.postgrad}</option>
-                </select>
-              </div>
-                    </div>
-                  )}
-
-              {wizardStep === 1 && selectedCountry && (
-                availableQualTypes.length === 0 ? (
-                  <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
-                    {locale === 'fr'
-                      ? 'Aucun diplôme n’est actuellement associé à ce niveau pour ce pays. Revenez en arrière et choisissez un autre niveau ou pays.'
-                      : 'No qualification is currently available for this level and country. Go back and choose a different level or country.'}
-                  </p>
-                ) : (
-                <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
-                    {t.qualificationSystem}
-                    {availableQualTypes.length === 1 && <span className="ml-2 text-xs font-medium text-emerald-700">{t.autoMatched}</span>}
-                  </label>
-
-                  {availableQualTypes.length > 1 ? (
-                    <select
-                      value={selectedQualType}
-                      onChange={(event) => handleQualificationTypeChange(event.target.value)}
-                      className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
-                      required
-                    >
-                      <option value="">{t.selectQualification}</option>
-                      {availableQualTypes.map((qual) => (
-                        <option key={qual.id} value={qual.id}>
-                          {qual.name}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
+                <section className="md:col-span-2 lg:col-span-7">
+                  <WizardFieldLabel icon={<BookOpen className="h-3.5 w-3.5" />}>
+                    {t.fieldOfStudy}
+                  </WizardFieldLabel>
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <input
-                      type="text"
-                      value={selectedQualification?.name ?? ''}
-                      disabled
-                      className="w-full rounded-2xl border border-slate-300 bg-slate-100 px-4 py-3.5 text-slate-700 shadow-sm outline-none"
+                      type="search"
+                      list={`study-fields-${locale}`}
+                      value={fieldOfInterest ? getAcademicFieldDisplayLabel(fieldOfInterest) : fieldSearch}
+                      onChange={(event) => {
+                        const nextValue = event.target.value;
+                        const match = FIELD_OF_INTEREST_OPTIONS.find((field) =>
+                          [field, getAcademicFieldDisplayLabel(field)].some(
+                            (label) => label.toLocaleLowerCase() === nextValue.trim().toLocaleLowerCase(),
+                          ),
+                        );
+                        setFieldSearch(nextValue);
+                        if (match !== fieldOfInterest) setDesiredFields([]);
+                        setFieldOfInterest(match ?? '');
+                      }}
+                      placeholder={locale === 'fr' ? 'Rechercher un domaine ou une spécialité…' : 'Search a subject or specialisation…'}
+                      aria-label={locale === 'fr' ? 'Rechercher un domaine d’études' : 'Search field of study'}
+                      aria-invalid={!validFieldOfInterest}
+                      required
+                      className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
                     />
-                  )}
-                </div>
-                )
-              )}
+                    <datalist id={`study-fields-${locale}`}>
+                      {FIELD_OF_INTEREST_OPTIONS.map((field) => (
+                        <option
+                          key={field}
+                          value={locale === 'fr' ? getAcademicFieldDisplayLabel(field) : field}
+                        />
+                      ))}
+                    </datalist>
+                  </div>
 
-              {wizardStep === 1 && selectedCountry && selectedQualification && (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {gradeScaleOptions.length > 1 && (
-                    <div>
-                      <label className="mb-1 block text-xs font-semibold text-slate-700">{t.gradingScale}</label>
-                      <select
-                        value={effectiveGradeScale}
-                        onChange={(event) => handleGradeScaleChange(event.target.value as QualificationScale)}
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
-                      >
-                        {gradeScaleOptions.map((scale) => (
-                          <option key={scale} value={scale}>{getGradeScaleLabel(scale, locale)}</option>
-                        ))}
-                      </select>
-                      <p className="mt-1 text-[11px] leading-4 text-slate-500">
-                        {locale === 'fr'
-                          ? 'Le pays du diplôme propose un barème par défaut, mais vous pouvez choisir le barème réellement utilisé par votre établissement.'
-                          : 'The qualification country provides a default scale, but you can choose the scale actually used by your institution.'}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {wizardStep === 2 && selectedCountry && selectedQualification && (
-                <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-700">{t.academicGrade}</label>
-                    {(effectiveGradeScale === 'waec' || effectiveGradeScale === 'gce') && (
-                      <SubjectGradeEditor
-                        scale={effectiveGradeScale}
-                        results={subjectGradeResults}
-                        onChange={handleSubjectGradeResultsChange}
-                        locale={locale}
-                      />
-                    )}
-
-                    {effectiveGradeScale === 'kcse' && (
-                      <select
-                        value={rawGrade}
-                        onChange={(event) => setRawGrade(event.target.value)}
-                        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
-                      >
-                        <option value="">{locale === 'fr' ? 'Sélectionnez votre note KCSE' : 'Select your KCSE grade'}</option>
-                        {KCSE_GRADES.map((grade) => <option key={grade} value={grade}>{grade}</option>)}
-                      </select>
-                    )}
-
-                    {effectiveGradeScale === 'bac' && (
-                      <NumericGradeDropdown
-                        value={rawGrade}
-                        onChange={setRawGrade}
-                        maxWhole={20}
-                        suffix="/20"
-                        locale={locale}
-                      />
-                    )}
-
-                    {effectiveGradeScale === 'percent' && (
-                      <NumericGradeDropdown
-                        value={rawGrade}
-                        onChange={setRawGrade}
-                        maxWhole={100}
-                        suffix="%"
-                        locale={locale}
-                      />
-                    )}
-
-                    {effectiveGradeScale === 'gpa4' && (
-                      <NumericGradeDropdown
-                        value={rawGrade}
-                        onChange={setRawGrade}
-                        maxWhole={4}
-                        suffix="/4.00"
-                        locale={locale}
-                      />
-                    )}
-
-                    {effectiveGradeScale === 'gpa5' && (
-                      <NumericGradeDropdown
-                        value={rawGrade}
-                        onChange={setRawGrade}
-                        maxWhole={5}
-                        suffix="/5.00"
-                        locale={locale}
-                      />
-                    )}
-
-                    {effectiveGradeScale === 'other' && (
-                      <input
-                        type="text"
-                        value={rawGrade}
-                        onChange={(event) => setRawGrade(event.target.value)}
-                        placeholder={manualGradePlaceholder}
-                        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
-                      />
-                    )}
-
-                    <p className="mt-1 text-[11px] leading-4 text-slate-500">
-                      {effectiveGradeScale === 'waec'
-                        ? locale === 'fr'
-                          ? 'Saisissez au moins 5 matières avec leurs notes. Vous pouvez ajouter jusqu’à 9 matières.'
-                          : 'Enter at least 5 subjects with their grades. You can add up to 9 subjects.'
-                        : effectiveGradeScale === 'gce'
-                          ? locale === 'fr'
-                            ? 'Saisissez au moins 2 matières Advanced Level avec leurs notes.'
-                            : 'Enter at least 2 Advanced Level subjects with their grades.'
-                          : locale === 'fr'
-                            ? `Format adapté à ${selectedQualification.name}.`
-                            : `Grade format adapted for ${selectedQualification.name}.`}
-                    </p>
-                </div>
-              )}
-
-              {wizardStep === 3 && (
-                <>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">{t.fieldOfStudy}</label>
-                <select
-                  value={fieldOfInterest}
-                  onChange={(event) => {
-                    setFieldOfInterest(event.target.value);
-                    setDesiredFields([]);
-                  }}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
-                  required
-                >
-                  <option value="">
-                    {locale === 'fr' ? 'Sélectionnez votre domaine d’études' : 'Select your field of study'}
-                  </option>
-
-                  <optgroup label={locale === 'fr' ? 'Informatique & Technologie' : 'Computing & Technology'}>
-                    <option value="Computer Science">{locale === 'fr' ? 'Informatique' : 'Computer Science'}</option>
-                    <option value="Artificial Intelligence">{locale === 'fr' ? 'Intelligence artificielle' : 'Artificial Intelligence'}</option>
-                    <option value="Data Science">{locale === 'fr' ? 'Science des données' : 'Data Science'}</option>
-                    <option value="Cybersecurity">{locale === 'fr' ? 'Cybersécurité' : 'Cybersecurity'}</option>
-                    <option value="Software Engineering">{locale === 'fr' ? 'Génie logiciel' : 'Software Engineering'}</option>
-                    <option value="Information Technology">{locale === 'fr' ? 'Technologies de l’information' : 'Information Technology'}</option>
-                  </optgroup>
-
-                  <optgroup label={locale === 'fr' ? 'Commerce & Économie' : 'Business & Economics'}>
-                    <option value="Business Administration">{locale === 'fr' ? 'Administration des affaires' : 'Business Administration'}</option>
-                    <option value="Finance">{locale === 'fr' ? 'Finance' : 'Finance'}</option>
-                    <option value="Economics">{locale === 'fr' ? 'Économie' : 'Economics'}</option>
-                    <option value="Accounting">{locale === 'fr' ? 'Comptabilité' : 'Accounting'}</option>
-                    <option value="Marketing">{locale === 'fr' ? 'Marketing' : 'Marketing'}</option>
-                    <option value="Management">{locale === 'fr' ? 'Gestion' : 'Management'}</option>
-                  </optgroup>
-
-                  <optgroup label={locale === 'fr' ? 'Ingénierie' : 'Engineering'}>
-                    <option value="Mechanical Engineering">{locale === 'fr' ? 'Génie mécanique' : 'Mechanical Engineering'}</option>
-                    <option value="Electrical Engineering">{locale === 'fr' ? 'Génie électrique' : 'Electrical Engineering'}</option>
-                    <option value="Civil Engineering">{locale === 'fr' ? 'Génie civil' : 'Civil Engineering'}</option>
-                    <option value="Chemical Engineering">{locale === 'fr' ? 'Génie chimique' : 'Chemical Engineering'}</option>
-                    <option value="Biomedical Engineering">{locale === 'fr' ? 'Génie biomédical' : 'Biomedical Engineering'}</option>
-                  </optgroup>
-
-                  <optgroup label={locale === 'fr' ? 'Santé' : 'Health & Medicine'}>
-                    <option value="Medicine">{locale === 'fr' ? 'Médecine' : 'Medicine'}</option>
-                    <option value="Nursing">{locale === 'fr' ? 'Sciences infirmières' : 'Nursing'}</option>
-                    <option value="Pharmacy">{locale === 'fr' ? 'Pharmacie' : 'Pharmacy'}</option>
-                    <option value="Public Health">{locale === 'fr' ? 'Santé publique' : 'Public Health'}</option>
-                    <option value="Psychology">{locale === 'fr' ? 'Psychologie' : 'Psychology'}</option>
-                  </optgroup>
-
-                  <optgroup label={locale === 'fr' ? 'Droit & Sciences sociales' : 'Law & Social Sciences'}>
-                    <option value="Law">{locale === 'fr' ? 'Droit' : 'Law'}</option>
-                    <option value="International Relations">{locale === 'fr' ? 'Relations internationales' : 'International Relations'}</option>
-                    <option value="Political Science">{locale === 'fr' ? 'Science politique' : 'Political Science'}</option>
-                    <option value="Education">{locale === 'fr' ? 'Éducation' : 'Education'}</option>
-                  </optgroup>
-
-                  <optgroup label={locale === 'fr' ? 'Sciences & Architecture' : 'Science & Architecture'}>
-                    <option value="Architecture">{locale === 'fr' ? 'Architecture' : 'Architecture'}</option>
-                    <option value="Environmental Science">{locale === 'fr' ? 'Sciences de l’environnement' : 'Environmental Science'}</option>
-                    <option value="Biology">{locale === 'fr' ? 'Biologie' : 'Biology'}</option>
-                    <option value="Chemistry">{locale === 'fr' ? 'Chimie' : 'Chemistry'}</option>
-                    <option value="Physics">{locale === 'fr' ? 'Physique' : 'Physics'}</option>
-                    <option value="Mathematics">{locale === 'fr' ? 'Mathématiques' : 'Mathematics'}</option>
-                  </optgroup>
-                </select>
-              </div>
-
-              {fieldOfInterest && (
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    {locale === 'fr'
-                      ? 'Domaines d’études souhaités'
-                      : 'Desired Fields of Study'}
-                  </label>
-
-                  <details className="group rounded-xl border border-slate-300 bg-white">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-xs text-slate-900 outline-none">
-                      <span
-                        className={
-                          desiredFields.length > 0
-                            ? 'font-semibold text-[#071c2f]'
-                            : 'text-slate-500'
-                        }
-                      >
-                        {desiredFields.length === 0
-                          ? locale === 'fr'
-                            ? 'Sélectionnez jusqu’à 3 domaines'
-                            : 'Select up to 3 fields'
-                          : locale === 'fr'
-                            ? `${desiredFields.length} domaine${desiredFields.length > 1 ? 's' : ''} sélectionné${desiredFields.length > 1 ? 's' : ''}`
-                            : `${desiredFields.length} field${desiredFields.length > 1 ? 's' : ''} selected`}
-                      </span>
-
-                      <span className="text-xs font-bold text-slate-400 transition group-open:rotate-180">
-                        ▼
-                      </span>
-                    </summary>
-
-                    <div className="border-t border-slate-200 p-3">
-                      <div className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium leading-5 text-emerald-900">
-                        {locale === 'fr'
-                          ? 'Sélectionnez entre 1 et 3 domaines que vous souhaitez étudier. Maximum : 3.'
-                          : 'Select between 1 and 3 fields you would like to study next. Maximum: 3.'}
+                  {validFieldOfInterest && (
+                    <div className="mt-2">
+                      <div className="mb-1 text-[11px] font-semibold text-slate-600">
+                        {locale === 'fr' ? 'Spécialisations souhaitées (jusqu’à 3)' : 'Preferred specialisations (up to 3)'}
                       </div>
-
-                      {desiredFieldOptions.length > 0 ? (
-                        <div className="max-h-64 space-y-1 overflow-y-auto pr-1">
-                          {desiredFieldOptions.map((option) => {
+                      <details className="group rounded-xl border border-slate-200 bg-white">
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                          <span className={desiredFields.length ? 'font-semibold text-[#071c2f]' : 'text-slate-500'}>
+                            {desiredFields.length === 0
+                              ? locale === 'fr' ? 'Sélectionnez jusqu’à 3 spécialisations' : 'Choose up to 3 specialisations'
+                              : locale === 'fr'
+                                ? `${desiredFields.length} sélectionnée${desiredFields.length > 1 ? 's' : ''}`
+                                : `${desiredFields.length} selected`}
+                          </span>
+                          <span className="text-[10px] font-bold text-slate-400 transition group-open:rotate-180">▼</span>
+                        </summary>
+                        <div className="max-h-48 space-y-1 overflow-y-auto border-t border-slate-200 p-2">
+                          {desiredFieldOptions.length > 0 ? desiredFieldOptions.map((option) => {
                             const checked = desiredFields.includes(option.value);
-                            const maxReached =
-                              desiredFields.length >= 3 && !checked;
-
+                            const maxReached = desiredFields.length >= 3 && !checked;
                             return (
                               <label
                                 key={option.value}
-                                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
-                                  maxReached
-                                    ? 'cursor-not-allowed opacity-45'
-                                    : 'cursor-pointer hover:bg-slate-50'
-                                } ${
-                                  checked
-                                    ? 'bg-emerald-50 font-semibold text-[#071c2f]'
-                                    : 'text-slate-700'
-                                }`}
+                                className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs transition ${
+                                  checked ? 'bg-emerald-50 font-semibold text-[#071c2f]' : 'text-slate-700 hover:bg-slate-50'
+                                } ${maxReached ? 'cursor-not-allowed opacity-45' : ''}`}
                               >
                                 <input
                                   type="checkbox"
@@ -4025,87 +3919,248 @@ export default function App() {
                                   onChange={() => toggleDesiredField(option.value)}
                                   className="h-4 w-4 rounded border-slate-300 accent-emerald-600"
                                 />
-
-                                <span>
-                                  {locale === 'fr'
-                                    ? option.labelFr
-                                    : option.value}
-                                </span>
+                                {locale === 'fr' ? option.labelFr : option.value}
                               </label>
                             );
-                          })}
+                          }) : (
+                            <p className="px-2 py-3 text-xs text-slate-500">
+                              {locale === 'fr'
+                                ? 'Aucune spécialisation corrélée n’est encore disponible.'
+                                : 'No related specialisations are available for this subject yet.'}
+                            </p>
+                          )}
                         </div>
-                      ) : (
-                        <div className="px-3 py-4 text-sm text-slate-500">
-                          {locale === 'fr'
-                            ? 'Aucune orientation corrélée n’est encore disponible pour ce domaine.'
-                            : 'No correlated study pathways are available for this field yet.'}
-                        </div>
-                      )}
-
-                      {desiredFields.length === 3 && (
-                        <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                          {locale === 'fr'
-                            ? 'Maximum de 3 domaines atteint. Désélectionnez un domaine pour en choisir un autre.'
-                            : 'Maximum of 3 fields reached. Unselect one field to choose another.'}
-                        </div>
-                      )}
+                      </details>
                     </div>
-                  </details>
-
-                  <p className="mt-1 text-[11px] leading-4 text-slate-500">
-                    {locale === 'fr'
-                      ? 'Ces choix seront utilisés pour cibler vos recommandations universitaires.'
-                      : 'These choices will be used to target your university recommendations.'}
-                  </p>
-                </div>
-              )}
-              <div className="mt-2" data-preferred-language-selector-host />
-              <p className="text-center text-[10px] text-slate-500">
-                {locale === 'fr'
-                  ? 'Paiement Stripe sécurisé de 99 € après vos résultats.'
-                  : 'Secure €99 Stripe checkout after your matches.'}
-              </p>
-                </>
-              )}
-                </div>
-                <div className="sticky bottom-0 z-10 flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3 sm:px-6">
-                  <button
-                    type="button"
-                    onClick={retreatWizard}
-                    disabled={wizardStep === 0}
-                    className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:invisible"
-                  >
-                    {locale === 'fr' ? 'Retour' : 'Back'}
-                  </button>
-                  {wizardStep < wizardSteps.length - 1 ? (
-                    <button
-                      type="button"
-                      onClick={advanceWizard}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#071c2f] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#0d2641] sm:px-5 sm:py-2.5 sm:text-sm"
-                    >
-                      {locale === 'fr' ? 'Suivant' : 'Next'}
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="submit"
-                      disabled={!formReady || matchLoading}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#071c2f] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#0d2641] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5 sm:py-2.5 sm:text-sm"
-                    >
-                      <span className="sm:hidden">{matchLoading ? (locale === 'fr' ? 'Analyse…' : 'Matching…') : (locale === 'fr' ? 'Résultats' : 'Matches')}</span>
-                      <span className="hidden sm:inline">{matchLoading ? (locale === 'fr' ? 'Analyse sécurisée…' : 'Secure analysis…') : t.calculate}</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
                   )}
-                </div>
-                {matchError && (
-                  <div className="shrink-0 border-t border-red-200 bg-red-50 px-4 py-2 text-xs font-medium text-red-700" role="alert">
-                    {matchError}
+                </section>
+
+                <section className="lg:col-span-5">
+                  <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-slate-700 sm:text-sm">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-50 text-slate-500 ring-1 ring-slate-200">
+                      <CalendarDays className="h-3.5 w-3.5" />
+                    </span>
+                    {locale === 'fr' ? 'Quand souhaitez-vous commencer ?' : 'When would you like to start?'}
                   </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <fieldset>
+                      <legend className="mb-1.5 text-[10px] font-semibold text-slate-500">{t.startYear}</legend>
+                      <div className="grid grid-cols-3 gap-1">
+                        {nextStudyStartYears.map((year) => {
+                          const selected = studyStartYear === year;
+                          return (
+                            <button
+                              key={year}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => setStudyStartYear(year)}
+                              className={`rounded-lg border px-1 py-2 text-[10px] font-bold transition sm:text-xs ${
+                                selected ? 'border-emerald-300 bg-emerald-50 text-[#071c2f]' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                              }`}
+                            >
+                              {year}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend className="mb-1.5 text-[10px] font-semibold text-slate-500">{t.startTerm}</legend>
+                      <div className="grid grid-cols-3 gap-1">
+                        {([
+                          { value: 'fall', label: t.fallTerm },
+                          { value: 'winter', label: t.winterTerm },
+                          { value: 'spring', label: t.springTerm },
+                        ]).map((term) => {
+                          const selected = studyStartTerm === term.value;
+                          return (
+                            <button
+                              key={term.value}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => setStudyStartTerm(term.value)}
+                              className={`rounded-lg border px-1 py-2 text-[10px] font-bold transition sm:text-xs ${
+                                selected ? 'border-emerald-300 bg-emerald-50 text-[#071c2f]' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                              }`}
+                            >
+                              {term.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+                  </div>
+                </section>
+
+                <section className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 sm:p-4 md:col-span-2 lg:col-span-12">
+                  <div className="mb-3 flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-slate-500 ring-1 ring-slate-200">
+                      <UserRound className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <h2 className="text-xs font-bold text-slate-700 sm:text-sm">{t.academicContext}</h2>
+                      <p className="text-[10px] leading-4 text-slate-500">{t.contextHelp}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
+                    <label className="lg:col-span-3">
+                      <WizardFieldLabel icon={<UserRound className="h-3.5 w-3.5" />}>{t.fullName}</WizardFieldLabel>
+                      <input
+                        type="text"
+                        value={studentName}
+                        onChange={(event) => setStudentName(event.target.value)}
+                        placeholder={locale === 'fr' ? 'Ex. Amina Diop' : 'e.g. Amina Diop'}
+                        required
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                      />
+                    </label>
+
+                    <label className="min-w-0 lg:col-span-3">
+                      <WizardFieldLabel icon={<MapPin className="h-3.5 w-3.5" />}>{t.homeCountry}</WizardFieldLabel>
+                      <span className="relative block w-full min-w-0">
+                        <select
+                          value={selectedCountry}
+                          onChange={(event) => handleQualificationCountryChange(event.target.value)}
+                          required
+                          className="block w-full min-w-0 max-w-full appearance-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 pr-9 text-sm text-slate-900 shadow-sm outline-none transition hover:border-slate-400 focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                        >
+                          <option value="">{t.countryPlaceholder}</option>
+                          {COUNTRIES.map((country) => (
+                            <option key={country.id} value={country.id}>{country.name}</option>
+                          ))}
+                        </select>
+                        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                      </span>
+                    </label>
+
+                    <label className="min-w-0 lg:col-span-6">
+                      <WizardFieldLabel icon={<Award className="h-3.5 w-3.5" />}>
+                        {t.qualificationSystem}
+                        {selectedQualification && availableQualTypes.length === 1 && (
+                          <span className="ml-1 text-[10px] font-medium text-emerald-700">{t.autoMatched}</span>
+                        )}
+                      </WizardFieldLabel>
+                      {availableQualTypes.length > 1 ? (
+                        <span className="relative block w-full min-w-0">
+                          <select
+                            value={selectedQualType}
+                            onChange={(event) => handleQualificationTypeChange(event.target.value)}
+                            required
+                            className="block w-full min-w-0 max-w-full appearance-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 pr-9 text-sm text-slate-900 shadow-sm outline-none transition hover:border-slate-400 focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                          >
+                            <option value="">{t.selectQualification}</option>
+                            {availableQualTypes.map((qual) => (
+                              <option key={qual.id} value={qual.id}>{getQualificationLabel(qual, locale)}</option>
+                            ))}
+                          </select>
+                          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                        </span>
+                      ) : (
+                        <input
+                          type="text"
+                          value={selectedQualification ? getQualificationLabel(selectedQualification, locale) : ''}
+                          placeholder={selectedCountry ? locale === 'fr' ? 'Aucun diplôme disponible' : 'No qualification available' : t.selectQualification}
+                          disabled
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-500 shadow-sm outline-none disabled:bg-slate-100"
+                        />
+                      )}
+                    </label>
+
+                    {selectedQualification && gradeScaleOptions.length > 1 && (
+                      <label className="lg:col-span-3">
+                        <WizardFieldLabel icon={<SlidersHorizontal className="h-3.5 w-3.5" />}>{t.gradingScale}</WizardFieldLabel>
+                        <select
+                          value={effectiveGradeScale}
+                          onChange={(event) => handleGradeScaleChange(event.target.value as QualificationScale)}
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition hover:border-slate-400 focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                        >
+                          {gradeScaleOptions.map((scale) => (
+                            <option key={scale} value={scale}>{getGradeScaleLabel(scale, locale)}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+
+                    {selectedQualification && (
+                      <div className="sm:col-span-2 lg:col-span-12">
+                        <WizardFieldLabel icon={<Award className="h-3.5 w-3.5" />}>{t.academicGrade}</WizardFieldLabel>
+                        {(effectiveGradeScale === 'waec' || effectiveGradeScale === 'gce') && (
+                          <SubjectGradeEditor
+                            scale={effectiveGradeScale}
+                            results={subjectGradeResults}
+                            onChange={handleSubjectGradeResultsChange}
+                            locale={locale}
+                          />
+                        )}
+                        {effectiveGradeScale === 'kcse' && (
+                          <select
+                            value={rawGrade}
+                            onChange={(event) => setRawGrade(event.target.value)}
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                          >
+                            <option value="">{locale === 'fr' ? 'Sélectionnez votre note KCSE' : 'Select your KCSE grade'}</option>
+                            {KCSE_GRADES.map((grade) => <option key={grade} value={grade}>{grade}</option>)}
+                          </select>
+                        )}
+                        {effectiveGradeScale === 'bac' && <NumericGradeDropdown value={rawGrade} onChange={setRawGrade} maxWhole={20} suffix="/20" locale={locale} />}
+                        {effectiveGradeScale === 'percent' && <NumericGradeDropdown value={rawGrade} onChange={setRawGrade} maxWhole={100} suffix="%" locale={locale} />}
+                        {effectiveGradeScale === 'gpa4' && <NumericGradeDropdown value={rawGrade} onChange={setRawGrade} maxWhole={4} suffix="/4.00" locale={locale} />}
+                        {effectiveGradeScale === 'gpa5' && <NumericGradeDropdown value={rawGrade} onChange={setRawGrade} maxWhole={5} suffix="/5.00" locale={locale} />}
+                        {effectiveGradeScale === 'other' && (
+                          <input
+                            type="text"
+                            value={rawGrade}
+                            onChange={(event) => setRawGrade(event.target.value)}
+                            placeholder={manualGradePlaceholder}
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
+                          />
+                        )}
+                        <p className="mt-1 text-[10px] leading-4 text-slate-500">
+                          {effectiveGradeScale === 'waec'
+                            ? locale === 'fr' ? 'Saisissez au moins 5 matières avec leurs notes.' : 'Enter at least 5 subjects with their grades.'
+                            : effectiveGradeScale === 'gce'
+                              ? locale === 'fr' ? 'Saisissez au moins 2 matières Advanced Level avec leurs notes.' : 'Enter at least 2 Advanced Level subjects with their grades.'
+                              : locale === 'fr'
+                                ? `Format adapté à ${getQualificationLabel(selectedQualification, locale)}.`
+                                : `Grade format adapted for ${getQualificationLabel(selectedQualification, locale)}.`}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </section>
+
+                <div className="md:col-span-2 lg:col-span-12" data-preferred-language-selector-host />
+              </div>
+
+              <div className="mt-5 border-t border-slate-100 pt-4 text-center">
+                {showMissingFields && !formReady && (
+                  <p className="mb-2 text-xs text-red-700" role="alert" aria-live="polite">
+                    {t.missingFields}
+                  </p>
                 )}
-              </form>
-            </div>
+                {matchError && (
+                  <p className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-medium text-red-700" role="alert">
+                    {matchError}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  disabled={matchLoading}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#071c2f] px-8 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(7,28,47,0.2)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0d2641] hover:shadow-[0_12px_24px_rgba(7,28,47,0.25)] disabled:cursor-not-allowed disabled:opacity-40 sm:min-w-72 sm:text-base"
+                >
+                  {matchLoading
+                    ? locale === 'fr' ? 'Analyse sécurisée…' : 'Matching…'
+                    : t.calculate}
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <p className="mt-2 text-[10px] text-slate-500">
+                  {locale === 'fr'
+                    ? 'Paiement Stripe sécurisé de 99 € après vos résultats.'
+                    : 'Secure €99 Stripe checkout after your matches.'}
+                </p>
+              </div>
+            </form>
           </div>
         ) : (
           <div className="space-y-6">

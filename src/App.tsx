@@ -1766,6 +1766,7 @@ export default function App() {
   const [adminTestReportReferenceCode, setAdminTestReportReferenceCode] = useState('');
   const [paymentDisclosureAccepted, setPaymentDisclosureAccepted] = useState(false);
   const [secureMatches, setSecureMatches] = useState<MatchResult[] | null>(null);
+  const [secureAdditionalOptions, setSecureAdditionalOptions] = useState<MatchResult[]>([]);
   const [secureCheckoutRef, setSecureCheckoutRef] = useState('');
   const [secureVerifiedOfficialLinkCount, setSecureVerifiedOfficialLinkCount] = useState<number | null>(null);
   const [matchLoading, setMatchLoading] = useState(false);
@@ -2678,6 +2679,11 @@ export default function App() {
       }
 
       setSecureMatches(data.matches as MatchResult[]);
+      setSecureAdditionalOptions(
+        Array.isArray(data.additionalOptions)
+          ? data.additionalOptions as MatchResult[]
+          : [],
+      );
       setSecureCheckoutRef(report.reportRef);
       setSecureVerifiedOfficialLinkCount(
         typeof data?.verifiedOfficialLinkCount === 'number'
@@ -3276,115 +3282,181 @@ export default function App() {
       );
     }
 
-    // PAGE 2 - Overview table
+    // PAGE 2+ - Overview table; paginate when exact catalogue names need more room.
     {
-      const page = createPage();
-      pages.push(page);
-      drawText(page, locale === 'fr' ? 'VUE D’ENSEMBLE DES CORRESPONDANCES' : 'MATCH OVERVIEW', MARGIN, 57, 18, colors.navy, true);
-      drawWrappedText(
-        page,
-        locale === 'fr'
-          ? 'Cliquez sur le nom bleu d’un programme ou d’une université pour ouvrir sa page officielle lorsqu’un lien vérifié est disponible.'
-          : 'Click a blue programme or university name to open its verified official page when available.',
-        MARGIN,
-        80,
-        CONTENT_WIDTH,
-        8.5,
-        colors.slate600,
-        false,
-        2,
-        11,
-      );
-
+      const widths = [23, 210, 88, 56, 134];
       const tableTop = 116;
       const headerHeight = 29;
-      const rowHeight = 30.4;
-      const widths = [23, 210, 88, 56, 134];
-      const xPositions = [MARGIN];
-      widths.forEach((width, index) => {
-        if (index < widths.length - 1) xPositions.push(xPositions[index] + width);
-      });
-      fillRect(page, MARGIN, tableTop, CONTENT_WIDTH, headerHeight, colors.navy);
-      const headers = ['#', locale === 'fr' ? 'Programme / Université' : 'Programme / University', locale === 'fr' ? 'Lieu' : 'Location', 'Match', locale === 'fr' ? 'Frais' : 'Tuition'];
-      headers.forEach((header, index) => drawText(page, header, xPositions[index] + 6, tableTop + 19, 7.1, colors.white, true));
-
-      matches.slice(0, 20).forEach((match, index) => {
-        const top = tableTop + headerHeight + (index * rowHeight);
-        fillRect(page, MARGIN, top, CONTENT_WIDTH, rowHeight, index % 2 === 0 ? colors.white : colors.slate50);
-        drawLine(page, MARGIN, top + rowHeight, MARGIN + CONTENT_WIDTH, top + rowHeight, colors.slate200, 0.45);
-        drawText(page, String(index + 1), xPositions[0] + 8, top + 19, 7.6, colors.slate600, true);
-
-        const officialUrl = getOfficialUrl(match);
-        // Overview rows are intentionally compact so all 20 matches remain on one page.
-        // Long programme titles may use two lines, while the university name stays on a
-        // separate compact line inside the same cell. This prevents any text from
-        // crossing into the Location column without hiding the programme title.
-        const programmeLayout = fitTextToLines(
-          match.name,
-          widths[1] - 12,
-          6.4,
-          3.5,
-          2,
-        );
+      const availableRowsHeight = 610;
+      const overviewRows = matches.slice(0, 20).map((match, index) => {
+        const programmeLayout = fitTextToLines(match.name, widths[1] - 12, 6.4, 3.5, 2);
+        const universityLayout = match.universityName
+          ? fitTextToLines(match.universityName, widths[1] - 12, 5.5, 3.5, 1)
+          : null;
         const programmeLineHeight = Math.max(4.5, programmeLayout.size * 1.18);
-        const programmeTop = programmeLayout.lines.length > 1 ? top + 8.5 : top + 11.5;
-        programmeLayout.lines.forEach((line, lineIndex) => {
-          drawText(
-            page,
-            line,
-            xPositions[1] + 6,
-            programmeTop + (lineIndex * programmeLineHeight),
-            programmeLayout.size,
-            officialUrl ? colors.blue : colors.navy,
-            true,
-          );
-        });
-        const universityText = match.universityName || '';
-        if (universityText) {
-          const universityTop = programmeLayout.lines.length > 1 ? top + 26.2 : top + 23.2;
-          const universityLayout = fitTextToLines(
-            universityText,
-            widths[1] - 12,
-            5.5,
-            3.5,
-            1,
-          );
-          drawText(
-            page,
-            universityLayout.lines.join(' '),
-            xPositions[1] + 6,
-            universityTop,
-            universityLayout.size,
-            officialUrl ? colors.blue : colors.slate600,
-            false,
-          );
-        }
-        if (officialUrl) addLinkArea(page, xPositions[1] + 3, top + 3, widths[1] - 6, rowHeight - 6, officialUrl);
+        const universityLineHeight = universityLayout
+          ? Math.max(4.5, universityLayout.size * 1.2)
+          : 0;
+        const textHeight =
+          programmeLayout.size +
+          ((programmeLayout.lines.length - 1) * programmeLineHeight) +
+          (universityLayout
+            ? 3 + universityLayout.size +
+              ((universityLayout.lines.length - 1) * universityLineHeight)
+            : 0);
 
-        drawWrappedText(page, getLocation(match), xPositions[2] + 5, top + 12, widths[2] - 10, 6.7, colors.slate700, false, 2, 9);
-        drawText(page, `${Math.round(match.score)}%`, xPositions[3] + 7, top + 13, 8.4, getTierColor(match), true);
-        drawText(page, getTierLabel(match), xPositions[3] + 7, top + 24, 5.6, colors.slate500, false);
-        drawWrappedText(page, getTuition(match), xPositions[4] + 5, top + 13, widths[4] - 10, 6.4, colors.slate700, false, 2, 8.4);
-        const tuitionUrl = getTuitionUrl(match);
-        if (tuitionUrl) {
-          addLinkArea(page, xPositions[4] + 3, top + 3, widths[4] - 6, rowHeight - 6, tuitionUrl);
-        }
+        return {
+          match,
+          index,
+          programmeLayout,
+          universityLayout,
+          programmeLineHeight,
+          universityLineHeight,
+          rowHeight: Math.max(30.4, textHeight + 8),
+        };
       });
+      const overviewPages: typeof overviewRows[] = [];
+      let pageRows: typeof overviewRows = [];
+      let pageRowsHeight = 0;
 
-      drawWrappedText(
-        page,
-        locale === 'fr'
-          ? 'Les frais peuvent varier selon le programme et le profil. Vérifiez les montants à jour sur la page officielle de l’université.'
-          : 'Fees may vary by programme and applicant profile. Confirm current amounts on the university’s official website.',
-        MARGIN,
-        770,
-        CONTENT_WIDTH,
-        7.2,
-        colors.slate500,
-        false,
-        2,
-        9.2,
-      );
+      for (const row of overviewRows) {
+        if (
+          pageRows.length &&
+          pageRowsHeight + row.rowHeight > availableRowsHeight
+        ) {
+          overviewPages.push(pageRows);
+          pageRows = [];
+          pageRowsHeight = 0;
+        }
+        pageRows.push(row);
+        pageRowsHeight += row.rowHeight;
+      }
+      if (pageRows.length) overviewPages.push(pageRows);
+
+      overviewPages.forEach((rows, pageIndex) => {
+        const page = createPage();
+        pages.push(page);
+        const heading = locale === 'fr'
+          ? 'VUE D’ENSEMBLE DES CORRESPONDANCES'
+          : 'MATCH OVERVIEW';
+        drawText(
+          page,
+          overviewPages.length > 1
+            ? `${heading} (${pageIndex + 1}/${overviewPages.length})`
+            : heading,
+          MARGIN,
+          57,
+          18,
+          colors.navy,
+          true,
+        );
+        drawWrappedText(
+          page,
+          locale === 'fr'
+            ? 'Les noms sont repris du catalogue. Cliquez sur un nom bleu pour ouvrir la page officielle lorsqu’un lien vérifié est disponible.'
+            : 'Names are reproduced from the catalogue. Click a blue name to open its verified official page when available.',
+          MARGIN,
+          80,
+          CONTENT_WIDTH,
+          8.5,
+          colors.slate600,
+          false,
+          2,
+          11,
+        );
+
+        const xPositions = [MARGIN];
+        widths.forEach((width, index) => {
+          if (index < widths.length - 1) xPositions.push(xPositions[index] + width);
+        });
+        fillRect(page, MARGIN, tableTop, CONTENT_WIDTH, headerHeight, colors.navy);
+        const headers = ['#', locale === 'fr' ? 'Programme / Université' : 'Programme / University', locale === 'fr' ? 'Lieu' : 'Location', 'Match', locale === 'fr' ? 'Frais' : 'Tuition'];
+        headers.forEach((header, index) => drawText(page, header, xPositions[index] + 6, tableTop + 19, 7.1, colors.white, true));
+
+        let rowTop = tableTop + headerHeight;
+        rows.forEach((row) => {
+          const {
+            match,
+            index,
+            programmeLayout,
+            universityLayout,
+            programmeLineHeight,
+            universityLineHeight,
+            rowHeight,
+          } = row;
+          fillRect(page, MARGIN, rowTop, CONTENT_WIDTH, rowHeight, index % 2 === 0 ? colors.white : colors.slate50);
+          drawLine(page, MARGIN, rowTop + rowHeight, MARGIN + CONTENT_WIDTH, rowTop + rowHeight, colors.slate200, 0.45);
+          drawText(page, String(index + 1), xPositions[0] + 8, rowTop + 19, 7.6, colors.slate600, true);
+
+          const officialUrl = getOfficialUrl(match);
+          const programmeContentHeight =
+            programmeLayout.size +
+            ((programmeLayout.lines.length - 1) * programmeLineHeight);
+          const universityContentHeight = universityLayout
+            ? 3 + universityLayout.size +
+              ((universityLayout.lines.length - 1) * universityLineHeight)
+            : 0;
+          const totalTextHeight = programmeContentHeight + universityContentHeight;
+          const programmeTop =
+            rowTop + Math.max(4, (rowHeight - totalTextHeight) / 2) + programmeLayout.size;
+          programmeLayout.lines.forEach((line, lineIndex) => {
+            drawText(
+              page,
+              line,
+              xPositions[1] + 6,
+              programmeTop + (lineIndex * programmeLineHeight),
+              programmeLayout.size,
+              officialUrl ? colors.blue : colors.navy,
+              true,
+            );
+          });
+          if (universityLayout) {
+            const universityTop =
+              programmeTop +
+              (programmeLayout.lines.length * programmeLineHeight) +
+              universityLayout.size;
+            universityLayout.lines.forEach((line, lineIndex) => {
+              drawText(
+                page,
+                line,
+                xPositions[1] + 6,
+                universityTop + (lineIndex * universityLineHeight),
+                universityLayout.size,
+                officialUrl ? colors.blue : colors.slate600,
+                false,
+              );
+            });
+          }
+          if (officialUrl) {
+            addLinkArea(page, xPositions[1] + 3, rowTop + 3, widths[1] - 6, rowHeight - 6, officialUrl);
+          }
+
+          drawWrappedText(page, getLocation(match), xPositions[2] + 5, rowTop + 12, widths[2] - 10, 6.7, colors.slate700, false, 2, 9);
+          drawText(page, `${Math.round(match.score)}%`, xPositions[3] + 7, rowTop + 13, 8.4, getTierColor(match), true);
+          drawText(page, `${getTierLabel(match)}.`, xPositions[3] + 7, rowTop + 24, 5.6, colors.slate500, false);
+          drawWrappedText(page, getTuition(match), xPositions[4] + 5, rowTop + 13, widths[4] - 10, 6.4, colors.slate700, false, 2, 8.4);
+          const tuitionUrl = getTuitionUrl(match);
+          if (tuitionUrl) {
+            addLinkArea(page, xPositions[4] + 3, rowTop + 3, widths[4] - 6, rowHeight - 6, tuitionUrl);
+          }
+          rowTop += rowHeight;
+        });
+
+        drawWrappedText(
+          page,
+          locale === 'fr'
+            ? 'Les frais peuvent varier selon le programme et le profil. Vérifiez les montants à jour sur la page officielle de l’université.'
+            : 'Fees may vary by programme and applicant profile. Confirm current amounts on the university’s official website.',
+          MARGIN,
+          770,
+          CONTENT_WIDTH,
+          7.2,
+          colors.slate500,
+          false,
+          2,
+          9.2,
+        );
+      });
     }
 
     // PAGES 3-7 - 4 detailed matches per page
@@ -3455,7 +3527,7 @@ export default function App() {
           programmeLineHeight,
         );
         const universityLayout = match.universityName
-          ? fitTextToLines(match.universityName, 360, 8.6, 5, 1)
+          ? fitTextToLines(match.universityName, 360, 8.6, 5, 2)
           : null;
         const universityTop =
           top + 54 + (programmeLayout.lines.length * programmeLineHeight) + 2;
@@ -3469,7 +3541,7 @@ export default function App() {
             officialUrl,
             universityLayout.size,
             true,
-            1,
+            universityLayout.lines.length,
           );
         }
         drawText(page, getLocation(match), MARGIN + 18, Math.max(top + 103, universityTop + 14), 7.5, colors.slate500, false);
@@ -3583,6 +3655,184 @@ export default function App() {
         );
       });
     });
+
+    if (matches.length >= 1 && matches.length <= 2) {
+      const page = createPage();
+      pages.push(page);
+      drawText(
+        page,
+        locale === 'fr'
+          ? 'PISTES COMPLÉMENTAIRES À EXPLORER'
+          : 'ADDITIONAL OPTIONS TO EXPLORE',
+        MARGIN,
+        57,
+        locale === 'fr' ? 16 : 18,
+        colors.navy,
+        true,
+      );
+      drawWrappedText(
+        page,
+        locale === 'fr'
+          ? 'Ces pistes supplémentaires correspondent à votre niveau d’études, à vos domaines ou à vos préférences linguistiques. Elles sont indicatives et ne modifient pas les scores des correspondances principales. Vérifiez les informations directement auprès des universités.'
+          : 'These supplementary options align with your study level, fields of interest or language preferences. They are for exploration only and do not change the main match scores. Verify all details directly with the universities.',
+        MARGIN,
+        83,
+        CONTENT_WIDTH,
+        8.3,
+        colors.slate600,
+        false,
+        3,
+        11,
+      );
+
+      const options = secureAdditionalOptions.slice(0, 3);
+      if (!options.length) {
+        drawWrappedText(
+          page,
+          locale === 'fr'
+            ? 'Aucune autre option vérifiée n’est disponible pour le moment. Le catalogue évolue régulièrement.'
+            : 'No additional verified options are available at this time. The catalogue is updated regularly.',
+          MARGIN + 18,
+          160,
+          CONTENT_WIDTH - 36,
+          9,
+          colors.slate600,
+          false,
+          3,
+          12,
+        );
+      }
+
+      options.forEach((option, index) => {
+        const top = 145 + (index * 190);
+        const height = 172;
+        const officialUrl = getOfficialUrl(option);
+        const admissionsUrl = getAdmissionsUrl(option);
+        fillRect(page, MARGIN, top, CONTENT_WIDTH, height, colors.white);
+        strokeRect(page, MARGIN, top, CONTENT_WIDTH, height, colors.slate200, 0.75);
+        fillRect(page, MARGIN, top, 5, height, colors.blue);
+        drawText(
+          page,
+          locale === 'fr'
+            ? `OPTION COMPLÉMENTAIRE ${index + 1}`
+            : `SUPPLEMENTARY OPTION ${index + 1}`,
+          MARGIN + 18,
+          top + 25,
+          6.5,
+          colors.blue,
+          true,
+        );
+
+        const programmeLayout = fitTextToLines(option.name, 330, 11.5, 5, 3);
+        const programmeLineHeight = Math.max(6, programmeLayout.size * 1.2);
+        drawWrappedText(
+          page,
+          option.name,
+          MARGIN + 18,
+          top + 50,
+          330,
+          programmeLayout.size,
+          colors.navy,
+          true,
+          programmeLayout.lines.length,
+          programmeLineHeight,
+        );
+        const universityTop =
+          top + 50 + (programmeLayout.lines.length * programmeLineHeight) + 4;
+        const optionUniversityLayout = option.universityName
+          ? fitTextToLines(option.universityName, 330, 8, 5, 2)
+          : null;
+        if (option.universityName && optionUniversityLayout) {
+          drawLinkText(
+            page,
+            option.universityName,
+            MARGIN + 18,
+            universityTop,
+            330,
+            officialUrl,
+            optionUniversityLayout.size,
+            true,
+            optionUniversityLayout.lines.length,
+          );
+        }
+        drawWrappedText(
+          page,
+          `${getLocation(option)} · ${getAcademicFieldDisplayLabel(option.fieldArea)} · ${getPdfLanguageLabel(option.languageRequirement)}`,
+          MARGIN + 18,
+          top + 120,
+          340,
+          6.8,
+          colors.slate600,
+          false,
+          2,
+          8.5,
+        );
+
+        const actionX = MARGIN + 390;
+        drawText(
+          page,
+          locale === 'fr' ? 'ADMISSIONS OFFICIELLES' : 'OFFICIAL ADMISSIONS',
+          actionX,
+          top + 52,
+          5.2,
+          colors.slate500,
+          true,
+        );
+        if (admissionsUrl) {
+          drawLinkText(
+            page,
+            locale === 'fr' ? 'Postuler ici' : 'Apply here',
+            actionX,
+            top + 65,
+            115,
+            admissionsUrl,
+            7,
+            true,
+            2,
+          );
+        } else {
+          drawWrappedText(
+            page,
+            locale === 'fr'
+              ? 'Consultez le site officiel de l’université.'
+              : 'Check the university’s official website.',
+            actionX,
+            top + 65,
+            115,
+            5.5,
+            colors.slate600,
+            false,
+            3,
+            7,
+          );
+        }
+        const tuitionUrl = getTuitionUrl(option);
+        drawText(
+          page,
+          locale === 'fr' ? 'FRAIS' : 'TUITION',
+          actionX,
+          top + 105,
+          5.8,
+          colors.slate500,
+          true,
+        );
+        drawWrappedText(
+          page,
+          getTuition(option),
+          actionX,
+          top + 117,
+          115,
+          6,
+          colors.slate700,
+          false,
+          3,
+          7.5,
+        );
+        if (tuitionUrl) {
+          addLinkArea(page, actionX, top + 110, 115, 48, tuitionUrl);
+        }
+      });
+    }
 
     // FINAL PAGE - next steps
     {
@@ -3787,6 +4037,7 @@ export default function App() {
     setMatchError('');
     setIsUnlocked(false);
     setSecureMatches(null);
+    setSecureAdditionalOptions([]);
     setSecureCheckoutRef('');
     setSecureVerifiedOfficialLinkCount(null);
     setAdminTestReportReferenceCode('');
@@ -3835,6 +4086,11 @@ export default function App() {
       }
 
       setSecureMatches(data.matches as MatchResult[]);
+      setSecureAdditionalOptions(
+        Array.isArray(data.additionalOptions)
+          ? data.additionalOptions as MatchResult[]
+          : [],
+      );
       setAdminTestReportReferenceCode(
         data?.access === 'admin' ? createAdminTestReportReferenceCode() : '',
       );

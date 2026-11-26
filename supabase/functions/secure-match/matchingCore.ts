@@ -252,7 +252,7 @@ export const getOfficialUniversityDisplayName = (
 ) => {
   if (!universityName) return undefined;
 
-  return universityName.trim();
+  return universityName.trim() ? universityName : undefined;
 };
 
 export const normalizeUniversityLookupKey = (value: string) =>

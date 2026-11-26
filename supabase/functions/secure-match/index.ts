@@ -618,11 +618,14 @@ const prepareRowForPreferredLanguages = (
 
 const fetchUniversityPool = async (
   profile: SecureMatchProfile,
+  applyAcademicFilter = true,
 ): Promise<UniversityRecord[]> => {
-  const academicFilter = buildAcademicOrFilter(
-    profile.desiredFields,
-    profile.fieldOfInterest,
-  );
+  const academicFilter = applyAcademicFilter
+    ? buildAcademicOrFilter(
+        profile.desiredFields,
+        profile.fieldOfInterest,
+      )
+    : null;
 
   let query = supabaseAdmin
     .from('catalogue_programmes')
@@ -750,6 +753,57 @@ const generateMatches = async (profile: SecureMatchProfile) => {
   });
 };
 
+const generateAdditionalOptions = async (
+  profile: SecureMatchProfile,
+  mainMatches: MatchResult[],
+) => {
+  if (mainMatches.length < 1 || mainMatches.length > 2) {
+    return [];
+  }
+
+  const universityPool = await fetchUniversityPool(profile, false);
+  const candidates = computeMatches({
+    universityPool,
+    targetLevel: profile.targetLevel,
+    desiredFields: profile.desiredFields,
+    fieldOfInterest: profile.fieldOfInterest,
+    rawGrade: profile.rawGrade,
+    effectiveGradeScale: profile.gradeScale,
+    studentLanguage: profile.studentLanguage,
+    locale: profile.locale,
+  });
+  const mainKeys = new Set(
+    mainMatches.map((match) => [
+      normalizeUniversityLookupKey(match.universityName ?? match.universityWebsite ?? ''),
+      normalizeUniversityLookupKey(match.name),
+      match.country,
+    ].join('|')),
+  );
+  const optionKeys = new Set<string>();
+
+  return candidates.filter((candidate) => {
+    if (
+      candidate.recommendationType === 'broader' &&
+      profile.preferredLanguages.includes('Any')
+    ) {
+      return false;
+    }
+
+    const key = [
+      normalizeUniversityLookupKey(candidate.universityName ?? candidate.universityWebsite ?? ''),
+      normalizeUniversityLookupKey(candidate.name),
+      candidate.country,
+    ].join('|');
+
+    if (mainKeys.has(key) || optionKeys.has(key)) {
+      return false;
+    }
+
+    optionKeys.add(key);
+    return true;
+  }).slice(0, 3);
+};
+
 const redactMatch = (match: MatchResult): MatchResult => ({
   id: match.id,
   name: '',
@@ -855,10 +909,12 @@ Deno.serve(async (req) => {
       ).length;
 
       if (isAdmin) {
+        const additionalOptions = await generateAdditionalOptions(profile, matches);
         return jsonResponse(req, 200, {
           ok: true,
           access: 'admin',
           matches,
+          additionalOptions,
           totalMatches: matches.length,
           verifiedOfficialLinkCount,
         });
@@ -878,11 +934,13 @@ Deno.serve(async (req) => {
 
     if (isAdmin) {
       const matches = await generateMatches(profile);
+      const additionalOptions = await generateAdditionalOptions(profile, matches);
       return jsonResponse(req, 200, {
         ok: true,
         paid: false,
         access: 'admin',
         matches,
+        additionalOptions,
         totalMatches: matches.length,
         verifiedOfficialLinkCount: matches.filter((match) =>
           Boolean(getResolvedOfficialUrl(match))
@@ -903,12 +961,14 @@ Deno.serve(async (req) => {
     }
 
     const matches = await generateMatches(profile);
+    const additionalOptions = await generateAdditionalOptions(profile, matches);
 
     return jsonResponse(req, 200, {
       ok: true,
       paid: true,
       access: 'paid',
       matches,
+      additionalOptions,
       totalMatches: matches.length,
       verifiedOfficialLinkCount: matches.filter((match) =>
         Boolean(getResolvedOfficialUrl(match))

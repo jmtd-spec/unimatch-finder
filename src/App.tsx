@@ -2932,6 +2932,22 @@ export default function App() {
       return clipped.length > 0 ? clipped : [locale === 'fr' ? 'Non publié' : 'Not published'];
     };
 
+    const fitTextToLines = (
+      value: unknown,
+      maxWidth: number,
+      preferredSize: number,
+      minSize: number,
+      maxLines: number,
+    ) => {
+      for (let size = preferredSize; size >= minSize; size -= 0.25) {
+        const lines = wrapText(value, maxWidth, size, 99);
+        if (lines.length <= maxLines) return { lines, size };
+      }
+
+      const size = minSize;
+      return { lines: wrapText(value, maxWidth, size, 99), size };
+    };
+
     const createPage = (): PdfPage => ({ commands: [], links: [] });
     const pages: PdfPage[] = [];
 
@@ -3009,18 +3025,34 @@ export default function App() {
     const getLocation = (match: MatchResult) => match.city && match.city !== 'Location not published'
       ? `${match.city}, ${match.country}`
       : match.country;
+    const hasPublishedTuitionAmount = (value: string) =>
+      !/not published|non publié/i.test(value) &&
+      /(?:€|£|\$|\b(?:EUR|GBP|USD|CAD|CHF)\b)\s*[\d,.]+|[\d,.]+\s*(?:€|£|\$|\b(?:EUR|GBP|USD|CAD|CHF)\b)/i.test(value);
     const getTuition = (match: MatchResult) => {
       const tuition = normalisePdfText(match.tuition);
-      if (tuition && getTuitionValue(tuition) != null) return tuition;
+      if (tuition && hasPublishedTuitionAmount(tuition)) return tuition;
       const details = normalisePdfText(match.tuitionDetails);
       if (details) return details;
-      if (normalizeApplicationUrl(match.tuitionLink ?? match.universityWebsite)) {
+      if (
+        normalizeApplicationUrl(match.tuitionLink) ||
+        normalizeApplicationUrl(match.universityWebsite)
+      ) {
         return locale === 'fr'
           ? 'Consulter la page officielle des frais'
           : 'See official university fee information';
       }
-      return locale === 'fr' ? 'Non publié' : 'Not published';
+      return locale === 'fr'
+        ? 'Vérifiez les frais auprès de l’université.'
+        : 'Check current fees with the university.';
     };
+    const getAdmissionsUrl = (match: MatchResult) =>
+      normalizeApplicationUrl(match.admissionsLink) ??
+      normalizeApplicationUrl(match.applicationLink) ??
+      normalizeApplicationUrl(getOfficialUrl(match)) ??
+      normalizeApplicationUrl(match.universityWebsite);
+    const getTuitionUrl = (match: MatchResult) =>
+      normalizeApplicationUrl(match.tuitionLink) ??
+      normalizeApplicationUrl(match.universityWebsite);
     const getIntake = (match: MatchResult) => {
       const value = normalisePdfText(match.deadline);
       if (!value || /not published/i.test(value)) return locale === 'fr' ? 'À vérifier sur la page officielle' : 'Check official programme page';
@@ -3074,19 +3106,19 @@ export default function App() {
       const desiredFieldsSummary = desiredFieldLabel || primaryFieldLabel;
       const fieldAlignment = match.recommendationType === 'exact'
         ? locale === 'fr'
-          ? `Son orientation en ${matchFieldLabel} correspond directement à votre domaine principal (${primaryFieldLabel}) et à vos spécialités souhaitées (${desiredFieldsSummary}).`
-          : `Its ${matchFieldLabel} focus directly matches your primary field (${primaryFieldLabel}) and desired specialisations (${desiredFieldsSummary}).`
+          ? `Sur le plan académique, son orientation en ${matchFieldLabel} correspond directement à votre domaine principal (${primaryFieldLabel}) et à vos spécialités souhaitées (${desiredFieldsSummary}).`
+          : `Academically, its focus on ${matchFieldLabel} directly matches your primary field (${primaryFieldLabel}) and desired specialisations (${desiredFieldsSummary}).`
         : match.recommendationType === 'related'
           ? locale === 'fr'
-            ? `Son orientation en ${matchFieldLabel} est liée à votre domaine principal (${primaryFieldLabel}) et à vos spécialités souhaitées (${desiredFieldsSummary}).`
-            : `Its ${matchFieldLabel} focus is closely related to your primary field (${primaryFieldLabel}) and desired specialisations (${desiredFieldsSummary}).`
+            ? `Sur le plan académique, son orientation en ${matchFieldLabel} est étroitement liée à votre domaine principal (${primaryFieldLabel}) et à vos spécialités souhaitées (${desiredFieldsSummary}).`
+            : `Academically, its focus on ${matchFieldLabel} is closely related to your primary field (${primaryFieldLabel}) and desired specialisations (${desiredFieldsSummary}).`
           : locale === 'fr'
-            ? `Son offre plus large en ${matchFieldLabel} s’inscrit dans la continuité de votre domaine principal (${primaryFieldLabel}) et de vos spécialités souhaitées (${desiredFieldsSummary}).`
-            : `Its broader ${matchFieldLabel} offering connects with your primary field (${primaryFieldLabel}) and desired specialisations (${desiredFieldsSummary}).`;
+            ? `Sur le plan académique, son offre plus large en ${matchFieldLabel} s’inscrit dans la continuité de votre domaine principal (${primaryFieldLabel}) et de vos spécialités souhaitées (${desiredFieldsSummary}).`
+            : `Academically, its broader offering in ${matchFieldLabel} connects with your primary field (${primaryFieldLabel}) and desired specialisations (${desiredFieldsSummary}).`;
 
       return locale === 'fr'
-        ? `${candidateLabel}, votre ${qualificationLabel} obtenu en ${qualificationCountryLabel} ainsi que vos résultats (${safeAcademicResult}) ont été pris en compte pour évaluer votre adéquation au niveau ${targetLevelLabel}. ${fieldAlignment} Le score de ${Math.round(match.score)} % mesure l’adéquation de votre profil ; il ne prédit pas une admission.`
-        : `${candidateLabel}, your ${qualificationLabel} from ${qualificationCountryLabel} and academic results (${safeAcademicResult}) were considered when assessing your fit for ${targetLevelLabel} study. ${fieldAlignment} The ${Math.round(match.score)}% score reflects profile fit; it is not a prediction of admission.`;
+        ? `${candidateLabel}, votre parcours comprend un diplôme de type ${qualificationLabel}, obtenu en ${qualificationCountryLabel}, ainsi que des résultats académiques de ${safeAcademicResult}. Ces éléments ont servi à évaluer votre adéquation au niveau ${targetLevelLabel}. ${fieldAlignment} Le score de ${Math.round(match.score)} % reflète l’adéquation de votre profil ; il ne prédit pas une admission.`
+        : `${candidateLabel}, your academic profile includes your ${qualificationLabel} from ${qualificationCountryLabel}, with results of ${safeAcademicResult}. These details were considered when assessing your fit for ${targetLevelLabel} study. ${fieldAlignment} The ${Math.round(match.score)}% score reflects your profile fit; it does not predict admission.`;
     };
 
     const loadQrJpeg = async (): Promise<QrJpeg | null> => {
@@ -3287,26 +3319,45 @@ export default function App() {
         // Long programme titles may use two lines, while the university name stays on a
         // separate compact line inside the same cell. This prevents any text from
         // crossing into the Location column without hiding the programme title.
-        const programmeSize = 6.4;
-        const programmeLineHeight = 7.6;
-        const programmeLines = wrapText(match.name, Math.min(widths[1] - 12, 168), programmeSize, 2);
-        const programmeTop = programmeLines.length > 1 ? top + 8.5 : top + 11.5;
-        programmeLines.forEach((line, lineIndex) => {
+        const programmeLayout = fitTextToLines(
+          match.name,
+          widths[1] - 12,
+          6.4,
+          3.5,
+          2,
+        );
+        const programmeLineHeight = Math.max(4.5, programmeLayout.size * 1.18);
+        const programmeTop = programmeLayout.lines.length > 1 ? top + 8.5 : top + 11.5;
+        programmeLayout.lines.forEach((line, lineIndex) => {
           drawText(
             page,
             line,
             xPositions[1] + 6,
             programmeTop + (lineIndex * programmeLineHeight),
-            programmeSize,
+            programmeLayout.size,
             officialUrl ? colors.blue : colors.navy,
             true,
           );
         });
         const universityText = match.universityName || '';
         if (universityText) {
-          const universityTop = programmeLines.length > 1 ? top + 26.2 : top + 23.2;
-          const universityLines = wrapText(universityText, widths[1] - 12, 5.5, 1);
-          drawText(page, universityLines[0], xPositions[1] + 6, universityTop, 5.5, officialUrl ? colors.blue : colors.slate600, false);
+          const universityTop = programmeLayout.lines.length > 1 ? top + 26.2 : top + 23.2;
+          const universityLayout = fitTextToLines(
+            universityText,
+            widths[1] - 12,
+            5.5,
+            3.5,
+            1,
+          );
+          drawText(
+            page,
+            universityLayout.lines.join(' '),
+            xPositions[1] + 6,
+            universityTop,
+            universityLayout.size,
+            officialUrl ? colors.blue : colors.slate600,
+            false,
+          );
         }
         if (officialUrl) addLinkArea(page, xPositions[1] + 3, top + 3, widths[1] - 6, rowHeight - 6, officialUrl);
 
@@ -3314,13 +3365,17 @@ export default function App() {
         drawText(page, `${Math.round(match.score)}%`, xPositions[3] + 7, top + 13, 8.4, getTierColor(match), true);
         drawText(page, getTierLabel(match), xPositions[3] + 7, top + 24, 5.6, colors.slate500, false);
         drawWrappedText(page, getTuition(match), xPositions[4] + 5, top + 13, widths[4] - 10, 6.4, colors.slate700, false, 2, 8.4);
+        const tuitionUrl = getTuitionUrl(match);
+        if (tuitionUrl) {
+          addLinkArea(page, xPositions[4] + 3, top + 3, widths[4] - 6, rowHeight - 6, tuitionUrl);
+        }
       });
 
       drawWrappedText(
         page,
         locale === 'fr'
-          ? '« Non publié » signifie que l’information n’est pas actuellement disponible dans notre catalogue vérifié. Utilisez le lien officiel pour vérifier les frais et conditions les plus récents.'
-          : '“Not published” means the information is not currently available in our verified catalogue. Use the official link to check the latest fees and requirements.',
+          ? 'Les frais peuvent varier selon le programme et le profil. Vérifiez les montants à jour sur la page officielle de l’université.'
+          : 'Fees may vary by programme and applicant profile. Confirm current amounts on the university’s official website.',
         MARGIN,
         770,
         CONTENT_WIDTH,
@@ -3366,18 +3421,12 @@ export default function App() {
         const tierColor = getTierColor(match);
         const soft = getTierSoft(match);
         const officialUrl = getOfficialUrl(match);
-        const applicationUrl =
-          normalizeApplicationUrl(match.admissionsLink) ??
-          normalizeApplicationUrl(match.applicationLink) ??
-          normalizeApplicationUrl(officialUrl) ??
-          normalizeApplicationUrl(match.universityWebsite);
+        const applicationUrl = getAdmissionsUrl(match);
         const tuitionPageUrl = normalizeApplicationUrl(match.tuitionLink);
-        const tuitionUrl =
-          tuitionPageUrl ??
-          normalizeApplicationUrl(match.universityWebsite);
+        const tuitionUrl = getTuitionUrl(match);
         const tuitionDetails = normalisePdfText(match.tuitionDetails);
         const hasPublishedTuition =
-          getTuitionValue(match.tuition) != null ||
+          hasPublishedTuitionAmount(match.tuition) ||
           Boolean(tuitionDetails);
         fillRect(page, MARGIN, top, CONTENT_WIDTH, height, colors.white);
         strokeRect(page, MARGIN, top, CONTENT_WIDTH, height, colors.slate200, 0.75);
@@ -3391,16 +3440,44 @@ export default function App() {
         // with the official-link / tuition panel on the right. The width is intentionally
         // conservative because the lightweight PDF width estimator is narrower than
         // Helvetica-Bold for some strings.
-        drawWrappedText(page, match.name, MARGIN + 18, top + 54, 300, 12.2, colors.navy, true, 2, 14.8);
-        if (match.universityName) {
-          drawLinkText(page, match.universityName, MARGIN + 18, top + 83, 360, officialUrl, 8.6, true, 1);
+        const programmeLayout = fitTextToLines(match.name, 300, 12.2, 3.5, 2);
+        const programmeLineHeight = Math.max(9, programmeLayout.size * 1.22);
+        drawWrappedText(
+          page,
+          match.name,
+          MARGIN + 18,
+          top + 54,
+          300,
+          programmeLayout.size,
+          colors.navy,
+          true,
+          programmeLayout.lines.length,
+          programmeLineHeight,
+        );
+        const universityLayout = match.universityName
+          ? fitTextToLines(match.universityName, 360, 8.6, 5, 1)
+          : null;
+        const universityTop =
+          top + 54 + (programmeLayout.lines.length * programmeLineHeight) + 2;
+        if (match.universityName && universityLayout) {
+          drawLinkText(
+            page,
+            match.universityName,
+            MARGIN + 18,
+            universityTop,
+            360,
+            officialUrl,
+            universityLayout.size,
+            true,
+            1,
+          );
         }
-        drawText(page, getLocation(match), MARGIN + 18, top + 103, 7.5, colors.slate500, false);
+        drawText(page, getLocation(match), MARGIN + 18, Math.max(top + 103, universityTop + 14), 7.5, colors.slate500, false);
 
         const metaX = MARGIN + 385;
         drawText(
           page,
-          locale === 'fr' ? 'PROCÉDURE D’ADMISSION' : 'HOW TO APPLY',
+          locale === 'fr' ? 'ADMISSIONS OFFICIELLES' : 'OFFICIAL ADMISSIONS',
           metaX,
           top + 54,
           5.2,
@@ -3410,7 +3487,7 @@ export default function App() {
         if (applicationUrl) {
           drawLinkText(
             page,
-            locale === 'fr' ? 'Voir la procédure officielle' : 'View official procedure',
+            locale === 'fr' ? 'Postuler ici' : 'Apply here',
             metaX,
             top + 62,
             115,
@@ -3423,8 +3500,8 @@ export default function App() {
           drawWrappedText(
             page,
             locale === 'fr'
-              ? 'Consulter le site officiel de l’université'
-              : 'See the official university website',
+              ? 'Vérifiez la procédure sur le site officiel de l’université.'
+              : 'Check the university’s official website for application details.',
             metaX,
             top + 62,
             115,
@@ -3436,7 +3513,7 @@ export default function App() {
           );
         }
         drawText(page, locale === 'fr' ? 'FRAIS' : 'TUITION', metaX, top + 82, 5.8, colors.slate500, true);
-        if (tuitionUrl && getTuitionValue(match.tuition) == null && !tuitionDetails) {
+        if (tuitionUrl && !hasPublishedTuitionAmount(match.tuition) && !tuitionDetails) {
           drawLinkText(
             page,
             getTuition(match),

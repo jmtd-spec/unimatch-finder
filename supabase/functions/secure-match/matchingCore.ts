@@ -252,22 +252,7 @@ export const getOfficialUniversityDisplayName = (
 ) => {
   if (!universityName) return undefined;
 
-  const trimmed = universityName.trim();
-
-  // Official Bulgarian university naming.
-  // Remove the erroneous source suffix "(AU)" for this institution only.
-  if (
-    trimmed ===
-      '"St. Cyril and St. Methodius" University of Veliko Tarnovo (AU)' ||
-    trimmed ===
-      'St. Cyril and St. Methodius University of Veliko Tarnovo (AU)' ||
-    trimmed ===
-      'St. Cyril and St. Methodius University of Veliko Turnovo (AU)'
-  ) {
-    return 'St. Cyril and St. Methodius University of Veliko Tarnovo';
-  }
-
-  return trimmed;
+  return universityName.trim();
 };
 
 export const normalizeUniversityLookupKey = (value: string) =>

@@ -492,8 +492,10 @@ jobs:
           grep -q "www.universitymatch.eu" src/pages/Terms.tsx
           grep -q "studygo.europe@gmail.com" src/pages/Contact.tsx
           grep -q "Automated matching" src/App.tsx
-          grep -q "Payer 99 € et débloquer" src/App.tsx
-          grep -q "Pay €99 and unlock" src/App.tsx
+          grep -q "Flash launch discount: 37 EUR instead of 99 EUR" src/App.tsx
+          grep -q "Réduction flash : 37 € au lieu de 99 €" src/App.tsx
+          grep -q "— 37 €" src/App.tsx
+          grep -q "— €37" src/App.tsx
           grep -q "admin: '/admin'" src/App.tsx
           grep -q "Politique de confidentialité" src/App.tsx
 

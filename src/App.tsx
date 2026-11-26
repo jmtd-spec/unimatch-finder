@@ -249,7 +249,8 @@ type StoredPaidReport = {
   verifiedAt?: string;
 };
 
-const STRIPE_LINK = 'https://buy.stripe.com/3cI6oH9wA7YCb8E2o08N201';
+const STRIPE_LINK = import.meta.env.VITE_STRIPE_PAYMENT_LINK ||
+  'https://buy.stripe.com/9B628reQUba03Gc3s48N202';
 
 // Human-friendly report reference derived from the server-issued checkout
 // reference. Nothing new is stored in Supabase: this is only an identifier
@@ -332,7 +333,8 @@ const translations = {
     calculate: 'Find My University Matches',
     results: 'Match results',
     resultsTitle: 'Your European University Matches',
-    unlock: 'Unlock Full Details & PDF Report (€99)',
+    unlock: 'Unlock Full Details & PDF Report (€37)',
+    flashDiscount: 'Flash launch discount: 37 EUR instead of 99 EUR — locked-in rate.',
     pdf: 'Download PDF Report',
     easy: 'Easy match',
     moderate: 'Moderate match',
@@ -390,7 +392,8 @@ const translations = {
     calculate: 'Trouver mes universités',
     results: 'Résultats',
     resultsTitle: 'Vos correspondances universitaires européennes',
-    unlock: 'Débloquer les détails complets & rapport PDF (€99)',
+    unlock: 'Débloquer les détails complets & rapport PDF (37 €)',
+    flashDiscount: 'Réduction flash : 37 € au lieu de 99 € — tarif bloqué.',
     pdf: 'Télécharger le rapport PDF',
     easy: 'Très probable',
     moderate: 'Modéré',
@@ -4596,10 +4599,8 @@ export default function App() {
                     : t.calculate}
                   <ArrowRight className="h-4 w-4" />
                 </button>
-                <p className="mt-2 text-[10px] text-slate-500">
-                  {locale === 'fr'
-                    ? 'Paiement Stripe sécurisé de 99 € après vos résultats.'
-                    : 'Secure €99 Stripe checkout after your matches.'}
+                <p className="mx-auto mt-3 w-fit max-w-full rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold leading-4 text-emerald-900">
+                  {t.flashDiscount}
                 </p>
               </div>
             </form>
@@ -4659,9 +4660,15 @@ export default function App() {
                       <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-300">
                         {locale === 'fr' ? 'Rapport complet' : 'Full report'}
                       </div>
-                      <div className="mt-1 text-3xl font-black text-white">€99</div>
+                      <div className="mt-1 flex items-center justify-center gap-2">
+                        <span className="text-sm font-bold text-slate-300 line-through">€99</span>
+                        <span className="text-3xl font-black text-white">€37</span>
+                      </div>
                       <div className="text-xs text-slate-300">
                         {locale === 'fr' ? 'paiement unique' : 'one-time payment'}
+                      </div>
+                      <div className="mt-2 max-w-56 text-xs font-semibold text-emerald-200">
+                        {t.flashDiscount}
                       </div>
                     </div>
                   ) : null}
@@ -4839,10 +4846,12 @@ export default function App() {
 
                 <div className="flex min-w-[300px] flex-col justify-center bg-emerald-50 p-5 sm:p-7">
                   <div className="text-center">
-                    <span className="text-4xl font-black tracking-tight text-[#071c2f]">€99</span>
+                    <span className="mr-2 text-lg font-bold text-slate-400 line-through">€99</span>
+                    <span className="text-4xl font-black tracking-tight text-[#071c2f]">€37</span>
                     <div className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
                       {locale === 'fr' ? 'Paiement unique' : 'One-time payment'}
                     </div>
+                    <p className="mt-2 text-sm font-bold text-emerald-800">{t.flashDiscount}</p>
                   </div>
 
                   <div className="mt-5 rounded-xl border border-emerald-200 bg-white p-3 text-xs leading-5 text-slate-700">
@@ -4894,8 +4903,8 @@ export default function App() {
 
                         <p className="mt-1 text-sm font-medium leading-6 text-slate-700">
                           {locale === 'fr'
-                            ? `Je comprends que mon rapport contient ${matches.length} correspondances, dont ${verifiedOfficialLinkCount} avec un lien vers la page du programme ou le site de l’établissement actuellement disponible, et j’accepte de poursuivre le paiement de 99 €.`
-                            : `I understand that my report contains ${matches.length} matches, including ${verifiedOfficialLinkCount} with a programme page or institution website link currently available, and I agree to continue with the €99 payment.`}
+                            ? `Je comprends que mon rapport contient ${matches.length} correspondances, dont ${verifiedOfficialLinkCount} avec un lien vers la page du programme ou le site de l’établissement actuellement disponible, et j’accepte de poursuivre le paiement de 37 €.`
+                            : `I understand that my report contains ${matches.length} matches, including ${verifiedOfficialLinkCount} with a programme page or institution website link currently available, and I agree to continue with the €37 payment.`}
                         </p>
                       </div>
                     </div>
@@ -4939,8 +4948,8 @@ export default function App() {
                     >
                       <Lock className="h-5 w-5 text-emerald-300" />
                       {locale === 'fr'
-                        ? `Débloquer mes ${matches.length} universités — 99 €`
-                        : `Unlock My ${matches.length} Matches — €99`}
+                        ? `Débloquer mes ${matches.length} universités — 37 €`
+                        : `Unlock My ${matches.length} Matches — €37`}
                     </button>
 
                     {!paymentDisclosureAccepted ? (

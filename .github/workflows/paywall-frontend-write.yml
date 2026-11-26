@@ -72,7 +72,8 @@ jobs:
           grep -q "mode: 'full'" src/App.tsx
           grep -q "const reportRef = secureCheckoutRef" src/App.tsx
           grep -q "client_reference_id" src/App.tsx
-          grep -q "EXPECTED_STRIPE_PRICE_ID = 'price_1U575DI8xZcYEZAo3SoVKkBd'" supabase/functions/secure-match/index.ts
+          grep -q "Deno.env.get('STRIPE_PRICE_ID')" supabase/functions/secure-match/index.ts
+          grep -q "Deno.env.get('STRIPE_AMOUNT_TOTAL')" supabase/functions/secure-match/index.ts
           grep -q "unimatch-paywall-v1:" supabase/functions/secure-match/index.ts
 
       - name: Install frontend dependencies

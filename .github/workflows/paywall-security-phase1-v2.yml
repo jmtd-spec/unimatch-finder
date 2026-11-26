@@ -76,7 +76,8 @@ jobs:
           required = [
               'SUPABASE_SERVICE_ROLE_KEY',
               'PAYWALL_SIGNING_SECRET',
-              "EXPECTED_STRIPE_PRICE_ID = 'price_1U575DI8xZcYEZAo3SoVKkBd'",
+              "Deno.env.get('STRIPE_PRICE_ID')",
+              "Deno.env.get('STRIPE_AMOUNT_TOTAL')",
               "session.payment_status !== 'paid'",
               'session.client_reference_id !== checkoutRef',
               "mode === 'preview'",

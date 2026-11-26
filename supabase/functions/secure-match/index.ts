@@ -23,8 +23,8 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '
 const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
 const PAYWALL_SIGNING_SECRET = `unimatch-paywall-v1:${SUPABASE_SERVICE_ROLE_KEY}`;
 
-const EXPECTED_STRIPE_PRICE_ID = 'price_1U575DI8xZcYEZAo3SoVKkBd';
-const EXPECTED_AMOUNT_TOTAL = 9900;
+const EXPECTED_STRIPE_PRICE_ID = Deno.env.get('STRIPE_PRICE_ID') ?? '';
+const EXPECTED_AMOUNT_TOTAL = Number(Deno.env.get('STRIPE_AMOUNT_TOTAL'));
 const EXPECTED_CURRENCY = 'eur';
 
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
@@ -33,6 +33,10 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
 
 if (!STRIPE_SECRET_KEY) {
   throw new Error('STRIPE_SECRET_KEY is not configured.');
+}
+
+if (!EXPECTED_STRIPE_PRICE_ID || !Number.isSafeInteger(EXPECTED_AMOUNT_TOTAL) || EXPECTED_AMOUNT_TOTAL <= 0) {
+  throw new Error('Stripe price configuration is missing or invalid.');
 }
 
 

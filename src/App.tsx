@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Award, BookOpen, CalendarDays, Check, ChevronDown, Copy, Download, ExternalLink, Globe, GraduationCap, Lock, MapPin, Search, SlidersHorizontal, UserRound } from 'lucide-react';
 import { supabase } from './lib/supabaseClient';
+import { detectVisitorCountry, fetchEuroRates, formatLocalPrice, getCurrencyForCountry } from './lib/localCurrency';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
 import Contact from './pages/Contact';
@@ -357,8 +358,9 @@ const translations = {
     calculate: 'Find My University Matches',
     results: 'Match results',
     resultsTitle: 'Your University Matches',
-    unlock: 'Unlock Full Details & PDF Report (€37)',
-    flashDiscount: 'Flash launch discount: 37 EUR instead of 99 EUR — locked-in rate.',
+    unlock: 'Unlock Full Details & PDF Report ({price})',
+    flashDiscount: 'Flash launch discount: {price} instead of 99 € — locked-in rate.',
+    localCurrencyNote: 'Local conversion is indicative; final billing is processed in EUR via Stripe.',
     pdf: 'Download PDF Report',
     easy: 'Easy match',
     moderate: 'Moderate match',
@@ -416,8 +418,9 @@ const translations = {
     calculate: 'Trouver mes universités',
     results: 'Résultats',
     resultsTitle: 'Vos correspondances universitaires',
-    unlock: 'Débloquer les détails complets & rapport PDF (37 €)',
-    flashDiscount: 'Réduction flash : 37 € au lieu de 99 € — tarif bloqué.',
+    unlock: 'Débloquer les détails complets & rapport PDF ({price})',
+    flashDiscount: 'Réduction flash : {price} au lieu de 99 € — tarif bloqué.',
+    localCurrencyNote: 'La conversion locale est indicative ; le paiement final est traité en EUR via Stripe.',
     pdf: 'Télécharger le rapport PDF',
     easy: 'Très probable',
     moderate: 'Modéré',
@@ -1771,6 +1774,8 @@ export default function App() {
   const [isIosDevice, setIsIosDevice] = useState(false);
   const [studentName, setStudentName] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('');
+  const [visitorCountryCode, setVisitorCountryCode] = useState<string | null>(null);
+  const [euroRates, setEuroRates] = useState<Record<string, number> | null>(null);
   const [studyDestinations, setStudyDestinations] = useState<StudyDestination[]>([]);
   const [targetLevel, setTargetLevel] = useState<DegreeLevel>('undergraduate');
   const [selectedQualType, setSelectedQualType] = useState('');
@@ -1807,6 +1812,31 @@ export default function App() {
   const [universityPool] = useState<UniversityRecord[]>(getLocalFallbackPool());
 
   const t = translations[locale];
+  const localCurrency = getCurrencyForCountry(selectedCountry || visitorCountryCode);
+  const localRate = localCurrency ? euroRates?.[localCurrency] : undefined;
+  const localPriceLabel = `37 €${localCurrency && localRate
+    ? ` (≈ ${formatLocalPrice(37, localCurrency, localRate, locale)})`
+    : ''}`;
+  const flashDiscountLabel = t.flashDiscount.replace('{price}', localPriceLabel);
+  const hasLocalConversion = Boolean(localCurrency && localRate);
+
+  useEffect(() => {
+    let active = true;
+    void detectVisitorCountry().then((countryCode) => {
+      if (active) setVisitorCountryCode(countryCode);
+    });
+    void fetchEuroRates()
+      .then((rates) => {
+        if (active) setEuroRates(rates);
+      })
+      .catch((error: unknown) => {
+        console.warn('[local-currency] Unable to load EUR exchange rates.', error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const navigatorWithStandalone = window.navigator as Navigator & {
@@ -4962,8 +4992,13 @@ export default function App() {
                   <ArrowRight className="h-4 w-4" />
                 </button>
                 <p className="mx-auto mt-3 w-fit max-w-full rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold leading-4 text-emerald-900">
-                  {t.flashDiscount}
+                  {flashDiscountLabel}
                 </p>
+                {hasLocalConversion && (
+                  <p className="mx-auto mt-1 max-w-2xl text-[11px] leading-4 text-slate-500">
+                    {t.localCurrencyNote}
+                  </p>
+                )}
               </div>
             </form>
               </div>
@@ -5025,14 +5060,19 @@ export default function App() {
                       </div>
                       <div className="mt-1 flex items-center justify-center gap-2">
                         <span className="text-sm font-bold text-slate-300 line-through">€99</span>
-                        <span className="text-3xl font-black text-white">€37</span>
+                        <span className="text-xl font-black text-white">{localPriceLabel}</span>
                       </div>
                       <div className="text-xs text-slate-300">
                         {locale === 'fr' ? 'paiement unique' : 'one-time payment'}
                       </div>
                       <div className="mt-2 max-w-56 text-xs font-semibold text-emerald-200">
-                        {t.flashDiscount}
+                        {flashDiscountLabel}
                       </div>
+                      {hasLocalConversion && (
+                        <div className="mt-1 max-w-56 text-[10px] leading-4 text-slate-300">
+                          {t.localCurrencyNote}
+                        </div>
+                      )}
                     </div>
                   ) : null}
                 </div>
@@ -5210,11 +5250,14 @@ export default function App() {
                 <div className="flex min-w-[300px] flex-col justify-center bg-emerald-50 p-5 sm:p-7">
                   <div className="text-center">
                     <span className="mr-2 text-lg font-bold text-slate-400 line-through">€99</span>
-                    <span className="text-4xl font-black tracking-tight text-[#071c2f]">€37</span>
+                    <span className="text-2xl font-black tracking-tight text-[#071c2f]">{localPriceLabel}</span>
                     <div className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
                       {locale === 'fr' ? 'Paiement unique' : 'One-time payment'}
                     </div>
-                    <p className="mt-2 text-sm font-bold text-emerald-800">{t.flashDiscount}</p>
+                    <p className="mt-2 text-sm font-bold text-emerald-800">{flashDiscountLabel}</p>
+                    {hasLocalConversion && (
+                      <p className="mt-1 text-[11px] leading-4 text-slate-500">{t.localCurrencyNote}</p>
+                    )}
                   </div>
 
                   <div className="mt-5 rounded-xl border border-emerald-200 bg-white p-3 text-xs leading-5 text-slate-700">
@@ -5266,8 +5309,8 @@ export default function App() {
 
                         <p className="mt-1 text-sm font-medium leading-6 text-slate-700">
                           {locale === 'fr'
-                            ? `Je comprends que mon rapport contient ${matches.length} correspondances, dont ${verifiedOfficialLinkCount} avec un lien vers la page du programme ou le site de l’établissement actuellement disponible, et j’accepte de poursuivre le paiement de 37 €.`
-                            : `I understand that my report contains ${matches.length} matches, including ${verifiedOfficialLinkCount} with a programme page or institution website link currently available, and I agree to continue with the €37 payment.`}
+                            ? `Je comprends que mon rapport contient ${matches.length} correspondances, dont ${verifiedOfficialLinkCount} avec un lien vers la page du programme ou le site de l’établissement actuellement disponible, et j’accepte de poursuivre le paiement de ${localPriceLabel}.`
+                            : `I understand that my report contains ${matches.length} matches, including ${verifiedOfficialLinkCount} with a programme page or institution website link currently available, and I agree to continue with the ${localPriceLabel} payment.`}
                         </p>
                       </div>
                     </div>
@@ -5311,8 +5354,8 @@ export default function App() {
                     >
                       <Lock className="h-5 w-5 text-emerald-300" />
                       {locale === 'fr'
-                        ? `Débloquer mes ${matches.length} universités — 37 €`
-                        : `Unlock My ${matches.length} Matches — €37`}
+                        ? `Débloquer mes ${matches.length} universités — ${localPriceLabel}`
+                        : `Unlock My ${matches.length} Matches — ${localPriceLabel}`}
                     </button>
 
                     {checkoutError && (

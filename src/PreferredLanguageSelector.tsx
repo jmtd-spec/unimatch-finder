@@ -19,7 +19,10 @@ const getCurrentLocale = (): SelectorLocale => {
     'button[aria-label="Français"]',
   );
 
-  return frenchButton?.classList.contains('bg-white') ? 'fr' : 'en';
+  return frenchButton?.getAttribute('aria-pressed') === 'true' ||
+    frenchButton?.classList.contains('bg-white')
+    ? 'fr'
+    : 'en';
 };
 
 const ensurePortalHost = () => {
@@ -115,12 +118,12 @@ export default function PreferredLanguageSelector() {
           <div>
             <div className="text-xs font-semibold text-slate-700 sm:text-sm">
               {locale === 'fr'
-                ? 'Langue(s) d’enseignement souhaitée(s)'
+                ? 'Langues d’enseignement préférées'
                 : 'Preferred language(s) of instruction'}
             </div>
             <p className="mt-0.5 text-[10px] leading-4 text-slate-500">
               {locale === 'fr'
-                ? 'Choisissez jusqu’à 3 langues. Les résultats seront limités aux programmes enseignés dans au moins une langue sélectionnée.'
+                ? 'Choisissez jusqu’à 3 langues. Les résultats incluront les programmes enseignés dans au moins une langue choisie.'
                 : 'Choose up to 3 languages. Results will be limited to programmes taught in at least one selected language.'}
             </p>
           </div>

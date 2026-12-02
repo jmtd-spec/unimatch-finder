@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Award, BookOpen, Building2, CalendarDays, Check, ChevronDown, Copy, Download, ExternalLink, Globe, GraduationCap, Lock, MapPin, Search, SlidersHorizontal, UserRound } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, CalendarDays, Check, ChevronDown, Copy, Download, ExternalLink, Globe, GraduationCap, Lock, MapPin, Search, SlidersHorizontal, UserRound } from 'lucide-react';
 import { supabase } from './lib/supabaseClient';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
 import Contact from './pages/Contact';
-import DestinationSelector, { getTargetCountryCodes, type StudyDestination } from './DestinationSelector';
+import DestinationSelector, { getTargetCountryCodes, isStudyDestination, type StudyDestination } from './DestinationSelector';
 import { getResultsTitle } from './resultsTitle';
 import {
   getDesiredFieldOptions,
@@ -16,6 +16,11 @@ type DegreeLevel = 'undergraduate' | 'postgraduate';
 type QualificationScale = 'waec' | 'gce' | 'bac' | 'kcse' | 'percent' | 'gpa4' | 'gpa5' | 'other';
 type LanguageRequirement = 'English' | 'French' | 'English/French' | 'Other' | 'Any' | 'Unknown';
 type Locale = 'en' | 'fr';
+
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+};
 
 type QualificationType = {
   id: string;
@@ -336,7 +341,7 @@ const translations = {
     missingFields: 'Complete the required fields above to generate your matches.',
     fullName: 'Full Name',
     homeCountry: 'Country where your qualification was obtained',
-    countryPlaceholder: 'Select the country of your qualification',
+    countryPlaceholder: 'Select a country',
     targetLevel: 'Target Degree Level',
     undergrad: 'Undergraduate',
     postgrad: 'Postgraduate',
@@ -395,7 +400,7 @@ const translations = {
     missingFields: 'Complétez les champs obligatoires ci-dessus pour obtenir vos résultats.',
     fullName: 'Nom complet',
     homeCountry: 'Pays où votre diplôme a été obtenu',
-    countryPlaceholder: 'Sélectionnez le pays de votre diplôme',
+    countryPlaceholder: 'Choisissez un pays',
     targetLevel: 'Niveau d’études visé',
     undergrad: 'Licence / Premier cycle',
     postgrad: 'Master / Deuxième cycle',
@@ -1759,6 +1764,11 @@ const getFieldCloseness = (fieldOfInterest: string, programField: string) => {
 export default function App() {
   const [locale, setLocale] = useState<Locale>('en');
   const [route, setRoute] = useState<string>(getCurrentRoute());
+  const [deferredInstallPrompt, setDeferredInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const [isAppInstalled, setIsAppInstalled] = useState(false);
+  const [isIosDevice, setIsIosDevice] = useState(false);
   const [studentName, setStudentName] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('');
   const [studyDestinations, setStudyDestinations] = useState<StudyDestination[]>([]);
@@ -1797,6 +1807,64 @@ export default function App() {
   const [universityPool] = useState<UniversityRecord[]>(getLocalFallbackPool());
 
   const t = translations[locale];
+
+  useEffect(() => {
+    const navigatorWithStandalone = window.navigator as Navigator & {
+      standalone?: boolean;
+    };
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      navigatorWithStandalone.standalone === true;
+    const isAppleMobile =
+      /iPhone|iPad|iPod/i.test(window.navigator.userAgent) ||
+      (window.navigator.platform === 'MacIntel' &&
+        window.navigator.maxTouchPoints > 1);
+    setIsAppInstalled(isStandalone);
+    setIsIosDevice(isAppleMobile);
+
+    const handleBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setDeferredInstallPrompt(event as BeforeInstallPromptEvent);
+    };
+    const handleAppInstalled = () => {
+      setIsAppInstalled(true);
+      setDeferredInstallPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!installHelpOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setInstallHelpOpen(false);
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [installHelpOpen]);
+
+  const handleInstallClick = async () => {
+    if (deferredInstallPrompt && !isAppInstalled) {
+      try {
+        await deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') setIsAppInstalled(true);
+        setDeferredInstallPrompt(null);
+      } catch (error) {
+        console.error('[pwa] Unable to prompt for app installation.', error);
+        setDeferredInstallPrompt(null);
+        setInstallHelpOpen(true);
+      }
+      return;
+    }
+
+    setInstallHelpOpen(true);
+  };
 
   const desiredFieldOptions = useMemo(
     () => getDesiredFieldOptions(fieldOfInterest),
@@ -2602,7 +2670,7 @@ export default function App() {
       setSelectedCountry(report.selectedCountry);
 
     if (Array.isArray(report.studyDestinations))
-      setStudyDestinations(report.studyDestinations.filter((value): value is StudyDestination => value === 'eu' || value === 'canada' || value === 'all'));
+      setStudyDestinations(report.studyDestinations.filter(isStudyDestination));
 
     if (report.targetLevel != null)
       setTargetLevel(report.targetLevel);
@@ -4303,23 +4371,51 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-50 border-b border-slate-200 bg-[#071c2f]/95 text-white backdrop-blur-md shadow-[0_12px_30px_rgba(7,28,47,0.15)]">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+    <div className="min-h-screen bg-[#fbfaf7] text-[#172a39]">
+      <header className="sticky top-0 z-50 border-b border-[#e7e2d9] bg-[#fbfaf7]/95 text-[#172a39] backdrop-blur-md">
+        <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center justify-between gap-5 px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/10 transition duration-200 hover:bg-white/15">
-              <Globe className="h-5 w-5 text-emerald-300" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#edf2ed] text-[#285c4b]">
+              <Globe className="h-5 w-5" />
             </div>
-            <div className="text-base font-bold uppercase tracking-tight sm:text-lg">{t.brand}</div>
+            <div className="text-base font-bold uppercase tracking-tight sm:text-lg">University Match</div>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4">
-            <span className="hidden text-xs text-slate-300 md:block md:text-sm">{t.subBrand}</span>
-            <div className="flex items-center gap-1 rounded-full border border-white/15 bg-white/5 p-1">
+          <nav aria-label={locale === 'fr' ? 'Navigation principale' : 'Main navigation'} className="hidden items-center gap-7 lg:flex">
+            <a href="#how-it-works" className="text-sm font-medium text-[#52616a] transition hover:text-[#173f34]">
+              {locale === 'fr' ? 'Comment ça marche' : 'How it works'}
+            </a>
+            <a href="#sample-pathways" className="text-sm font-medium text-[#52616a] transition hover:text-[#173f34]">
+              {locale === 'fr' ? 'Exemples de parcours' : 'Sample pathways'}
+            </a>
+            <a href="#proof" className="text-sm font-medium text-[#52616a] transition hover:text-[#173f34]">
+              {locale === 'fr' ? 'Transparence' : 'Proof'}
+            </a>
+          </nav>
+          <nav aria-label={locale === 'fr' ? 'Navigation principale' : 'Main navigation'} className="order-3 flex w-full items-center justify-center gap-6 pb-3 text-xs font-medium text-[#52616a] lg:hidden">
+            <a href="#how-it-works" className="transition hover:text-[#173f34]">{locale === 'fr' ? 'Comment ça marche' : 'How it works'}</a>
+            <a href="#sample-pathways" className="transition hover:text-[#173f34]">{locale === 'fr' ? 'Exemples' : 'Sample pathways'}</a>
+            <a href="#proof" className="transition hover:text-[#173f34]">{locale === 'fr' ? 'Transparence' : 'Proof'}</a>
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => void handleInstallClick()}
+              aria-label={locale === 'fr' ? 'Installer l’application' : 'Get the app'}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#ded9cf] px-2.5 py-2 text-xs font-medium text-[#52616a] transition hover:border-[#c8c0b2] hover:bg-white hover:text-[#173f34] sm:px-3"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">
+                {locale === 'fr' ? 'Installer l’app' : 'Get the app'}
+              </span>
+            </button>
+            <div className="flex items-center gap-1 rounded-full border border-[#ded9cf] bg-white p-1">
               <button
                 type="button"
                 onClick={() => setLocale('en')}
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${locale === 'en' ? 'bg-white text-[#071c2f]' : 'text-slate-200'}`}
+                aria-pressed={locale === 'en'}
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${locale === 'en' ? 'bg-[#173f34] text-white' : 'text-[#52616a]'}`}
                 aria-label="English"
               >
                 EN
@@ -4327,60 +4423,155 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setLocale('fr')}
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${locale === 'fr' ? 'bg-white text-[#071c2f]' : 'text-slate-200'}`}
+                aria-pressed={locale === 'fr'}
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${locale === 'fr' ? 'bg-[#173f34] text-white' : 'text-[#52616a]'}`}
                 aria-label="Français"
               >
                 FR
               </button>
             </div>
+            <a href="#match-form" className="hidden rounded-full bg-[#173f34] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#225746] sm:inline-flex">
+              {locale === 'fr' ? 'Lancer le matching' : 'Start Matching'}
+            </a>
           </div>
         </div>
       </header>
 
-      <main className={submitted
-        ? 'mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 lg:py-6'
-        : 'min-h-[calc(100dvh-4rem)] bg-slate-50 px-3 py-5 sm:px-6 sm:py-7'}>
+      <main className="mx-auto max-w-7xl px-4 sm:px-6">
+        <section className="grid items-center gap-12 border-b border-[#e7e2d9] py-16 sm:py-24 lg:grid-cols-[1.08fr_0.92fr] lg:py-28">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#32634f] sm:text-sm">
+              <span className="h-px w-8 bg-[#a2824b]" />
+              {locale === 'fr'
+                ? '28 destinations · Europe et Canada · Matching gratuit des parcours d’études'
+                : '28 Destinations · Europe & Canada · Free Study Pathway Matcher'}
+            </div>
+            <h1 className="mt-6 max-w-3xl font-serif text-5xl font-semibold leading-[1.08] tracking-[-0.045em] text-[#172a39] sm:text-6xl lg:text-7xl">
+              {locale === 'fr'
+                ? 'Trouvez le programme universitaire qui vous correspond vraiment.'
+                : 'Find the university program that actually fits you.'}
+            </h1>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-[#59666c] sm:text-xl">
+              {locale === 'fr'
+                ? 'University Match compare votre profil aux programmes européens et canadiens pour vous proposer de 1 à 20 parcours personnalisés en moins de 60 secondes.'
+                : 'University Match narrows European and Canadian programs to 1–20 tailored pathways based on your academic profile in under 60 seconds.'}
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <a href="#match-form" className="inline-flex items-center gap-3 rounded-full bg-[#173f34] px-6 py-3.5 text-base font-semibold text-white transition hover:bg-[#225746]">
+                {locale === 'fr' ? 'Lancer mon matching gratuitement ↓' : 'Start Matching Free ↓'}
+              </a>
+              <a href="#sample-pathways" className="text-sm font-semibold text-[#284b40] underline decoration-[#b8a47a] underline-offset-4 transition hover:text-[#173f34]">
+                {locale === 'fr' ? 'Voir des exemples de correspondances' : 'See Sample Matches'}
+              </a>
+            </div>
+          </div>
 
-        {!submitted ? (
-          <div className="mx-auto max-w-6xl">
-            <section className="mb-4 text-center sm:mb-5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-800 shadow-sm">
-                <GraduationCap className="h-3.5 w-3.5" />
-                {t.platform}
-              </span>
-              <h1 className="mt-2 text-2xl font-black tracking-tight text-[#071c2f] sm:text-3xl">
-                {t.heroTitle}
-              </h1>
-              <p className="mx-auto mt-1 max-w-2xl text-xs leading-5 text-slate-600 sm:text-sm">
-                {t.heroCopy}
-              </p>
-              <div className="mx-auto mt-3 inline-flex max-w-full items-center divide-x divide-slate-200 rounded-full border border-slate-200 bg-white px-3 py-2 shadow-[0_8px_24px_rgba(7,28,47,0.07)] sm:px-5">
-                <div className="flex items-center gap-2 px-2.5 sm:px-4">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
-                    <Building2 className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="text-left">
-                    <span className="block text-sm font-black leading-4 text-[#071c2f]">{getTargetCountryCodes(['all']).length}</span>
-                    <span className="block text-[9px] font-medium leading-3 text-slate-500 sm:text-[10px]">{t.destinationCount}</span>
-                  </span>
+          <div className="relative mx-auto w-full max-w-[510px]">
+            <div className="absolute -left-5 -top-5 h-32 w-32 rounded-full bg-[#e8ede5]" />
+            <div className="absolute -bottom-5 -right-4 h-40 w-40 rounded-full bg-[#f0e9db]" />
+            <div className="relative rounded-[2rem] border border-[#e6e0d5] bg-white p-5 shadow-[0_24px_70px_rgba(34,48,42,0.10)] sm:p-7">
+              <div className="flex items-center justify-between border-b border-[#eee9e0] pb-5">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-[0.13em] text-[#718078]">
+                    {locale === 'fr' ? 'Votre aperçu de parcours' : 'Your pathway preview'}
+                  </div>
+                  <div className="mt-1 font-serif text-xl font-semibold text-[#172a39]">
+                    {locale === 'fr' ? 'Profil académique' : 'Academic profile'}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 px-2.5 sm:px-4">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-600">
-                    <Check className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="text-left">
-                    <span className="block text-sm font-black leading-4 text-[#071c2f]">1–20</span>
-                    <span className="block text-[9px] font-medium leading-3 text-slate-500 sm:text-[10px]">{t.matchesCount}</span>
-                  </span>
+                <span className="rounded-full bg-[#edf3ee] px-3 py-1 text-xs font-semibold text-[#32634f]">
+                  {locale === 'fr' ? 'Correspondance prête' : 'Match-ready'}
+                </span>
+              </div>
+              <div className="space-y-4 py-5">
+                {[
+                  {
+                    label: locale === 'fr' ? 'Domaine d’études' : 'Field of study',
+                    value: locale === 'fr' ? 'Informatique et IA' : 'Computer Science & AI',
+                    icon: <BookOpen className="h-4 w-4" />,
+                  },
+                  {
+                    label: locale === 'fr' ? 'Destinations' : 'Destinations',
+                    value: locale === 'fr' ? 'Allemagne · Pays-Bas · Canada' : 'Germany · Netherlands · Canada',
+                    icon: <MapPin className="h-4 w-4" />,
+                  },
+                  {
+                    label: locale === 'fr' ? 'Langue d’enseignement' : 'Instruction language',
+                    value: locale === 'fr' ? 'Anglais · Français' : 'English · French',
+                    icon: <Globe className="h-4 w-4" />,
+                  },
+                ].map((item) => (
+                  <div key={item.label} className="flex items-center gap-4 rounded-2xl bg-[#faf9f6] p-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#32634f] shadow-sm">{item.icon}</span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-medium text-[#78827d]">{item.label}</div>
+                      <div className="mt-1 text-sm font-semibold text-[#263b40]">{item.value}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="rounded-2xl bg-[#173f34] p-5 text-white">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-medium text-white/70">{locale === 'fr' ? 'Parcours sélectionnés' : 'Curated pathways'}</div>
+                    <div className="mt-1 text-2xl font-semibold">1–20</div>
+                  </div>
+                  <div className="flex -space-x-2">
+                    <span className="h-9 w-9 rounded-full border-2 border-[#173f34] bg-[#d5dfd2]" />
+                    <span className="h-9 w-9 rounded-full border-2 border-[#173f34] bg-[#d9c9aa]" />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#173f34] bg-[#f3f0e8] text-xs font-bold text-[#173f34]">+</span>
+                  </div>
+                </div>
+                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/20">
+                  <div className="h-full w-4/5 rounded-full bg-[#d8c59d]" />
                 </div>
               </div>
-            </section>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="numbers-title" className="border-b border-[#e7e2d9] py-12 sm:py-16">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+            <h2 id="numbers-title" className="font-serif text-2xl font-semibold text-[#172a39] sm:text-3xl">
+              {locale === 'fr' ? 'University Match en chiffres' : 'University Match in Numbers'}
+            </h2>
+            <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7b817a]">{locale === 'fr' ? 'Un parcours plus clair' : 'A clearer pathway'}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-6 lg:grid-cols-4 lg:gap-10">
+            {[
+              { value: '28', label: locale === 'fr' ? 'Pays en Europe et au Canada' : 'Countries across Europe & Canada' },
+              { value: '1–20', label: locale === 'fr' ? 'Correspondances universitaires sélectionnées par profil' : 'Curated university matches per profile' },
+              { value: '3', label: locale === 'fr' ? 'Langues d’enseignement comparées à la fois' : 'Instruction languages compared at once' },
+              { value: '< 1 min', label: locale === 'fr' ? 'Du profil académique à la sélection adaptée' : 'From academic profile to matched shortlist' },
+            ].map((item) => (
+              <div key={item.value} className="border-l border-[#d9d2c5] pl-5">
+                <div className="font-serif text-4xl font-semibold tracking-tight text-[#285c4b] sm:text-5xl">{item.value}</div>
+                <p className="mt-2 max-w-[210px] text-sm leading-6 text-[#68736e]">{item.label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="match-form" className="scroll-mt-20 py-14 sm:py-20">
+          <div className="mx-auto max-w-5xl">
+            <div className="mb-8 max-w-2xl">
+              <div className="text-xs font-bold uppercase tracking-[0.15em] text-[#32634f]">
+                {locale === 'fr' ? 'Votre prochaine étape' : 'Your next step'}
+              </div>
+              <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-[#172a39] sm:text-4xl">
+                {locale === 'fr' ? 'Construisez votre sélection personnalisée.' : 'Build your tailored shortlist.'}
+              </h2>
+              <p className="mt-3 text-base leading-7 text-[#68736e]">
+                {locale === 'fr' ? 'Partagez quelques détails académiques pour découvrir les parcours qui vous correspondent.' : 'Share a few academic details to discover pathways that fit your profile.'}
+              </p>
+            </div>
+            {!submitted && (
+              <div className="rounded-[2rem] border border-[#e5dfd4] bg-white p-4 shadow-[0_20px_65px_rgba(34,48,42,0.08)] sm:p-8">
 
             <form
-              id="match-form"
               onSubmit={handleSubmit}
               onInvalid={() => setShowMissingFields(true)}
-              className="rounded-[24px] border border-slate-200 bg-white p-4 shadow-[0_22px_55px_rgba(7,28,47,0.08)] sm:p-6"
+              className="p-0"
             >
               {paymentReturnPending && (
                 <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-900">
@@ -4625,6 +4816,11 @@ export default function App() {
                         required
                         className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
                       />
+                      <span className="mt-1.5 block text-[11px] leading-4 text-slate-500">
+                        {locale === 'fr'
+                          ? 'Utilisé uniquement pour personnaliser votre rapport de correspondances — jamais vendu à des recruteurs tiers.'
+                          : 'Used only to personalize your match report — never sold to third-party recruiters.'}
+                      </span>
                     </label>
 
                     <label className="min-w-0 lg:col-span-3">
@@ -4770,9 +4966,10 @@ export default function App() {
                 </p>
               </div>
             </form>
-          </div>
-        ) : (
-          <div className="space-y-6">
+              </div>
+            )}
+            {submitted && (
+              <div className="space-y-6">
             <section className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-[0_24px_65px_rgba(7,28,47,0.10)]">
               <div className="bg-gradient-to-r from-[#071c2f] via-[#0c2644] to-[#0f2f52] px-5 py-6 text-white sm:px-7">
                 <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
@@ -5356,16 +5553,225 @@ export default function App() {
               )}
             </div>
           </div>
-        )}
+            )}
+          </div>
+        </section>
+
+        <section id="how-it-works" className="scroll-mt-20 border-t border-[#e7e2d9] py-16 sm:py-24">
+          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-[0.15em] text-[#32634f]">
+                {locale === 'fr' ? 'Une méthode plus simple' : 'A simpler way to decide'}
+              </div>
+              <h2 className="mt-4 max-w-xl font-serif text-4xl font-semibold leading-tight tracking-tight text-[#172a39] sm:text-5xl">
+                {locale === 'fr' ? 'Comment fonctionne University Match' : 'How University Match Works'}
+              </h2>
+              <p className="mt-5 max-w-lg text-lg leading-8 text-[#68736e]">
+                {locale === 'fr'
+                  ? 'Conçu pour remplacer des mois de recherches entre onglets par une sélection claire.'
+                  : 'Built to replace months of tab-hopping with one clear shortlist.'}
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                {
+                  number: '01',
+                  title: locale === 'fr' ? 'Reconnaissance des diplômes' : 'Qualification Recognition',
+                  copy: locale === 'fr' ? 'Mettez en correspondance votre diplôme et votre niveau d’études visé.' : 'Map your qualification to the degree level you want to pursue.',
+                },
+                {
+                  number: '02',
+                  title: locale === 'fr' ? 'Adéquation linguistique' : 'Language Fit',
+                  copy: locale === 'fr' ? 'Comparez les langues d’enseignement avec vos préférences.' : 'Compare instruction languages against your preferences.',
+                },
+                {
+                  number: '03',
+                  title: locale === 'fr' ? 'Rentrée 2027–2029' : '2027–2029 Intake Alignment',
+                  copy: locale === 'fr' ? 'Repérez les parcours adaptés à votre calendrier de rentrée.' : 'Find pathways aligned with your intended start date.',
+                },
+                {
+                  number: '04',
+                  title: locale === 'fr' ? 'Clarté des frais et parcours' : 'Tuition & Pathway Clarity',
+                  copy: locale === 'fr' ? 'Consultez les informations disponibles et les prochaines étapes.' : 'See available tuition information and practical next steps.',
+                },
+              ].map((item) => (
+                <article key={item.number} className="rounded-2xl border border-[#e7e2d9] bg-white p-5 sm:p-6">
+                  <div className="text-xs font-bold tracking-[0.12em] text-[#a2824b]">{item.number}</div>
+                  <h3 className="mt-3 font-serif text-xl font-semibold text-[#172a39]">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#68736e]">{item.copy}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-14 border-t border-[#e7e2d9] pt-10">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-[0.15em] text-[#32634f]">{locale === 'fr' ? 'Ce qui vous aide à choisir' : 'The work behind the shortlist'}</div>
+                <h3 className="mt-2 font-serif text-2xl font-semibold text-[#172a39]">{locale === 'fr' ? 'La logique du matching' : 'The Matching Inside'}</h3>
+              </div>
+              <p className="max-w-md text-sm leading-6 text-[#68736e]">{locale === 'fr' ? 'Chaque parcours est examiné selon des critères pratiques, pas seulement le nom du programme.' : 'Each pathway is evaluated against practical criteria—not just a programme name.'}</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { icon: <MapPin className="h-5 w-5" />, title: locale === 'fr' ? 'Filtre multi-pays' : 'Multi-Country Filter', copy: locale === 'fr' ? 'Explorez plusieurs destinations dans une seule recherche.' : 'Explore several destinations in one search.' },
+                { icon: <GraduationCap className="h-5 w-5" />, title: locale === 'fr' ? 'Correspondance de diplômes' : 'Qualification Matcher', copy: locale === 'fr' ? 'Reliez votre diplôme aux critères d’accès.' : 'Connect your qualification with entry criteria.' },
+                { icon: <Globe className="h-5 w-5" />, title: locale === 'fr' ? 'Recherche trilingue' : 'Trilingual Search', copy: locale === 'fr' ? 'Comparez les parcours proposés en trois langues.' : 'Compare pathways offered across three languages.' },
+                { icon: <Check className="h-5 w-5" />, title: locale === 'fr' ? 'Sélection classée de 1 à 20' : 'Ranked Shortlist 1–20', copy: locale === 'fr' ? 'Concentrez-vous sur une sélection facile à vérifier.' : 'Focus on a shortlist that is easy to verify.' },
+              ].map((item) => (
+                <article key={item.title} className="rounded-2xl bg-[#f1f3ee] p-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#32634f]">{item.icon}</span>
+                  <h4 className="mt-4 font-semibold text-[#203a37]">{item.title}</h4>
+                  <p className="mt-2 text-sm leading-6 text-[#68736e]">{item.copy}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="sample-pathways" className="scroll-mt-20 border-t border-[#e7e2d9] py-16 sm:py-24">
+          <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-[0.15em] text-[#32634f]">{locale === 'fr' ? 'À quoi pourrait ressembler votre sélection' : 'A sense of what your shortlist could include'}</div>
+              <h2 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-[#172a39] sm:text-5xl">{locale === 'fr' ? 'Exemples de parcours d’études' : 'Sample Study Pathways'}</h2>
+            </div>
+            <p className="max-w-sm text-sm leading-6 text-[#68736e]">{locale === 'fr' ? 'Des exemples illustratifs — votre sélection dépendra de votre profil et des données disponibles.' : 'Illustrative examples—your shortlist depends on your profile and available data.'}</p>
+          </div>
+          <div className="grid gap-5 md:grid-cols-3">
+            {[
+              {
+                tag: locale === 'fr' ? 'Technologie' : 'Technology',
+                title: locale === 'fr' ? 'Informatique et IA' : 'Computer Science & AI',
+                places: locale === 'fr' ? 'Allemagne et Pays-Bas' : 'Germany & Netherlands',
+                copy: locale === 'fr' ? 'Programmes en informatique, données et intelligence artificielle.' : 'Programmes in computing, data and artificial intelligence.',
+              },
+              {
+                tag: locale === 'fr' ? 'Économie et gestion' : 'Economics & Management',
+                title: locale === 'fr' ? 'Commerce et finance' : 'Business & Finance',
+                places: locale === 'fr' ? 'Irlande et Canada' : 'Ireland & Canada',
+                copy: locale === 'fr' ? 'Parcours en finance, commerce international et gestion.' : 'Pathways in finance, international business and management.',
+              },
+              {
+                tag: locale === 'fr' ? 'Ingénierie' : 'Engineering',
+                title: locale === 'fr' ? 'Ingénierie et énergies renouvelables' : 'Engineering & Renewable Energy',
+                places: locale === 'fr' ? 'Scandinavie' : 'Scandinavia',
+                copy: locale === 'fr' ? 'Options en ingénierie, énergie et technologies durables.' : 'Options across engineering, energy and sustainable technologies.',
+              },
+            ].map((item, index) => (
+              <article key={item.title} className="group overflow-hidden rounded-[1.5rem] border border-[#e7e2d9] bg-white transition hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(34,48,42,0.08)]">
+                <div className={`h-2 ${index === 0 ? 'bg-[#527861]' : index === 1 ? 'bg-[#b18a50]' : 'bg-[#657d91]'}`} />
+                <div className="p-6 sm:p-7">
+                  <div className="text-xs font-bold uppercase tracking-[0.13em] text-[#718078]">{item.tag}</div>
+                  <h3 className="mt-4 font-serif text-2xl font-semibold leading-tight text-[#172a39]">{item.title}</h3>
+                  <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-[#32634f]"><MapPin className="h-4 w-4" />{item.places}</div>
+                  <p className="mt-4 min-h-12 text-sm leading-6 text-[#68736e]">{item.copy}</p>
+                  <div className="mt-6 border-t border-[#eee9e0] pt-4 text-xs font-medium text-[#78827d]">{locale === 'fr' ? 'Exemple de recherche, non une recommandation' : 'Example search, not a recommendation'}</div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="proof" className="scroll-mt-20 border-t border-[#e7e2d9] py-16 sm:py-24">
+          <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr]">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-[0.15em] text-[#32634f]">{locale === 'fr' ? 'Un outil transparent, à vérifier' : 'A transparent tool you can verify'}</div>
+              <h2 className="mt-4 font-serif text-4xl font-semibold leading-tight tracking-tight text-[#172a39] sm:text-5xl">{locale === 'fr' ? 'Des preuves, pas des promesses' : 'Proof, not promises'}</h2>
+              <p className="mt-5 max-w-lg text-base leading-7 text-[#68736e]">
+                {locale === 'fr'
+                  ? 'Consultez les critères et les informations disponibles, puis vérifiez les détails directement auprès de chaque établissement. Le matching vous aide à explorer : il ne garantit pas une admission.'
+                  : 'Review the criteria and available details, then verify information directly with each institution. Matching helps you explore—it does not guarantee admission.'}
+              </p>
+              <div className="mt-8 grid grid-cols-2 gap-3">
+                <div className="rounded-2xl border border-[#e7e2d9] bg-white p-5">
+                  <div className="font-serif text-3xl font-semibold text-[#285c4b]">{getTargetCountryCodes(['all']).length}</div>
+                  <div className="mt-1 text-sm leading-5 text-[#68736e]">{locale === 'fr' ? 'destinations couvertes par le catalogue' : 'destinations covered by the matching catalogue'}</div>
+                </div>
+                <div className="rounded-2xl border border-[#e7e2d9] bg-white p-5">
+                  <div className="font-serif text-3xl font-semibold text-[#285c4b]">3</div>
+                  <div className="mt-1 text-sm leading-5 text-[#68736e]">{locale === 'fr' ? 'langues d’enseignement comparées' : 'instruction languages compared'}</div>
+                </div>
+              </div>
+              <p className="mt-4 text-xs leading-5 text-[#7b817a]">
+                {locale === 'fr' ? 'La couverture évolue ; les informations de frais et les liens officiels peuvent varier selon le programme.' : 'Coverage evolves; tuition information and official links can vary by programme.'}
+              </p>
+            </div>
+            <div>
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <h3 className="font-serif text-2xl font-semibold text-[#172a39]">{locale === 'fr' ? 'Aperçu d’un rapport' : 'Sample match report'}</h3>
+                <span className="rounded-full border border-[#ddd4c5] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#7b715d]">{locale === 'fr' ? 'Illustratif' : 'Illustrative'}</span>
+              </div>
+              <div className="space-y-3">
+                {[
+                  {
+                    score: '86%',
+                    title: locale === 'fr' ? 'Adéquation académique' : 'Academic fit',
+                    detail: locale === 'fr' ? 'Diplôme et niveau d’études comparés aux critères du programme.' : 'Qualification and degree level compared with programme criteria.',
+                    status: locale === 'fr' ? 'Bonne adéquation' : 'Good fit',
+                  },
+                  {
+                    score: '✓',
+                    title: locale === 'fr' ? 'Langue d’enseignement' : 'Instruction language',
+                    detail: locale === 'fr' ? 'Langue du programme comparée à vos préférences déclarées.' : 'Programme language compared with your stated preferences.',
+                    status: locale === 'fr' ? 'Correspondance' : 'Aligned',
+                  },
+                  {
+                    score: '2027',
+                    title: locale === 'fr' ? 'Calendrier de rentrée' : 'Intake timing',
+                    detail: locale === 'fr' ? 'Rentrée indicative à vérifier sur la page officielle du programme.' : 'Indicative intake to verify on the programme’s official page.',
+                    status: locale === 'fr' ? 'À vérifier' : 'Verify details',
+                  },
+                ].map((item) => (
+                  <article key={item.title} className="grid grid-cols-[52px_1fr_auto] items-center gap-4 rounded-2xl border border-[#e7e2d9] bg-white p-4 sm:grid-cols-[64px_1fr_auto] sm:p-5">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#edf3ee] font-serif text-lg font-semibold text-[#32634f] sm:h-14 sm:w-14">{item.score}</div>
+                    <div className="min-w-0">
+                      <h4 className="font-semibold text-[#203a37]">{item.title}</h4>
+                      <p className="mt-1 text-xs leading-5 text-[#758078] sm:text-sm">{item.detail}</p>
+                    </div>
+                    <span className="hidden rounded-full bg-[#f3f0e8] px-3 py-1 text-xs font-semibold text-[#75633f] sm:inline-flex">{item.status}</span>
+                  </article>
+                ))}
+              </div>
+              <p className="mt-3 text-xs leading-5 text-[#7b817a]">{locale === 'fr' ? 'Les éléments ci-dessus illustrent la présentation ; ils ne décrivent pas un étudiant ou un programme réel.' : 'The items above illustrate the format; they do not describe a real student or programme.'}</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-t border-[#e7e2d9] py-16 sm:py-24">
+          <div className="text-center">
+            <div className="text-xs font-bold uppercase tracking-[0.15em] text-[#32634f]">{locale === 'fr' ? 'De votre profil à votre prochaine étape' : 'From your profile to your next step'}</div>
+            <h2 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-[#172a39] sm:text-5xl">{locale === 'fr' ? 'Quatre étapes. Une direction plus claire.' : 'Four steps. A clearer direction.'}</h2>
+          </div>
+          <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              locale === 'fr' ? 'Partagez votre parcours' : 'Share your background',
+              locale === 'fr' ? 'Définissez vos préférences' : 'Set your preferences',
+              locale === 'fr' ? 'Obtenez de 1 à 20 résultats classés' : 'Get 1–20 ranked matches',
+              locale === 'fr' ? 'Vérifiez et candidatez directement' : 'Verify & apply directly',
+            ].map((step, index) => (
+              <div key={step} className="relative rounded-2xl border border-[#e7e2d9] bg-white p-5 sm:p-6">
+                <div className="font-serif text-3xl font-semibold text-[#b18a50]">0{index + 1}</div>
+                <div className="mt-3 font-semibold leading-6 text-[#203a37]">{step}</div>
+                {index < 3 && <ArrowRight className="absolute right-5 top-7 hidden h-4 w-4 text-[#b8a47a] lg:block" />}
+              </div>
+            ))}
+          </div>
+          <div className="mt-10 text-center">
+            <a href="#match-form" className="inline-flex items-center gap-3 rounded-full bg-[#173f34] px-7 py-4 text-base font-semibold text-white transition hover:bg-[#225746]">
+              {locale === 'fr' ? 'Commencer mon matching gratuit' : 'Start Matching Free'}
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+        </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white/70 px-4 py-5 text-center text-xs text-slate-500 sm:px-6">
+      <footer className="border-t border-[#e7e2d9] bg-[#f3f1eb] px-4 py-7 text-center text-xs text-[#68736e] sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 md:flex-row">
-          <div className="font-medium uppercase text-slate-600">© 2026 Digimatch</div>
+          <div className="font-medium uppercase text-[#52616a]">© 2026 Digimatch</div>
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-            <button type="button" onClick={() => navigateTo(ROUTES.privacy)} className="transition hover:text-slate-700">Privacy Policy</button>
-            <button type="button" onClick={() => navigateTo(ROUTES.terms)} className="transition hover:text-slate-700">Terms of Use</button>
-            <button type="button" onClick={() => navigateTo(ROUTES.contact)} className="transition hover:text-slate-700">Contact / Support</button>
+            <button type="button" onClick={() => navigateTo(ROUTES.privacy)} className="transition hover:text-[#173f34]">{locale === 'fr' ? 'Politique de confidentialité' : 'Privacy Policy'}</button>
+            <button type="button" onClick={() => navigateTo(ROUTES.terms)} className="transition hover:text-[#173f34]">{locale === 'fr' ? 'Conditions d’utilisation' : 'Terms of Use'}</button>
+            <button type="button" onClick={() => navigateTo(ROUTES.contact)} className="transition hover:text-[#173f34]">{locale === 'fr' ? 'Contact / Assistance' : 'Contact / Support'}</button>
             {isAdmin && (
               <button
                 type="button"
@@ -5378,6 +5784,77 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {installHelpOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#172a39]/55 p-4 backdrop-blur-sm"
+          onClick={() => setInstallHelpOpen(false)}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="install-help-title"
+            onClick={(event) => event.stopPropagation()}
+            className="relative w-full max-w-md rounded-[28px] border border-[#e7e2d9] bg-[#fbfaf7] p-6 shadow-2xl sm:p-8"
+          >
+            <button
+              type="button"
+              onClick={() => setInstallHelpOpen(false)}
+              aria-label={locale === 'fr' ? 'Fermer' : 'Close'}
+              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-xl text-[#68736e] transition hover:bg-[#efede6]"
+            >
+              ×
+            </button>
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e8efe9] text-[#285c4b]">
+              <Download className="h-5 w-5" />
+            </div>
+            <h2 id="install-help-title" className="mt-5 font-serif text-3xl font-semibold text-[#172a39]">
+              {locale === 'fr' ? 'Installer University Match' : 'Get University Match'}
+            </h2>
+            {isAppInstalled && (
+              <p className="mt-3 rounded-xl bg-[#edf3ee] px-4 py-3 text-sm font-medium leading-6 text-[#285c4b]">
+                {locale === 'fr'
+                  ? 'University Match est déjà installé sur cet appareil.'
+                  : 'University Match is already installed on this device.'}
+              </p>
+            )}
+            {(isIosDevice || isAppInstalled) ? (
+              <div className="mt-5 space-y-3">
+                <p className="text-sm leading-6 text-[#59666c]">
+                  {locale === 'fr'
+                    ? 'Pour ajouter l’application à votre écran d’accueil :'
+                    : 'To add the app to your Home Screen:'}
+                </p>
+                <div className="flex items-center gap-3 rounded-xl border border-[#e7e2d9] bg-white p-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#edf3ee] text-sm font-bold text-[#285c4b]">1</span>
+                  <span className="text-sm font-medium text-[#263b40]">
+                    {locale === 'fr' ? 'Touchez Partager dans Safari.' : 'Tap Share in Safari.'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 rounded-xl border border-[#e7e2d9] bg-white p-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#edf3ee] text-sm font-bold text-[#285c4b]">2</span>
+                  <span className="text-sm font-medium text-[#263b40]">
+                    {locale === 'fr' ? 'Choisissez « Sur l’écran d’accueil ».' : 'Choose “Add to Home Screen”.'}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <p className="mt-4 text-sm leading-6 text-[#59666c]">
+                {locale === 'fr'
+                  ? 'Si l’installation native n’est pas proposée, ouvrez le menu de votre navigateur et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil », si cette option est disponible.'
+                  : 'If native installation is not offered, open your browser menu and choose “Install app” or “Add to Home Screen”, if available.'}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => setInstallHelpOpen(false)}
+              className="mt-6 w-full rounded-full bg-[#173f34] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#225746]"
+            >
+              {locale === 'fr' ? 'Compris' : 'Got it'}
+            </button>
+          </section>
+        </div>
+      )}
 
       {adminAuthOpen && !isAdmin && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">

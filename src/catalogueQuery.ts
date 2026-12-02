@@ -1,14 +1,22 @@
 import { supabase } from './lib/supabaseClient';
 import type { CatalogueProgramRow } from './catalogueMapper';
 
-export const fetchCataloguePrograms = async (): Promise<
+export const fetchCataloguePrograms = async (
+  targetCountryCodes: string[] = [],
+): Promise<
   CatalogueProgramRow[]
 > => {
   if (!supabase) {
     return [];
   }
 
-  const { data, error } = await supabase
+  const countryCodes = [...new Set(
+    targetCountryCodes
+      .map((code) => code.trim().toUpperCase())
+      .filter((code) => /^[A-Z]{2}$/.test(code) && code !== 'EU'),
+  )];
+
+  let query = supabase
     .from('catalogue_programmes')
     .select(`
       id,
@@ -38,6 +46,12 @@ export const fetchCataloguePrograms = async (): Promise<
       )
     `)
     .not('matching_level', 'is', null);
+
+  if (countryCodes.length > 0) {
+    query = query.in('country_code', countryCodes);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     throw new Error(

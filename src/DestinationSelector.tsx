@@ -1,7 +1,85 @@
 import { useEffect, useRef, useState } from 'react';
-import { MapPin } from 'lucide-react';
+import { MapPin, X } from 'lucide-react';
 
-export type StudyDestination = 'eu' | 'canada' | 'all';
+const EU_COUNTRY_CODES = [
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR',
+  'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK',
+  'SI', 'ES', 'SE',
+] as const;
+
+const COUNTRY_OPTIONS = [
+  { value: 'AT', en: 'Austria', fr: 'Autriche' },
+  { value: 'BE', en: 'Belgium', fr: 'Belgique' },
+  { value: 'BG', en: 'Bulgaria', fr: 'Bulgarie' },
+  { value: 'HR', en: 'Croatia', fr: 'Croatie' },
+  { value: 'CY', en: 'Cyprus', fr: 'Chypre' },
+  { value: 'CZ', en: 'Czechia', fr: 'Tchéquie' },
+  { value: 'DK', en: 'Denmark', fr: 'Danemark' },
+  { value: 'EE', en: 'Estonia', fr: 'Estonie' },
+  { value: 'FI', en: 'Finland', fr: 'Finlande' },
+  { value: 'FR', en: 'France', fr: 'France' },
+  { value: 'DE', en: 'Germany', fr: 'Allemagne' },
+  { value: 'GR', en: 'Greece', fr: 'Grèce' },
+  { value: 'HU', en: 'Hungary', fr: 'Hongrie' },
+  { value: 'IE', en: 'Ireland', fr: 'Irlande' },
+  { value: 'IT', en: 'Italy', fr: 'Italie' },
+  { value: 'LV', en: 'Latvia', fr: 'Lettonie' },
+  { value: 'LT', en: 'Lithuania', fr: 'Lituanie' },
+  { value: 'LU', en: 'Luxembourg', fr: 'Luxembourg' },
+  { value: 'MT', en: 'Malta', fr: 'Malte' },
+  { value: 'NL', en: 'Netherlands', fr: 'Pays-Bas' },
+  { value: 'PL', en: 'Poland', fr: 'Pologne' },
+  { value: 'PT', en: 'Portugal', fr: 'Portugal' },
+  { value: 'RO', en: 'Romania', fr: 'Roumanie' },
+  { value: 'SK', en: 'Slovakia', fr: 'Slovaquie' },
+  { value: 'SI', en: 'Slovenia', fr: 'Slovénie' },
+  { value: 'ES', en: 'Spain', fr: 'Espagne' },
+  { value: 'SE', en: 'Sweden', fr: 'Suède' },
+  { value: 'CA', en: 'Canada', fr: 'Canada' },
+] as const;
+
+type CountryCode = (typeof COUNTRY_OPTIONS)[number]['value'];
+export type StudyDestination = 'eu' | 'canada' | 'all' | CountryCode;
+
+type DestinationOption = {
+  value: StudyDestination;
+  en: string;
+  fr: string;
+  region?: boolean;
+};
+
+const REGION_OPTIONS: DestinationOption[] = [
+  { value: 'eu', en: 'EUROPE', fr: 'EUROPE', region: true },
+  {
+    value: 'canada',
+    en: 'Canada (all provinces and territories)',
+    fr: 'Canada (toutes les provinces et tous les territoires)',
+    region: true,
+  },
+  {
+    value: 'all',
+    en: 'EUROPE + CANADA',
+    fr: 'EUROPE + CANADA',
+    region: true,
+  },
+];
+
+const DESTINATION_OPTIONS: DestinationOption[] = [
+  ...REGION_OPTIONS,
+  ...COUNTRY_OPTIONS,
+];
+
+const COUNTRY_CODE_SET = new Set<string>(COUNTRY_OPTIONS.map(({ value }) => value));
+const isCountryCode = (value: string): value is CountryCode =>
+  COUNTRY_CODE_SET.has(value);
+const isRegionDestination = (value: StudyDestination) =>
+  REGION_OPTIONS.some((option) => option.value === value);
+
+export const isStudyDestination = (
+  value: unknown,
+): value is StudyDestination =>
+  typeof value === 'string' &&
+  DESTINATION_OPTIONS.some((option) => option.value === value);
 
 type DestinationSelectorProps = {
   locale: 'en' | 'fr';
@@ -9,45 +87,22 @@ type DestinationSelectorProps = {
   onChange: (value: StudyDestination[]) => void;
 };
 
-const EU_COUNTRY_CODES = [
-  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR',
-  'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK',
-  'SI', 'ES', 'SE',
-];
-
-const DESTINATION_OPTIONS: Array<{ value: StudyDestination; en: string; fr: string }> = [
-  { value: 'eu', en: 'EUROPE', fr: 'EUROPE' },
-  {
-    value: 'canada',
-    en: 'North America (Canada)',
-    fr: 'Amérique du Nord (Canada)',
-  },
-  {
-    value: 'all',
-    en: 'EUROPE + CANADA',
-    fr: 'EUROPE + CANADA',
-  },
-];
-
 const DestinationSelector = ({ locale, value, onChange }: DestinationSelectorProps) => {
-  const selected = value[0];
   const [query, setQuery] = useState('');
-  const [editing, setEditing] = useState(false);
+  const [notice, setNotice] = useState('');
   const previousLocale = useRef(locale);
 
   useEffect(() => {
-    const localeChanged = previousLocale.current !== locale;
-    previousLocale.current = locale;
-    if (editing && !localeChanged && !selected) return;
-
-    const selectedOption = DESTINATION_OPTIONS.find((option) => option.value === selected);
-    setQuery(selectedOption ? (locale === 'fr' ? selectedOption.fr : selectedOption.en) : '');
-    setEditing(false);
-  }, [editing, locale, selected]);
+    if (previousLocale.current !== locale) {
+      previousLocale.current = locale;
+      setQuery('');
+      setNotice('');
+    }
+  }, [locale]);
 
   const handleQueryChange = (nextQuery: string) => {
     setQuery(nextQuery);
-    setEditing(true);
+    setNotice('');
 
     const normalizedQuery = nextQuery.trim().toLocaleLowerCase();
     const matchingOption = DESTINATION_OPTIONS.find((option) =>
@@ -56,14 +111,63 @@ const DestinationSelector = ({ locale, value, onChange }: DestinationSelectorPro
       ),
     );
 
-    if (matchingOption) {
+    if (!matchingOption) return;
+
+    if (matchingOption.region) {
       onChange([matchingOption.value]);
-      setQuery(locale === 'fr' ? matchingOption.fr : matchingOption.en);
-      setEditing(false);
-    } else {
-      onChange([]);
+      setQuery('');
+      return;
     }
+
+    if (value.includes(matchingOption.value)) {
+      setQuery('');
+      return;
+    }
+
+    const selectedCountries = value.filter(
+      (destination) => !isRegionDestination(destination),
+    );
+    if (selectedCountries.length >= 5) {
+      setNotice(
+        locale === 'fr'
+          ? 'Vous pouvez sélectionner jusqu’à 5 pays.'
+          : 'You can select up to 5 countries.',
+      );
+      setQuery('');
+      return;
+    }
+
+    onChange([...selectedCountries, matchingOption.value]);
+    setQuery('');
   };
+
+  const selectedDestinations = value
+    .map((destination) => DESTINATION_OPTIONS.find((option) => option.value === destination))
+    .filter((option): option is DestinationOption => Boolean(option));
+  const selectedRegion = value.find(isRegionDestination);
+  const selectedCountryCount = value.filter(
+    (destination) => !isRegionDestination(destination),
+  ).length;
+
+  const helperText = selectedRegion
+    ? selectedRegion === 'eu'
+      ? locale === 'fr'
+        ? 'Les recommandations incluront les destinations européennes.'
+        : 'Recommendations will include European destinations.'
+      : selectedRegion === 'canada'
+        ? locale === 'fr'
+          ? 'Les recommandations incluront les destinations canadiennes.'
+          : 'Recommendations will include destinations across Canada.'
+        : locale === 'fr'
+          ? 'Les recommandations incluront l’Europe et le Canada.'
+          : 'Recommendations will include Europe and Canada.'
+    : selectedCountryCount
+      ? locale === 'fr'
+        ? `${selectedCountryCount}/5 pays sélectionnés. Ajoutez jusqu’à ${5 - selectedCountryCount} pays.`
+        : `${selectedCountryCount}/5 countries selected. Add up to ${5 - selectedCountryCount} more.`
+      : locale === 'fr'
+        ? 'Choisissez jusqu’à 5 pays, ou sélectionnez EUROPE ou Canada.'
+        : 'Choose up to 5 countries, or select EUROPE or Canada.';
 
   return (
     <fieldset>
@@ -71,7 +175,7 @@ const DestinationSelector = ({ locale, value, onChange }: DestinationSelectorPro
         <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white text-slate-500 ring-1 ring-slate-200">
           <MapPin className="h-3.5 w-3.5" />
         </span>
-        {locale === 'fr' ? 'Destination d’études préférée' : 'Preferred study destination'}
+        {locale === 'fr' ? 'Destinations d’études préférées' : 'Preferred study destinations'}
       </legend>
 
       <input
@@ -79,10 +183,10 @@ const DestinationSelector = ({ locale, value, onChange }: DestinationSelectorPro
         list={`study-destinations-${locale}`}
         value={query}
         onChange={(event) => handleQueryChange(event.target.value)}
-        placeholder={locale === 'fr' ? 'Rechercher une destination…' : 'Search destinations…'}
-        aria-label={locale === 'fr' ? 'Rechercher une destination d’études' : 'Search study destinations'}
-        aria-invalid={!selected}
-        required
+        placeholder={locale === 'fr' ? 'Rechercher des pays ou une région…' : 'Search countries or a region…'}
+        aria-label={locale === 'fr' ? 'Rechercher des destinations d’études' : 'Search study destinations'}
+        aria-invalid={value.length === 0}
+        required={value.length === 0}
         className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-[#071c2f] focus:ring-2 focus:ring-[#071c2f]/10"
       />
       <datalist id={`study-destinations-${locale}`}>
@@ -94,32 +198,64 @@ const DestinationSelector = ({ locale, value, onChange }: DestinationSelectorPro
         ))}
       </datalist>
 
-      <p className="mt-1 text-[10px] text-slate-500">
-        {selected
-          ? locale === 'fr'
-            ? selected === 'all'
-              ? 'Les recommandations incluront EUROPE et Amérique du Nord (Canada).'
-              : selected === 'eu'
-                ? 'Les recommandations seront limitées à EUROPE.'
-                : 'Les recommandations seront limitées à l’Amérique du Nord (Canada).'
-            : selected === 'all'
-              ? 'Recommendations will include EUROPE and North America (Canada).'
-              : selected === 'eu'
-                ? 'Recommendations will be limited to EUROPE.'
-                : 'Recommendations will be limited to North America (Canada).'
-          : locale === 'fr'
-            ? 'Choisissez EUROPE, Amérique du Nord (Canada) ou EUROPE + CANADA.'
-            : 'Choose EUROPE, North America (Canada), or EUROPE + CANADA.'}
-      </p>
+      {selectedDestinations.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-2" aria-label={locale === 'fr' ? 'Destinations sélectionnées' : 'Selected destinations'}>
+          {selectedDestinations.map((destination) => (
+            <li key={destination.value}>
+              <button
+                type="button"
+                onClick={() => onChange(value.filter((item) => item !== destination.value))}
+                aria-label={locale === 'fr' ? `Retirer ${destination.fr}` : `Remove ${destination.en}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#d8e3dc] bg-[#f0f5f1] px-3 py-1.5 text-xs font-semibold text-[#285c4b] transition hover:bg-[#e3eee6]"
+              >
+                {locale === 'fr' ? destination.fr : destination.en}
+                <X className="h-3 w-3" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <p className="mt-1 text-[10px] text-slate-500">{helperText}</p>
+      {notice && (
+        <p className="mt-1 text-xs font-medium text-amber-700" role="status">
+          {notice}
+        </p>
+      )}
     </fieldset>
   );
 };
 
 export const getTargetCountryCodes = (destinations: StudyDestination[]): string[] => {
-  if (destinations.includes('all')) return [...EU_COUNTRY_CODES, 'CA'];
-  if (destinations.includes('canada')) return ['CA'];
-  if (destinations.includes('eu')) return [...EU_COUNTRY_CODES];
-  return [];
+  const normalized = new Set(
+    destinations.map((destination) => String(destination).trim().toLocaleUpperCase()),
+  );
+  const codes = new Set<string>();
+
+  if (
+    normalized.has('ALL') ||
+    normalized.has('EUROPE + CANADA') ||
+    normalized.has('EUROPE AND CANADA')
+  ) {
+    return [...EU_COUNTRY_CODES, 'CA'];
+  }
+
+  if (normalized.has('EU') || normalized.has('EUROPE')) {
+    EU_COUNTRY_CODES.forEach((code) => codes.add(code));
+  }
+
+  if (
+    normalized.has('CANADA') ||
+    normalized.has('NORTH AMERICA (CANADA)')
+  ) {
+    codes.add('CA');
+  }
+
+  normalized.forEach((code) => {
+    if (isCountryCode(code)) codes.add(code);
+  });
+
+  return [...codes];
 };
 
 export default DestinationSelector;

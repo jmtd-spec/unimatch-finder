@@ -18,6 +18,7 @@ const COUNTRY_OPTIONS = [
   { value: 'EE', en: 'Estonia', fr: 'Estonie' },
   { value: 'FI', en: 'Finland', fr: 'Finlande' },
   { value: 'FR', en: 'France', fr: 'France' },
+  { value: 'GB', en: 'United Kingdom', fr: 'Royaume-Uni' },
   { value: 'DE', en: 'Germany', fr: 'Allemagne' },
   { value: 'GR', en: 'Greece', fr: 'Grèce' },
   { value: 'HU', en: 'Hungary', fr: 'Hongrie' },
@@ -36,6 +37,7 @@ const COUNTRY_OPTIONS = [
   { value: 'ES', en: 'Spain', fr: 'Espagne' },
   { value: 'SE', en: 'Sweden', fr: 'Suède' },
   { value: 'CA', en: 'Canada', fr: 'Canada' },
+  { value: 'US', en: 'United States', fr: 'États-Unis' },
 ] as const;
 
 type CountryCode = (typeof COUNTRY_OPTIONS)[number]['value'];

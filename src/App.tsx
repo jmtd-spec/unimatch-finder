@@ -4443,8 +4443,8 @@ export default function App() {
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#32634f] sm:text-sm">
               <span className="h-px w-8 bg-[#a2824b]" />
               {locale === 'fr'
-                ? '28 destinations · Europe et Canada · Matching gratuit des parcours d’études'
-                : '28 Destinations · Europe & Canada · Free Study Pathway Matcher'}
+                ? '30 destinations · Europe, Canada, Royaume-Uni et États-Unis · Matching gratuit des parcours d’études'
+                : '30 Destinations · Europe, Canada, UK & US · Free Study Pathway Matcher'}
             </div>
             <h1 className="mt-6 max-w-3xl font-serif text-5xl font-semibold leading-[1.08] tracking-[-0.045em] text-[#172a39] sm:text-6xl lg:text-7xl">
               {locale === 'fr'
@@ -4453,8 +4453,8 @@ export default function App() {
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-[#59666c] sm:text-xl">
               {locale === 'fr'
-                ? 'University Match compare votre profil aux programmes européens et canadiens pour vous proposer de 1 à 20 parcours personnalisés en moins de 60 secondes.'
-                : 'University Match narrows European and Canadian programs to 1–20 tailored pathways based on your academic profile in under 60 seconds.'}
+                ? 'University Match compare votre profil aux programmes en Europe, au Canada, au Royaume-Uni et aux États-Unis pour vous proposer de 1 à 20 parcours personnalisés en moins de 60 secondes.'
+                : 'University Match compares your profile with programs across Europe, Canada, the UK and the US to suggest 1–20 tailored pathways in under 60 seconds.'}
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
               <a href="#match-form" className="inline-flex items-center gap-3 rounded-full bg-[#173f34] px-6 py-3.5 text-base font-semibold text-white transition hover:bg-[#225746]">
@@ -4539,7 +4539,7 @@ export default function App() {
           </div>
           <div className="grid grid-cols-2 gap-6 lg:grid-cols-4 lg:gap-10">
             {[
-              { value: '28', label: locale === 'fr' ? 'Pays en Europe et au Canada' : 'Countries across Europe & Canada' },
+              { value: '30', label: locale === 'fr' ? 'Pays en Europe, au Canada, au Royaume-Uni et aux États-Unis' : 'Countries across Europe, Canada, the UK & US' },
               { value: '1–20', label: locale === 'fr' ? 'Correspondances universitaires sélectionnées par profil' : 'Curated university matches per profile' },
               { value: '3', label: locale === 'fr' ? 'Langues d’enseignement comparées à la fois' : 'Instruction languages compared at once' },
               { value: '< 1 min', label: locale === 'fr' ? 'Du profil académique à la sélection adaptée' : 'From academic profile to matched shortlist' },

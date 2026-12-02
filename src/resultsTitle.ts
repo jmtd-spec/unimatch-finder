@@ -16,11 +16,23 @@ export const getResultsTitle = (
 
   if (destination === 'all') {
     return locale === 'fr'
-      ? 'Vos correspondances universitaires en Europe et au Canada'
-      : 'Your University Matches in Europe and Canada';
+      ? 'Vos correspondances universitaires en Europe et en Amérique du Nord'
+      : 'Your University Matches in Europe and North America';
+  }
+
+  if (destination === 'north-america') {
+    return locale === 'fr'
+      ? 'Vos correspondances universitaires en Amérique du Nord'
+      : 'Your North American University Matches';
+  }
+
+  if (destination === 'eu') {
+    return locale === 'fr'
+      ? 'Vos correspondances universitaires européennes'
+      : 'Your European University Matches';
   }
 
   return locale === 'fr'
-    ? 'Vos correspondances universitaires européennes'
-    : 'Your European University Matches';
+    ? 'Vos correspondances universitaires'
+    : 'Your University Matches';
 };

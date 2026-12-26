@@ -50,7 +50,7 @@ export default function CookieConsentBanner() {
               ? 'Nous utilisons des cookies essentiels au fonctionnement du site et, uniquement avec votre accord, des cookies de mesure d’audience. '
               : 'We use strictly necessary cookies to operate this site and, only with your consent, optional analytics cookies. '}
             <a
-              href="/privacy"
+              href="/privacy-policy"
               className="font-medium text-[#173f34] underline underline-offset-2 hover:text-[#071c2f]"
             >
               {isFr ? 'Politique de confidentialité' : 'Privacy Policy'}

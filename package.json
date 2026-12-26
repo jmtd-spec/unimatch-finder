@@ -10,7 +10,8 @@
     "data:collect": "node scripts/collect-authoritative-sources.mjs",
     "data:collect:dry": "node scripts/collect-authoritative-sources.mjs --dry-run"
   },
-  "dependencies": {
+   "dependencies": {
+    "@fontsource/source-serif-4": "^5.1.0",
     "@supabase/supabase-js": "^2.112.3",
     "lucide-react": "^1.31.0",
     "react": "^19.2.8",

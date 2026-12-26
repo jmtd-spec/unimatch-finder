@@ -35,10 +35,11 @@ export default function CookieConsentBanner() {
 
   return (
     <aside
+      id="cookie-consent"
       role="dialog"
       aria-live="polite"
       aria-label={isFr ? 'Préférences de cookies' : 'Cookie preferences'}
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-4 py-4 shadow-[0_-8px_24px_rgba(7,28,47,0.08)] backdrop-blur sm:px-6"
+      className="cookie-banner fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-4 py-4 shadow-[0_-8px_24px_rgba(7,28,47,0.08)] backdrop-blur sm:px-6"
     >
       <div className="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-sm leading-relaxed text-slate-700">
